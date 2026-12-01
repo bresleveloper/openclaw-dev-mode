@@ -9,7 +9,6 @@ async function readMemoryStats(source, agentId) {
 	const result = await runUtf8CommandWithTimeout([process.execPath, ...resolveRuntimeWorkerArgv(moduleUrl)], {
 		input: JSON.stringify({
 			...source,
-			fileLockUrl: moduleUrl.pathname.endsWith(".ts") ? import.meta.resolve("openclaw/plugin-sdk/file-lock") : void 0,
 			tableName: MEMORY_TABLE_NAME,
 			predicate: memoryAgentPredicate(agentId)
 		}),

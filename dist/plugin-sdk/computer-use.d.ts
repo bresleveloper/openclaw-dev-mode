@@ -1,5 +1,5 @@
 import { a as ComputerActParamsSchema, c as ComputerUseCapabilityDescriptor, d as ScreenSnapshotParams, f as ScreenSnapshotParamsSchema, i as ComputerActParams, l as ComputerUseCapabilityDescriptorSchema, m as ScreenSnapshotResultSchema, n as parseScreenSnapshotParamsJSON, o as ComputerActResult, p as ScreenSnapshotResult, r as COMPUTER_USE_V2_ACTION_NAMES, s as ComputerActResultSchema, t as parseComputerActParamsJSON, u as ComputerUseV2ActionName } from "../computer-use-contract-BrLJ434o.js";
-import { n as OpenClawPluginNodeHostCommandAvailabilityContext, t as OpenClawPluginNodeHostCommand } from "../types.node-host-oQhlRSVu.js";
+import { n as OpenClawPluginNodeHostCommandAvailabilityContext, t as OpenClawPluginNodeHostCommand } from "../types.node-host-CvvCOmVu.js";
 type ComputerUseExecution = {
   snapshot(paramsJSON: string | null | undefined, signal?: AbortSignal): Promise<string>;
   act(paramsJSON: string | null | undefined, signal?: AbortSignal): Promise<string>;

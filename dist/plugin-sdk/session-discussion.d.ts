@@ -1,4 +1,4 @@
-import { C as SessionDiscussionProvider } from "../registry-contribution-types-2o1L1H_Q.js";
+import { C as SessionDiscussionProvider } from "../registry-contribution-types-BwkrfA7P.js";
 import { n as SessionDiscussionState, t as SessionDiscussionInfo } from "../session-discussion-CE9W2c7K.js";
 type ControlUiSessionNamespace = "chat" | "dashboard";
 export declare function buildControlUiSessionPath(params: {

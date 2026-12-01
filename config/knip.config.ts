@@ -42,6 +42,7 @@ const repositoryScriptEntries = [
   "scripts/build-iroh.mjs!",
   // The macOS packager verifies the staged app before signing.
   "scripts/lib/mac-runtime-portability.mjs!",
+  "scripts/lib/tsdown-memory-admission.mts!",
   "scripts/perf/agent-deletion-cancellation-measure.ts",
   "scripts/perf/template-retirement-measure.mts",
   "scripts/windows-release-promotion.mjs!",
@@ -148,6 +149,8 @@ const repositoryScriptEntries = [
   "scripts/perf/operator-role-source-policy-measure.mjs!",
   // CI preflight executes the manifest from its trusted harness checkout.
   "scripts/ci-build-manifest.mjs!",
+  // The release candidate checklist spawns its Parallels preflight by exact path.
+  "scripts/e2e/parallels/candidate-preflight.ts!",
   // CI security-fast runs this from its trusted harness checkout.
   "scripts/ci-production-audit.mjs!",
   // tsdown builds this private macOS app worker protocol entry by path.
@@ -446,6 +449,8 @@ const repositoryScriptEntries = [
   "scripts/e2e/lib/upgrade-survivor/schema-expectation.mjs!",
   // The upgrade-survivor runner invokes the session-share baseline and checks by path.
   "scripts/e2e/lib/upgrade-survivor/session-share.mjs!",
+  // test:e2e:system-event-account drives the published CLI and a packed candidate.
+  "scripts/e2e/lib/upgrade-survivor/system-event-account.mjs!",
   // update-restart-auth.sh installs this manager/launch adapter into the fixture bin directory.
   "scripts/e2e/lib/upgrade-survivor/systemd-fixture.mjs!",
   // The first-hop shell executes the packaged admission entry probe by path.

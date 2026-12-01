@@ -1,0 +1,3 @@
+import{d as readErrorName}from"./error-coercion-DlKnt6w-.mjs";import{t as formatErrorMessage}from"./errors-D37BJTfI.mjs";import{t as createSubsystemLogger}from"./subsystem-DLCDFvCH.mjs";
+//!src/agents/subagents/registry/subagent-registry-lifecycle-log.ts
+const subagentRegistryLog=createSubsystemLogger(`agents/subagent-registry`);function buildSafeLifecycleErrorMeta(e){const t=formatErrorMessage(e);const n=readErrorName(e);return n?{name:n,message:t}:{message:t}}export{subagentRegistryLog as n,buildSafeLifecycleErrorMeta as t};

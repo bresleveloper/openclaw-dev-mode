@@ -1,3 +1,3 @@
-import{t as toStringifiedError}from"../../stringified-error-B2ELAgdP.mjs";import{n as serveWorkerTasks}from"../../worker-task-server-BDP9evHw.mjs";import"../../worker-task-server-Dml1JEyi.mjs";import"../../error-runtime-BLQbxLYr.mjs";import{t as extractPdfContent}from"../../document-extractor.runtime-DU57Zb4L.mjs";
+import{t as toStringifiedError}from"../../stringified-error-B2ELAgdP.mjs";import{n as serveWorkerTasks}from"../../worker-task-server-BeWxX5OH.mjs";import"../../worker-task-server-CcyILWmd.mjs";import"../../error-runtime-DW-sj0iq.mjs";import{t as extractPdfContent}from"../../document-extractor.runtime-BSwVzCYz.mjs";
 //!extensions/document-extract/document-extractor.worker.ts
 serveWorkerTasks(async(e,t,n)=>{const r=e;const i=[];try{return{status:`ok`,result:await extractPdfContent({...r,onImageExtractionError:e=>i.push(toStringifiedError(e))},n),imageErrors:i}}catch(e){return{status:`failed`,error:toStringifiedError(e),imageErrors:i}}});export{};

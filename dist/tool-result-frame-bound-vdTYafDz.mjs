@@ -1,0 +1,9 @@
+import{r as estimateStringCharsWithMinimumRawWeight}from"./cjk-chars-BGxcPZMF.mjs";import{r as findExternalContentFrames}from"./external-content-DTIz293E.mjs";import{c as sliceToolResultTextTailToBudget,l as sliceToolResultTextToBudget}from"./tool-result-text-budget-Bp_-qbdu.mjs";
+//!src/agents/embedded-agent-runner/tool-result-frame-bound.ts
+function keepTextEnds(e,t,n){const r={minimumRawWeight:n};const i=`
+…
+`;const a=t-estimateStringCharsWithMinimumRawWeight(i,r);if(a<2)return{text:``,kept:0};const o=Math.floor(a/2);const s=sliceToolResultTextToBudget(e,o,r);const c=sliceToolResultTextTailToBudget(e,a-o,r);return{text:s+i+c,kept:s.length+c.length}}function boundFramedToolResultText(e,t,n,r,i=false){const a={minimumRawWeight:r};const measure=e=>estimateStringCharsWithMinimumRawWeight(e,a);const o=e.map(findExternalContentFrames);if(!i&&!o.some(e=>e.length>0))return;const s=e.reduce((e,t)=>e+t.length,0);let c=t-measure(`
+
+`+n(s));let l=0;let u=false;const d=e.map((e,t)=>{let n=``;if(u)return n;const take=(e,t,i)=>{const a=measure(e)+measure(i);const o=a+measure(t);if(o<=c){n+=e+t+i;c-=o;l+=e.length+t.length+i.length;return true}u=true;if(a<=c){const o=keepTextEnds(t,c-a,r);n+=e+o.text+i;l+=e.length+o.kept+i.length}return false};let i=0;for(const r of o[t]??[]){if(!take(``,e.slice(i,r.start),``)||!take(e.slice(r.start,r.bodyStart),e.slice(r.bodyStart,r.bodyEnd),e.slice(r.bodyEnd,r.end)))return n;i=r.end}take(``,e.slice(i),``);return n});const f=d.findLastIndex(e=>e.length>0);const p=sliceToolResultTextToBudget(n(Math.max(1,s-l)),t,a);if(f===-1)d[0]=p;else d[f]+=`
+
+`+p;return d}function boundAgentHarnessToolResultText(e,t){if(estimateStringCharsWithMinimumRawWeight(e)<=t)return e;return boundFramedToolResultText([e],t,e=>`[... ${e} chars omitted]`,void 0,true)?.[0]??``}export{boundFramedToolResultText as n,boundAgentHarnessToolResultText as t};

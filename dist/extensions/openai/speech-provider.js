@@ -1,1 +1,1 @@
-import{t as buildOpenAISpeechProvider}from"../../speech-provider-ebbW8UiL.mjs";export{buildOpenAISpeechProvider};
+import{t as buildOpenAISpeechProvider}from"../../speech-provider-Cdmvpg7d.mjs";export{buildOpenAISpeechProvider};

@@ -40,7 +40,9 @@ which can be started again.
   an agent turn over every unlinked claim, so nightly uses more tokens.
   Maintenance itself never starts it.
 - **Learn from conversations** saves the decisions, preferences, commitments,
-  and lessons in your conversations. Ongoing runs check for newly finished
+  and lessons from conversations belonging to the agent running the scribe.
+  This applies even when session tools normally allow cross-agent reads.
+  Ongoing runs check for newly finished
   conversations daily at 4:00 AM in your time zone. Conversations already
   learned from are skipped. Defaults are active conversations from the last 30
   days.
@@ -202,6 +204,16 @@ scribe that is running or whose conversation is not found is updated on a later
 load. Until the Scribes tab loads, a scribe keeps running its earlier message,
 which still works.
 
+### Review earlier conversation learning
+
+If an earlier run learned from another agent's conversations, later runs ignore
+those checkpoint entries. Open the affected agent's vault and use the
+`Knowledge scribe checkpoint · Learn from conversations` note and claim citations to
+identify records that need review. Withdraw out-of-scope claims or correct
+mixed-source claims and their page State after reviewing the evidence. The
+upgrade does not automatically remove checkpoint entries, claims, or evidence.
+See [Corrections](/plugins/knowledge/corrections) for what withdrawal retains.
+
 ## States
 
 | State                  | Meaning                                                                                                                                        |
@@ -222,8 +234,10 @@ last run. Each scribe turn also ends its reply with a plain status line, such as
 `done`, `failed`, and `needs attention`. The tab uses that line where the
 automation cannot tell: whether a once scribe is Done or Failing, whether setup
 succeeded before the page starts the first run, and whether a run needs
-attention. It shows the sentence of the last run's line as its result; answers
-to setup, repair and update turns are not run results.
+attention. The Scribes page counts distinct published Knowledge records saved during the latest
+run. Truncated activity may yield a lower bound; unavailable activity does not
+count as zero. Run details keep the Scribe's own report separately. Answers to
+setup, repair and update turns are not run results.
 
 A scheduled Learn from Granola run works toward ingesting 4 meetings; a
 one-time run ingests every pending meeting. Each amount is a target: a run

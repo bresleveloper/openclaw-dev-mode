@@ -1,1 +1,1 @@
-import{i as textResult,n as jsonResult}from"../tool-results-BkLNMSCi.mjs";import"../tool-results-CAISgiXf.mjs";export{jsonResult,textResult};
+import{i as textResult,n as jsonResult}from"../tool-results-BkLNMSCi.mjs";                                     export{jsonResult,textResult};

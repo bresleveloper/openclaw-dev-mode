@@ -5,7 +5,7 @@ import { t as sendMessageSlack } from "./.setup/send-kGJWQtLk.mjs";
 import { r as setSlackRuntime } from "./.setup/runtime-C6HKn7Av.mjs";
 import { n as slackActionRuntime, t as handleSlackAction } from "./.setup/action-runtime-Cs2IxOLc.mjs";
 import { n as listSlackDirectoryGroupsLive, r as listSlackDirectoryPeersLive } from "./.setup/directory-live-DNdw97LA.mjs";
-import { n as monitorSlackProvider } from "./.setup/monitor-MmW89Bu-.mjs";
+import { n as monitorSlackProvider } from "./.setup/monitor-knWO6d53.mjs";
 import { t as resolveSlackChannelAllowlist } from "./.setup/resolve-channels-CF2JME9q.mjs";
 import { t as resolveSlackUserAllowlist } from "./.setup/resolve-users-DDcCAjH1.mjs";
 export { deleteSlackMessage, editSlackMessage, getSlackMemberInfo, handleSlackAction, listEnabledSlackAccounts, listSlackAccountIds, listSlackDirectoryGroupsLive, listSlackDirectoryPeersLive, listSlackEmojis, listSlackPins, listSlackReactions, monitorSlackProvider, pinSlackMessage, probeSlack, reactSlackMessage, readSlackMessages, removeOwnSlackReactions, removeSlackReaction, resolveDefaultSlackAccountId, resolveSlackAccount, resolveSlackAppToken, resolveSlackBotToken, resolveSlackChannelAllowlist, resolveSlackGroupRequireMention, resolveSlackGroupToolPolicy, resolveSlackUserAllowlist, sendMessageSlack, sendSlackMessage, setSlackRuntime, slackActionRuntime, unpinSlackMessage };

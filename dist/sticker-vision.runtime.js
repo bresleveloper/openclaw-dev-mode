@@ -1,1 +1,1 @@
-export * from "./sticker-vision.runtime-DdCQ4Lp3.mjs";
+export * from "./sticker-vision.runtime-C5hKxy1a.mjs";

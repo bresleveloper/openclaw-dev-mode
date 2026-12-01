@@ -1,2 +1,2 @@
-import { i as createInboundEnvelopeBuilder, o as resolveInboundRouteEnvelopeBuilder, s as resolveInboundRouteEnvelopeBuilderWithRuntime } from "../envelope-CsrMZ_Bs.js";
+import { i as createInboundEnvelopeBuilder, o as resolveInboundRouteEnvelopeBuilder, s as resolveInboundRouteEnvelopeBuilderWithRuntime } from "../envelope-Dprj5OkO.js";
 export { createInboundEnvelopeBuilder, resolveInboundRouteEnvelopeBuilder, resolveInboundRouteEnvelopeBuilderWithRuntime };

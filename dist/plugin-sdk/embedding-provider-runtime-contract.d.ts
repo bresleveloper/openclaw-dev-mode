@@ -1,2 +1,2 @@
-import { a as EmbeddingProviderBatchRuntime, n as EmbeddingBatchOptions, t as EmbeddingBatchChunk } from "../embedding-provider-runtime-types-CuJxbTgC.js";
+import { a as EmbeddingProviderBatchRuntime, n as EmbeddingBatchOptions, t as EmbeddingBatchChunk } from "../embedding-provider-runtime-types-Bw9WkWLn.js";
 export type { EmbeddingBatchChunk, EmbeddingBatchOptions, EmbeddingProviderBatchRuntime };

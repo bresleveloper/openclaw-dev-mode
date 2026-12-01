@@ -1,0 +1,1 @@
+import{t as migrateLegacyConfigMachineState}from"./state-migrations.config-machine-state-dAdENkla.mjs";export{migrateLegacyConfigMachineState};

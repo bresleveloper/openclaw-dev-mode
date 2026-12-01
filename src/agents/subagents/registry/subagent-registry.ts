@@ -22,6 +22,7 @@ import {
   loadSubagentAnnounceModule,
   loadSubagentBrowserCleanupModule,
 } from "./subagent-registry-deps.js";
+import { stopEndedSubagentProcesses } from "./subagent-registry-execution-cleanup.js";
 import {
   ANNOUNCE_EXPIRY_MS,
   GATEWAY_ADMISSION_RETRY_DELAY_MS,
@@ -38,6 +39,7 @@ import {
 } from "./subagent-registry-memory.js";
 import { mutateSubagentRuns } from "./subagent-registry-persistence.js";
 import { createSubagentRegistryPublicApi } from "./subagent-registry-public-api.js";
+import { subscribeSubagentRunChanges } from "./subagent-registry-publication.js";
 import {
   countPendingDescendantRuns,
   getLatestLiveSubagentRunByChildSessionKey,
@@ -149,7 +151,6 @@ const {
   completeCleanupBookkeeping,
   completeSubagentRun,
   finalizeResumedAnnounceGiveUpInBackground,
-  refreshFrozenResultFromSession,
   resumeRequesterSettleWake,
   resumePendingRequesterSettlements,
   settleRequesterTurnAfterSessionSpawns,
@@ -352,6 +353,8 @@ function resumeFinalizedSubagentRun(runId: string, entry: SubagentRunRecord) {
 
   // Only a live execution owner can keep a completion wait active.
   if (!isSubagentRunLive(entry)) {
+    // Fresh requester custody lets the sweeper settle a crash-left execution.
+    scheduleSubagentRegistrySweep({ delayMs: 0 });
     return;
   }
   const cfg = getRuntimeConfig();
@@ -469,7 +472,6 @@ const subagentListener = createSubagentRegistryListener({
       childSessionKey: entry.childSessionKey,
       childAgentId: entry.childAgentId,
     }),
-  refreshFrozenResultFromSession,
   completeSubagentRunWithRecovery: completionRuntime.completeSubagentRunWithRecovery,
 });
 
@@ -603,14 +605,18 @@ export async function terminateLiveSubagentsForShutdown(
   );
 }
 
-export function activateSubagentRegistry(
+export async function activateSubagentRegistry(
   resolveGatewayContext: GatewayContextResolver,
 ): Promise<void> {
   // Reuse the instance's own fenced closure so late-restored siblings share one
   // authority across repeated activation; the raw holder can outlive that instance.
   activeGatewayContextResolver = resolveGatewayContext()?.resolveGatewayContext;
   bindGatewayContextResolver(subagentRuns, activeGatewayContextResolver);
-  return subagentRestorer.activate();
+  await subagentRestorer.activate();
+  if (subagentRuns.size > 0) {
+    subagentSweeper.start();
+    scheduleSubagentRegistrySweep({ delayMs: 0 });
+  }
 }
 export const settleRequesterAfterSessionSpawns = publicApi.settleRequesterAfterSessionSpawns;
 export const markRequesterTurnYielded = publicApi.markRequesterTurnYielded;
@@ -632,3 +638,5 @@ if (process.env.VITEST || process.env.NODE_ENV === "test") {
 
 // Register the subagent maintenance preserve-key provider as a module side effect.
 import "./subagent-registry-maintenance.js";
+
+subscribeSubagentRunChanges("persistence", stopEndedSubagentProcesses);

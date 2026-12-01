@@ -1,1 +1,1 @@
-import{t as buildOpenRouterSpeechProvider}from"../../speech-provider-DEh7wzZq.mjs";export{buildOpenRouterSpeechProvider};
+import{t as buildOpenRouterSpeechProvider}from"../../speech-provider-CWY4zpAQ.mjs";export{buildOpenRouterSpeechProvider};

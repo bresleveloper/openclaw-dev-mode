@@ -1,0 +1,3 @@
+import{o as getGatewayToolCallerIdentity}from"./gateway-caller-context-CbodZhMJ.mjs";
+//!src/agents/tools/gateway-retained-requester.ts
+function readRetainedRequesterToolCaller(){const e=getGatewayToolCallerIdentity();const t=e?.personalToolIdentityScoped?e.personalToolSelection:void 0;return e&&t?{agentId:e.agentId,sessionKey:e.sessionKey,requesterOrigin:t.requesterOrigin,assertCurrent:t.assertCurrent}:void 0}export{readRetainedRequesterToolCaller as t};

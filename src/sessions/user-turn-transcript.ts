@@ -318,15 +318,15 @@ export function createUserTurnTranscriptRecorder(
       await selfPersistencePromise;
     }
     assertCurrent();
-    const admission = admissionReceipt;
-    if (blocked || !admission || !admittedMessage) {
+    if (blocked || !admissionReceipt || !admittedMessage) {
       throw new Error("Model prompt projection requires a live, persisted user turn");
     }
     return {
-      admission,
+      admission: admissionReceipt,
       message: admittedMessage,
       text,
       assertCurrent,
+      dispatched: sentToProvider,
       assertWritable: () => {
         assertCurrent();
         if (blocked || sentToProvider) {
@@ -602,9 +602,12 @@ export function createUserTurnTranscriptRecorder(
       resolvedMessagePromise = undefined;
       admissionOwner.invalidateSubmittedText();
     },
-    confirmSteerTargetRunIdForPersistence: async (targetRunId) => {
+    confirmSteerTargetRunIdForPersistence: async (targetRunId, nativeInputIdentity) => {
       const normalizedTargetRunId = normalizePersistedSteerTargetRunId(targetRunId);
-      if (!normalizedTargetRunId || confirmedSteerTargetRunId === normalizedTargetRunId) {
+      if (
+        !normalizedTargetRunId ||
+        (confirmedSteerTargetRunId === normalizedTargetRunId && !nativeInputIdentity)
+      ) {
         return;
       }
       confirmedSteerTargetRunId = normalizedTargetRunId;
@@ -621,6 +624,7 @@ export function createUserTurnTranscriptRecorder(
         const confirmed = await confirmPersistedSteerTargetRunId({
           admission: admissionReceipt,
           targetRunId: normalizedTargetRunId,
+          nativeInputIdentity,
         });
         if (!confirmed) {
           return;

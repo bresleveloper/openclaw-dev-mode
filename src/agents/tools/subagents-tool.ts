@@ -8,9 +8,13 @@ import { getRuntimeConfig } from "../../config/config.js";
 import type { OpenClawConfig } from "../../config/types.openclaw.js";
 import { createAbortError } from "../../infra/abort-signal.js";
 import { captureOpenClawStateWorkerContext } from "../../state/openclaw-state-worker-context.js";
+import { bindAgentToolExecutionLocation } from "../agent-tool-metadata.js";
 import { sanitizeRunStatusText } from "../run-status-text.js";
 import { optionalPositiveIntegerSchema, optionalStringEnum } from "../schema/typebox.js";
-import { resolveSubagentChildAgentId } from "../subagents/registry/subagent-child-owner-match.js";
+import {
+  matchesSubagentChildSessionOwner,
+  resolveSubagentChildAgentId,
+} from "../subagents/registry/subagent-child-owner-match.js";
 import {
   ensureSubagentControllerOwnsRun,
   listControlledSubagentRunFacts,
@@ -105,6 +109,23 @@ function mapRun(
     ...(pausedForMs === undefined ? {} : { pausedForMs }),
   };
 }
+
+// Only the current tree grants visibility. A settled predecessor cannot extend it.
+function isReadablePredecessor(run: SubagentRunRecord, readable: SubagentRunReadRecord[]): boolean {
+  if (run.execution.status !== "terminal" || run.pauseReason === "sessions_yield") {
+    return false;
+  }
+  return readable.some(
+    (current) =>
+      current.requesterSessionKey === run.requesterSessionKey &&
+      current.requesterAgentId === run.requesterAgentId &&
+      current.requesterStorePath === run.requesterStorePath &&
+      current.controllerSessionKey === run.controllerSessionKey &&
+      current.controllerStorePath === run.controllerStorePath &&
+      matchesSubagentChildSessionOwner(current, run.childSessionKey, run.childAgentId),
+  );
+}
+
 function waitForSelectedRuns(params: {
   runIds: string[];
   readRuns: (snapshot: ReadonlyMap<string, SubagentRunRecord>) => SubagentRunRecord[];
@@ -293,7 +314,7 @@ export function createSubagentsTool(opts: SubagentsToolOptions = {}): AnyAgentTo
     }
     return { cfg, controller, readable: [...readable.values()], controlled };
   };
-  return {
+  const tool: AnyAgentTool = {
     label: "Subagents",
     name: "subagents",
     parameters: SubagentsToolSchema,
@@ -369,8 +390,12 @@ export function createSubagentsTool(opts: SubagentsToolOptions = {}): AnyAgentTo
             ...(await waitForSelectedRuns({
               runIds,
               readRuns: (snapshot) => {
-                const visible = new Set(readCurrentScope().readable.map((entry) => entry.runId));
-                return [...snapshot.values()].filter((entry) => visible.has(entry.runId));
+                const { readable } = readCurrentScope();
+                const visible = new Set(readable.map((entry) => entry.runId));
+                const selected = runIds.flatMap((id) => snapshot.get(id) ?? []);
+                return selected.filter(
+                  (run) => visible.has(run.runId) || isReadablePredecessor(run, readable),
+                );
               },
               timeoutMs:
                 Math.min(60, readNonNegativeIntegerParam(params, "timeoutSeconds") ?? 30) * 1000,
@@ -448,7 +473,17 @@ export function createSubagentsTool(opts: SubagentsToolOptions = {}): AnyAgentTo
               },
             },
           );
-          return jsonResult({ ...result, action, runId });
+          return jsonResult({
+            ...result,
+            action,
+            runId,
+            ...(result.found && result.reason === "no_controller_record"
+              ? {
+                  warning:
+                    "The worker may still be running. Check its status and effects before retrying.",
+                }
+              : {}),
+          });
         }
         throw new ToolInputError("Unsupported subagents action");
       } finally {
@@ -456,4 +491,10 @@ export function createSubagentsTool(opts: SubagentsToolOptions = {}): AnyAgentTo
       }
     },
   };
+  // A worker reaches this tool over the Gateway; its call must outlive the requested wait.
+  bindAgentToolExecutionLocation(tool, {
+    kind: "gateway",
+    timeout: { argument: "timeoutSeconds", defaultSeconds: 30, paddingMs: 60_000 },
+  });
+  return tool;
 }

@@ -1,4 +1,4 @@
-import { u as resolveZaiBaseUrl } from "./.setup/model-definitions-De15FJFr.mjs";
+import { u as resolveZaiBaseUrl } from "./.setup/model-definitions-D07h1DKB.mjs";
 import { isRecord, normalizeOptionalString } from "openclaw/plugin-sdk/string-coerce-runtime";
 import { createProviderOperationDeadline, createProviderOperationTimeoutResolver, pollProviderOperationJson, postJsonResponse, resolveProviderApiKeyHttpRequestConfig, sanitizeConfiguredModelProviderRequest } from "openclaw/plugin-sdk/provider-http";
 import { toImageDataUrl } from "openclaw/plugin-sdk/image-generation";

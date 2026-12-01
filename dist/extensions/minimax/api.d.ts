@@ -1,7 +1,7 @@
-import { l as ModelDefinitionConfig, p as ModelProviderDeclarationConfig, r as OpenClawConfig } from "../../types.openclaw-D8uW-XQA.js";
-import "../../provider-model-shared-OQQj5XdR.js";
-import "../../provider-onboard-BitR1dNE.js";
-import "../../provider-catalog-live-runtime-DnKGuU0_.js";
+import { l as ModelDefinitionConfig, p as ModelProviderDeclarationConfig, r as OpenClawConfig } from "../../types.openclaw-A0y1x1SF.js";
+import "../../provider-model-shared-DetBoEKq.js";
+import "../../provider-onboard-aDSuvKAk.js";
+import "../../provider-catalog-live-runtime-CPRoPM-F.js";
 export declare function buildMinimaxProvider(env?: NodeJS.ProcessEnv): ModelProviderDeclarationConfig;
 export declare const DEFAULT_MINIMAX_BASE_URL = "https://api.minimax.io/v1";
 export declare const MINIMAX_API_BASE_URL = "https://api.minimax.io/anthropic";

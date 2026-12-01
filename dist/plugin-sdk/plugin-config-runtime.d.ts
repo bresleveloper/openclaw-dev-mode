@@ -1,7 +1,7 @@
-import { r as OpenClawConfig } from "../types.openclaw-D8uW-XQA.js";
-import "../types-ACDCRjU-.js";
+import { r as OpenClawConfig } from "../types.openclaw-A0y1x1SF.js";
+import "../types-BlIxQ8NP.js";
 import { t as PluginOrigin } from "../plugin-origin.types-DXhBLlII.js";
-import { a as NormalizedPluginsConfig$1, r as PluginActivationStateLike, t as PluginActivationConfigSourceLike } from "../config-activation-shared-DnlSzxwJ.js";
+import { a as NormalizedPluginsConfig$1, r as PluginActivationStateLike, t as PluginActivationConfigSourceLike } from "../config-activation-shared-C6_T2gC4.js";
 type PluginActivationState = PluginActivationStateLike;
 type PluginActivationConfigSource = PluginActivationConfigSourceLike;
 type NormalizedPluginsConfig = NormalizedPluginsConfig$1;

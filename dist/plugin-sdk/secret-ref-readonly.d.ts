@@ -1,5 +1,5 @@
-import "../config-contracts-hzlacViZ.js";
-import { r as OpenClawConfig } from "../types.openclaw-D8uW-XQA.js";
+import "../config-contracts-BcsHtjyP.js";
+import { r as OpenClawConfig } from "../types.openclaw-A0y1x1SF.js";
 /** Checks env provider selection and allowlists without resolving a credential. */
 export declare function canResolveEnvSecretRefInReadOnlyPath(params: {
   cfg?: OpenClawConfig;

@@ -7,6 +7,7 @@ type TranscriptMessageKeys = Pick<ReadonlySet<string>, "keys" | "has">;
 /** Own the message anchor across projection capture, measurement, and restoration. */
 export class TranscriptPrependAnchor {
   messageKeys: TranscriptMessageKeys = new Set();
+  syncBeforeCapture: (() => void) | null = null;
   committedMessageRows: ReadonlyMap<string, string> = new Map();
   private firstMessageKey: string | undefined;
   private pending:
@@ -60,6 +61,10 @@ export class TranscriptPrependAnchor {
     // original reader target rather than recapturing an already shifted bubble.
     const retained =
       this.pending && this.messageKeys.has(this.pending.messageKey) ? this.pending : null;
+    if (!retained && element) {
+      // The DOM can include wheel travel that the offset observer has not delivered yet.
+      this.syncBeforeCapture?.();
+    }
     const anchor =
       !commanded && (this.hasPrepend || readingProjectionChanged)
         ? (retained ??
@@ -199,6 +204,9 @@ function restoreTranscriptPrependAnchor(
   // The scroll owner retires deferred row corrections represented by the DOM.
   // An ignored native write must not keep the measurement loop alive.
   virtualizer.scrollToOffset(offset, { behavior: "instant" });
+  // This anchor remeasures the bubble itself. A later exact-landing frame would replay
+  // the old offset if the reader scrolled before its native event was delivered.
+  virtualizer.cancelScroll();
   onLayoutCorrection(before, scrollElement.scrollTop);
   return scrollElement.scrollTop !== before;
 }

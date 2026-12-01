@@ -1,0 +1,1 @@
+import{n as handleMcpAppStandaloneHttpRequest,t as createMcpAppStandaloneTicket}from"./mcp-app-standalone-osWu5P62.mjs";export{createMcpAppStandaloneTicket,handleMcpAppStandaloneHttpRequest};

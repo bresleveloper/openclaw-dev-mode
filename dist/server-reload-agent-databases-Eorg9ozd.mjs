@@ -1,0 +1,3 @@
+import{t as formatErrorMessage}from"./errors-D37BJTfI.mjs";import{n as captureDeletedAgentDatabaseFences}from"./agent-database-readers-BCGS1oNE.mjs";
+//!src/gateway/server-reload-agent-databases.ts
+async function reviveAgentDatabasesAfterConfigCommit(e,t){const n=new Set(captureDeletedAgentDatabaseFences().map(([,e])=>e));const r=e.filter(e=>n.has(e));if(!r.length)return;try{const{reviveAgentDatabases:e}=await import(`./openclaw-agent-db-readers-DqmNf5I1.mjs`);await e(r)}catch(e){t(`agent config committed; worker reader revival will reconcile at next task: ${formatErrorMessage(e)}`)}}export{reviveAgentDatabasesAfterConfigCommit as t};

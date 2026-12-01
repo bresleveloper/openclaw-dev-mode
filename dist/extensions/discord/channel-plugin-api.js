@@ -1,1 +1,1 @@
-export { t as discordPlugin } from "./.setup/channel-C0GMDf_u.mjs";
+export { t as discordPlugin } from "./.setup/channel-DAuAu04O.mjs";

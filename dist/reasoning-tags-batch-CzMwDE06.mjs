@@ -1,0 +1,3 @@
+import{n as findMarkdownCodeSpans}from"./markdown-code-regions-DW0eMqgb.mjs";import{o as reduceReasoningText}from"./reasoning-tag-syntax-B9oYHgIu.mjs";
+//!packages/markdown-core/src/reasoning-tags-batch.ts
+function stripReasoningTagsFromMarkdown(e,t){return reduceReasoningText(e,findMarkdownCodeSpans(e),{depth:0,visibleEver:false},{final:true,mode:t.recoverUnclosed===false?`hide`:t.mode===`preserve`?`static-preserve`:`static-strict`,scope:t.scope}).filter(e=>e.kind===`text`).map(e=>e.text).join(``)}export{stripReasoningTagsFromMarkdown as t};

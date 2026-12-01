@@ -1,4 +1,4 @@
-import { t as createCopilotAgentHarness } from "./.setup/harness-Xl8T8Yuu.mjs";
+import { t as createCopilotAgentHarness } from "./.setup/harness-Cdt9zq_I.mjs";
 import { definePluginEntry } from "openclaw/plugin-sdk/plugin-entry";
 import { isRecord } from "openclaw/plugin-sdk/string-coerce-runtime";
 // extensions/copilot/index.ts

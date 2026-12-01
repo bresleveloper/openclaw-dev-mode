@@ -1,1 +1,1 @@
-import{n as buildBifrostConnectionConfig,t as applyBifrostModelConfig}from"../../onboard-Coj0I_4z.mjs";export{applyBifrostModelConfig,buildBifrostConnectionConfig};
+import{n as buildBifrostConnectionConfig,t as applyBifrostModelConfig}from"../../onboard-Bld7KKBY.mjs";export{applyBifrostModelConfig,buildBifrostConnectionConfig};

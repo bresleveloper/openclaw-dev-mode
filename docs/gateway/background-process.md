@@ -32,9 +32,9 @@ Behavior:
 - Set `awaitResults: true` when a command result is needed to finish the task. It stays an owned tool call through process settlement and terminal collection instead of returning an uncollected background handle. This works with `notifyOnExit=false`; no completion notification is enabled. `awaitResults: true` cannot be combined with `background: true`, which explicitly selects an independently running service. Run, tool, and process deadlines still apply. In OpenClaw Code Mode, the cell retains required calls and resumes on their settlement without model polling.
 - When backgrounded (explicit or via `yieldMs` timeout), the tool returns `status: "running"` + `sessionId` and a short output tail. On the Gateway and in its sandbox, a yielded handle does not make an ordinary command independent: the browser's **Stop** button and typed `/stop` cancel the selected request's commands. Stop waits for process cleanup and reports when cleanup could not be confirmed. Completed output remains available, and canceled commands do not emit a new completion notification. Managed workers retain the separate behavior described below.
 - One session can run at most 16 services, and the Gateway at most 64. Services are background sessions plus processes that earlier commands left running. At the limit, a new `background: true` start fails. Processes that a foreground command leaves running are always tracked and count toward the limit, but OpenClaw never stops one for capacity, and it never stops an older process to make room. A `background: true` start holds its slot from admission until it is running, so concurrent starts cannot pass the limit. A process whose stop OpenClaw cannot confirm (for example, a signal is denied) stays tracked, and the result says so. Use `process list` and `process kill` to free a slot.
-- Use `background: true` only for a deliberately independent service. Request Stop leaves that service running; use its process handle to stop it separately. Resetting, starting a new, or deleting the session stops it, because nothing would manage it afterwards. Normal turn completion also preserves ordinary commands that are still running. When a one-shot `openclaw agent --local` run ends, it hands its `background: true` services off without stopping them, and stops only work that is still in flight.
+- Use `background: true` only for a deliberately independent service. Request Stop leaves that service running; use its process handle to stop it separately. Resetting, starting a new, deleting or archiving the session stops it, because nothing would manage it afterwards. A hidden subagent’s services and leftover processes stop when its task ends; use `durable: true` or start the service from the parent session to keep it. Normal turn completion also preserves ordinary commands that are still running. When a one-shot `openclaw agent --local` run ends, it hands its `background: true` services off without stopping them, and stops only work that is still in flight.
 - Launch failures return the operating-system error and release worker cleanup even when no process starts.
-- Ordinary non-PTY Gateway-hosted exec on Linux and macOS completes when its root command exits, after up to 250 ms to drain output. Later descendant output is discarded. Completion does not terminate processes that the command deliberately left running (`cmd &`, `nohup`, `setsid`, `disown`, or a daemon that forks itself away, such as `nginx` or `sshd`). A process that exits within 2 seconds of the root, such as a `git`, `cp` or `tee` helper that is still finishing, is not a service: OpenClaw does not track it, count it toward the service limit or stop it. Each process still running after those 2 seconds, and each of its descendants, becomes a background session: the tool result names its process ID and session ID as a warning ahead of the command output (`warningText` for Code Mode callers), `process list` shows it, and `process kill` stops it by process identity. OpenClaw drops a session when its process exits (checked every 5 seconds), stops these processes when the session is reset or deleted, and stops them when the Gateway stops. Only a one-shot `openclaw agent --local` run leaves them running when it exits, and it prints them. OpenClaw discards their later output to the command's stdout and stderr, so send it to a file to keep it. While they keep those pipes open, one small OpenClaw process stays alive to drain them, and it exits when they close them. On macOS, a process that leaves the command's process group (`setsid`, double fork) is not visible to OpenClaw: it is not tracked, and it keeps running after session reset and Gateway stop, as in other agent harnesses. Keep long-running work in the foreground of the shell when you need its eventual output.
+- Ordinary non-PTY Gateway-hosted exec on Linux and macOS completes when its root command exits, after up to 250 ms to drain output. Later descendant output is discarded. Completion does not terminate processes that the command deliberately left running (`cmd &`, `nohup`, `setsid`, `disown`, or a daemon that forks itself away, such as `nginx` or `sshd`). A process that exits within 2 seconds of the root, such as a `git`, `cp` or `tee` helper that is still finishing, is not a service: OpenClaw does not track it, count it toward the service limit or stop it. Each process still running after those 2 seconds, and each of its descendants, becomes a background session: the tool result names its process ID and session ID as a warning ahead of the command output (`warningText` for Code Mode callers), `process list` shows it, and `process kill` stops it by process identity. OpenClaw drops a session when its process exits (checked every 5 seconds), stops these processes when the session is reset, deleted or archived, or when the hidden subagent task ends, and stops them when the Gateway stops. Only a one-shot `openclaw agent --local` run leaves them running when it exits, and it prints them. OpenClaw discards their later output to the command's stdout and stderr, so send it to a file to keep it. While they keep those pipes open, one small OpenClaw process stays alive to drain them, and it exits when they close them. On macOS, a process that leaves the command's process group (`setsid`, double fork) is not visible to OpenClaw: it is not tracked, and it keeps running after session reset and Gateway stop, as in other agent harnesses. Keep long-running work in the foreground of the shell when you need its eventual output.
 - Native Windows command shells retain `SystemRoot` when launched with a replacement environment, including on ARM64. Other omitted variables stay absent, and an explicitly supplied `SystemRoot` takes precedence.
 - Managed sandbox workspace finalization bounds each container inspection, pause, and resume command to 30 seconds. A failed or timed-out operation preserves its recovery receipt rather than treating an uncertain pause or resume as successful.
 - `yieldMs` runs inherit `tools.exec.timeoutSeconds` unless the call passes an explicit `timeoutSeconds`. `background: true` services have no built-in timeout; an explicit `timeoutSeconds` or a configured `tools.exec.timeoutSeconds` still applies. In a subagent or cron run that can wait for the command with `sessions_yield`, the default still bounds that wait.
@@ -158,23 +158,34 @@ ends the GUI session and its durable jobs. A host reboot or user
 manager shutdown still ends transient services; this is not a saved automation or
 an automatic command-restart policy.
 
-The existing background-process registry remains the owner. On Linux it launches a transient
-`openclaw-proc-<opaque id>` user service outside the Gateway's cgroup. The unit uses
-`ExitType=cgroup`: descendants keep the service running after its initial shell
-exits, and completion waits until the cgroup is empty. `KillMode=control-group`
-lets `process kill` stop the entire tree through `systemctl --user stop`.
+The existing background-process registry remains the owner. A durable command completes
+when its root command exits, the same as ordinary exec: the registry records the exit
+status at that moment and wakes the owning session. Completion does not stop processes
+the command left running (`cmd &`, `nohup`). Each one becomes an ordinary background
+session: the completion names its process ID and session ID, `process list` shows it,
+and `process kill`, session reset and Gateway stop end it. These processes do not
+survive a Gateway restart; only the root command does. `process kill` on a running
+durable command and `timeoutSeconds` still stop the entire tree.
+
+On Linux the registry launches a transient `openclaw-proc-<opaque id>` user service
+outside the Gateway's cgroup. When the root command exits, the unit stays loaded
+(`RemainAfterExit=yes`) with the real exit status, whatever that status is, so processes
+the command left running keep running in the unit's cgroup. `KillMode=control-group`
+lets `process kill` stop the entire tree through `systemctl --user stop` while the root
+runs. The registry releases the unit once its cgroup is empty; if those processes outlive
+the completed record, the empty unit stays loaded until the user manager restarts.
 On macOS, each durable command is a transient `ai.openclaw.durable-proc.<opaque id>` launchd job
 in the user's `gui/<uid>` domain, loaded from a plist under `$OPENCLAW_STATE_DIR/processes/`
 rather than `~/Library/LaunchAgents`, so it is never reloaded at login. launchd starts a
 small OpenClaw wrapper that runs the command in its own process group, records that
-group, waits until the group is empty, enforces `timeoutSeconds`, and records the exit
-status in a status file the returning Gateway reads. The registry reads job state from
+group, enforces `timeoutSeconds`, and records the exit status in a status file the
+returning Gateway reads when the command exits. The registry reads job state from
 `launchctl list`; a failed or unreadable listing is retried, never treated as a finished
 or missing job. `process kill` signals the wrapper, which stops the group (SIGTERM, then
 SIGKILL after 10 seconds). macOS has no cgroups: a descendant that leaves the process
 group (for example `setsid`, `tmux new -d`, or a self-daemonizing program) is neither
-waited for nor stopped. If the wrapper itself is killed, the registry checks the recorded
-group and reports the outcome as unknown once it is empty; `process kill` can no longer
+tracked nor stopped. If the wrapper itself is killed, the registry checks the recorded
+command and reports the outcome as unknown once it has exited; `process kill` can no longer
 stop that group and reports the stop as unconfirmed. The job runs as its own
 process for macOS privacy permissions, so access the Gateway or app was granted (for
 example Full Disk Access) may not apply to a durable command.
@@ -183,10 +194,11 @@ Durable commands have no interactive input: `pty: true`
 and `awaitResults: true` are refused, as are `process write`, `send-keys`, `submit`,
 and `paste`. Exec security policy, approvals, managed environment preparation, cwd
 restrictions, and process timeouts remain in effect. On Linux, `timeoutSeconds` maps to
-`RuntimeMaxSec`; on macOS the wrapper enforces it. `timeoutSeconds: 0` disables that lifetime bound. On Linux, durable work shares the automatic
+`RuntimeMaxSec`; on macOS the wrapper enforces it. Like an ordinary timeout, it ends when
+the root command exits. `timeoutSeconds: 0` disables that lifetime bound. On Linux, durable work shares the automatic
 [host-exec memory budget](/tools/exec#host-memory-protection) with ordinary commands.
-The shared sampler accounts their cgroup usage, including descendants after the
-initial shell exits. Each new unit also has hard RAM and swap bounds equal to the
+The shared sampler accounts the unit's cgroup usage, including descendants, while the
+root command runs. Each new unit also has hard RAM and swap bounds equal to the
 full shared allowance. Durable processes do not block safe Gateway
 restart or cooperative suspension. Ordinary background processes retain their
 existing restart and suspension behavior.

@@ -1,3 +1,3 @@
 import{t as definePluginEntry}from"../../plugin-entry-DhKiQ4Uu.mjs";
 //!extensions/vault/index.ts
-var vault_default=definePluginEntry({id:`vault`,name:`Vault`,description:`HashiCorp Vault SecretRef provider integration.`,register(e){e.registerCli(async({program:e,config:t})=>{const{registerVaultCommands:n}=await import(`../../cli-BQUfQ70f.mjs`);n({program:e,config:t})},{descriptors:[{name:`vault`,description:`Manage the Vault SecretRef provider integration`,hasSubcommands:true}]})}});export{vault_default as default};
+var vault_default=definePluginEntry({id:`vault`,name:`Vault`,description:`HashiCorp Vault SecretRef provider integration.`,register(e){e.registerCli(async({program:e,config:t})=>{const{registerVaultCommands:n}=await import(`../../cli-DoBC23qS.mjs`);n({program:e,config:t})},{descriptors:[{name:`vault`,description:`Manage the Vault SecretRef provider integration`,hasSubcommands:true}]})}});export{vault_default as default};

@@ -1,1 +1,1 @@
-import{t as buildAzureSpeechProvider}from"../../speech-provider-EcW_zuCp.mjs";export{buildAzureSpeechProvider};
+import{t as buildAzureSpeechProvider}from"../../speech-provider-Bl59Jr0Q.mjs";export{buildAzureSpeechProvider};

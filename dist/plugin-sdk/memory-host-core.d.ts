@@ -1,6 +1,6 @@
-import { Go as resolveSessionAgentIdCompatibility, Sf as registerMemoryCorpusSupplement, TE as resolveSessionTranscriptsDirForAgent, _f as buildMemoryPromptSection, bf as listActiveMemoryPublicArtifacts, vf as clearMemoryPluginState, xf as registerMemoryCapability, yE as resolveDefaultAgentId, yf as getMemoryCapabilityRegistration } from "../config-contracts-hzlacViZ.js";
-import { r as OpenClawConfig } from "../types.openclaw-D8uW-XQA.js";
-import { _ as MemoryPromptSectionBuilder, d as MemoryPluginCapability, p as MemoryPluginPublicArtifact } from "../registry-contribution-types-2o1L1H_Q.js";
+import { Cf as registerMemoryCorpusSupplement, EE as resolveSessionTranscriptsDirForAgent, Ko as resolveSessionAgentIdCompatibility, Sf as registerMemoryCapability, bE as resolveDefaultAgentId, bf as getMemoryCapabilityRegistration, vf as buildMemoryPromptSection, xf as listActiveMemoryPublicArtifacts, yf as clearMemoryPluginState } from "../config-contracts-BcsHtjyP.js";
+import { r as OpenClawConfig } from "../types.openclaw-A0y1x1SF.js";
+import { _ as MemoryPromptSectionBuilder, d as MemoryPluginCapability, p as MemoryPluginPublicArtifact } from "../registry-contribution-types-BwkrfA7P.js";
 /** Lists public memory artifacts across all configured memory workspaces. */
 export declare function listMemoryHostPublicArtifacts(params: {
   cfg: OpenClawConfig;

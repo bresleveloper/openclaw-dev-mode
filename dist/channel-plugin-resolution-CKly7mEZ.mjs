@@ -1,0 +1,1 @@
+import{t as resolveInstallableChannelPlugin}from"./channel-plugin-resolution-BtAzz_W-.mjs";export{resolveInstallableChannelPlugin};

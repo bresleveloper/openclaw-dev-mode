@@ -586,7 +586,6 @@ const zoomMeetingsPlugin = MeetingPlatformAdapter.defineBrowserMeetingPlugin({
 			session.state = "ended";
 			session.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
 			context.noteSession(session, replacePendingJoin ? "Ended pending Zoom session after receiving a corrected meeting credential." : "Ended stale Zoom session before opening a replacement.");
-			context.deleteRequesterSessionKey(session.id);
 			return { keepBrowserTab: !replacePendingJoin && health?.meetingEnded !== true && health?.bridgeClosed !== true };
 		},
 		isAudioBridgeActive: (session) => Boolean(session.chrome?.audioBridge && session.chrome.health?.bridgeClosed !== true),

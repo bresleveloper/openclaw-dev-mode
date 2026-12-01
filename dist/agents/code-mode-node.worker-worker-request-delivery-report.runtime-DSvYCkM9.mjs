@@ -1,0 +1,1 @@
+import{t as e}from"./code-mode-node.worker-subsystem-Wh8L7xiI.mjs";const t=e(`worker/delivery`);function reportSlowWorkerDelivery(e){t.warn(`slow SQLite worker delivery`,e)}export{reportSlowWorkerDelivery};

@@ -1,1 +1,0 @@
-import{t as e}from"./widget-script-syntax.worker-subsystem-BABp7KIY.mjs";function logAppContainerTokenProbeFailure(t){e(`process`).debug(`AppContainer token probe failed; allowing spawn`,{error:String(t)})}export{logAppContainerTokenProbeFailure};

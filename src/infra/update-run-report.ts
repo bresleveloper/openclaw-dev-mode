@@ -22,6 +22,7 @@ import {
   LEGACY_UPDATE_RUN_EXPIRED_REASON,
 } from "./update-run-legacy-expiry.js";
 import { UPDATE_RUN_TEXT_LIMIT } from "./update-run-limits.js";
+import { formatUpdateRunOmittedSteps } from "./update-run-omission.js";
 import { formatUpdateOwedStep, listUpdateOwedSteps } from "./update-run-owed-step.js";
 import {
   isAcknowledgedAbandonedUpdateRun,
@@ -320,9 +321,30 @@ export function renderUpdateRunReport(
   switch (run.status) {
     case "succeeded": {
       // A skipped post-swap step keeps the version change; the headline must not read as clean.
+      // Supplemental failures need attention without changing a successful core outcome.
+      let attentionCount = warnings.length;
+      for (const step of run.steps) {
+        if (
+          step.status !== "failed" ||
+          PHASES.has(step.step) ||
+          owed.some(({ id }) => id === step.step)
+        ) {
+          continue;
+        }
+        const warningStep = `warning:${step.step}`;
+        const warned = run.steps.some(
+          (warning) =>
+            warning.step === warningStep &&
+            warning.status === "completed" &&
+            Boolean(warning.detail),
+        );
+        if (!warned) {
+          attentionCount++;
+        }
+      }
       const attention =
-        warnings.length > 0
-          ? `; ${warnings.length} warning${warnings.length === 1 ? " needs" : "s need"} attention`
+        attentionCount > 0
+          ? `; ${attentionCount} warning${attentionCount === 1 ? " needs" : "s need"} attention`
           : "";
       headline = repairRun
         ? `✅ OpenClaw repair completed${after ? ` for ${after}` : ""}${attention}.`
@@ -363,7 +385,11 @@ export function renderUpdateRunReport(
   const markdownLimit = opts.markdownLimit ?? 1500;
   // Successful activation must not bury recovery constraints behind snapshot inventory.
   // Failed runs keep their failure diagnostics ahead of warnings in the short report.
-  const lines: string[] = run.status === "succeeded" ? [...warnings] : [];
+  const omission = formatUpdateRunOmittedSteps(run.steps);
+  const lines: string[] = [
+    ...(omission ? [omission] : []),
+    ...(run.status === "succeeded" ? warnings : []),
+  ];
   if (
     currentHealth &&
     (runtimeVerificationRecovered || (!run.origin.nextAction && !opts.nextAction))
@@ -592,7 +618,7 @@ export function renderUpdateRunReport(
     const lead = bounded([headline, ...repairedLead, ...steps].join("\n"), 1100);
     return {
       headline,
-      lines: [...repaired, ...steps],
+      lines: [...repaired, ...steps, ...(omission ? [omission] : [])],
       markdown: `${lead}\n\n${bounded(details, markdownLimit - lead.length - 2)}`,
     };
   }

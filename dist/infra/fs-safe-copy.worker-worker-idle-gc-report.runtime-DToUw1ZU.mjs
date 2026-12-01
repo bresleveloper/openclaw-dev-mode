@@ -1,0 +1,1 @@
+import{t as e}from"./fs-safe-copy.worker-subsystem-CnTtl3Lg.mjs";const t=e(`worker/idle-gc`);function reportSlowIdleWorkerGc(e){t.warn(`slow idle worker garbage collection`,e)}export{reportSlowIdleWorkerGc};

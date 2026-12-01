@@ -1,0 +1,1 @@
+import{t as augmentModelCatalogWithProviderPlugins}from"./provider-catalog-augment-BuhoBax9.mjs";export{augmentModelCatalogWithProviderPlugins};

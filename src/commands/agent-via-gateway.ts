@@ -124,7 +124,6 @@ type AgentDispatchOpts = Omit<AgentCliOpts, "messageFile"> & {
   localGatewayCompatibilityAgentId?: string;
 };
 
-type AgentCliSignal = ProcessSignal;
 type GatewayAbortRequest = (...args: Parameters<GatewayRequestFunction>) => Promise<unknown>;
 
 function usesImplicitRemoteCompatibilityDefault(roster: RemoteGatewayRoster): boolean {
@@ -152,7 +151,7 @@ function resolveImplicitCliAgentId(cfg: OpenClawConfig, remote?: RemoteGatewayRo
 
 const GATEWAY_ABORT_RETRY_DELAYS_MS = [50, 150, 300, 600] as const;
 const GATEWAY_ABORT_REQUEST_TIMEOUT_MS = 2_000;
-const AGENT_CLI_SIGNAL_EXIT_CODES: Record<AgentCliSignal, number> = {
+const AGENT_CLI_SIGNAL_EXIT_CODES: Record<ProcessSignal, number> = {
   SIGINT: 130,
   SIGTERM: 143,
 };
@@ -245,11 +244,12 @@ async function loadRemoteGatewayRosterWithShellEnvFallback(
   }
 }
 
-function parseTimeoutSeconds(opts: { cfg: OpenClawConfig; timeout?: string }) {
-  const raw =
-    opts.timeout !== undefined
-      ? parseStrictNonNegativeInteger(opts.timeout)
-      : (opts.cfg.agents?.defaults?.timeoutSeconds ?? 600);
+/** Only an explicit --timeout travels; the Gateway resolves the run's default deadline. */
+function parseTimeoutSeconds(timeout: string | undefined) {
+  if (timeout === undefined) {
+    return undefined;
+  }
+  const raw = parseStrictNonNegativeInteger(timeout);
   if (raw === undefined) {
     throwExpectedCliError(
       `Invalid --timeout. Use seconds as a non-negative integer, for example --timeout 600. Use --timeout 0 to disable the timeout.`,
@@ -472,7 +472,7 @@ function isConfirmedChatAbortResponseForRun(value: unknown, runId: string): bool
   return Array.isArray(response.runIds) && response.runIds.includes(runId);
 }
 
-function exitForReceivedSignal(signal: AgentCliSignal | undefined, runtime: RuntimeEnv): boolean {
+function exitForReceivedSignal(signal: ProcessSignal | undefined, runtime: RuntimeEnv): boolean {
   if (!signal) {
     return false;
   }
@@ -482,7 +482,7 @@ function exitForReceivedSignal(signal: AgentCliSignal | undefined, runtime: Runt
 
 function returnAfterSignalExit<T>(
   value: T,
-  signal: AgentCliSignal | undefined,
+  signal: ProcessSignal | undefined,
   runtime: RuntimeEnv,
 ): T | undefined {
   return exitForReceivedSignal(signal, runtime) ? undefined : value;
@@ -551,7 +551,7 @@ async function agentViaGatewayCommand(
       );
     }
   }
-  const timeoutSeconds = parseTimeoutSeconds({ cfg, timeout: opts.timeout });
+  const timeoutSeconds = parseTimeoutSeconds(opts.timeout);
   const channel = normalizeMessageChannel(opts.channel);
   const deferExplicitRecipientSession = Boolean(
     !explicitSessionKey &&
@@ -792,23 +792,17 @@ async function agentViaGatewayCommand(
   if (payloads.length === 0) {
     if (response?.status !== "ok") {
       runtime.log(response?.summary ? response.summary : "No reply from agent.");
+    } else {
+      const acknowledgment = normalizeOptionalString(response.result?.meta?.yieldAcknowledgment);
+      if (acknowledgment) {
+        runtime.log(acknowledgment);
+      }
     }
     return response;
   }
 
-  for (const payload of payloads) {
-    const { resolveSendableOutboundReplyParts } = await import("openclaw/plugin-sdk/reply-payload");
-    const { formatOutboundPayloadLog } = await import("../infra/outbound/payloads.js");
-    const parts = resolveSendableOutboundReplyParts({
-      text: payload.text,
-      mediaUrls: payload.mediaUrls,
-      mediaUrl: typeof payload.mediaUrl === "string" ? payload.mediaUrl : undefined,
-    });
-    const out = formatOutboundPayloadLog(parts).trimEnd();
-    if (out) {
-      runtime.log(out);
-    }
-  }
+  const { logAgentGatewayPayloads } = await import("./agent-gateway-output.js");
+  await logAgentGatewayPayloads(runtime, payloads);
 
   return response;
 }
@@ -901,6 +895,7 @@ export async function agentCliCommand(opts: AgentCliOpts, runtime: RuntimeEnv) {
         target: "agent state",
         onForeignOwner: "refuse",
         onlineAlternative: "Omit --local to run it through the Gateway.",
+        signal: signalBridge.signal,
         runLocal: () =>
           runEmbeddedAgentCommand(
             {
@@ -936,13 +931,7 @@ export async function agentCliCommand(opts: AgentCliOpts, runtime: RuntimeEnv) {
         // finish this turn. Recommending a blind retry or --local here could
         // double-execute the message, so point at verification first.
         const acceptedRun = readCliGatewayRunFailure(err);
-        const acceptedNote = acceptedRun
-          ? ` (accepted run ${acceptedRun.runId}` +
-            (failureHint === "timed out"
-              ? "; use --timeout <seconds> to extend the CLI wait"
-              : "") +
-            ")"
-          : "";
+        const acceptedNote = acceptedRun ? ` (accepted run ${acceptedRun.runId})` : "";
         const diagnosticMessage =
           `Gateway agent call ${failureHint}; the Gateway may still be running this turn${acceptedNote}. ` +
           "Check `openclaw gateway status` and the session transcript before retrying or rerunning with --local, so the turn does not execute twice.";

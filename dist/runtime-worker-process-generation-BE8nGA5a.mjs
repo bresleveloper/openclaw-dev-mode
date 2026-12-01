@@ -1,0 +1,3 @@
+import{o as resolveGlobalSingleton}from"./global-singleton-DolL9xGt.mjs";import{fileURLToPath,pathToFileURL}from"node:url";
+//!src/infra/runtime-worker-process-generation.ts
+const holder=resolveGlobalSingleton(Symbol.for(`openclaw.processRuntimeWorkerGeneration`),()=>({}));function setProcessRuntimeWorkerResolver(e){holder.resolve=e}function resolveProcessRuntimeWorkerFile(e){const t=holder.resolve;if(!t)return e;if(e instanceof URL)return e.protocol===`file:`?t(e):e;if(typeof e===`string`&&e.startsWith(`/`)){const n=t(pathToFileURL(e));return n.protocol===`file:`?fileURLToPath(n):e}return e}export{setProcessRuntimeWorkerResolver as n,resolveProcessRuntimeWorkerFile as t};

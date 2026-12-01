@@ -1,4 +1,4 @@
-import { c as buildZaiCatalogModels, o as ZAI_DEFAULT_MODEL_ID, r as ZAI_CODING_DEFAULT_MODEL_ID, u as resolveZaiBaseUrl } from "./.setup/model-definitions-De15FJFr.mjs";
+import { c as buildZaiCatalogModels, o as ZAI_DEFAULT_MODEL_ID, r as ZAI_CODING_DEFAULT_MODEL_ID, u as resolveZaiBaseUrl } from "./.setup/model-definitions-D07h1DKB.mjs";
 import { normalizeOptionalString } from "openclaw/plugin-sdk/string-coerce-runtime";
 import { applyProviderConfigWithModelCatalogPreset, applyProviderConnectionConfig } from "openclaw/plugin-sdk/provider-onboard";
 // extensions/zai/onboard.ts

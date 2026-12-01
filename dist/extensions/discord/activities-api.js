@@ -619,7 +619,7 @@ function registerDiscordActivities(api) {
 					}]
 				}] });
 				if (!components) throw new Error("Discord widget launch button could not be rendered");
-				const { sendDiscordComponentMessage } = await import("./.setup/send.components-CIZALYDP.mjs").then((n) => n.i);
+				const { sendDiscordComponentMessage } = await import("./.setup/send.components-m3NnuRmS.mjs").then((n) => n.i);
 				result = await sendDiscordComponentMessage(`channel:${route.channelId}`, {
 					...components,
 					text: title

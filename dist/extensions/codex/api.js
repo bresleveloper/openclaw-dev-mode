@@ -1,7 +1,7 @@
-import { c as parseCodexVersion, f as resolveManagedCodexNativeCommand, g as CODEX_APP_SERVER_VERSION, m as runCodexVersionCommand, t as CODEX_VERSION_TIMEOUT_MS } from "./.setup/managed-binary-ARII6CR1.mjs";
+import { c as parseCodexVersion, f as resolveManagedCodexNativeCommand, g as CODEX_APP_SERVER_VERSION, m as runCodexVersionCommand, t as CODEX_VERSION_TIMEOUT_MS } from "./.setup/managed-binary-DwD4d_yp.mjs";
 import { t as codexNativeProfileRecoveryHealthCheck } from "./.setup/auth-profile-health-C-RDFJxy.mjs";
 import { n as findCodexAppServerSpawnError, t as describeCodexSpawnError } from "./.setup/spawn-error-DnFx1wgz.mjs";
-import { t as resolveCodexDoctorStartOptions } from "./.setup/doctor-start-options-CGn6Vx3o.mjs";
+import { t as resolveCodexDoctorStartOptions } from "./.setup/doctor-start-options-DWkZot6F.mjs";
 import { createLazyRuntimeModule } from "openclaw/plugin-sdk/lazy-runtime";
 import path from "node:path";
 import { coerceErrorMessage } from "openclaw/plugin-sdk/error-runtime";
@@ -87,7 +87,7 @@ function registerCodexManagedAppServerDoctorChecks$1(host) {
 }
 // extensions/codex/api.ts
 const CODEX_PLUGIN_ROOT = path.dirname(fileURLToPath(import.meta.url));
-const loadWorkspaceWriteSandboxProbe = createLazyRuntimeModule(() => import("./.setup/workspace-write-sandbox-probe-Bczzg0Wi.mjs"));
+const loadWorkspaceWriteSandboxProbe = createLazyRuntimeModule(() => import("./.setup/workspace-write-sandbox-probe-BwFUBeO2.mjs"));
 async function probeCodexWorkspaceWriteSandbox(params) {
 	try {
 		const { probeCodexWorkspaceWriteSandbox: probe } = await loadWorkspaceWriteSandboxProbe();

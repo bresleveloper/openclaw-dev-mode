@@ -1,1 +1,1 @@
-import{t as buildMinimaxVideoGenerationProvider}from"../../video-generation-provider-CRRTOY57.mjs";export{buildMinimaxVideoGenerationProvider};
+import{t as buildMinimaxVideoGenerationProvider}from"../../video-generation-provider-CWvDBku6.mjs";export{buildMinimaxVideoGenerationProvider};

@@ -244,6 +244,7 @@ export function buildSessionEventContext(params: {
   const operatorAuthority = automation?.automationAdmin
     ? automation.operatorAuthority
     : options.source === "plugin" ||
+        options.source === "exec" ||
         options.source === "tool_handoff" ||
         options.source === "restart" ||
         // A scheduler turn about a job (not its run) acts for the job's restored operator source.
@@ -251,16 +252,16 @@ export function buildSessionEventContext(params: {
       ? readSessionEventTargetOperatorAuthority(target)
       : undefined;
   const requesterOwnerCheck = readSessionEventTargetRequesterOwner(target)?.assertCurrent;
+  const continuesAdmittedOperator =
+    options.source === "exec" || options.source === "restart" || options.source === "tool_handoff";
   if (
     operatorAuthority &&
-    (automation?.automationAdmin ||
-      (options.source === "restart"
-        ? operatorAuthority.scopes.includes("operator.admin")
-        : readSessionEventTargetOwnerContinuation(target)))
+    (continuesAdmittedOperator
+      ? operatorAuthority.scopes.includes("operator.admin")
+      : automation?.automationAdmin || readSessionEventTargetOwnerContinuation(target))
   ) {
-    // A tool handoff resumes the yielded turn: it continues that turn's own owner decision
-    // under the same live operator source, retaining internal provenance and the event
-    // text's existing command authorization. Non-owner and system turns never gain it.
+    // A resumed turn uses the original operator's admitted scope ceiling. The
+    // event text and destination do not authorize commands or grant ownership.
     bindCommandOwnerAuthority(ctx, {
       operatorAuthority,
       sourceAssertion: params.assertCurrent,

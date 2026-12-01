@@ -4668,10 +4668,16 @@ export function createSelectedNodeTestShardBundles(
     const pretestBuildMode = mergeVitestPretestBuildModes(
       groups.map((group) => group.pretestBuildMode),
     );
+    // The whole-config timeout does not apply to projected exact-file groups.
+    const { timeoutMinutes, ...job } = shard;
+    const keepsTimeout =
+      timeoutMinutes !== COMPACT_WHOLE_NODE_TEST_TIMEOUT_MINUTES ||
+      groups.some((group) => !group.includePatterns);
     return groups.length
       ? [
           {
-            ...shard,
+            ...job,
+            ...(keepsTimeout && timeoutMinutes !== undefined ? { timeoutMinutes } : {}),
             checkName: `checks-node-changed-${shard.shardName}`,
             shardName: `changed-${shard.shardName}`,
             groups,
@@ -5487,7 +5493,13 @@ function createCompactNodeTestShardBundles(
         parallel,
       });
     };
-    const bins = packNodeTestGroups(anchorGroups, canShareCompactJob, true);
+    // On hosted overflow, pack stronger runner anchors first so small groups
+    // can fill compatible capacity instead of opening their own bins.
+    const orderedAnchors =
+      prioritizeSerialGateway && options.runnerBackend === "github"
+        ? anchorGroups.toSorted((a, b) => runnerRank(b) - runnerRank(a))
+        : anchorGroups;
+    const bins = packNodeTestGroups(orderedAnchors, canShareCompactJob, true);
     if (options.runnerBackend === "github") {
       for (const bin of bins) {
         bin.sort((a, b) => runnerRank(b) - runnerRank(a));
@@ -5935,7 +5947,13 @@ function createCompactNodeTestShardBundles(
         )
       : finalJobs;
   if (measuredJobs.length > compactJobCap) {
-    if (options.runnerBackend === "hybrid" && !prioritizeSerialGateway) {
+    const packingBackend =
+      options.runnerBackend === "hybrid"
+        ? "hybrid"
+        : options.runnerBackend === "github" && options.mainValidation
+          ? "github"
+          : undefined;
+    if (packingBackend && !prioritizeSerialGateway) {
       // Rebuild from source so the alternate order passes every admission and
       // runtime-placement check before any rows are published.
       return createCompactNodeTestShardBundles(
@@ -5949,10 +5967,10 @@ function createCompactNodeTestShardBundles(
         true,
       );
     }
-    if (options.runnerBackend === "hybrid") {
+    if (packingBackend) {
       measuredJobs = packCompactNodeTestJobsToCapacity(measuredJobs, {
         compactJobCap,
-        runnerBackend: options.runnerBackend,
+        runnerBackend: packingBackend,
         estimateGroupSeconds: estimateStripeSeconds,
       });
     } else {

@@ -85,6 +85,13 @@ completion delivery and retry. A collector that yields retains its terminal timi
 and reply even if a later turn advances the child session. Retained routing
 metadata does not keep the child running.
 
+When a hidden sub-agent's task ends (it finishes, fails, times out or is stopped),
+OpenClaw stops the processes it still runs: `yieldMs` commands, `background: true`
+services and processes its commands left running. A sub-agent waiting in
+`sessions_yield` keeps the commands it waits on. Use `durable: true`, or start the
+service from the parent session, to keep a service after the sub-agent ends.
+Visible spawned sessions keep their processes until reset, delete or archive.
+
 A graceful Gateway shutdown records the top-level requesters of running children,
 then cancels the children through the ordinary abort path. Children that owe a
 completion retain their error outcome for delivery after startup, including when
@@ -276,8 +283,10 @@ already-finalizing parent, leaves those children alone.
 Sending `/stop` in the requester chat has broader scope: it aborts requester
 session work, clears its queues, and cancels its active child tree. Session-wide
 `sessions.abort` also requests descendant cancellation; clearing queued follow-ups
-requires `clearQueued: true`. Ordinary `chat.abort` without a `runId` does not
-cascade to children. These operations retain their normal authorization checks.
+requires `clearQueued: true`. A `chat.abort` without a `runId` cancels the children of
+the runs it stops, including an invited participant's own runs. Children that an
+earlier, finished turn started keep running; `sessions.abort` and `/stop` stop those
+too. These operations retain their normal authorization checks.
 
 A typed `/stop` sent through `chat.send` stops the work of the chat as it is
 when the Gateway receives it. It does not compare the sender's leaf or session id.

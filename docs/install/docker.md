@@ -71,7 +71,7 @@ Hosting mutually untrusted users? Run a separate Gateway for each trust boundary
     - creates the legacy auth-profile secret key directory
     - starts the Gateway via Docker Compose
 
-    Pre-start onboarding and config writes run through `openclaw-gateway` directly (with `--no-deps --entrypoint node`), since `openclaw-cli` shares the Gateway's network namespace and only works once the Gateway container exists.
+    Pre-start onboarding and config writes run through `openclaw-gateway` directly (with `--no-deps --entrypoint node`), since `openclaw-cli` shares the Gateway's network and PID namespaces and only works once the Gateway container exists.
 
   </Step>
 
@@ -427,8 +427,8 @@ In Kubernetes, run the same command in a one-off Job or debug pod mounted to the
 same PVC. First scale the Gateway workload to zero and wait for its pods to
 terminate; in Swarm, scale the Gateway service to zero and wait for its tasks to
 stop. Keep the workload stopped until Doctor finishes, then restore one replica.
-If ownership is still refused after the old container has stopped, follow
-[Gateway lock recovery](/gateway/gateway-lock#recover-a-crashed-foreign-owner).
+If the old container stopped abruptly, allow up to 90 seconds from its last
+heartbeat for [automatic takeover](/gateway/gateway-lock#container-restarts-and-replacements).
 Do not delete lock files or repeatedly restart competing containers.
 
 After the container is running again, run the read-only deployment preflight
@@ -560,7 +560,9 @@ curl -fsS http://127.0.0.1:18789/readyz    # deep, channel-aware readiness
 The image's built-in `HEALTHCHECK` pings `/healthz`; repeated failures mark the container `unhealthy` so orchestrators can restart or replace it.
 It uses the live Gateway lock's port first, then `OPENCLAW_GATEWAY_PORT`, then
 the configured port. An explicit environment port still works when the config
-cannot be loaded.
+cannot be loaded for a plain HTTP Gateway. With native Gateway TLS, the check
+verifies the HTTPS listener against the Gateway's public certificate; no
+Compose override or private key access is required by the probe.
 Use `/startupz` for an orchestrator startup or readiness check so a failed channel account does not remove the otherwise healthy Gateway and Control UI from service. Use `/readyz` for monitoring that intentionally treats hard channel failures as not ready. See [Health checks](/gateway/health#http-probes) for response details.
 
 Authenticated deep health snapshot:

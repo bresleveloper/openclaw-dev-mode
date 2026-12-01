@@ -1,0 +1,1 @@
+import"./worker-chunk-CGTuWRbt.mjs";import{a as e,i as t,l as n,o as r,t as i}from"./worker-chunk-BqYCxjNM.mjs";e();export{i as CLI_DEFAULT_OPERATOR_SCOPES,t as fitOperatorScopesToGrant,r as isGatewayMethodClassified,n as resolveLeastPrivilegeOperatorScopesForMethod};

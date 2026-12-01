@@ -1,0 +1,3 @@
+import{k as resolveProfileUnusableUntilForDisplay,w as readAuthProfileUsageStats}from"./user-model-account-authority-B8H7rvCb.mjs";import"./usage-CE00_J_3.mjs";
+//!src/commands/models/auth-unavailability.ts
+function listUnavailableAuthProfiles(e){const t=Date.now();return Object.keys(e.usageStats??{}).flatMap(n=>{const r=resolveProfileUnusableUntilForDisplay(e,n);if(!r||t>=r)return[];const i=readAuthProfileUsageStats(e,n);const a=typeof i?.disabledUntil===`number`&&t<i.disabledUntil?`disabled`:`cooldown`;return[{profileId:n,provider:e.profiles[n]?.provider,kind:a,reason:a===`disabled`?i?.disabledReason:i?.cooldownReason,classification:a===`cooldown`?i?.cooldownClassification:void 0,until:r,remainingMs:r-t}]})}export{listUnavailableAuthProfiles as t};

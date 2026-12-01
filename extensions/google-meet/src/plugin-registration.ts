@@ -10,12 +10,8 @@ import {
   normalizeOptionalString,
 } from "openclaw/plugin-sdk/string-coerce-runtime";
 import { GoogleMeetBrowserManualActionError } from "./browser-manual-action-error.js";
-import {
-  resolveGoogleMeetGatewayOperationTimeoutMs,
-  type GoogleMeetConfig,
-  type GoogleMeetMode,
-  type GoogleMeetTransport,
-} from "./config.js";
+import { resolveGoogleMeetGatewayOperationTimeoutMs, type GoogleMeetConfig } from "./config.js";
+import { normalizeMode, normalizeTransport } from "./join-options.js";
 import type { GoogleMeetRuntime } from "./runtime.js";
 import { GOOGLE_MEET_NODE_COMMAND } from "./transports/google-meet-platform-constants.js";
 
@@ -37,17 +33,6 @@ const loadGoogleMeetGatewayRuntimeModule = createLazyRuntimeModule(
 type GoogleMeetGatewayErrorCode = NonNullable<
   Parameters<GatewayRequestHandlerOptions["respond"]>[2]
 >["code"];
-
-export function normalizeTransport(value: unknown): GoogleMeetTransport | undefined {
-  return value === "chrome" || value === "chrome-node" || value === "twilio" ? value : undefined;
-}
-
-export function normalizeMode(value: unknown): GoogleMeetMode | undefined {
-  if (value === "realtime") {
-    return "agent";
-  }
-  return value === "agent" || value === "bidi" || value === "transcribe" ? value : undefined;
-}
 
 export function resolveMeetingInput(config: GoogleMeetConfig, value: unknown): string {
   const meeting = normalizeOptionalString(value) ?? config.defaults.meeting;
@@ -200,34 +185,49 @@ export function createGoogleMeetRuntimeAccessor(params: {
   let transcriptsEnabled = params.api.config.transcripts?.enabled !== false;
   let runtime: GoogleMeetRuntime | undefined;
   let runtimePromise: Promise<GoogleMeetRuntime> | undefined;
+  let policy: Promise<void> | undefined;
+  const reconcile = (enabled: boolean) => {
+    transcriptsEnabled = enabled;
+    const transition = runtime?.reconcileTranscriptPolicy(enabled);
+    policy = transition;
+    void transition?.catch(() => {
+      if (policy === transition) {
+        policy = undefined;
+      }
+    });
+    return transition;
+  };
   params.api.registerService({
     id: "google-meet-transcripts",
     reload: { configPrefixes: ["transcripts.enabled"] },
-    start: ({ config }) => {
-      transcriptsEnabled = config.transcripts?.enabled !== false;
-      return runtime?.reconcileTranscriptPolicy(transcriptsEnabled);
-    },
-    stop: () => {
-      transcriptsEnabled = false;
-      return runtime?.reconcileTranscriptPolicy(false);
-    },
+    start: ({ config }) => reconcile(config.transcripts?.enabled !== false),
+    stop: () => reconcile(false),
   });
   return async () => {
     if (!params.config.enabled) {
       throw new Error("Google Meet plugin disabled in plugin config");
     }
-    runtimePromise ??= loadGoogleMeetRuntimeModule().then(
-      async ({ GoogleMeetRuntime: Runtime }) => {
-        runtime = new Runtime({
+    runtimePromise ??= loadGoogleMeetRuntimeModule()
+      .then(async ({ GoogleMeetRuntime: Runtime }) => {
+        runtime ??= new Runtime({
           config: params.config,
           fullConfig: params.api.config,
           runtime: params.api.runtime,
           logger: params.api.logger,
         });
-        await runtime.reconcileTranscriptPolicy(transcriptsEnabled);
-        return runtime;
-      },
-    );
+        // Wait only before first publication; a later policy reload must not block leave.
+        for (;;) {
+          const transition = policy ?? reconcile(transcriptsEnabled);
+          await transition;
+          if (transition === policy) {
+            return runtime;
+          }
+        }
+      })
+      .catch((error: unknown) => {
+        runtimePromise = undefined;
+        throw error;
+      });
     return await runtimePromise;
   };
 }

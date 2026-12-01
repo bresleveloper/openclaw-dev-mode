@@ -31,7 +31,7 @@ export const currentRootWork = new AsyncContext<GatewayRootWorkAdmission>(
   Symbol.for("openclaw.gatewayWorkAdmissionState"),
 );
 export const reloadWaitingRoots = new AsyncContext<ReadonlySet<GatewayRootWorkAdmission>>(
-  Symbol("gatewayReloadWaitingRoots"),
+  Symbol.for("openclaw.gatewayReloadWaitingRoots"),
 );
 export const subscriptionRootWork = new AsyncContext<true>(Symbol("gatewaySubscriptionRootWork"));
 
@@ -54,6 +54,7 @@ export const GATEWAY_WORK_ADMISSION_STATE = resolveGlobalSingleton(
     suspendAttribution?: string;
     suspendInvalidated?: () => void;
     activeRootWork: Set<GatewayRootWorkAdmission>;
+    rootWorkReleaseListeners: Set<() => void>;
     suspendOpenWaiters: Set<() => void>;
     suspendListeners: Set<(phase: GatewaySuspendAdmissionPhase) => void>;
   } => ({
@@ -65,6 +66,7 @@ export const GATEWAY_WORK_ADMISSION_STATE = resolveGlobalSingleton(
     suspendPhase: "accepting",
     suspendGeneration: 0,
     activeRootWork: new Set(),
+    rootWorkReleaseListeners: new Set(),
     suspendOpenWaiters: new Set(),
     suspendListeners: new Set(),
   }),

@@ -1,2 +1,2 @@
-import { J as PluginRuntime, Jf as createPluginRuntimeStore } from "../config-contracts-hzlacViZ.js";
+import { J as PluginRuntime, Yf as createPluginRuntimeStore } from "../config-contracts-BcsHtjyP.js";
 export { type PluginRuntime, createPluginRuntimeStore };

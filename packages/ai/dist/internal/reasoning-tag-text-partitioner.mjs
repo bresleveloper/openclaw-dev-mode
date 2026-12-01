@@ -12666,6 +12666,7 @@ function createReasoningTagTextPartitioner() {
 						if (stableNonDelimiter || mayCloseTopLevelBlock) processEnd = source.length;
 						else if (stableCode && heldCodeSpan) {
 							processEnd = heldCodeSpan[1];
+							if (mayResolveHeldReasoning && ownership?.regions.some((region) => region.block && region.end === processEnd)) processEnd += /^(?:\r\n?|\n)(?=<\/)/u.exec(source.slice(processEnd))?.[0].length ?? 0;
 							while (processEnd < source.length) {
 								const char = source.charAt(processEnd);
 								if (char === "\r" || char === "\n" || char === "<" || char === "`") break;

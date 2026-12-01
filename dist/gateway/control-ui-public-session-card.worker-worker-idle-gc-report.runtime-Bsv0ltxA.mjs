@@ -1,0 +1,1 @@
+import{t as e}from"./control-ui-public-session-card.worker-subsystem-DlVTpR5J.mjs";const t=e(`worker/idle-gc`);function reportSlowIdleWorkerGc(e){t.warn(`slow idle worker garbage collection`,e)}export{reportSlowIdleWorkerGc};

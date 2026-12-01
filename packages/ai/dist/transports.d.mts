@@ -1,16 +1,16 @@
-import { M as ModelRequestHeaders, P as OpenAICompletionsCompat, U as ProviderReplayState, a as AssistantMessage, at as StreamOptions, d as Context, ft as Tool, gt as Usage, k as Model, l as CacheRetention, lt as ThinkingContent, n as Api, nt as StopReason, ot as TextContent, pt as ToolCall, rt as StreamFn, yt as VercelGatewayRouting, zt as ModelDataThinkingFormat } from "./types-B1ZIh9Ch.mjs";
-import "./index-94l3uJ39.mjs";
-import { n as ApiRegistry } from "./api-registry-BZQ-Qwa8.mjs";
-import { o as AiProviderStreamHookContext } from "./host-CNOUExXM.mjs";
-import "./types-CeCl7cJZ.mjs";
-import { l as ProviderModel, o as ProviderContext, p as VideoContent } from "./provider-types-CNnxVhQE.mjs";
-import { a as BaseOpenAIStreamOptions, c as OpenAICompletionsOptions, h as OpenAIToolProjection, l as OpenAIResponsesCompactionRejection, o as CodeModeToolSurfaceObservation, s as CompactionReplayRejection } from "./provider-options-BOGPCBFr.mjs";
-import { a as buildAnthropicSystemBlocks, c as logAnthropicContextEdits, d as resolveAnthropicPayloadPolicy, f as resolveAnthropicRequestBetaHeader, g as resolveCompletionTokenReservation, i as applyAnthropicRequestCacheControl, l as resolveAnthropicCacheOptions, m as supportsAnthropicServerSideFallback, n as applyAnthropicEphemeralCacheControlMarkers, o as isAnthropicServerToolClearingEnabled, p as resolveAnthropicServerCompactionPlan, r as applyAnthropicPayloadPolicyToParams, s as isDirectAnthropicModel, t as applyAnthropicContextManagementToRequest, u as resolveAnthropicEphemeralCacheControl } from "./anthropic-payload-policy-CePIh-nh.mjs";
-import { a as isOpenAICodexResponsesModel, c as usesNativeOpenAICodexResponsesBackend, i as isNativeOpenAIEndpoint, n as detectOpenAICompletionsCompat, o as resolveOpenAICompletionsCompat, r as isKnownOpenAIEndpoint, s as resolveOpenAIPromptCacheKeySupport, t as ResolvedOpenAICompletionsCompat } from "./openai-completions-compat-CccWK1Wv.mjs";
-import { a as ReplayableResponseReasoningItem, d as OpenAIResponsesCompactionOutput, n as OpenAIResponsesOptions, p as readOpenAIResponsesItemRecoveryAnchor, r as OpenAIResponsesReasoningReplayMetadata, u as CompactionReplayRefreshRequiredError } from "./openai-responses-contracts-DQVUvWOW.mjs";
+import { A as Model, Bt as ModelDataThinkingFormat, F as OpenAICompletionsCompat, N as ModelRequestHeaders, W as ProviderReplayState, _t as Usage, a as AssistantMessage, bt as VercelGatewayRouting, d as Context, it as StreamFn, l as CacheRetention, mt as ToolCall, n as Api, ot as StreamOptions, pt as Tool, rt as StopReason, st as TextContent, ut as ThinkingContent } from "./types-kXBsLTOL.mjs";
+import "./index-CElw8sr0.mjs";
+import { n as ApiRegistry } from "./api-registry-Tpuvbh2-.mjs";
+import { o as AiProviderStreamHookContext } from "./host-Cm3P4dla.mjs";
+import "./types-Bmi3fP_U.mjs";
+import { l as ProviderModel, o as ProviderContext, p as VideoContent } from "./provider-types-C_IAlNNy.mjs";
+import { a as BaseOpenAIStreamOptions, c as OpenAICompletionsOptions, h as OpenAIToolProjection, l as OpenAIResponsesCompactionRejection, o as CodeModeToolSurfaceObservation, s as CompactionReplayRejection } from "./provider-options-B-_Fynnu.mjs";
+import { a as buildAnthropicSystemBlocks, c as logAnthropicContextEdits, d as resolveAnthropicPayloadPolicy, f as resolveAnthropicRequestBetaHeader, g as resolveCompletionTokenReservation, i as applyAnthropicRequestCacheControl, l as resolveAnthropicCacheOptions, m as supportsAnthropicServerSideFallback, n as applyAnthropicEphemeralCacheControlMarkers, o as isAnthropicServerToolClearingEnabled, p as resolveAnthropicServerCompactionPlan, r as applyAnthropicPayloadPolicyToParams, s as isDirectAnthropicModel, t as applyAnthropicContextManagementToRequest, u as resolveAnthropicEphemeralCacheControl } from "./anthropic-payload-policy-C18XJc6W.mjs";
+import { a as isOpenAICodexResponsesModel, c as usesNativeOpenAICodexResponsesBackend, i as isNativeOpenAIEndpoint, n as detectOpenAICompletionsCompat, o as resolveOpenAICompletionsCompat, r as isKnownOpenAIEndpoint, s as resolveOpenAIPromptCacheKeySupport, t as ResolvedOpenAICompletionsCompat } from "./openai-completions-compat-D9tpEwI8.mjs";
+import { a as ReplayableResponseReasoningItem, d as OpenAIResponsesCompactionOutput, n as OpenAIResponsesOptions, p as readOpenAIResponsesItemRecoveryAnchor, r as OpenAIResponsesReasoningReplayMetadata, u as CompactionReplayRefreshRequiredError } from "./openai-responses-contracts-BBWzwyEE.mjs";
 import { a as resolveOpenAIResponsesCompactEndpointPlan, c as resolveOpenAIResponsesServerCompactionPlan, i as normalizeOpenAIServiceTier, n as applyOpenAIResponsesPayloadPolicy, o as resolveOpenAIResponsesPayloadPolicy, r as enforceOpenAIResponsesCompactionReplayStorage, s as resolveOpenAIResponsesRequestContextTokens, t as OpenAIServiceTier } from "./openai-responses-payload-policy-Bs4hQTaK.mjs";
-import { t as captureOpenAIResponsesCompaction } from "./openai-responses-compaction-replay-CZ58YCfe.mjs";
-import { C as throwIfModelStreamAborted, E as withProviderResponseHook, S as sanitizeTransportPayloadText, T as withProviderAcceptanceObserver, _ as notifyProviderHttpMetadata, a as awaitProviderLifecycleCallback, b as parseTerminalToolCallArguments, c as createEmptyTransportUsage, d as failTransportStream, f as finalizeTerminalToolCallArguments, g as mergeTransportHeaders, h as iterateSseFrames, i as assignTransportErrorDetails, l as createWritableTransportEventStream, m as iterateModelStream, n as ProviderAcceptance, o as coerceTransportToolCallArguments, p as finalizeTransportStream, r as WritableTransportStream, s as copyProviderAcceptanceObserver, t as IncompleteToolCallError, u as decodeSseFrames, v as notifyProviderHttpResponse, w as transportAbortError, x as sanitizeNonEmptyTransportPayloadText, y as notifyProviderStreamOpened } from "./transport-stream-shared-CJrl4Yd5.mjs";
+import { t as captureOpenAIResponsesCompaction } from "./openai-responses-compaction-replay-CDvGVdXv.mjs";
+import { C as throwIfModelStreamAborted, E as withProviderResponseHook, S as sanitizeTransportPayloadText, T as withProviderAcceptanceObserver, _ as notifyProviderHttpMetadata, a as awaitProviderLifecycleCallback, b as parseTerminalToolCallArguments, c as createEmptyTransportUsage, d as failTransportStream, f as finalizeTerminalToolCallArguments, g as mergeTransportHeaders, h as iterateSseFrames, i as assignTransportErrorDetails, l as createWritableTransportEventStream, m as iterateModelStream, n as ProviderAcceptance, o as coerceTransportToolCallArguments, p as finalizeTransportStream, r as WritableTransportStream, s as copyProviderAcceptanceObserver, t as IncompleteToolCallError, u as decodeSseFrames, v as notifyProviderHttpResponse, w as transportAbortError, x as sanitizeNonEmptyTransportPayloadText, y as notifyProviderStreamOpened } from "./transport-stream-shared-DMduEjFL.mjs";
 import { r as sortPromptCacheToolsByName } from "./prompt-cache-stability-xNfkD-3g.mjs";
 import { a as resolveModelPayloadDebugMode, i as emitModelTransportError, n as formatModelTransportDebugUrl, o as resolveModelSseDebugMode, r as emitModelTransportDebug, t as formatModelTransportDebugBaseUrl } from "./model-transport-url-Dad-sfx2.mjs";
 import { Part } from "@google/genai";
@@ -109,6 +109,10 @@ export type MutableAssistantOutput = Omit<AssistantMessage, "content" | "usage">
 export declare function detachPartialSnapshot<TEvent>(event: TEvent): TEvent;
 export declare function parseOpenAICompletionsUsage(rawUsage: NonNullable<ChatCompletionChunk["usage"]> & {
   cost?: unknown;
+  is_byok?: unknown;
+  cost_details?: {
+    upstream_inference_cost?: unknown;
+  } | null;
   cache_creation_input_tokens?: number;
   cached_tokens?: number;
   prompt_cache_hit_tokens?: number;

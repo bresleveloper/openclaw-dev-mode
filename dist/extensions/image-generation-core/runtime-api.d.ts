@@ -1,5 +1,5 @@
-import { BD as ImageGenerationProvider, bS as getProviderEnvVarsCore, gD as VideoGenerationProvider, gl as GenerateImageRuntimeResult, hl as GenerateImageParams, zD as MusicGenerationProvider } from "../../config-contracts-hzlacViZ.js";
-import { r as OpenClawConfig } from "../../types.openclaw-D8uW-XQA.js";
+import { BD as MusicGenerationProvider, VD as ImageGenerationProvider, _D as VideoGenerationProvider, _l as GenerateImageRuntimeResult, gl as GenerateImageParams, xS as getProviderEnvVarsCore } from "../../config-contracts-BcsHtjyP.js";
+import { r as OpenClawConfig } from "../../types.openclaw-A0y1x1SF.js";
 import { t as SubsystemLogger } from "../../subsystem-wnS6DJyq.js";
 /** Registry for image-generation providers contributed by plugin capabilities. */
 declare const { listProviders: listImageGenerationProviders, getProvider: getImageGenerationProvider }: {

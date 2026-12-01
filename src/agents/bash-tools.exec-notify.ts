@@ -74,7 +74,7 @@ export function prepareExecExitNotification(
   }
   return captureSessionEventTarget(owner, targetKey, {
     operatorAuthority: getGatewayToolCallerIdentity()?.operatorAuthority,
-    // The completion continues the requester's own command, not a new sender's request.
+    // A routed completion still continues the requester's own command.
     retainRequesterOwner: true,
   }).then(
     (target) => {

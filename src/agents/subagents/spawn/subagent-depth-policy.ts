@@ -57,7 +57,7 @@ export function getSubagentDepthFromEntryLookup(
 /** Classifies coordination from the exact session entry and its canonical ACP metadata. */
 export function isSubagentSessionFromEntry(
   sessionKey: string,
-  entry: SessionEntry | null | undefined,
+  entry: Pick<SessionEntry, "spawnDepth" | "spawnedBy" | "parentSessionKey"> | null | undefined,
   acpMeta?: unknown,
 ): boolean {
   const spawnDepth = normalizeSpawnDepth(entry?.spawnDepth);
@@ -66,5 +66,16 @@ export function isSubagentSessionFromEntry(
       ? Boolean(normalizeOptionalString(entry?.spawnedBy)) || getSubagentDepth(sessionKey) > 0
       : spawnDepth > 0) ||
     isParentOwnedBackgroundAcpSession(entry ? { ...entry, acp: acpMeta } : entry)
+  );
+}
+
+/** Classifies transcript privacy without changing task ownership or reply policy. */
+export function isPrivateSubagentCoordinationFromEntry(
+  sessionKey: string,
+  entry: SessionEntry | null | undefined,
+  acpMeta?: unknown,
+): boolean {
+  return (
+    entry?.createdIndependently !== true && isSubagentSessionFromEntry(sessionKey, entry, acpMeta)
   );
 }

@@ -1,4 +1,4 @@
-import { d as openclaw_plugin_default, l as buildZaiModelDefinition, u as resolveZaiBaseUrl } from "./.setup/model-definitions-De15FJFr.mjs";
+import { d as openclaw_plugin_default, l as buildZaiModelDefinition, u as resolveZaiBaseUrl } from "./.setup/model-definitions-D07h1DKB.mjs";
 import { detectZaiEndpoint } from "./detect.js";
 import { applyZaiConnectionConfig, applyZaiProviderConnectionConfig, resolveZaiModelId } from "./onboard.js";
 import { resolveThinkingProfile, resolveZaiReasoningEffort } from "./provider-policy-api.js";

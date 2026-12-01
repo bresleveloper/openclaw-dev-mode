@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Du4wjDfF.mjs";import{n as t}from"./worker-chunk-CkPHlaD5.mjs";import{t as n}from"./worker-chunk-CTJGnff6.mjs";import{t as r}from"./worker-chunk-jp6n2SFd.mjs";e((()=>{r()}))();export{n as getChannelPlugin,t as normalizeChannelId};

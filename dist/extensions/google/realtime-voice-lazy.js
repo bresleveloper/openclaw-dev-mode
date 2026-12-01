@@ -1,1 +1,1 @@
-import{t as createLazyGoogleRealtimeVoiceProvider}from"../../realtime-voice-lazy-D5gZjK7m.mjs";export{createLazyGoogleRealtimeVoiceProvider};
+import{t as createLazyGoogleRealtimeVoiceProvider}from"../../realtime-voice-lazy-Bw2Q7vGl.mjs";export{createLazyGoogleRealtimeVoiceProvider};

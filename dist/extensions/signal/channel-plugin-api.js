@@ -1,1 +1,1 @@
-export { t as signalPlugin } from "./.setup/channel-BIbSVvro.mjs";
+export { t as signalPlugin } from "./.setup/channel-amkJVCl-.mjs";

@@ -64,6 +64,9 @@ they do not require replacing the earlier system prompt.
 
 CLI continuations retain the conversation's recorded presentation capabilities,
 including Control UI formatting, without borrowing its delivery route or authority.
+This holds for every turn source: `sessions_send` turns and subagent completions
+run on the internal channel, yet their system prompt still describes the
+session's own conversation, and the turn's routing arrives in its runtime context.
 Scheduled turns inside an existing conversation retain its full automations
 definition; job-scoped execution still rejects actions outside the current job.
 
@@ -111,8 +114,11 @@ replay earlier snapshots unchanged. The watch registry and existing read-access
 gates still determine what the model may see; a watch never grants send access.
 
 Embedded turns also carry producer-marked conversation and delivery instructions
-beside the current turn. Subagent role, rules, output format, restrictions, and
-conditional spawning rules remain in the system prompt on launch and follow-up.
+beside the current turn, along with the current exec and elevated state, so channel,
+heartbeat, and inter-session turns in one session share the system prompt. Exec
+authorization still comes from the current turn's execution gates. Subagent role,
+rules, output format, restrictions, and conditional spawning rules remain in the
+system prompt on launch and follow-up.
 The task message carries the actual completion mode, depth, requester, and label.
 Unmarked spawn-profile and attachment additions keep their existing system placement.
 Configured instructions outside the marked conversation section remain in the
@@ -655,6 +661,8 @@ in-history system message where the route supports one (direct Anthropic API
 keys on prefix-binding Claude models, native OpenAI Responses), otherwise a
 user-role note. A tool that the session has not sent before extends the tool
 pin once.
+
+Reordering existing `##` sections appends a complete current system prompt in the new order, even when their text is unchanged. Ordinary edits still append only changed sections; the pinned prefix and earlier messages remain unchanged.
 
 The session prompt rebuilds only at these points:
 

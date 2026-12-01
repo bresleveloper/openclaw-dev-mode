@@ -1,4 +1,5 @@
 import { expect, it, vi, type Mock } from "vitest";
+import { withinTest } from "../../../../test/helpers/promise.js";
 import * as transcripts from "../../../config/sessions/transcript-write-context.js";
 import type { CallGatewayOptions } from "../../../gateway/call.js";
 import { dispatchGatewayMethodInProcess } from "../../../gateway/server-plugin-in-process-dispatch.js";
@@ -10,6 +11,7 @@ import { createTestAdmittedRunContext } from "../../admitted-run-context.test-su
 import { createRequesterTranscriptWriter } from "../../test-helpers/requester-transcript-writer.test-support.js";
 import { withGatewayToolCallerIdentity } from "../../tools/gateway-caller-context.js";
 import * as sessionEntryRuntime from "../announce/subagent-announce-delivery.runtime.js";
+import { startControlProducer } from "./subagent-control-native.test-support.js";
 import * as ended from "./subagent-lifecycle-events.js";
 import * as cleanupPolicy from "./subagent-registry-cleanup.js";
 import { resolveAnnounceRetryDelayMs } from "./subagent-registry-helpers.js";
@@ -36,9 +38,10 @@ function capturePostimage(entry: SubagentRunRecord) {
 export function registerCleanupBurstAuthorityTest({
   createRunEntry,
   createLifecycleController,
-  waitForLifecycleState,
-}: fixtures.LifecycleTestDrivers) {
-  it("bounds a cleanup burst while retaining admitted work when admission closes", async () => {
+}: Pick<fixtures.LifecycleTestDrivers, "createRunEntry" | "createLifecycleController">) {
+  it("bounds a cleanup burst while retaining admitted work when admission closes", async ({
+    signal,
+  }) => {
     rootWork.resetGatewayWorkAdmission();
     const joinCleanup = observeRootWork();
     const entries = Array.from({ length: 130 }, (_, index) =>
@@ -51,9 +54,14 @@ export function registerCleanupBurstAuthorityTest({
     );
     const runs = new Map(entries.map((entry) => [entry.runId, entry]));
     const gate = createDeferredCore();
+    const firstPairEntered = createDeferredCore();
+    let entered = 0;
     const started: string[] = [];
     const announce = vi.fn(
       async (_params: Parameters<SubagentLifecycleOptions["runSubagentAnnounceFlow"]>[0]) => {
+        if (++entered === 2) {
+          firstPairEntered.resolve();
+        }
         await gate.promise;
         return "delivered" as const;
       },
@@ -78,10 +86,11 @@ export function registerCleanupBurstAuthorityTest({
       for (const entry of entries) {
         expect(controller.startSubagentAnnounceCleanupFlow(entry)).toBe(true);
       }
-      await waitForLifecycleState(() => expect(announce).toHaveBeenCalledTimes(2));
+      await withinTest(firstPairEntered.promise, signal);
       await new Promise<void>((resolve) => {
         setImmediate(resolve);
       });
+      expect(announce).toHaveBeenCalledTimes(2);
       expect(started).toEqual(entries.slice(0, 2).map((entry) => entry.childSessionKey));
       expect(rootWork.getActiveGatewayRootWorkCount()).toBe(entries.length);
       rootWork.markGatewayRestartDraining();
@@ -505,6 +514,57 @@ export function registerDeliveryRetryOwnerTests({
       expect(vi.getTimerCount()).toBe(0);
     },
   );
+
+  it("keeps the announce deadline waiting for its live requester, then expires an orphan", async () => {
+    await useRetryTimers();
+    const finished = createDeferredCore<"retryable">();
+    const announce = vi.fn<SubagentLifecycleOptions["runSubagentAnnounceFlow"]>(
+      async () => finished.promise,
+    );
+    using run = fixture(
+      {
+        requesterTurnRunId: "live-expiry-requester",
+        delivery: {
+          status: "pending",
+          requesterDelivery: { state: "waiting", blockingRunId: "live-expiry-requester" },
+        },
+      },
+      { runSubagentAnnounceFlow: announce },
+    );
+    const requester = startControlProducer(
+      run.entry.requesterSessionKey,
+      "expiry-requester",
+      "/synthetic/requester/sessions.json",
+      undefined,
+      "live-expiry-requester",
+    );
+    requester.operation.setPhase("running");
+    const progress = setInterval(
+      () => requester.operation.watchdog.progress("semantic", "requester-work"),
+      60_000,
+    );
+    const join = observeRootWork();
+    try {
+      run.controller.startSubagentAnnounceCleanupFlow(run.entry);
+      await waitForLifecycleState(() => expect(announce).toHaveBeenCalledOnce());
+      expect(run.read().delivery?.requesterDelivery).toMatchObject({
+        state: "waiting",
+        blockingRunId: "live-expiry-requester",
+      });
+      const signal = announce.mock.calls[0]![0].signal!;
+      await vi.advanceTimersByTimeAsync(30 * 60_000);
+      expect(requester.operation.result).toBeNull();
+      expect(signal.aborted).toBe(false);
+      await requester.finish();
+      await vi.advanceTimersByTimeAsync(30 * 60_000);
+      expect(signal.aborted).toBe(true);
+    } finally {
+      clearInterval(progress);
+      finished.resolve("retryable");
+      await requester.finish();
+      await join();
+    }
+  });
 
   it.each(["delivered", "expired", "expired during preparation"] as const)(
     "keeps a required final scheduled after detached cleanup failures (%s)",

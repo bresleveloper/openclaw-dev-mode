@@ -1,0 +1,1 @@
+import{t as embedSessionColdArchivesInSnapshot}from"./session-cold-storage-backup-5R4hIGmo.mjs";export{embedSessionColdArchivesInSnapshot};

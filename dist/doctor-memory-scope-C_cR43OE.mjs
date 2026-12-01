@@ -1,0 +1,3 @@
+import{i as listAgentIds}from"./agent-roster-4XrgUgPK.mjs";import{a as resolveAgentDir,f as resolveAgentWorkspaceDir}from"./agent-scope-config-CG9CFpGX.mjs";import"./agent-scope-Dw5XRSEh.mjs";
+//!src/commands/doctor-memory-scope.ts
+function resolveMemoryDoctorAgentScopes(e){return listAgentIds(e).map(t=>({agentId:t,agentDir:resolveAgentDir(e,t),workspaceDir:resolveAgentWorkspaceDir(e,t)}))}function formatMemoryDoctorAgentMessage(e,t,n){return`${t?`Agent "${e}": `:``}${n}`}export{resolveMemoryDoctorAgentScopes as n,formatMemoryDoctorAgentMessage as t};

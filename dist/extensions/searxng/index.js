@@ -1,4 +1,4 @@
-import { t as createSearxngWebSearchProvider } from "./.setup/searxng-search-provider-Bfo_8qjd.mjs";
+import { t as createSearxngWebSearchProvider } from "./.setup/searxng-search-provider-DA-9J6V6.mjs";
 import { definePluginEntry } from "openclaw/plugin-sdk/plugin-entry";
 // extensions/searxng/index.ts
 var searxng_default = definePluginEntry({

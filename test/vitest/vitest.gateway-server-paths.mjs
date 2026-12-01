@@ -98,6 +98,7 @@ export const gatewayDatabaseWorkerTestFiles = [
   "src/gateway/github-publication-personal-pending.test.ts",
   "src/gateway/github-publication-reconciliation.test.ts",
   "src/gateway/github-publication-requester-aliases.test.ts",
+  "src/gateway/github-publication-requester.local-owner.test.ts",
   "src/gateway/github-publication-requester.test.ts",
   "src/gateway/github-publication-runtime.test.ts",
   "src/gateway/github-publication-session-access.test.ts",
@@ -291,6 +292,7 @@ export const gatewayDatabaseWorkerTestFiles = [
   "src/gateway/session-history-worker.integration.test.ts",
   "src/gateway/session-involvement.test.ts",
   "src/gateway/session-lifecycle-incognito.test.ts",
+  "src/gateway/session-lifecycle-run-failure-policy.test.ts",
   "src/gateway/session-lifecycle-run-failure.test.ts",
   "src/gateway/session-lifecycle-source-authority.test.ts",
   "src/gateway/session-lifecycle-state.persistence.test.ts",
@@ -666,7 +668,6 @@ export const gatewayMethodsTestInclude = [
 ];
 // Gateway server tests that need private process state or a private module graph.
 export const gatewayServerIsolatedTestFiles = [
-  "src/gateway/session-restart-resume.visible-chat.product.test.ts",
   // Real provider and subagent lifecycle registrations must survive the whole scenario.
   "src/gateway/gateway.prompt-cache.test.ts",
   "src/gateway/gateway-plugin-notice.prompt-cache.test.ts",
@@ -681,6 +682,8 @@ export const gatewayServerIsolatedTestFiles = [
   "src/gateway/server.agent-artifact-apis.test.ts",
   // Exercise real config publication without neighboring Gateway module mocks.
   "src/gateway/server.agents.config-readiness.test.ts",
+  // Exercise real cron trigger and MCP modules without the cron adapter mocks.
+  "src/gateway/server-cron.mcp-reload.test.ts",
   "src/gateway/server-worker-environment-startup.state.test.ts",
   // A failed native close permanently fences this process's metadata owner.
   "src/gateway/server-close.agent-databases.test.ts",
@@ -695,6 +698,8 @@ export const gatewayServerIsolatedTestFiles = [
   "src/gateway/server.chat-attachment-recovery.product.test.ts",
   "src/gateway/server.chat-membership-authority.product.test.ts",
   "src/gateway/server.chat-workspace-readiness.product.test.ts",
+  "src/gateway/session-restart-resume.queued-input.product.test.ts",
+  "src/gateway/session-restart-resume.visible-chat.product.test.ts",
   "src/gateway/session-restart-resume.workspace.test.ts",
   "src/gateway/server.chat-queued-followup-operator-authority.product.test.ts",
   "src/gateway/server-chat.retired-projection.test.ts",

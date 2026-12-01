@@ -1,1 +1,1 @@
-import{t as buildOpenAIRealtimeVoiceProvider}from"../../realtime-voice-provider-sXNN79qd.mjs";export{buildOpenAIRealtimeVoiceProvider};
+import{t as buildOpenAIRealtimeVoiceProvider}from"../../realtime-voice-provider-C9KQjpVP.mjs";export{buildOpenAIRealtimeVoiceProvider};

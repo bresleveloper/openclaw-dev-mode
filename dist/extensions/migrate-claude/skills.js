@@ -1,1 +1,1 @@
-import{n as buildSkillItems,t as applyGeneratedSkillItem}from"../../skills-BUT_M8jq.mjs";export{applyGeneratedSkillItem,buildSkillItems};
+import{n as buildSkillItems,t as applyGeneratedSkillItem}from"../../skills-BfOdBCmw.mjs";export{applyGeneratedSkillItem,buildSkillItems};

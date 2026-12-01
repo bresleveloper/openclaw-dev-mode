@@ -1,1 +1,1 @@
-import{t as buildFalMusicGenerationProvider}from"../../music-generation-provider-C6PschwK.mjs";export{buildFalMusicGenerationProvider};
+import{t as buildFalMusicGenerationProvider}from"../../music-generation-provider-Bqyf-HE9.mjs";export{buildFalMusicGenerationProvider};

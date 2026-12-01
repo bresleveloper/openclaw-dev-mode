@@ -1,0 +1,1 @@
+import{n as maybeRepairOpenPolicyAllowFrom,t as collectOpenPolicyAllowFromWarnings}from"./open-policy-allowfrom-C6gJ2H8J.mjs";export{collectOpenPolicyAllowFromWarnings,maybeRepairOpenPolicyAllowFrom};

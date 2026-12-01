@@ -1,5 +1,5 @@
-import { Dk as readChannelAllowFromStore, IA as ChannelPairingAdapter, J as PluginRuntime, Tk as readChannelAllowFromStoreSync } from "../config-contracts-hzlacViZ.js";
-import { m as ChannelId } from "../manifest-registry-CNNq5Vj2.js";
+import { Ek as readChannelAllowFromStoreSync, J as PluginRuntime, LA as ChannelPairingAdapter, Ok as readChannelAllowFromStore } from "../config-contracts-BcsHtjyP.js";
+import { m as ChannelId } from "../manifest-registry-DEOm-7AJ.js";
 type PairingMeta = Record<string, string | undefined>;
 type PairingChallengeParams = {
   channel: string;

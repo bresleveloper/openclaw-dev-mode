@@ -89,7 +89,7 @@ openclaw tui --local
 - Session picker: shows up to 50 sessions for the current agent updated in the last 7 days. Use `/session <key>` to jump to an older known session.
 - Settings (`/settings`): toggle tool output expansion and thinking visibility. This panel does not control delivery.
 
-Esc or Ctrl+C closes a picker. In the session picker, the first press clears a nonempty filter. Press again to close it.
+Esc or Ctrl+C closes a picker. You can dismiss the agent or session picker while its list loads without stopping a running reply. In the session picker, the first press clears a nonempty filter. Press again to close it.
 
 Picker searches and [`openclaw resume`](/cli/resume) match canonically equivalent
 Unicode text, so composed and decomposed names can find the same entries.
@@ -202,6 +202,8 @@ When the current session is reset, the TUI reports it after refreshing the trans
 Local mode only:
 
 - `/auth [provider]` opens the provider auth/login flow inside the TUI.
+  After sign-in, the TUI resumes and uses the saved credentials for subsequent
+  messages without changing the selected model. Canceling sign-in returns to the TUI.
 
 Local mode implements the same queue modes inside the embedded runtime. A
 mid-run prompt follows the session's `/queue` policy: `steer` injects when the

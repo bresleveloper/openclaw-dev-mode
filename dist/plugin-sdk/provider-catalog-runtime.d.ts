@@ -1,8 +1,8 @@
-import { Ht as PluginRegistry, Yb as PluginLoadOptions, Zb as ProviderPlugin, dk as PluginRegistrySnapshot, fk as PluginMetadataRegistryView, mk as DeclaredProviderOwnerIndex, pk as PluginMetadataSnapshot, tx as ProviderAugmentModelCatalogContext } from "../config-contracts-hzlacViZ.js";
-import { r as OpenClawConfig } from "../types.openclaw-D8uW-XQA.js";
-import { n as PluginManifestRegistry } from "../manifest-registry-CNNq5Vj2.js";
-import { C as ModelCatalogEntry } from "../provider-context-BvC7EnIY.js";
-import { i as NormalizePluginId } from "../config-activation-shared-DnlSzxwJ.js";
+import { Qb as ProviderPlugin, Ut as PluginRegistry, Xb as PluginLoadOptions, fk as PluginRegistrySnapshot, hk as DeclaredProviderOwnerIndex, mk as PluginMetadataSnapshot, nx as ProviderAugmentModelCatalogContext, pk as PluginMetadataRegistryView } from "../config-contracts-BcsHtjyP.js";
+import { r as OpenClawConfig } from "../types.openclaw-A0y1x1SF.js";
+import { n as PluginManifestRegistry } from "../manifest-registry-DEOm-7AJ.js";
+import { C as ModelCatalogEntry } from "../provider-context-CpgCkjY9.js";
+import { i as NormalizePluginId } from "../config-activation-shared-C6_T2gC4.js";
 declare const { isPluginProvidersLoadInFlight, resolvePluginProviderRegistryCore, resolvePluginProvidersCore, withPluginProviders }: Readonly<{
   isPluginProvidersLoadInFlight: (params: Parameters<(params: Parameters<(params: {
     config?: PluginLoadOptions["config"];

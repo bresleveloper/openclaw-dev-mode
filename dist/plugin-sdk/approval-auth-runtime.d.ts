@@ -1,2 +1,2 @@
-import { Fr as isImplicitSameChatApprovalAuthorization, Ir as markImplicitSameChatApprovalAuthorization, Nr as createChannelApprovalAuth, Pr as createResolvedApproverActionAuthAdapter, _r as resolveApprovalApprovers } from "../config-contracts-hzlacViZ.js";
+import { Fr as createResolvedApproverActionAuthAdapter, Ir as isImplicitSameChatApprovalAuthorization, Lr as markImplicitSameChatApprovalAuthorization, Pr as createChannelApprovalAuth, vr as resolveApprovalApprovers } from "../config-contracts-BcsHtjyP.js";
 export { createChannelApprovalAuth, createResolvedApproverActionAuthAdapter, isImplicitSameChatApprovalAuthorization, markImplicitSameChatApprovalAuthorization, resolveApprovalApprovers };

@@ -62,12 +62,30 @@ function isManagedSandboxSkillsPath(relativePath) {
   );
 }`;
 // src/gateway/worker-environments/workspace-path-exclusions.ts
+const AGP_BUILD_OUTPUT_SEGMENTS = [
+	"build/intermediates",
+	"build/outputs/apk",
+	"build/outputs/bundle"
+];
+const DOTNET_BUILD_OUTPUT_SEGMENTS = [
+	"bin/Debug",
+	"bin/Release",
+	"obj/Debug",
+	"obj/Release"
+];
+[
+	"pnpm",
+	"agp",
+	"dotnet"
+].reduce((subsets, family) => subsets.concat(subsets.map((subset) => [...subset, family])), [[]]).toSorted((left, right) => left.length - right.length);
 const DERIVED_WORKSPACE_DIRECTORY_NAMES = [
 	"__pycache__",
 	".pytest_cache",
 	".mypy_cache",
 	".ruff_cache",
-	"node_modules"
+	"node_modules",
+	...AGP_BUILD_OUTPUT_SEGMENTS,
+	...DOTNET_BUILD_OUTPUT_SEGMENTS
 ];
 const BUILD_CACHE_ROOT_PATHS = [".artifacts/build-all-cache", ".artifacts/build-cache-inputs"];
 const PNPM_FALLBACK_STORE_ROOT_PATH = ".openclaw/.pnpm-store";
@@ -159,12 +177,14 @@ const WORKER_ATTACHMENT_DIRECTORY_PATTERN = WORKER_ATTACHMENT_DIRECTORY_PREFIX +
 	`[89ab]${UUID_HEX.repeat(3)}`,
 	UUID_HEX.repeat(12)
 ].join("-");
-const DERIVED_WORKSPACE_SEGMENT_PATTERN = `(?:^|/)(?:${[
-	...DERIVED_WORKSPACE_DIRECTORY_NAMES.map((name) => name.replaceAll(".", "\\.")),
-	...DERIVED_WORKSPACE_FILE_NAMES.map((name) => name.replaceAll(".", "\\.")),
-	...DERIVED_WORKSPACE_FILE_SUFFIXES.map((suffix) => `[^/]*${suffix.replaceAll(".", "\\.")}`),
-	WORKER_ATTACHMENT_DIRECTORY_PATTERN
-].join("|")})(?![^/])`;
+function derivedWorkspaceSegmentPattern(includeLegacyAgp, includeLegacyDotnet) {
+	return `(?:^|/)(?:${[
+		...DERIVED_WORKSPACE_DIRECTORY_NAMES.filter((name) => (!includeLegacyAgp || !AGP_BUILD_OUTPUT_SEGMENTS.some((segment) => segment === name)) && (!includeLegacyDotnet || !DOTNET_BUILD_OUTPUT_SEGMENTS.some((segment) => segment === name))).map((name) => name.replaceAll(".", "\\.")),
+		...DERIVED_WORKSPACE_FILE_NAMES.map((name) => name.replaceAll(".", "\\.")),
+		...DERIVED_WORKSPACE_FILE_SUFFIXES.map((suffix) => `[^/]*${suffix.replaceAll(".", "\\.")}`),
+		WORKER_ATTACHMENT_DIRECTORY_PATTERN
+	].join("|")})(?![^/])`;
+}
 const WORKSPACE_PATH_EXCLUSIONS_JS = `
 ${STAGED_INPUT_PATHS_JS}
 ${MANAGED_SANDBOX_SKILLS_PATH_JS}
@@ -184,7 +204,7 @@ function buildCacheInputPaths(paths = []) {
   return retained;
 }
 const RUNTIME_WORKSPACE_ROOT_PATHS = ${JSON.stringify(RUNTIME_WORKSPACE_ROOT_PATHS)};
-const DERIVED_WORKSPACE_SEGMENT_RE = new RegExp(${JSON.stringify(DERIVED_WORKSPACE_SEGMENT_PATTERN)});
+const DERIVED_WORKSPACE_SEGMENT_RES = ${JSON.stringify([false, true].flatMap((agp) => [false, true].map((dotnet) => derivedWorkspaceSegmentPattern(agp, dotnet))))}.map((pattern) => new RegExp(pattern));
 function isRuntimeOwnedWorkspacePath(relativePath) {
   return relativePath === ".git" || relativePath.startsWith(".git/") ||
     relativePath.endsWith("/.git") || relativePath.includes("/.git/") ||
@@ -192,7 +212,7 @@ function isRuntimeOwnedWorkspacePath(relativePath) {
     (root) => relativePath === root || relativePath.startsWith(root + "/"),
   );
 }
-function isDerivedWorkspacePath(relativePath, retainedInput = false, excludeBuildCaches = false, includeLegacyPnpmStore = false) {
+function isDerivedWorkspacePath(relativePath, retainedInput, excludeBuildCaches, legacyDerivedEligibilitySubset) {
   if (isRuntimeOwnedWorkspacePath(relativePath)) {
     return true;
   }
@@ -201,12 +221,14 @@ function isDerivedWorkspacePath(relativePath, retainedInput = false, excludeBuil
   }
   if (excludeBuildCaches && isBuildCacheWorkspacePath(relativePath)) return true;
   if (DERIVED_WORKSPACE_ROOT_PATHS.some(
-    (root) => (!includeLegacyPnpmStore || root !== PNPM_FALLBACK_STORE_ROOT_PATH) &&
+    (root) => (root !== PNPM_FALLBACK_STORE_ROOT_PATH || !legacyDerivedEligibilitySubset?.includes("pnpm")) &&
       (relativePath === root || relativePath.startsWith(root + "/")),
   )) {
     return true;
   }
-  return DERIVED_WORKSPACE_SEGMENT_RE.test(relativePath);
+  const legacySegments = (legacyDerivedEligibilitySubset?.includes("agp") ? 2 : 0) +
+    (legacyDerivedEligibilitySubset?.includes("dotnet") ? 1 : 0);
+  return DERIVED_WORKSPACE_SEGMENT_RES[legacySegments].test(relativePath);
 }
 function projectWorkspaceEntries(entries, isRetainedInput, excludeBuildCaches = false) {
   const nonemptyDirectories = new Set();

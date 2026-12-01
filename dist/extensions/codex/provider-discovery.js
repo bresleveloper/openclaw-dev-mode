@@ -1,7 +1,7 @@
 import { createLazyRuntimeModule } from "openclaw/plugin-sdk/lazy-runtime";
 // extensions/codex/provider-discovery.ts
 /** Native login facts belong to Codex, never to an OpenClaw bearer profile. */
-const loadNativeAuth = createLazyRuntimeModule(() => import("./.setup/native-auth-Ci6Lt0Wf.mjs"));
+const loadNativeAuth = createLazyRuntimeModule(() => import("./.setup/native-auth-BKQw-mNW.mjs"));
 const codexProviderDiscovery = {
 	id: "codex",
 	label: "Codex",

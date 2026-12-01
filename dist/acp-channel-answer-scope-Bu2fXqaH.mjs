@@ -1,0 +1,3 @@
+import{i as readConversationBindingRouteFacts}from"./conversation-binding-route-facts-BvSp9Kuf.mjs";
+//!src/auto-reply/reply/acp-channel-answer-scope.ts
+function resolveAcpChannelAnswerScope(e){if(!e.SenderId?.trim())return;const t=readConversationBindingRouteFacts(e)?.conversation;const n=t?.channel??e.OriginatingChannel??e.Surface??e.Provider;const r=t?.conversationId??e.OriginatingTo??e.NativeChannelId??e.To;if(!n||!r)return;return JSON.stringify([n,t?.accountId??e.AccountId??`default`,r,e.MessageThreadId==null?null:String(e.MessageThreadId),e.SenderId])}export{resolveAcpChannelAnswerScope as t};

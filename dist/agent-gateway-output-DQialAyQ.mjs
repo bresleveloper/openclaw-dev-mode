@@ -1,0 +1,2 @@
+//!src/commands/agent-gateway-output.ts
+async function logAgentGatewayPayloads(e,t){for(const n of t){const{resolveSendableOutboundReplyParts:t}=await import(`./plugin-sdk/reply-payload.js`);const{formatOutboundPayloadLog:r}=await import(`./payloads-C8EQJUcB.mjs`);const i=r(t({text:n.text,mediaUrls:n.mediaUrls,mediaUrl:typeof n.mediaUrl===`string`?n.mediaUrl:void 0})).trimEnd();if(i)e.log(i)}}export{logAgentGatewayPayloads};

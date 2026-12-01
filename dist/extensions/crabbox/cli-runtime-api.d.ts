@@ -1,5 +1,5 @@
-import { ID as CommandOptions, RD as SpawnResult } from "../../config-contracts-hzlacViZ.js";
-import "../../secret-ref-runtime-CJfm3Mxa.js";
+import { LD as CommandOptions, zD as SpawnResult } from "../../config-contracts-BcsHtjyP.js";
+import "../../secret-ref-runtime-CLtYbPK7.js";
 import "@openclaw/proc-safe/inspect";
 declare const CRABBOX_ENROLLABLE_TARGETS: readonly ["linux", "windows/wsl2", "windows/normal", "macos"];
 type CrabboxOperatingSystem = (typeof CRABBOX_ENROLLABLE_TARGETS)[number];

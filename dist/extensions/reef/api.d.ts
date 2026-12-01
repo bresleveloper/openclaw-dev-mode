@@ -1,6 +1,6 @@
-import { LA as ChannelOutboundAdapter, Lj as MessageReceipt, Pj as ChannelMessageSendTextContext, iA as ChannelPlugin } from "../../config-contracts-hzlacViZ.js";
-import { r as OpenClawConfig } from "../../types.openclaw-D8uW-XQA.js";
-import { a as ReefTransportClient, c as ReefAccount, d as ReefKeys, f as RelayFriend, i as ReefProtocolCompatibilityError, l as ReefDependencies, m as GuardAdapter, n as ReefFriendManager, o as WebSocketLike, p as ReefChannelConfig, r as ReefInboxConnection, s as InboxEntry, t as ReefMessageFlow, u as ReefIngressMessage } from "../../flow-Bcs9ntqX.js";
+import { Fj as ChannelMessageSendTextContext, RA as ChannelOutboundAdapter, Rj as MessageReceipt, aA as ChannelPlugin } from "../../config-contracts-BcsHtjyP.js";
+import { r as OpenClawConfig } from "../../types.openclaw-A0y1x1SF.js";
+import { a as ReefTransportClient, c as ReefAccount, d as ReefKeys, f as RelayFriend, i as ReefProtocolCompatibilityError, l as ReefDependencies, m as GuardAdapter, n as ReefFriendManager, o as WebSocketLike, p as ReefChannelConfig, r as ReefInboxConnection, s as InboxEntry, t as ReefMessageFlow, u as ReefIngressMessage } from "../../flow-DTAo7hXn.js";
 export declare const reefPlugin: ChannelPlugin<ReefAccount, unknown, unknown, 2>;
 export declare const reefOutboundAdapter: ChannelOutboundAdapter;
 export declare const reefMessageAdapter: {

@@ -90,6 +90,8 @@ export type RunCliAgentParams = Pick<
    * background answers and must not reuse or mutate normal agent sessions.
    */
   executionMode?: CliBackendExecutionMode;
+  /** Host-generated turn input; see `CliBackendExecuteContext.promptOrigin`. Never authority. */
+  promptOrigin?: "host";
   /** Internal one-shot inference path: suppress transcript, hook, context-engine, and delivery work. */
   isolatedCompletion?: true;
   /** Diagnostic attribution only; must not change execution policy or timeout selection. */
@@ -125,10 +127,8 @@ export type RunCliAgentParams = Pick<
   forkCliSessionOnResume?: boolean;
   /** Bound a resumed fork at this previously observed assistant checkpoint. */
   cliSessionResumeAt?: string;
-  /** Atomically claim the persisted one-shot marker after the CLI queue admits this turn. */
+  /** Verify the durable fork source after the CLI lane admits this turn. */
   claimCliSessionFork?: () => Promise<boolean>;
-  /** Re-arm a claimed marker when the CLI turn fails before producing a successor session. */
-  restoreCliSessionFork?: () => Promise<void>;
   /** Persist the successor ID as soon as the CLI reports the forked session. */
   persistCliSessionForkSuccessor?: (sessionId: string) => Promise<void>;
   /** Bind a directly stopped first turn's flushed native session into an empty binding. */

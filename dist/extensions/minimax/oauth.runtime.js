@@ -1,1 +1,1 @@
-import{n as refreshMiniMaxPortalOAuthCredential,t as loginMiniMaxPortalOAuth}from"../../oauth-Cw7ewxjS.mjs";export{loginMiniMaxPortalOAuth,refreshMiniMaxPortalOAuthCredential};
+import{n as refreshMiniMaxPortalOAuthCredential,t as loginMiniMaxPortalOAuth}from"../../oauth-B9bpjNMx.mjs";export{loginMiniMaxPortalOAuth,refreshMiniMaxPortalOAuthCredential};

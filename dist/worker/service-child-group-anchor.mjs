@@ -118,6 +118,8 @@ const asyncHooks = typeof process === "undefined" ? void 0 : process.getBuiltinM
 asyncHooks && resolveGlobalSingleton(Symbol.for("openclaw.detachedAsyncContext"), () => new asyncHooks.AsyncResource("openclaw.detached-async-context"));
 Buffer.from("\nVmRSS:");
 Buffer.from("\nVmSwap:");
+Buffer.from("\nPss:");
+Buffer.from("\nSwapPss:");
 const nodeVersion = parseNodeReleaseVersion(process.versions.node);
 !process.versions.bun && nodeVersion && (nodeVersion.major === 24 && nodeVersion.minor >= 19 || nodeVersion.major === 26 && nodeVersion.minor >= 4 && nodeVersion.minor);
 promisify(readFile);
@@ -1057,10 +1059,13 @@ function describeReleasedProcesses(rootPid, adoptedPids = [], earlier = []) {
 	const helpers = closure((children.get(process.pid) ?? []).filter((row) => row.pid !== rootPid && !adoptedPids.includes(row.pid)).map((row) => row.pid));
 	const known = new Map(earlier.map(({ pid, command }) => [pid, command]));
 	const released = closure(rows.filter((row) => adoptedPids.includes(row.pid) || row.pgid === process.pid || known.has(row.pid) && known.get(row.pid) === truncateCommand(row.command)).map((row) => row.pid).filter((pid) => pid !== process.pid && !helpers.has(pid)));
-	return rows.filter((row) => row.live && released.has(row.pid) && !helpers.has(row.pid)).toSorted((left, right) => left.pid - right.pid).map(({ pid, command }) => command === void 0 ? { pid } : {
+	return rows.filter((row) => row.live && released.has(row.pid) && !helpers.has(row.pid)).toSorted((left, right) => left.pid - right.pid).map(describeRow);
+}
+function describeRow({ pid, command }) {
+	return command === void 0 ? { pid } : {
 		pid,
 		command: truncateCommand(command)
-	});
+	};
 }
 function truncateCommand(command) {
 	return command && command.length > MAX_RELEASED_COMMAND_CHARS ? `${command.slice(0, 199)}…` : command;

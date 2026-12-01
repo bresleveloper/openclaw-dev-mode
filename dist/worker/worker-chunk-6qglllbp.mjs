@@ -1,0 +1,1 @@
+import{d as e,u as t}from"./worker-chunk-DKTJ0UvU.mjs";e();export{t as gitReadOnlyEnvironment};

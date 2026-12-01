@@ -1,0 +1,2 @@
+import{n as e}from"./rolldown-runtime-CNOWq4Kh.js";import{pM as t,xM as n}from"./_2_____________________________.js";function r(){window.dispatchEvent(new CustomEvent(t))}function i(){return(i=e((()=>{n()})))()}export{r as n,i as t};
+//# sourceMappingURL=debug-overlay-contract-TvJNpY9P.js.map

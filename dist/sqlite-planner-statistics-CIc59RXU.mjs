@@ -1,0 +1,3 @@
+import{ft as captureSqliteNativeRuntimeAdmission}from"./sqlite-database-admission-B3KDkUt-.mjs";import{r as compareValidSemver}from"./semver-Bem35wCz.mjs";import"./node-sqlite-DXyF1fBG.mjs";
+//!src/infra/sqlite-planner-statistics.ts
+function refreshSqlitePlannerStatistics(e){const t=captureSqliteNativeRuntimeAdmission()?.version;if(t&&(compareValidSemver(t,`3.46.0`)??0)<0){e.exec(`PRAGMA analysis_limit=1000; ANALYZE main;`);return}e.exec(`PRAGMA analysis_limit=1000; PRAGMA optimize=0x10002;`)}export{refreshSqlitePlannerStatistics as t};

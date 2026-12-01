@@ -1,1 +1,1 @@
-import{n as resolveTelegramToken,t as readTelegramTokenFile}from"../token-C9HFgt7j.mjs";export{readTelegramTokenFile,resolveTelegramToken};
+import{n as resolveTelegramToken,t as readTelegramTokenFile}from"../token-BN8cja-4.mjs";export{readTelegramTokenFile,resolveTelegramToken};

@@ -1,0 +1,3 @@
+import{i as normalizeChatChannelId}from"./ids-CXs0NhN-.mjs";import{t as normalizeAnyChannelId}from"./registry-normalize-BP0gv89S.mjs";import"./registry-yecJKTDP.mjs";import{t as getChannelPlugin}from"./registry-DZCfNX4b.mjs";
+//!src/channels/plugins/tts-capabilities.ts
+function resolveChannelTtsVoiceDelivery(e){const t=normalizeAnyChannelId(e)??normalizeChatChannelId(e);if(!t)return;return getChannelPlugin(t)?.capabilities.tts?.voice}export{resolveChannelTtsVoiceDelivery as t};

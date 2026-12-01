@@ -1,11 +1,11 @@
-import { _A as WizardPrompter } from "../../config-contracts-hzlacViZ.js";
-import { At as BrowserConfig, Ft as ChannelsConfig, N as CronConfig, Nt as AcpConfig, P as TranscriptsConfig, Rn as AgentBinding, Sn as MessagesConfig, T as GatewayConfig, Vn as AgentsConfig, Wn as TtsConfig, a as SkillsConfig, c as NodeHostConfig, gn as BroadcastConfig, h as ModelsConfig, i as ProxyConfig, ir as MemoryConfig, l as ModelDefinitionConfig, p as ModelProviderDeclarationConfig, r as OpenClawConfig, s as PluginsConfig, tr as ToolsConfig, vn as CommandsConfig, x as HooksConfig, y as McpConfig } from "../../types.openclaw-D8uW-XQA.js";
+import { vA as WizardPrompter } from "../../config-contracts-BcsHtjyP.js";
+import { At as BrowserConfig, Ft as ChannelsConfig, N as CronConfig, Nt as AcpConfig, P as TranscriptsConfig, Rn as AgentBinding, Sn as MessagesConfig, T as GatewayConfig, Vn as AgentsConfig, Wn as TtsConfig, a as SkillsConfig, c as NodeHostConfig, gn as BroadcastConfig, h as ModelsConfig, i as ProxyConfig, ir as MemoryConfig, l as ModelDefinitionConfig, p as ModelProviderDeclarationConfig, r as OpenClawConfig, s as PluginsConfig, tr as ToolsConfig, vn as CommandsConfig, x as HooksConfig, y as McpConfig } from "../../types.openclaw-A0y1x1SF.js";
 import { n as AuditConfig } from "../../types.base-BJujKINr.js";
 import { n as RuntimeEnv } from "../../runtime-C7vMCRi6.js";
-import "../../runtime-env-CERK9fjD.js";
-import "../../provider-model-shared-OQQj5XdR.js";
-import "../../provider-onboard-BitR1dNE.js";
-import { _ as OLLAMA_DEFAULT_MODEL, c as createConfiguredOllamaCompatStreamWrapper, d as shouldInjectOllamaCompatNumCtx, f as wrapOllamaCompatNumCtx, g as OLLAMA_DEFAULT_COST, h as OLLAMA_DEFAULT_CONTEXT_WINDOW, l as isOllamaCompatProvider, m as OLLAMA_DEFAULT_BASE_URL, r as buildOllamaChatRequest, u as resolveOllamaCompatNumCtxEnabled, v as resolveOllamaSetupDefaultBaseUrl } from "../../stream-api-CZSjw123.js";
+import "../../runtime-env-B48IbRfp.js";
+import "../../provider-model-shared-DetBoEKq.js";
+import "../../provider-onboard-aDSuvKAk.js";
+import { _ as OLLAMA_DEFAULT_MODEL, c as createConfiguredOllamaCompatStreamWrapper, d as shouldInjectOllamaCompatNumCtx, f as wrapOllamaCompatNumCtx, g as OLLAMA_DEFAULT_COST, h as OLLAMA_DEFAULT_CONTEXT_WINDOW, l as isOllamaCompatProvider, m as OLLAMA_DEFAULT_BASE_URL, r as buildOllamaChatRequest, u as resolveOllamaCompatNumCtxEnabled, v as resolveOllamaSetupDefaultBaseUrl } from "../../stream-api-BURFPgSl.js";
 type OllamaTagModel = {
   name: string;
   modified_at?: string;

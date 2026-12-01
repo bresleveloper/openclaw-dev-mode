@@ -1,0 +1,1 @@
+import{n as e}from"./transcript-sql-connection-CRz-dHXM.mjs";import{h as t}from"./transcript-kysely-sync-DQ_Yn8jW.mjs";function engineStringPosition(n,r,i){return t().fn(e(n)?`strpos`:`instr`,[r,i])}export{engineStringPosition as t};

@@ -1,8 +1,8 @@
-import { Dn as RequesterSettleWakeReplay, En as AgentTurnStartOwner, IE as SubagentCompletionToolHandoffRegistration, On as GatewayMethodDispatchResponse$1, Sn as GatewayContextResolver, Tn as GatewayRequestOptions, YT as SessionControllerInput, Y_ as PluginSubagentRequesterContext, Zj as SubagentCompletion, fu as GatewayAgentRunTaskOwner, gu as TrustedSessionCreation, hu as TrustedAgentToolCaller, mu as GatewayNodeInvokeStream, uE as RuntimePluginToolGrant, zE as ReplyExpectation } from "../config-contracts-hzlacViZ.js";
-import "../types.openclaw-D8uW-XQA.js";
+import { BE as ReplyExpectation, Cn as GatewayContextResolver, Dn as AgentTurnStartOwner, En as GatewayRequestOptions, LE as SubagentCompletionToolHandoffRegistration, On as RequesterSettleWakeReplay, Qj as SubagentCompletion, XT as SessionControllerInput, X_ as PluginSubagentRequesterContext, _u as TrustedSessionCreation, dE as RuntimePluginToolGrant, gu as TrustedAgentToolCaller, hu as GatewayNodeInvokeStream, kn as GatewayMethodDispatchResponse$1, pu as GatewayAgentRunTaskOwner } from "../config-contracts-BcsHtjyP.js";
+import "../types.openclaw-A0y1x1SF.js";
 import { t as SchemaContract } from "../schema-contract-c2sTcmgZ.js";
-import { o as GatewayOperatorRoleActor } from "../origin-check-lKhzfAIF.js";
-import "../config-activation-shared-DnlSzxwJ.js";
+import { o as GatewayOperatorRoleActor } from "../origin-check-Dpm9dFwr.js";
+import "../config-activation-shared-C6_T2gC4.js";
 type DispatchGatewayMethodInProcessOptions = {
   /** Exact host-owned source reference for an in-process agent continuation. */
   controllerInput?: SessionControllerInput;

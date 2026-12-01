@@ -1,0 +1,4 @@
+import"./types.secrets-UWdyCdE6.mjs";import"./utils-Dlk0IYAa.mjs";import"./session-key-BPgKfU2m.mjs";import"./detect-binary-CIeTTVvG.mjs";import"./setup-helpers-AzpIWWec.mjs";import"./setup-wizard-helpers-TZwEfKpZ.mjs";import"./setup-credential-1B_CKTVL.mjs";
+//!src/plugin-sdk/resolution-notes.ts
+function formatResolvedUnresolvedNote(e){if(e.resolved.length===0&&e.unresolved.length===0)return;return[e.resolved.length>0?`Resolved: ${e.resolved.join(`, `)}`:void 0,e.unresolved.length>0?`Unresolved (kept as typed): ${e.unresolved.join(`, `)}`:void 0].filter(Boolean).join(`
+`)}export{formatResolvedUnresolvedNote as t};

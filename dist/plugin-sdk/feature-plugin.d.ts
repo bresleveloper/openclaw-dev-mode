@@ -1,5 +1,5 @@
-import { $c as PluginCommandContext, Gt as OpenClawPluginApi, Gw as PluginSessionActionContext, Li as OpenClawPluginToolContext, Ut as OpenClawPluginDefinition, Wt as OpenClawPluginConfigSchema, el as PluginCommandResult } from "../config-contracts-hzlacViZ.js";
-import { u as AgentToolUpdateCallback } from "../types-Bjy6vVru.js";
+import { Gt as OpenClawPluginConfigSchema, Kt as OpenClawPluginApi, Kw as PluginSessionActionContext, Ri as OpenClawPluginToolContext, Wt as OpenClawPluginDefinition, el as PluginCommandContext, tl as PluginCommandResult } from "../config-contracts-BcsHtjyP.js";
+import { u as AgentToolUpdateCallback } from "../types-D2Evnfmk.js";
 import { FeatureContract, FeatureEvent, FeatureEventName, FeatureInput, FeatureOperationName, FeatureOutput } from "./feature-contract.js";
 export type FeatureInvocationContext = {
   api: OpenClawPluginApi;

@@ -1,0 +1,1 @@
+import{t as e}from"./widget-script-syntax.worker-subsystem-CKV7P4dy.mjs";const t=e(`worker/delivery`);function reportSlowWorkerDelivery(e){t.warn(`slow SQLite worker delivery`,e)}export{reportSlowWorkerDelivery};

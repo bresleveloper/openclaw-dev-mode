@@ -1,1 +1,1 @@
-import{t as resolveClaudeTerminalExecutable}from"../../session-catalog-executable-dI_OO1Jh.mjs";export{resolveClaudeTerminalExecutable};
+import{t as resolveClaudeTerminalExecutable}from"../../session-catalog-executable-lB6iP17X.mjs";export{resolveClaudeTerminalExecutable};

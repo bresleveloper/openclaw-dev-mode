@@ -1,8 +1,8 @@
-import { aA as ChannelSetupDmPolicy } from "../config-contracts-hzlacViZ.js";
-import { r as OpenClawConfig } from "../types.openclaw-D8uW-XQA.js";
+import { oA as ChannelSetupDmPolicy } from "../config-contracts-BcsHtjyP.js";
+import { r as OpenClawConfig } from "../types.openclaw-A0y1x1SF.js";
 import { d as DmPolicy } from "../types.base-BJujKINr.js";
-import "../types-ACDCRjU-.js";
-import { d as ChannelSetupAdapter, m as ChannelId } from "../manifest-registry-CNNq5Vj2.js";
+import "../types-BlIxQ8NP.js";
+import { d as ChannelSetupAdapter, m as ChannelId } from "../manifest-registry-DEOm-7AJ.js";
 type DmPolicyAccountConfig = {
   dmPolicy?: DmPolicy;
   allowFrom?: ReadonlyArray<string | number> | null;

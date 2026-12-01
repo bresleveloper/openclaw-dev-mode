@@ -170,10 +170,10 @@
     "onStartup": true
   },
   "controlUi": {
-    "entry": "dist/control-ui/41208e8519ebf18027ff044d8ffc150c5afb0a18a217a4cdae5aa1be36ecf17d/index.js",
+    "entry": "dist/control-ui/9d5b0dbb6a3da9fb410f0ceda932a6a2d7fd83166cab39bef6af9157f0c3b740/index.js",
     "panelIcon": "assets/panel-icon.svg",
     "styles": [
-      "dist/control-ui/41208e8519ebf18027ff044d8ffc150c5afb0a18a217a4cdae5aa1be36ecf17d/index.css"
+      "dist/control-ui/9d5b0dbb6a3da9fb410f0ceda932a6a2d7fd83166cab39bef6af9157f0c3b740/index.css"
     ]
   },
   "skills": [

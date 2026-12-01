@@ -28,6 +28,7 @@ import { acceptGatewayDeviceSourceAuthority } from "../device-revocation.js";
 import { captureQueuedOperatorRecoverySource } from "../operator-run-recovery-source.js";
 import { runOutsideOperatorToolGatewayAuthority } from "../operator-tool-gateway-authority.js";
 import { readQueuedChatInputAdmission } from "../queued-chat-input-admission.js";
+import { chatAbortPendingInputEndCause } from "../server-chat-state.js";
 import { deriveGatewaySessionLifecycleSnapshot } from "../session-lifecycle-projection.js";
 import { recordSessionOperatorSource } from "../session-operator-sources.js";
 import { resolveSessionChildController } from "../session-utils-core.js";
@@ -90,7 +91,7 @@ export async function handleChatSendWithStorage(
   const setup = await prepareAndAdmitChatSend(
     handlerOptions,
     onAdmissionOwned,
-    options,
+    { ...options, sessionCreate: req.method === "sessions.create" },
     diagnostics,
     storage ? () => storage.release() : undefined,
   ).catch((error: unknown) => {
@@ -112,7 +113,7 @@ export async function handleChatSendWithStorage(
       }
     },
   };
-  const { systemInputProvenance, reconnectResumeRequested } = request;
+  const { systemInputProvenance } = request;
   const { clientRunId, cfg, storePath, entry, sessionKey, sessionRoutingChanged, selectedAgent } =
     session;
   const {
@@ -169,7 +170,6 @@ export async function handleChatSendWithStorage(
     hasExplicitOrigin: request.explicitOrigin !== undefined,
     hasRestoredCronContinuation: entry?.cronRunContinuation !== undefined,
     isIncognitoEntry: entry?.incognito === true,
-    isReconnectResume: reconnectResumeRequested,
     isSystemGenerated:
       request.suppressCommandInterpretation || request.systemProvenanceReceipt !== undefined,
     turnKind: request.turnKind,
@@ -177,7 +177,7 @@ export async function handleChatSendWithStorage(
   const cronCreatorAuthority = externalAuthorityAdmission?.resolve(externalAdmissionParams);
 
   const admissionStartedAt = Date.now();
-  const commitInitialInput = req.method === "sessions.create";
+  const { commitInitialInput } = admission;
   let commitFreshInput = admission.localInputAdmission || commitInitialInput;
   let inputAdmissionAttempted = false;
   let committedInput: { sessionId: string; lifecycleRevision?: string } | undefined;
@@ -313,11 +313,12 @@ export async function handleChatSendWithStorage(
           userTurnRecorder.getPendingInputMessage?.() &&
           !userTurnRecorder.isPendingInputConsumed?.();
         const disposition = "cancelled";
-        const reason = activeRunAbort.controller.signal.aborted
-          ? resolveChatAbortDiagnosticReason(
-              activeRunAbort.controller.signal,
-              activeRunAbort.entry?.adapter,
-            )
+        const signal = activeRunAbort.controller.signal;
+        const reason = signal.aborted
+          ? (chatAbortPendingInputEndCause(
+              context.chatRunState.runs.get(clientRunId)?.abortMarker,
+              session,
+            ) ?? resolveChatAbortDiagnosticReason(signal, activeRunAbort.entry?.adapter))
           : undefined;
         userTurnRecorder.finishPendingInput?.(
           disposition,
@@ -643,11 +644,7 @@ export async function handleChatSendWithStorage(
             admission.assertWorkAdmissionCurrent();
           },
         },
-        isHumanTurn:
-          !options &&
-          !systemInputProvenance &&
-          !reconnectResumeRequested &&
-          request.turnKind === "main",
+        isHumanTurn: !options && !systemInputProvenance && request.turnKind === "main",
       },
       cronCreatorAuthority,
       assertDashboardReadCurrent,

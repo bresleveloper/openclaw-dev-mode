@@ -1,1 +1,1 @@
-import{n as HUGGINGFACE_MODEL_CATALOG,r as discoverHuggingfaceModels,t as HUGGINGFACE_BASE_URL}from"../../models-BhrtpNUn.mjs";export{HUGGINGFACE_BASE_URL,HUGGINGFACE_MODEL_CATALOG,discoverHuggingfaceModels};
+import{n as HUGGINGFACE_MODEL_CATALOG,r as discoverHuggingfaceModels,t as HUGGINGFACE_BASE_URL}from"../../models-CvA5fPjF.mjs";export{HUGGINGFACE_BASE_URL,HUGGINGFACE_MODEL_CATALOG,discoverHuggingfaceModels};

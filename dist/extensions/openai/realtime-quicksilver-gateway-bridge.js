@@ -1,1 +1,1 @@
-import{t as OpenAIQuicksilverGatewayBridge}from"../../realtime-quicksilver-gateway-bridge-Bk5HCpGV.mjs";export{OpenAIQuicksilverGatewayBridge};
+import{t as OpenAIQuicksilverGatewayBridge}from"../../realtime-quicksilver-gateway-bridge-Dd7HlweA.mjs";export{OpenAIQuicksilverGatewayBridge};

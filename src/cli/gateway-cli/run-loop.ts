@@ -7,7 +7,6 @@ import { prepareChildRuntimeViability } from "../../infra/child-runtime-viabilit
 import { startDiagnosticsTimeline } from "../../infra/diagnostics-timeline.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import type { GatewayBootLifecycleCompletion } from "../../infra/gateway-boot-lifecycle.js";
-import { acquireGatewayLock } from "../../infra/gateway-lock.js";
 import { consumeGatewaySuspendHandoff } from "../../infra/gateway-suspend-coordinator.js";
 import type { GatewayRestartIntent } from "../../infra/restart-intent.js";
 import { findStartupMaintenanceRequiredError } from "../../infra/startup-maintenance-required.js";
@@ -16,6 +15,7 @@ import { createSubsystemLogger } from "../../logging/subsystem.js";
 import type { GatewayDrainReason } from "../../process/gateway-work-admission.js";
 import { runWithProcessCleanupBudget } from "../../process/supervisor/cleanup-budget.js";
 import { drainGlobalSingletonLifecycleState } from "../../shared/global-singleton.js";
+import { releaseOpenClawStateDatabaseCustody } from "../../state/openclaw-state-db-cache.js";
 import { handOffGatewayStartupSignals, registerSignalExitOwner } from "../signal-exit-barrier.js";
 import { measureGatewayBootstrapStep } from "../startup-trace.js";
 import { createGatewayHostLifecycle } from "./host-lifecycle.js";
@@ -30,6 +30,7 @@ import {
   type GatewayRunSignalAction,
   type GatewayRunSignalContext,
   type GatewayRunSignalRequest,
+  type GatewayShutdownFailure as ShutdownFailure,
 } from "./run-loop-request.js";
 import { resolveGatewayShutdownBudget } from "./run-loop-shutdown-budget.js";
 import * as loopCompletion from "./run-loop-shutdown-format.js";
@@ -43,10 +44,7 @@ import {
   prepareGatewayRunLoop,
   type GatewayRunLoopParams,
 } from "./run-loop-startup.js";
-import {
-  createGatewayRunTerminal,
-  type GatewayShutdownFailure as ShutdownFailure,
-} from "./run-loop-terminal.js";
+import { createGatewayRunTerminal } from "./run-loop-terminal.js";
 import type { ShutdownHardExitWatchdog } from "./shutdown-hard-exit.js";
 import { GatewayUpdateSuccessor } from "./update-successor.js";
 const gatewayLog = createSubsystemLogger("gateway");
@@ -175,8 +173,7 @@ export async function runGatewayLoop(params: GatewayRunLoopParams): Promise<numb
     gatewayLog,
   );
   const releaseLockIfHeld = async (): Promise<void> => {
-    await cleanup.waitForPersistence(bootCompletion);
-    await cleanup.waitForPersistence(lock?.release());
+    await cleanup.releaseStateCustody(lock, bootCompletion);
     lock = null;
   };
   const exitReplacedInstallation = async (replacement: GatewayInstallationReplacement) => {
@@ -186,57 +183,24 @@ export async function runGatewayLoop(params: GatewayRunLoopParams): Promise<numb
     await releaseLockIfHeld();
     await finishLoopAfterCleanup(1);
   };
-  const forceExitAfterStabilityBundle = async (
-    reason: string,
-    exitCode = 1,
-    failure?: ShutdownFailure,
-  ) => {
-    if (
-      foregroundUpdateClosed ||
-      (updateSuccessor.waitingForStop && !getManagedUpdateOwner()) ||
-      forcedExitStarted
-    ) {
-      return;
-    }
-    forcedExitStarted = true;
-    const retirement = hostLifecycle?.retire();
-    if (retirement) {
-      cleanup.retain(retirement);
-    }
-    let stabilityFailure: { error: unknown } | undefined;
-    try {
-      writeStabilityBundle(reason, failure?.error, failure?.step);
-    } catch (error) {
-      stabilityFailure = { error };
-    }
-    // Exit rescue cannot replay an issued file append; join it before final authority checks.
-    // Reserve half the hard-exit grace for final shutdown bookkeeping.
-    await cleanup.flushLogs(HARD_EXIT_WATCHDOG_GRACE_MS / 2);
-    if (foregroundUpdateClosed) {
-      return;
-    }
-    const owner = getManagedUpdateOwner();
-    if (owner) {
-      forceActiveRestartExit?.();
-    }
-    const restoration = await updateSuccessor.cancelHandoff(getManagedUpdateOwner, owner);
-    if (restoration) {
-      completeBoot({ outcome: "forced_stop", reason });
-      if (restoration === "restart-after-exit") {
-        await finishLoopAfterCleanup(exitCode, owner, "restore");
-      } else {
-        finishLoop(exitCode);
-      }
-    } else if (updateSuccessor.capturedStop) {
-      await updateSuccessor.exit(exitCode, (code) => {
-        completeBoot({ outcome: "forced_stop", reason });
-        finishLoop(code);
-      });
-    }
-    if (stabilityFailure) {
-      throw stabilityFailure.error;
-    }
-  };
+  const forceExitAfterStabilityBundle = loopExit.createForcedExitAfterStabilityBundle({
+    isClosed: () => foregroundUpdateClosed,
+    isForced: () => forcedExitStarted,
+    markForced: () => {
+      forcedExitStarted = true;
+    },
+    getOwner: getManagedUpdateOwner,
+    successor: updateSuccessor,
+    retireHost: () => hostLifecycle?.retire(),
+    cleanup,
+    writeStabilityBundle,
+    forceRestartExit: () => forceActiveRestartExit?.(),
+    completeBoot,
+    finishLoop,
+    finishRestoring: (code, owner) => finishLoopAfterCleanup(code, owner, "restore"),
+    graceMs: HARD_EXIT_WATCHDOG_GRACE_MS,
+  });
+
   const reacquireAndResumeInProcessRestart = async (
     alreadyCancelledOwner?: GatewayRestartIntent["successorOwner"],
   ): Promise<void> => {
@@ -297,11 +261,7 @@ export async function runGatewayLoop(params: GatewayRunLoopParams): Promise<numb
       }
       if (!updateSuccessor.stopRequested && !hostExitRequested) {
         try {
-          lock = await acquireGatewayLock({
-            port: params.lockPort,
-            listenerMode: supervisorMode ? "supervised" : "foreground",
-            supervisor,
-          });
+          lock = await restartRecovery.reacquireLock();
         } catch (err) {
           if (forcedExitStarted) {
             return;
@@ -346,12 +306,23 @@ export async function runGatewayLoop(params: GatewayRunLoopParams): Promise<numb
   };
   const markRestartHandoffUnavailable = (reason?: string) =>
     updateSuccessor.markHandoffUnavailable(foregroundUpdateClosed, reason);
+  const persistSupervisorHandoff = loopExit.createSupervisorHandoffWriter({
+    runtime: eagerLifecycleRuntime,
+    processInstanceId,
+    supervisorMode,
+    isCurrent: (request) =>
+      signals.active && !forcedExitStarted && activeRestartRequest === request,
+  });
   const handleRestartAfterServerClose = async (
     expectedOwner?: GatewayRestartIntent["successorOwner"],
     initiallyCancelled = false,
     failure?: ShutdownFailure,
   ): Promise<void> => {
     await cleanup.settleResource("restart.close.signals", () => signals.drain());
+    pendingRestartCompletion = loopCompletion.formatRestartCompletion(
+      activeRestartRequest,
+      Boolean(failure),
+    );
     let cancelled = initiallyCancelled;
     const foregroundHandoff =
       expectedOwner && !cancelled && eagerLifecycleRuntime.isForegroundUpdateHandoff(expectedOwner);
@@ -379,20 +350,53 @@ export async function runGatewayLoop(params: GatewayRunLoopParams): Promise<numb
         cancelled = true;
       }
     }
-    await releaseLockIfHeld();
+    const updateTransfersCustody =
+      supervisorMode === "schtasks" &&
+      !cancelled &&
+      !hostExitRequested &&
+      (Boolean(expectedOwner) || isUpdateProcessRestartReason(activeRestartRequest?.restartReason));
+    if (
+      pendingRestartCompletion &&
+      (updateTransfersCustody ||
+        (!cancelled &&
+          (foregroundHandoff || isUpdateProcessRestartReason(activeRestartRequest?.restartReason))))
+    ) {
+      // The retiring process must record its outcome while it still owns the database.
+      completeBoot(pendingRestartCompletion);
+    }
+    const writesHandoffBeforeRelease =
+      updateTransfersCustody && !expectedOwner && restartDecision.mode === "supervised";
+    const handoffBeforeRelease = writesHandoffBeforeRelease
+      ? await persistSupervisorHandoff(activeRestartRequest, "update-process")
+      : null;
+    if (writesHandoffBeforeRelease && !handoffBeforeRelease) {
+      throw new Error(
+        "Scheduled Task update handoff could not be persisted before custody release",
+      );
+    }
+    try {
+      await releaseLockIfHeld();
+    } catch (error) {
+      if (!updateTransfersCustody || !expectedOwner) {
+        throw error;
+      }
+      gatewayLog.error("managed update custody release failed: " + formatErrorMessage(error));
+      await markRestartHandoffUnavailable("restart-state-custody-release-failed");
+      await updateSuccessor.cancelHandoff(getManagedUpdateOwner, expectedOwner);
+      // Do not hand off or resume while the predecessor's persistence is unresolved.
+      throw error;
+    }
     if (forcedExitStarted) {
       return;
     }
     if (hostExitRequested) {
-      completeBoot(loopCompletion.formatHostExitCompletion(Boolean(failure), hostExitReason));
+      if (!updateTransfersCustody) {
+        completeBoot(loopCompletion.formatHostExitCompletion(Boolean(failure), hostExitReason));
+      }
       return finishLoopAfterCleanup(failure ? 1 : 0);
     }
     // Lock release may yield while a managed update upgrades this restart.
     const restartReason = activeRestartRequest?.restartReason;
-    pendingRestartCompletion = loopCompletion.formatRestartCompletion(
-      activeRestartRequest,
-      Boolean(failure),
-    );
     const isUpdateRestart = isUpdateProcessRestartReason(restartReason);
 
     if (cancelled) {
@@ -443,42 +447,28 @@ export async function runGatewayLoop(params: GatewayRunLoopParams): Promise<numb
       ),
     };
     const isStandaloneUpdate = Boolean(foregroundHandoff) || (isUpdateRestart && !supervisorMode);
+    if (isStandaloneUpdate) {
+      await cleanup.drainProcessResources();
+      await releaseOpenClawStateDatabaseCustody();
+    }
     const respawn = isStandaloneUpdate
       ? eagerLifecycleRuntime.respawnGatewayProcessForUpdate(respawnOptions)
       : eagerLifecycleRuntime.restartGatewayProcessWithFreshPid(respawnOptions);
     if (respawn.mode === "spawned") {
-      const child = respawn.child;
-      if (foregroundUpdateClosed) {
-        updateSuccessor.commit(child);
-      }
-      const observedRestartRequest = activeRestartRequest;
-      const accepted = await updateSuccessor.observeReadiness(child, {
+      const accepted = await updateSuccessor.observeReadiness(respawn.child, {
         port: params.lockPort,
         host: params.healthHost,
-        foreground: foregroundUpdateClosed,
+        config: params.healthConfig,
         // Old-server cleanup must not consume the replacement's readiness window.
         beforeWait: () => forceActiveRestartExit?.(),
-        isCurrent: () => !foregroundUpdateClosed && activeRestartRequest === observedRestartRequest,
       });
-      if (updateSuccessor.stopRequested) {
+      if (accepted || updateSuccessor.stopRequested) {
         return finishLoopAfterCleanup(0);
       }
-      if (accepted) {
-        gatewayLog.info(
-          `restart mode: update process respawn (spawned pid ${respawn.pid ?? "unknown"})`,
-        );
-        return finishLoopAfterCleanup(0);
-      }
-      gatewayLog.warn(
-        `update respawn child did not become healthy (${respawn.pid ?? "unknown"}); ${foregroundUpdateClosed ? "shutdown pending; retaining the replacement until it closes; inspect its startup logs" : installationReplacement ? "the replaced runtime cannot resume" : "falling back to in-process restart"}`,
+      gatewayLog.error(
+        "Gateway launcher exited before readiness. Restart it with: openclaw gateway",
       );
-      try {
-        await (foregroundUpdateClosed ? updateSuccessor.cancel() : child.kill());
-      } catch (error) {
-        gatewayLog.warn(`update respawn child did not settle: ${formatErrorMessage(error)}`);
-      }
-      await markRestartHandoffUnavailable("restart-unhealthy");
-      return reacquireAndResumeInProcessRestart();
+      return finishLoopAfterCleanup(1);
     }
     if (respawn.mode === "supervised") {
       const restartKind = isUpdateRestart ? "update-process" : "full-process";
@@ -494,20 +484,9 @@ export async function runGatewayLoop(params: GatewayRunLoopParams): Promise<numb
       let handoff: Awaited<ReturnType<typeof eagerLifecycleRuntime.writeGatewayRestartHandoff>> =
         null;
       try {
-        handoff = await eagerLifecycleRuntime.writeGatewayRestartHandoff(
-          {
-            restartKind,
-            reason: restartReason,
-            processInstanceId,
-            supervisorMode: supervisorMode ?? "external",
-            restartTrace: restartTrace.captureGatewayRestartTraceHandoff(),
-          },
-          () => {
-            if (!handoffIsCurrent()) {
-              throw new Error("Gateway restart handoff no longer owns the shutdown request");
-            }
-          },
-        );
+        handoff = writesHandoffBeforeRelease
+          ? handoffBeforeRelease
+          : await persistSupervisorHandoff(handoffRequest, restartKind);
       } catch (error) {
         if (handoffIsCurrent()) {
           throw error;
@@ -773,67 +752,77 @@ export async function runGatewayLoop(params: GatewayRunLoopParams): Promise<numb
         const error = loopCompletion.combineShutdownFailures(err, startupFailure);
         shutdownFailure = cleanup.classifyShutdownFailure(error, shutdownStep);
       } finally {
-        await cleanup.stopOwnedProcesses();
-        signals.openStore();
-        const handoffClosed =
-          managedUpdateCancellation !== false && managedUpdateCancellation !== "restart-after-exit";
-        if (handoffClosed) {
-          server = null;
-        }
-        if (forcedExitStarted) {
-          // A deadline records failure, not permission to abandon cleanup that later settles.
-          // Do not overwrite its boot outcome or start a successor from the old generation.
-          await cleanup.drainProcessResources();
-        } else if (action === "restart") {
-          if (!acceptedRequest.hostedStop) {
-            await cleanup.retireHost(hostLifecycle);
-          }
-          if (shutdownFailure) {
-            if (installationReplacement && supervisorMode && !getManagedUpdateOwner()) {
-              writeStabilityBundle(
-                "gateway.restart_close_failed",
-                shutdownFailure.error,
-                shutdownFailure.step,
-              );
-              await handleRestartAfterServerClose(undefined, false, shutdownFailure);
+        await runWithProcessCleanupBudget(
+          budget.cleanupBudget(shutdownDeadline, HARD_EXIT_WATCHDOG_GRACE_MS),
+          async () => {
+            await cleanup.stopOwnedProcesses();
+            signals.openStore();
+            const handoffClosed =
+              managedUpdateCancellation !== false &&
+              managedUpdateCancellation !== "restart-after-exit";
+            if (handoffClosed) {
+              server = null;
+            }
+            if (forcedExitStarted) {
+              // A deadline records failure, not permission to abandon cleanup that later settles.
+              // Do not overwrite its boot outcome or start a successor from the old generation.
+              await cleanup.drainProcessResources();
+            } else if (action === "restart") {
+              if (!acceptedRequest.hostedStop) {
+                await cleanup.retireHost(hostLifecycle);
+              }
+              if (shutdownFailure) {
+                if (installationReplacement && supervisorMode && !getManagedUpdateOwner()) {
+                  writeStabilityBundle(
+                    "gateway.restart_close_failed",
+                    shutdownFailure.error,
+                    shutdownFailure.step,
+                  );
+                  await handleRestartAfterServerClose(undefined, false, shutdownFailure);
+                } else {
+                  await forceExitAfterStabilityBundle(
+                    "gateway.restart_close_failed",
+                    1,
+                    shutdownFailure,
+                  );
+                }
+              } else if (handoffClosed) {
+                await handleRestartAfterServerClose(
+                  managedUpdateOwner,
+                  managedUpdateCancellation === "restored-in-process",
+                );
+              }
+            } else if (acceptedRequest.hostedStop) {
+              await handleHostedStopAfterServerClose(acceptedRequest.hostedStop, shutdownFailure);
             } else {
-              await forceExitAfterStabilityBundle(
-                "gateway.restart_close_failed",
-                1,
-                shutdownFailure,
-              );
+              await cleanup.retireHost(hostLifecycle);
+              if (isRestart && shutdownFailure) {
+                await forceExitAfterStabilityBundle(
+                  "gateway.restart_close_failed",
+                  1,
+                  shutdownFailure,
+                );
+              } else {
+                if (shutdownFailure) {
+                  writeStabilityBundle(
+                    "gateway.stop_close_failed",
+                    shutdownFailure.error,
+                    shutdownFailure.step,
+                  );
+                }
+                completeBoot(
+                  loopCompletion.formatShutdownCompletion(
+                    acceptedRequest,
+                    Boolean(shutdownFailure),
+                    hostExitReason,
+                  ),
+                );
+                await releaseLockIfHeld();
+                await finishLoopAfterCleanup(shutdownFailure ? 1 : 0);
+              }
             }
-          } else if (handoffClosed) {
-            await handleRestartAfterServerClose(
-              managedUpdateOwner,
-              managedUpdateCancellation === "restored-in-process",
-            );
-          }
-        } else if (acceptedRequest.hostedStop) {
-          await handleHostedStopAfterServerClose(acceptedRequest.hostedStop, shutdownFailure);
-        } else {
-          await cleanup.retireHost(hostLifecycle);
-          if (isRestart && shutdownFailure) {
-            await forceExitAfterStabilityBundle("gateway.restart_close_failed", 1, shutdownFailure);
-          } else {
-            if (shutdownFailure) {
-              writeStabilityBundle(
-                "gateway.stop_close_failed",
-                shutdownFailure.error,
-                shutdownFailure.step,
-              );
-            }
-            completeBoot(
-              loopCompletion.formatShutdownCompletion(
-                acceptedRequest,
-                Boolean(shutdownFailure),
-                hostExitReason,
-              ),
-            );
-            await releaseLockIfHeld();
-            await finishLoopAfterCleanup(shutdownFailure ? 1 : 0);
-          }
-        }
+          },
+        );
         // Keep deadlines through final cleanup and updater handoff, not merely
         // server close. The next iteration also joins native watchdog retirement.
         if (!forcedExitStarted && cleanup.canClearRequestWatchdogs()) {
@@ -1127,6 +1116,7 @@ export async function runGatewayLoop(params: GatewayRunLoopParams): Promise<numb
         }
         runtimeResetPending = false;
         signals.openStore();
+        restartRecovery.throwPreparationFailure();
         if (installationReplacement) {
           await exitReplacedInstallation(installationReplacement);
           break;
@@ -1281,4 +1271,3 @@ export async function runGatewayLoop(params: GatewayRunLoopParams): Promise<numb
   const code = hostExitRequested && terminalExitCode === 0 ? hostExitCode : (terminalExitCode ?? 0);
   return cleanup.finish(code, failures, loopFailure);
 }
-/* oxlint-disable max-lines -- TODO: split this grandfathered oversized file. */

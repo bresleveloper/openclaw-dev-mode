@@ -1,5 +1,5 @@
 import { C as resolveLegacyLlamaCppModelCacheDir, E as resolveLlamaCppModelCacheDir, T as resolveLlamaCppEmbeddingModel, _ as LLAMA_CPP_PROVIDER_ID, i as DEFAULT_LLAMA_CPP_EMBEDDING_MODEL, n as DEFAULT_LLAMA_CPP_EMBEDDING_CACHE_FILE, v as LLAMA_CPP_PROVIDER_LABEL } from "./.setup/defaults-B-3wLNsP.mjs";
-import { a as LLAMA_SERVER_DEFAULT_ORIGIN, t as provider_discovery_default } from "./.setup/provider-discovery-Ds7plWsP.mjs";
+import { a as LLAMA_SERVER_DEFAULT_ORIGIN, t as provider_discovery_default } from "./.setup/provider-discovery-BLtziOcj.mjs";
 import { a as isManagedLlamaCppMediaProvider, i as LLAMA_CPP_MEDIA_TIMEOUT_MS, n as LLAMA_CPP_MEDIA_MAX_CHARS, o as resolveLlamaCppMediaModels, r as LLAMA_CPP_MEDIA_MAX_TOKENS, t as LLAMA_CPP_MEDIA_MAX_BYTES } from "./.setup/media-config-92b6iCHm.mjs";
 import path from "node:path";
 import { definePluginEntry } from "openclaw/plugin-sdk/plugin-entry";
@@ -116,12 +116,12 @@ function registerLlamaCppProvider(api, mediaProvider) {
 					methodId: "existing-server"
 				},
 				appGuidedSetup: {
-					detect: async (ctx) => (await import("./.setup/setup-ELPBvTdV.mjs")).detectLlamaServerSetup(ctx),
-					prepare: async (ctx) => (await import("./.setup/setup-ELPBvTdV.mjs")).prepareLlamaServerSetup(ctx)
+					detect: async (ctx) => (await import("./.setup/setup-ch1O35kc.mjs")).detectLlamaServerSetup(ctx),
+					prepare: async (ctx) => (await import("./.setup/setup-ch1O35kc.mjs")).prepareLlamaServerSetup(ctx)
 				},
-				run: async (ctx) => (await import("./.setup/setup-ELPBvTdV.mjs")).runLlamaServerSetup(ctx),
-				validateNonInteractive: async (ctx) => (await import("./.setup/setup-ELPBvTdV.mjs")).validateLlamaServerNonInteractive(ctx),
-				runNonInteractive: async (ctx) => (await import("./.setup/setup-ELPBvTdV.mjs")).configureLlamaServerNonInteractive(ctx)
+				run: async (ctx) => (await import("./.setup/setup-ch1O35kc.mjs")).runLlamaServerSetup(ctx),
+				validateNonInteractive: async (ctx) => (await import("./.setup/setup-ch1O35kc.mjs")).validateLlamaServerNonInteractive(ctx),
+				runNonInteractive: async (ctx) => (await import("./.setup/setup-ch1O35kc.mjs")).configureLlamaServerNonInteractive(ctx)
 			},
 			{
 				id: "local-media",
@@ -136,7 +136,7 @@ function registerLlamaCppProvider(api, mediaProvider) {
 		],
 		prepareDynamicModel: async (ctx) => {
 			if (ctx.config?.models?.providers?.["llama-cpp"]?.localService) return;
-			const { prepareLlamaServerDynamicModel } = await import("./.setup/provider-DK5JabqG.mjs");
+			const { prepareLlamaServerDynamicModel } = await import("./.setup/provider-Dk5i174P.mjs");
 			return prepareLlamaServerDynamicModel(ctx);
 		},
 		reconcileLocalService: async (ctx) => (await import("./.setup/managed-server-DWb1xwtP.mjs")).reconcileManagedLlamaServer(ctx),

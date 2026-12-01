@@ -84,6 +84,7 @@ async function downloadVydraAsset(params) {
 	} : policy.ssrfPolicy;
 	const result = await fetchWithTimeoutGuarded(params.url, {
 		method: "GET",
+		signal: params.signal,
 		...headers ? { headers } : {}
 	}, resolveTimeoutMs(), fetch, {
 		...ssrfPolicy ? { ssrfPolicy } : {},
@@ -146,6 +147,7 @@ async function runVydraGeneration(params) {
 		url: `${baseUrl}/models/${params.model}`,
 		headers: requestPolicy.headers,
 		body: params.body,
+		signal: params.signal,
 		timeoutMs,
 		fetchFn,
 		allowPrivateNetwork: requestPolicy.allowPrivateNetwork,
@@ -161,6 +163,7 @@ async function runVydraGeneration(params) {
 		if (!jobId) throw new Error(resolveVydraErrorMessage(submitted) ?? `${operationLabel} response missing job id`);
 		completedPayload = await pollProviderOperationJson({
 			url: `${baseUrl}/jobs/${jobId}`,
+			signal: params.signal,
 			headers: requestPolicy.headers,
 			deadline: deadline ?? createProviderOperationDeadline({
 				timeoutMs: params.timeoutMs,
@@ -187,6 +190,7 @@ async function runVydraGeneration(params) {
 	if (!resultUrl) throw new Error(`${operationLabel} completed without a ${params.kind} URL`);
 	const asset = await downloadVydraAsset({
 		url: resultUrl,
+		signal: params.signal,
 		kind: params.kind,
 		timeoutMs: deadline ? createProviderOperationTimeoutResolver({
 			deadline,

@@ -1,0 +1,1 @@
+import{t as setupSkills}from"./onboard-skills-GeJz02-l.mjs";export{setupSkills};

@@ -19,6 +19,10 @@ import type { PublishedModelCatalogOwnerCandidate } from "./prepared-model-catal
 import type { AuthStorage, AuthStorageData } from "./sessions/auth-storage.js";
 import type { ModelRegistry } from "./sessions/model-registry.js";
 
+export const PREPARED_MODEL_RUNTIME_LIFETIMES_KEY = Symbol.for(
+  "openclaw.preparedModelRuntimeLifetimes",
+);
+
 export type PreparedConfiguredRuntimeModel = Readonly<{
   provider: string;
   modelId: string;
@@ -116,6 +120,8 @@ export type PreparedModelRuntimeSnapshot = Omit<PublishedModelCatalogOwnerCandid
     ) => Promise<ModelCatalogSnapshot>;
     /** Full static models for configured refs, resolved once at the lifecycle boundary. */
     configuredRuntimeModels: readonly PreparedConfiguredRuntimeModel[];
+    /** Configured fallback health routes, normalized once in the owning plugin generation. */
+    fallbackRateLimitModels?: ReadonlyMap<string, Model | undefined>;
     /** Exact logical IDs precede static equivalence within this policy generation. */
     findConfiguredRuntimeModel: (
       provider: string,

@@ -243,9 +243,9 @@
     "properties": {}
   },
   "controlUi": {
-    "entry": "dist/control-ui/f65ecd9b424519d5a967a32c27a7d9896f58ac417451c1a0b4cdbcef054f8e32/index.js",
+    "entry": "dist/control-ui/d90f9c1b3f738feade934e84ca9d240e5b342e3e4feae8f14cca77aaf0a07e79/index.js",
     "styles": [
-      "dist/control-ui/f65ecd9b424519d5a967a32c27a7d9896f58ac417451c1a0b4cdbcef054f8e32/index.css"
+      "dist/control-ui/d90f9c1b3f738feade934e84ca9d240e5b342e3e4feae8f14cca77aaf0a07e79/index.css"
     ]
   },
   "recommendedPrompts": [

@@ -1,6 +1,6 @@
 import { o as __toESM } from "./.setup/rolldown-runtime-C1I3wEg2.mjs";
 import { a as resolveDefaultDbPath, o as resolveEnvVars } from "./.setup/config-C3bRv7Yn.mjs";
-import { t as acquireMemoryTableUsage } from "./.setup/lancedb-custody-BXEYogVG.mjs";
+import { n as resolveLocalTablePath, t as acquireMemoryTableUsage } from "./.setup/lancedb-custody-Wcg3BRS8.mjs";
 import { i as hasAgentScopeColumn, o as memoryAgentPredicate, r as MEMORY_TABLE_NAME, s as quoteLanceSqlString, t as MEMORY_AGENT_ID_COLUMN } from "./.setup/lancedb-schema-Cn7oifJZ.mjs";
 import { resolveDefaultAgentId } from "openclaw/plugin-sdk/agent-scope-runtime";
 import { normalizeAgentId } from "openclaw/plugin-sdk/routing";
@@ -75,12 +75,13 @@ function resolveStorageOptions(config, env) {
 }
 async function openMemoryTable(params) {
 	const dbPath = resolveConfiguredDbPath(params.config, params.env, params.pluginRoot, params.stateDir);
-	if (!dbPath.includes("://") && !fs.existsSync(dbPath)) return {
+	const localPath = resolveLocalTablePath(dbPath);
+	if (localPath !== null && !fs.existsSync(localPath)) return {
 		connection: null,
 		table: null,
 		dbPath
 	};
-	const usage = await acquireMemoryTableUsage(dbPath);
+	const usage = params.custody ? await acquireMemoryTableUsage(dbPath) : null;
 	let connection = null;
 	try {
 		const lancedb = await import("./.setup/dist-DJT3wNEe.mjs").then((m) => /* @__PURE__ */ __toESM(m.default, 1));
@@ -127,7 +128,8 @@ function createMemoryLanceDbStateMigrations(pluginRoot = DEFAULT_PLUGIN_ROOT) {
 		async migrateLegacyState(params) {
 			return await withMemoryTable({
 				...params,
-				pluginRoot
+				pluginRoot,
+				custody: true
 			}, async (opened) => {
 				if (!opened.table || hasAgentScopeColumn(await opened.table.schema())) return {
 					changes: [],
@@ -164,7 +166,8 @@ function createMemoryLanceDbStateMigrations(pluginRoot = DEFAULT_PLUGIN_ROOT) {
 		async migrateLegacyState(params) {
 			return await withMemoryTable({
 				...params,
-				pluginRoot
+				pluginRoot,
+				custody: true
 			}, async (opened) => {
 				if (!opened.table) return {
 					changes: [],

@@ -61,13 +61,29 @@ function createRadiusStreamFn() {
 			if (type === "done" || type === "error") {
 				const rawUsage = record(event.usage);
 				const cost = record(rawUsage.cost);
+				const input = number(rawUsage.input);
+				const output = number(rawUsage.output);
+				const cacheRead = number(rawUsage.cacheRead);
+				const cacheWrite = number(rawUsage.cacheWrite);
+				const upstream = asOptionalRecord(rawUsage.contextUsage);
+				const promptTokens = input + cacheRead + cacheWrite;
+				const contextUsage = upstream?.state === "unavailable" ? { state: "unavailable" } : upstream?.state === "available" ? {
+					state: "available",
+					promptTokens: number(upstream.promptTokens),
+					totalTokens: number(upstream.totalTokens)
+				} : type === "done" && promptTokens > 0 ? {
+					state: "available",
+					promptTokens,
+					totalTokens: promptTokens + output
+				} : { state: "unavailable" };
 				partial.usage = {
 					...rawUsage,
-					input: number(rawUsage.input),
-					output: number(rawUsage.output),
-					cacheRead: number(rawUsage.cacheRead),
-					cacheWrite: number(rawUsage.cacheWrite),
+					input,
+					output,
+					cacheRead,
+					cacheWrite,
 					totalTokens: number(rawUsage.totalTokens),
+					contextUsage,
 					cost: {
 						...cost,
 						input: number(cost.input),

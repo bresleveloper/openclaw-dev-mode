@@ -1,9 +1,9 @@
-import { Gt as OpenClawPluginApi, Li as OpenClawPluginToolContext, YE as ToolArgumentValidationError, vb as definePluginEntry } from "../config-contracts-hzlacViZ.js";
-import { B as PluginManifestActivation } from "../types.openclaw-D8uW-XQA.js";
+import { Kt as OpenClawPluginApi, Ri as OpenClawPluginToolContext, XE as ToolArgumentValidationError, yb as definePluginEntry } from "../config-contracts-BcsHtjyP.js";
+import { B as PluginManifestActivation } from "../types.openclaw-A0y1x1SF.js";
 import { _ as JsonSchemaObject } from "../zod-schema.implicit-mentions-C4-S3AOR.js";
-import "../manifest-registry-CNNq5Vj2.js";
-import { u as AgentToolUpdateCallback } from "../types-Bjy6vVru.js";
-import { n as AnyAgentTool } from "../common-SasPqPvU.js";
+import "../manifest-registry-DEOm-7AJ.js";
+import { u as AgentToolUpdateCallback } from "../types-D2Evnfmk.js";
+import { n as AnyAgentTool } from "../common-CE6E6Gcx.js";
 import { Static, TSchema, Type } from "typebox";
 /** An explicitly open dictionary whose unknown-valued keys survive OpenAI compatibility normalization. */
 export declare function openRecord(description: string): Type.TRecord<"^.*$", Type.TUnknown>;

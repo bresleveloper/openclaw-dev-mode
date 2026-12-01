@@ -1,6 +1,6 @@
-import { Gp as MediaExecutionContext, Kp as transcribeFirstAudio, a as MsgContext, al as ExtractStructuredWithModelParams, cl as TranscribeAudioFileParams, il as DescribeVideoFileParams, nl as DescribeImageFileParams, ol as RunMediaUnderstandingFileParams, rl as DescribeImageFileWithModelParams, sl as RunMediaUnderstandingFileResult } from "../config-contracts-hzlacViZ.js";
-import { gt as StructuredExtractionResult, r as OpenClawConfig } from "../types.openclaw-D8uW-XQA.js";
-import "../types-ACDCRjU-.js";
+import { Kp as MediaExecutionContext, a as MsgContext, al as DescribeVideoFileParams, cl as RunMediaUnderstandingFileResult, il as DescribeImageFileWithModelParams, ll as TranscribeAudioFileParams, ol as ExtractStructuredWithModelParams, qp as transcribeFirstAudio, rl as DescribeImageFileParams, sl as RunMediaUnderstandingFileParams } from "../config-contracts-BcsHtjyP.js";
+import { gt as StructuredExtractionResult, r as OpenClawConfig } from "../types.openclaw-A0y1x1SF.js";
+import "../types-BlIxQ8NP.js";
 export declare function formatAudioTranscriptForAgent(transcript: string): string;
 /** Sends a transcript echo back to the originating deliverable chat. */
 declare function sendTranscriptEcho(params: {
@@ -21,6 +21,13 @@ export declare function describeImageFileWithModel(params: DescribeImageFileWith
 }>;
 export declare function extractStructuredWithModel(params: ExtractStructuredWithModelParams): Promise<StructuredExtractionResult>;
 export declare function describeVideoFile(params: DescribeVideoFileParams, execution?: MediaExecutionContext): Promise<RunMediaUnderstandingFileResult>;
+/** Prepare at setup so a speaker can be admitted synchronously under the current config. */
+export declare function createAudioInputBudgetReader(readConfig: () => OpenClawConfig): () => {
+  enabled: false;
+} | {
+  enabled: true;
+  maxBytes: number;
+};
 export declare function transcribeAudioFile(params: TranscribeAudioFileParams, execution?: MediaExecutionContext): Promise<RunMediaUnderstandingFileResult>;
 type TranscribeFirstAudio = typeof transcribeFirstAudio;
 type SendTranscriptEcho = typeof sendTranscriptEcho;

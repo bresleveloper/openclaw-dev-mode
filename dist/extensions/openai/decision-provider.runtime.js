@@ -1,3 +1,3 @@
-import{t as evaluateOpenAICompatibleDecision}from"../../decisions-openai-runtime-sKhQgl5W.mjs";import{i as classifyOpenAIBaseUrl,t as OPENAI_API_BASE_URL}from"../../base-url-Bj7R0VNs.mjs";
+import{t as evaluateOpenAICompatibleDecision}from"../../decisions-openai-runtime-DrajPD24.mjs";import{i as classifyOpenAIBaseUrl,t as OPENAI_API_BASE_URL}from"../../base-url-Bj7R0VNs.mjs";
 //!extensions/openai/decision-provider.runtime.ts
 async function evaluateOpenAIDecision(e,t){t.signal.throwIfAborted();const n=classifyOpenAIBaseUrl(t.model.baseUrl);if(t.model.api!==`openai-responses`||n!==`platform`&&n!==`custom`)return{status:`unavailable`,reason:`unsupported-input`};return evaluateOpenAICompatibleDecision(e,t,{provider:`openai`,baseUrl:n===`platform`?OPENAI_API_BASE_URL:t.model.baseUrl})}export{evaluateOpenAIDecision};

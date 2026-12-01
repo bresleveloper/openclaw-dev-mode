@@ -1,1 +1,1 @@
-export { t as handleDiscordAction } from "./.setup/runtime-CkeNX7ic.mjs";
+export { t as handleDiscordAction } from "./.setup/runtime-48klxG8e.mjs";

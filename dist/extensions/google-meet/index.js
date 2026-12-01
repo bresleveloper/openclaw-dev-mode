@@ -1,7 +1,8 @@
 import { t as GOOGLE_MEET_CLI_DESCRIPTOR } from "./.setup/cli-output-mode-DztqqVeZ.mjs";
+import { n as normalizeMode, r as normalizeTransport, s as readGoogleMeetJoinOptions, t as InvalidGoogleMeetRequest } from "./.setup/join-options-pBeUGBAF.mjs";
 import { n as GOOGLE_MEET_NODE_COMMAND } from "./.setup/google-meet-platform-constants-C83Cdmpd.mjs";
 import { r as resolveGoogleMeetConfig } from "./.setup/config-CMTw0Anh.mjs";
-import { a as formatGoogleMeetGatewayError, c as loadGoogleMeetCreateModule, d as normalizeMode, f as normalizeTransport, g as shouldJoinCreatedMeet, h as sendGoogleMeetGatewayError, i as createLazyGoogleMeetNodeInvokePolicy, l as loadGoogleMeetNodeHostModule, m as resolveMeetingInput, n as callGoogleMeetGatewayFromTool, o as keepTrustedToolAgentId, p as readGoogleMeetParticipationParams, r as createGoogleMeetRuntimeAccessor, s as loadGoogleMeetCliModule, t as assertGoogleMeetAgentToolActionSupported, u as loadGoogleMeetPluginHelpers } from "./.setup/plugin-registration-DKu55NBZ.mjs";
+import { a as formatGoogleMeetGatewayError, c as loadGoogleMeetCreateModule, d as readGoogleMeetParticipationParams, f as resolveMeetingInput, i as createLazyGoogleMeetNodeInvokePolicy, l as loadGoogleMeetNodeHostModule, m as shouldJoinCreatedMeet, n as callGoogleMeetGatewayFromTool, o as keepTrustedToolAgentId, p as sendGoogleMeetGatewayError, r as createGoogleMeetRuntimeAccessor, s as loadGoogleMeetCliModule, t as assertGoogleMeetAgentToolActionSupported, u as loadGoogleMeetPluginHelpers } from "./.setup/plugin-registration-CA2DD6Wd.mjs";
 import { definePluginEntry } from "openclaw/plugin-sdk/plugin-entry";
 import { asNonArrayRecord, normalizeOptionalString } from "openclaw/plugin-sdk/string-coerce-runtime";
 import { jsonResult } from "openclaw/plugin-sdk/tool-results";
@@ -107,7 +108,6 @@ const GoogleMeetToolSchema = Type.Object({
 	expiresAt: Type.Optional(Type.Number({ description: "Cached access token expiry ms" }))
 });
 // extensions/google-meet/index.ts
-var InvalidGoogleMeetRequest = class extends Error {};
 function requireSessionId(params) {
 	const sessionId = normalizeOptionalString(params?.sessionId);
 	if (!sessionId) throw new InvalidGoogleMeetRequest("sessionId required");
@@ -134,17 +134,10 @@ var google_meet_default = definePluginEntry({
 			});
 		};
 		const resolveTrustedJoinParams = ({ params, client }) => {
-			const trustedParams = keepTrustedToolAgentId(asNonArrayRecord(params), client);
+			const raw = keepTrustedToolAgentId(asNonArrayRecord(params), client);
 			return {
-				url: resolveMeetingInput(config, trustedParams.url),
-				transport: normalizeTransport(trustedParams.transport),
-				mode: normalizeMode(trustedParams.mode),
-				dialInNumber: normalizeOptionalString(trustedParams.dialInNumber),
-				pin: normalizeOptionalString(trustedParams.pin),
-				dtmfSequence: normalizeOptionalString(trustedParams.dtmfSequence),
-				message: normalizeOptionalString(trustedParams.message),
-				requesterSessionKey: normalizeOptionalString(trustedParams.requesterSessionKey),
-				agentId: normalizeOptionalString(trustedParams.agentId)
+				raw,
+				url: resolveMeetingInput(config, raw.url)
 			};
 		};
 		const queryActions = {
@@ -193,7 +186,12 @@ var google_meet_default = definePluginEntry({
 			stop: async (request) => await (await ensureRuntime()).stopTranscriptSource(request)
 		});
 		registerGatewayMethod("googlemeet.join", async (options) => {
-			return (await ensureRuntime()).join(resolveTrustedJoinParams(options));
+			const { raw, url } = resolveTrustedJoinParams(options);
+			const joinOptions = readGoogleMeetJoinOptions(raw);
+			return (await ensureRuntime()).join({
+				url,
+				...joinOptions
+			});
 		});
 		registerGatewayMethod("googlemeet.create", async ({ params, client }) => {
 			const raw = keepTrustedToolAgentId(asNonArrayRecord(params), client);
@@ -271,7 +269,15 @@ var google_meet_default = definePluginEntry({
 			return (await ensureRuntime()).speak(sessionId, normalizeOptionalString(params?.message));
 		});
 		registerGatewayMethod("googlemeet.testSpeech", async (options) => {
-			return (await ensureRuntime()).testSpeech(resolveTrustedJoinParams(options));
+			const runtime = await ensureRuntime();
+			const { raw, url } = resolveTrustedJoinParams(options);
+			return runtime.testSpeech({
+				url,
+				...readGoogleMeetJoinOptions(raw, {
+					transport: normalizeTransport(raw.transport),
+					mode: normalizeMode(raw.mode)
+				})
+			});
 		});
 		registerGatewayMethod("googlemeet.testListen", async ({ params, client }) => {
 			const trustedParams = keepTrustedToolAgentId(asNonArrayRecord(params), client);

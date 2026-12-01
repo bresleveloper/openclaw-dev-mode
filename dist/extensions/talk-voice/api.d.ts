@@ -1,2 +1,2 @@
-import { Gt as OpenClawPluginApi, J as PluginRuntime, vb as definePluginEntry } from "../../config-contracts-hzlacViZ.js";
+import { J as PluginRuntime, Kt as OpenClawPluginApi, yb as definePluginEntry } from "../../config-contracts-BcsHtjyP.js";
 export { type OpenClawPluginApi, type PluginRuntime, definePluginEntry };

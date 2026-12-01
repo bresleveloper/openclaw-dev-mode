@@ -1,5 +1,5 @@
 import { classifyQwenFailoverReason } from "./failover.js";
-import { B as isQwenStandardOnlyModelId, D as QWEN_TOKEN_PLAN_LEGACY_PROVIDER_ID, G as resolveQwenTokenPlanBaseUrl, H as isQwenTokenPlanGlmModelId, K as supportsQwenTokenPlanGlmMaxThinking, R as isQwen38ModelId, S as QWEN_STANDARD_GLOBAL_BASE_URL, T as QWEN_TOKEN_PLAN_DEFAULT_MODEL_REF, V as isQwenTokenPlanDeepSeekV4ModelId, W as isQwenTokenPlanThinkingOnlyModelId, h as QWEN_CN_BASE_URL, k as QWEN_TOKEN_PLAN_PROVIDER_ID, v as QWEN_DEFAULT_MODEL_REF, x as QWEN_STANDARD_CN_BASE_URL, y as QWEN_GLOBAL_BASE_URL, z as isQwenCodingPlanBaseUrl } from "./.setup/models-BHyvoc6Y.mjs";
+import { B as isQwenCodingPlanBaseUrl, D as QWEN_TOKEN_PLAN_LEGACY_PROVIDER_ID, G as isQwenTokenPlanThinkingOnlyModelId, H as isQwenTokenPlanDeepSeekV4ModelId, K as resolveQwenTokenPlanBaseUrl, R as isQwen38ModelId, S as QWEN_STANDARD_GLOBAL_BASE_URL, T as QWEN_TOKEN_PLAN_DEFAULT_MODEL_REF, U as isQwenTokenPlanGlmModelId, V as isQwenStandardOnlyModelId, h as QWEN_CN_BASE_URL, k as QWEN_TOKEN_PLAN_PROVIDER_ID, q as supportsQwenTokenPlanGlmMaxThinking, v as QWEN_DEFAULT_MODEL_REF, x as QWEN_STANDARD_CN_BASE_URL, y as QWEN_GLOBAL_BASE_URL, z as isQwen4MaxModelId } from "./.setup/models-BaAqbScO.mjs";
 import { buildQwenProvider, buildQwenTokenPlanProvider } from "./provider-catalog.js";
 import { wrapQwenProviderStream } from "./stream.js";
 import { qwenVideoGenerationProvider } from "./video-generation-provider.js";
@@ -154,6 +154,18 @@ function resolveQwenTokenPlanThinkingProfile(modelId) {
 	};
 }
 function resolveQwenThinkingProfile(modelId) {
+	if (isQwen4MaxModelId(modelId)) return {
+		levels: [
+			"off",
+			"minimal",
+			"low",
+			"medium",
+			"high",
+			"xhigh",
+			"max"
+		].map((id) => ({ id })),
+		defaultLevel: "high"
+	};
 	return isQwen38ModelId(modelId) ? {
 		levels: [
 			"off",

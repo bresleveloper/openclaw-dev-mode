@@ -1,11 +1,12 @@
-import { G as ProviderStreamOptions, N as ModelThinkingLevel, a as AssistantMessage, at as StreamOptions, d as Context, gt as Usage, k as Model, n as Api, s as AssistantMessageEventStreamContract, tt as SimpleStreamOptions } from "../types-B1ZIh9Ch.mjs";
-import "../index-94l3uJ39.mjs";
-import { i as getEventStreamCompletion } from "../event-stream-MivcTu-M.mjs";
-import { a as RegisteredApiProvider, t as ApiProvider } from "../api-registry-BZQ-Qwa8.mjs";
-import "../types-CeCl7cJZ.mjs";
+import { A as Model, K as ProviderStreamOptions, P as ModelThinkingLevel, _t as Usage, a as AssistantMessage, d as Context, n as Api, nt as SimpleStreamOptions, ot as StreamOptions, s as AssistantMessageEventStreamContract } from "../types-kXBsLTOL.mjs";
+import "../index-CElw8sr0.mjs";
+import { i as getEventStreamCompletion } from "../event-stream-CGNYD_Jg.mjs";
+import { a as RegisteredApiProvider, t as ApiProvider } from "../api-registry-Tpuvbh2-.mjs";
+import "../types-Bmi3fP_U.mjs";
+import { n as getEnvApiKey, t as findEnvKeys } from "../env-api-keys-B1rI6poM.mjs";
 import { SessionResourceCleanup, SessionResourceOwner, cleanupSessionResources, getSessionResourceOwnerId, registerSessionResourceCleanup } from "./session-resources.mjs";
-import { n as isContextOverflow, t as sanitizeSurrogates } from "../sanitize-unicode-Ba_nhygY.mjs";
-import { b as parseTerminalToolCallArguments } from "../transport-stream-shared-CJrl4Yd5.mjs";
+import { n as isContextOverflow, t as sanitizeSurrogates } from "../sanitize-unicode-DZ1EkMjP.mjs";
+import { b as parseTerminalToolCallArguments } from "../transport-stream-shared-DMduEjFL.mjs";
 export declare const defaultApiRegistry: {
   registerApiProvider: <TApi extends Api, TOptions extends StreamOptions>(provider: ApiProvider<TApi, TOptions>, sourceId?: string) => void;
   getApiProvider: (api: Api) => RegisteredApiProvider | undefined;
@@ -48,20 +49,6 @@ declare const { stream, complete, streamSimple, completeSimple }: {
   completeSimple: <TApi extends Api>(model: Model<TApi>, context: Context, options?: SimpleStreamOptions) => Promise<AssistantMessage>;
   cleanupSessionResources: (sessionId?: string) => void;
 };
-/**
- * Find configured environment variables that can provide an API key for a provider.
- *
- * This only reports actual API key variables. It intentionally excludes ambient
- * credential sources such as AWS profiles, AWS IAM credentials, and Google
- * Application Default Credentials.
- */
-export declare function findEnvKeys(provider: string): string[] | undefined;
-/**
- * Get API key for provider from known environment variables, e.g. OPENAI_API_KEY.
- *
- * Will not return API keys for providers that require OAuth tokens.
- */
-export declare function getEnvApiKey(provider: string): string | undefined;
 /** Calculates and stores model cost fields from token usage and per-million pricing. */
 export declare function calculateCost<TApi extends Api>(model: Model<TApi>, usage: Usage): Usage["cost"];
 /** Replaces the catalog estimate when the provider reports an authoritative billed total. */
@@ -171,4 +158,4 @@ export type SseByteGuard = {
 export declare function createSseByteGuard(reader: ReadableStreamDefaultReader<Uint8Array>, opts: ReadSseStreamWithLimitOptions): SseByteGuard;
 /** Lazily bound an SDK response while preserving upstream cancellation. */
 export declare function boundResponseBody(response: Response, options: ReadSseStreamWithLimitOptions): Response;
-export { SessionResourceCleanup, SessionResourceOwner, cleanupSessionResources, complete, completeSimple, getApiProvider, getApiProviders, getEventStreamCompletion, getSessionResourceOwnerId, isContextOverflow, parseTerminalToolCallArguments, registerSessionResourceCleanup, sanitizeSurrogates, stream, streamSimple };
+export { SessionResourceCleanup, SessionResourceOwner, cleanupSessionResources, complete, completeSimple, findEnvKeys, getApiProvider, getApiProviders, getEnvApiKey, getEventStreamCompletion, getSessionResourceOwnerId, isContextOverflow, parseTerminalToolCallArguments, registerSessionResourceCleanup, sanitizeSurrogates, stream, streamSimple };

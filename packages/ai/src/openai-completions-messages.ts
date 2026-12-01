@@ -36,17 +36,6 @@ type ChatCompletionContentPartVideo = {
   video_url: { url: string };
 };
 
-/** Whether replayed messages require a tools marker for proxy compatibility. */
-export function hasToolCallHistory(messages: ProviderContext["messages"]): boolean {
-  return messages.some(
-    (message) =>
-      message.role === "toolResult" ||
-      (message.role === "assistant" &&
-        Array.isArray(message.content) &&
-        message.content.some((block) => block.type === "toolCall")),
-  );
-}
-
 /** Convert a normalized transcript to OpenAI Chat Completions messages. */
 export function convertMessages(
   model: ProviderModel,
@@ -61,8 +50,7 @@ export function convertMessages(
 ): ChatCompletionMessageParam[] {
   const params: ChatCompletionMessageParam[] = [];
   const supportsTools = options.supportsTools !== false;
-  const declaredToolNames =
-    options.declaredToolNames ?? new Set(context.tools?.map((tool) => tool.name));
+  const { declaredToolNames } = options;
   const toolNamesByCallId = new Map<string, string>();
 
   const normalizeToolCallId = (id: string): string => {
@@ -183,7 +171,7 @@ export function convertMessages(
           nonEmptyThinkingBlocks.push(block);
         } else if (block.type === "toolCall") {
           toolNamesByCallId.set(block.id, block.name);
-          if (supportsTools && declaredToolNames.has(block.name)) {
+          if (supportsTools && (!declaredToolNames || declaredToolNames.has(block.name))) {
             toolCalls.push(block);
           } else {
             assistantTexts.push(
@@ -286,7 +274,7 @@ export function convertMessages(
           toolNamesByCallId.get(toolMsg.toolCallId) ?? toolNamesByCallId.get(normalizedId);
         const isNativeResult =
           pairedToolName !== undefined
-            ? declaredToolNames.has(pairedToolName)
+            ? !declaredToolNames || declaredToolNames.has(pairedToolName)
             : preparedRequestSuffix.hasToolCall(context, toolMsg.toolCallId) ||
               preparedRequestSuffix.hasToolCall(context, normalizedId);
         if (supportsTools && isNativeResult) {

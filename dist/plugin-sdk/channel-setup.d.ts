@@ -1,9 +1,9 @@
-import { aA as ChannelSetupDmPolicy, oA as ChannelSetupWizard } from "../config-contracts-hzlacViZ.js";
+import { oA as ChannelSetupDmPolicy, sA as ChannelSetupWizard } from "../config-contracts-BcsHtjyP.js";
 import { t as DEFAULT_ACCOUNT_ID } from "../account-id-Dn0dJeta.js";
-import { d as ChannelSetupAdapter, f as ChannelSetupInput, u as defineChannelSetupContract } from "../manifest-registry-CNNq5Vj2.js";
-import { L as setSetupChannelEnabled, g as createTopLevelChannelDmPolicy, n as defineTokenCredential, t as baseUrlTextInput, z as splitSetupEntries } from "../setup-credential-6fwONHRi.js";
+import { d as ChannelSetupAdapter, f as ChannelSetupInput, u as defineChannelSetupContract } from "../manifest-registry-DEOm-7AJ.js";
+import { L as setSetupChannelEnabled, g as createTopLevelChannelDmPolicy, n as defineTokenCredential, t as baseUrlTextInput, z as splitSetupEntries } from "../setup-credential-Bt-bDt3t.js";
 import { t as formatDocsLink } from "../links-DFoSOaCI.js";
-import "../setup-Bk0qGrve.js";
+import "../setup-CiV47BS7.js";
 type OptionalChannelSetupParams$1 = {
   /** Channel id used by setup wizard status and routing. */
   channel: string;

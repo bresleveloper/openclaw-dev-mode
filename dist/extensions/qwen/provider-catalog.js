@@ -1,4 +1,4 @@
-import { N as buildQwenModelCatalogForBaseUrl, O as QWEN_TOKEN_PLAN_MODEL_CATALOG, m as QWEN_BASE_URL } from "./.setup/models-BHyvoc6Y.mjs";
+import { N as buildQwenModelCatalogForBaseUrl, O as QWEN_TOKEN_PLAN_MODEL_CATALOG, m as QWEN_BASE_URL } from "./.setup/models-BaAqbScO.mjs";
 // extensions/qwen/provider-catalog.ts
 function buildQwenProvider(params) {
 	const baseUrl = params?.baseUrl ?? QWEN_BASE_URL;

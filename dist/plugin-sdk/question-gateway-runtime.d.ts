@@ -1,7 +1,7 @@
-import { E as readAskUserQuestionId, aM as ReplyPayload } from "../config-contracts-hzlacViZ.js";
-import { r as OpenClawConfig } from "../types.openclaw-D8uW-XQA.js";
+import { E as readAskUserQuestionId, oM as ReplyPayload } from "../config-contracts-BcsHtjyP.js";
+import { r as OpenClawConfig } from "../types.openclaw-A0y1x1SF.js";
 import "../index-DSy-_0fC.js";
-import { U as MessagePresentation } from "../approval-handler-runtime-types-fbG6kmPg.js";
+import { U as MessagePresentation } from "../approval-handler-runtime-types-Cln1OC6c.js";
 declare const registerQuestionChannelDelivery: ({ questionId, deliveryId, finalize }: {
   questionId: string;
   deliveryId: string;

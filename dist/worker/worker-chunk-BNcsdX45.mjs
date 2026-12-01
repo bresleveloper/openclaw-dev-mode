@@ -1,0 +1,1 @@
+import{n as e,t}from"./worker-chunk-ECikS6xv.mjs";t();export{e as setupSkills};

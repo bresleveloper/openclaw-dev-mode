@@ -8,11 +8,12 @@ import { resolvePositiveTimerTimeoutMs } from "openclaw/plugin-sdk/number-runtim
 import { isProviderApiKeyConfigured, isProviderApiKeyConfiguredAsync } from "openclaw/plugin-sdk/provider-auth";
 import { resolveApiKeyForProvider } from "openclaw/plugin-sdk/provider-auth-runtime";
 import { assertOkOrThrowHttpError, readProviderBinaryResponse, redactProviderResponseErrorText, resolveProviderHttpRequestConfig } from "openclaw/plugin-sdk/provider-http";
+import { sleepWithAbort } from "openclaw/plugin-sdk/retry-runtime";
 import { normalizeSecretInputString, resolveConfiguredSecretInputString, resolveSecretInputString } from "openclaw/plugin-sdk/secret-input-runtime";
 import { canResolveEnvSecretRefInReadOnlyPath } from "openclaw/plugin-sdk/secret-ref-readonly";
 import { fetchWithSsrFGuard, isPrivateOrLoopbackHost, mergeSsrFPolicies, ssrfPolicyFromHttpBaseUrlAllowedOrigin } from "openclaw/plugin-sdk/ssrf-runtime";
 import { asBoolean, isRecord, normalizeOptionalLowercaseString, normalizeOptionalString, uniqueStrings } from "openclaw/plugin-sdk/string-coerce-runtime";
-import { resolveUserPath, sleep } from "openclaw/plugin-sdk/text-utility-runtime";
+import { resolveUserPath } from "openclaw/plugin-sdk/text-utility-runtime";
 // extensions/comfy/workflow-runtime.ts
 function isTerminalComfyHistory(entry, headers) {
 	if (entry.status?.status_str === "error") {
@@ -257,6 +258,7 @@ async function runComfyWorkflow(params) {
 			url: `${baseUrl}${mode === "cloud" ? "/api/upload/image" : "/upload/image"}`,
 			init: {
 				method: "POST",
+				signal: params.signal,
 				headers: uploadHeaders,
 				body: form
 			},
@@ -276,6 +278,7 @@ async function runComfyWorkflow(params) {
 		init: {
 			method: "POST",
 			headers,
+			signal: params.signal,
 			body: JSON.stringify(submitPayload)
 		},
 		deadline,
@@ -294,6 +297,7 @@ async function runComfyWorkflow(params) {
 			url: `${baseUrl}${path}`,
 			init: {
 				method: "GET",
+				signal: params.signal,
 				headers
 			},
 			deadline,
@@ -314,7 +318,7 @@ async function runComfyWorkflow(params) {
 				if (entry && isTerminalComfyHistory(entry, headers)) return entry;
 			}
 			const pollDelayMs = resolveComfyRemainingMs(deadline, timeoutMs, pollIntervalMs);
-			await sleep(pollDelayMs);
+			await sleepWithAbort(pollDelayMs, params.signal);
 		}
 	};
 	const historyEntry = extractHistoryEntry(await waitForHistory(), promptId);
@@ -365,6 +369,7 @@ async function runComfyWorkflow(params) {
 			url: `${baseUrl}${viewPath}?${query.toString()}`,
 			init: {
 				method: "GET",
+				signal: params.signal,
 				headers
 			},
 			auditContext

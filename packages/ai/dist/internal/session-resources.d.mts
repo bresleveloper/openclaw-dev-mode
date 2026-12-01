@@ -1,4 +1,4 @@
-import { m as getDefaultAiTransportHost } from "../host-CNOUExXM.mjs";
+import { m as getDefaultAiTransportHost } from "../host-Cm3P4dla.mjs";
 /** Runtime transport owner attached to retained provider resources. */
 export type SessionResourceOwner = ReturnType<typeof getDefaultAiTransportHost>;
 /** Cleanup callback for resources tied to an LLM session or all sessions. */

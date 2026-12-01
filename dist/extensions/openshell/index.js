@@ -10,10 +10,10 @@ import { movePathWithCopyFallback } from "@openclaw/fs-safe/atomic";
 import { GUEST_FILESYSTEM_PYTHON } from "@openclaw/fs-safe/guest";
 import { createDeferred } from "openclaw/plugin-sdk/extension-shared";
 import { enqueueKeyedTask } from "openclaw/plugin-sdk/keyed-async-queue";
-import { lstatIfExists } from "openclaw/plugin-sdk/path-existence-runtime";
+import { hasNodeErrorCode, lstatIfExists } from "openclaw/plugin-sdk/path-existence-runtime";
 import { FsSafeError, canonicalPathFromExistingAncestor, extractErrorCode } from "openclaw/plugin-sdk/security-runtime";
 import { safeParseJson } from "openclaw/plugin-sdk/text-utility-runtime";
-import { assertNoSymlinkParents, isPathInside, root } from "openclaw/plugin-sdk/file-access-runtime";
+import { assertNoSymlinkParents, isHardlinkFallbackError, isPathInside, publishFileExclusive, root, sha256File } from "openclaw/plugin-sdk/file-access-runtime";
 import pLimit from "p-limit";
 // extensions/openshell/src/workspace-roots.ts
 function remotePathDepth(remote) {
@@ -317,27 +317,183 @@ function createExcludeMatcher(excludeDirs, literalNames = false) {
 	return (name) => excluded.has(literalNames ? name.toLowerCase() : normalizeLowercaseStringOrEmpty(name));
 }
 const runLimitedFs = pLimit(COPY_TREE_FS_CONCURRENCY);
+async function regularFileSignature(file, mode) {
+	const { digest } = await sha256File(file);
+	return "f:" + (mode & 511) + ":" + digest;
+}
+async function mirrorSignature(file, relative, excludeDirs, capture) {
+	if (capture?.shadowPaths.includes(relative)) return;
+	const stat = await runLimitedFs(lstatIfExists, file, "ENOENT");
+	let signature;
+	if (stat?.isFile()) signature = await runLimitedFs(regularFileSignature, file, stat.mode);
+	else if (stat?.isDirectory()) {
+		const hash = createHash("sha256");
+		const excluded = createExcludeMatcher(excludeDirs, excludeDirs === NESTED_GIT_EXCLUDE_DIRS);
+		const nested = excluded(".git") ? NESTED_GIT_EXCLUDE_DIRS : void 0;
+		for (const name of (await runLimitedFs(() => fsPromises.readdir(file))).toSorted()) if (!excluded(name)) {
+			const child = await mirrorSignature(path.join(file, name), relative ? relative + "/" + name : name, nested, capture);
+			if (child !== void 0) hash.update(JSON.stringify([name, child]));
+		}
+		signature = "d:" + hash.digest("hex");
+	} else return;
+	capture?.entries.set(relative, signature);
+	return signature;
+}
+async function captureMirrorBaseline(stagedRoot, capture) {
+	await mirrorSignature(stagedRoot, "", DEFAULT_OPEN_SHELL_MIRROR_EXCLUDE_DIRS, capture);
+}
+async function hostFileSignature(file) {
+	const stat = await lstatIfExists(file, "ENOENT");
+	if (!stat) return;
+	return stat.isFile() ? await regularFileSignature(file, stat.mode) : "other";
+}
+async function publishMirrorFile(params) {
+	const stage = await runLimitedFs(() => fsPromises.mkdtemp(path.join(path.dirname(params.target), ".openclaw-mirror-")));
+	const incoming = path.join(stage, "incoming");
+	const ready = path.join(stage, "ready");
+	const previous = path.join(stage, "previous");
+	let install = fsPromises.link;
+	const installIfAbsent = async (file) => {
+		try {
+			await install(file, params.target);
+			return true;
+		} catch (error) {
+			if (hasNodeErrorCode(error, "EEXIST") || hasNodeErrorCode(error, "already-exists")) return false;
+			throw error;
+		}
+	};
+	let restore = false;
+	try {
+		await runLimitedFs(fsPromises.copyFile, params.source, incoming);
+		try {
+			await install(incoming, ready);
+		} catch (error) {
+			if (!isHardlinkFallbackError(error)) throw error;
+			if (!params.prepareDirectory) {
+				const local = await runLimitedFs(hostFileSignature, params.target);
+				if (local === params.remote || local !== params.base) return local === params.remote ? "none" : "conflict";
+			}
+			install = async (sourcePath, targetPath) => {
+				await publishFileExclusive({
+					sourcePath,
+					targetPath,
+					strategy: "rename-noreplace"
+				});
+			};
+			await install(incoming, ready);
+		}
+		if (params.prepareDirectory) {
+			const kept = await params.prepareDirectory();
+			if (kept !== "none") return kept;
+		}
+		if (params.base !== void 0 && (await lstatIfExists(params.target, "ENOENT"))?.isFile()) try {
+			await fsPromises.rename(params.target, previous);
+			restore = true;
+		} catch (error) {
+			if (!hasNodeErrorCode(error, "ENOENT")) throw error;
+		}
+		const local = await runLimitedFs(hostFileSignature, restore ? previous : params.target);
+		const keepHost = local !== params.base;
+		if (keepHost && !restore) return local === params.remote ? "none" : "conflict";
+		const installed = await installIfAbsent(keepHost ? previous : ready);
+		restore = false;
+		if (!installed) return await runLimitedFs(hostFileSignature, params.target) === params.remote ? "none" : "conflict";
+		return !keepHost || local === params.remote ? "none" : "conflict";
+	} catch (error) {
+		if (restore) try {
+			await installIfAbsent(previous);
+			restore = false;
+		} catch (restoreError) {
+			throw new AggregateError([error, restoreError], `OpenShell mirror could not finish restoring ${params.target}. Check it and ${previous}`, { cause: restoreError });
+		}
+		throw error;
+	} finally {
+		if (!restore) await fsPromises.rm(stage, {
+			recursive: true,
+			force: true
+		});
+	}
+}
+async function reportMirrorFailure(recoveryRoot, relativePath, sourceFile, sourceDir, excludeDirs, failure) {
+	let detail = "The sandbox deleted this path.";
+	if (sourceDir || sourceFile) {
+		const backup = await fsPromises.mkdtemp(path.join(recoveryRoot, "openclaw-openshell-conflict-"));
+		const version = path.join(backup, "sandbox-version");
+		if (sourceDir) await stageDirectoryContents({
+			sourceDir,
+			targetDir: version,
+			excludeDirs
+		});
+		else if (sourceFile) await runLimitedFs(fsPromises.copyFile, sourceFile, version);
+		detail = "The sandbox version was saved at " + version + ".";
+	}
+	const problem = failure ? `OpenShell mirror could not publish ${JSON.stringify(relativePath)}: ${failure.message}` : `OpenShell mirror conflict at ${JSON.stringify(relativePath)}: kept the host version`;
+	throw new Error(`${problem}. ${detail}`, { cause: failure });
+}
 async function reconcileMirrorPath(params) {
 	const targetStats = await runLimitedFs(lstatIfExists, params.targetPath, "ENOENT");
-	if (targetStats && !targetStats.isDirectory() && !targetStats.isFile()) return "other";
+	const preserveHost = targetStats && !targetStats.isDirectory() && !targetStats.isFile();
 	const sourceStats = params.sourcePath ? await runLimitedFs(fsPromises.lstat, params.sourcePath) : null;
 	const sourceDir = sourceStats?.isDirectory() ? params.sourcePath : void 0;
 	const sourceFile = sourceStats?.isFile() ? params.sourcePath : void 0;
 	if (!params.replace && !sourceDir && !sourceFile) return "none";
+	const merge = params.merge;
+	const base = merge?.baseline.get(params.relativePath);
+	let remote;
+	const compareChildren = sourceDir && (targetStats?.isDirectory() || !targetStats && base === void 0);
+	if (merge && !compareChildren) {
+		remote = params.sourcePath && await mirrorSignature(params.sourcePath, params.relativePath, params.excludeDirs);
+		if (remote === base) return "other";
+		if (preserveHost || !sourceFile) {
+			const local = preserveHost ? "other" : await mirrorSignature(params.targetPath, params.relativePath, params.excludeDirs);
+			if (remote === local) return "other";
+			if (local !== base) await reportMirrorFailure(merge.recoveryRoot, params.relativePath, sourceFile, sourceDir, params.excludeDirs);
+		}
+	}
+	if (preserveHost) return "other";
+	let prepareDirectory;
 	if (sourceDir || targetStats?.isDirectory()) {
-		if (targetStats && !targetStats.isDirectory()) await runLimitedFs(fsPromises.rm, params.targetPath, { force: true });
-		const preservedEntries = await reconcileMirrorDirectory({
-			sourceDir,
-			targetDir: params.targetPath,
-			relativePath: params.relativePath,
-			replace: params.replace,
-			excludeDirs: params.excludeDirs
-		});
-		if (sourceFile && preservedEntries === "metadata") throw new Error(`OpenShell mirror cannot replace ${JSON.stringify(params.relativePath)}: the host directory contains repository metadata; download the sandbox file directly with the OpenShell CLI before another mirrored command discards it.`);
-		if (sourceDir || preservedEntries !== "none") return preservedEntries;
-		await runLimitedFs(fsPromises.rmdir, params.targetPath);
-	} else if (targetStats) await runLimitedFs(fsPromises.rm, params.targetPath, { force: true });
-	if (sourceFile) await runLimitedFs(fsPromises.copyFile, sourceFile, params.targetPath);
+		const reconcileDirectoryEntry = async () => {
+			if (targetStats && !targetStats.isDirectory()) await runLimitedFs(fsPromises.rm, params.targetPath, { force: true });
+			const preservedEntries = await reconcileMirrorDirectory({
+				sourceDir,
+				targetDir: params.targetPath,
+				merge: sourceDir ? merge : void 0,
+				relativePath: params.relativePath,
+				replace: params.replace,
+				excludeDirs: params.excludeDirs
+			});
+			if (sourceFile && preservedEntries === "metadata") throw new Error(`OpenShell mirror cannot replace ${JSON.stringify(params.relativePath)}: the host directory contains repository metadata; download the sandbox file directly with the OpenShell CLI before another mirrored command discards it.`);
+			if (sourceDir || preservedEntries !== "none") return preservedEntries;
+			await runLimitedFs(fsPromises.rmdir, params.targetPath);
+			return "none";
+		};
+		if (sourceFile && merge) prepareDirectory = async () => {
+			const local = await mirrorSignature(params.targetPath, params.relativePath, params.excludeDirs);
+			if (local === remote) return "other";
+			return local === base ? await reconcileDirectoryEntry() : "conflict";
+		};
+		else {
+			const kept = await reconcileDirectoryEntry();
+			if (sourceDir || kept !== "none") return kept;
+		}
+	} else if (targetStats && !(merge && sourceFile)) await runLimitedFs(fsPromises.rm, params.targetPath, { force: true });
+	if (sourceFile && merge) {
+		let failure;
+		try {
+			const result = await publishMirrorFile({
+				source: sourceFile,
+				target: params.targetPath,
+				base: targetStats?.isDirectory() ? void 0 : base,
+				remote,
+				prepareDirectory
+			});
+			if (result !== "conflict") return result;
+		} catch (error) {
+			failure = error instanceof Error ? error : new Error(String(error));
+		}
+		await reportMirrorFailure(merge.recoveryRoot, params.relativePath, sourceFile, void 0, params.excludeDirs, failure);
+	} else if (sourceFile) await runLimitedFs(fsPromises.copyFile, sourceFile, params.targetPath);
 	return "none";
 }
 async function reconcileMirrorDirectory(params) {
@@ -348,6 +504,7 @@ async function reconcileMirrorDirectory(params) {
 	const sourceEntries = new Set(sourceDir ? await runLimitedFs(() => fsPromises.readdir(sourceDir)) : []);
 	const targetEntries = params.replace ? await runLimitedFs(() => fsPromises.readdir(params.targetDir)) : [];
 	const results = await Promise.allSettled([.../* @__PURE__ */ new Set([...sourceEntries, ...targetEntries])].filter((entry) => !isExcluded(entry)).map((entry) => reconcileMirrorPath({
+		merge: params.merge,
 		sourcePath: sourceDir && sourceEntries.has(entry) ? path.join(sourceDir, entry) : void 0,
 		targetPath: path.join(params.targetDir, entry),
 		relativePath: params.relativePath ? `${params.relativePath}/${entry}` : entry,
@@ -366,6 +523,29 @@ async function reconcileMirrorDirectory(params) {
 	if (errors.length > 1) throw new AggregateError(errors, errors.map((error) => error instanceof Error ? error.message : String(error)).join("; "));
 	if (errors.length === 1) throw errors[0];
 	return preservedEntries;
+}
+async function removeDownloadedWorkspacePath(tmpDir, parts) {
+	if (parts.length === 0) {
+		for (const entry of await fsPromises.readdir(tmpDir)) await fsPromises.rm(path.join(tmpDir, entry), {
+			recursive: true,
+			force: true
+		});
+		return;
+	}
+	let cursor = tmpDir;
+	for (const [index, part] of parts.entries()) {
+		const next = path.join(cursor, part);
+		const stats = await lstatIfExists(next, "ENOENT");
+		if (!stats) return;
+		if (index === parts.length - 1 || stats.isSymbolicLink() || !stats.isDirectory()) {
+			await fsPromises.rm(next, {
+				recursive: true,
+				force: true
+			});
+			return;
+		}
+		cursor = next;
+	}
 }
 async function replaceDirectoryContents(params) {
 	await reconcileMirrorDirectory({
@@ -625,8 +805,9 @@ var OpenShellSandboxBackendImpl = class {
 		const workspaceLease = this.params.execContext.config.mode === "mirror" ? await this.acquireWorkspaceLease() : void 0;
 		try {
 			await this.ensureSandboxExists();
-			if (workspaceLease) {
-				await this.syncWorkspaceToRemote();
+			const baseline = workspaceLease ? /* @__PURE__ */ new Map() : void 0;
+			if (baseline) {
+				await this.syncWorkspaceToRemote(baseline);
 				this.remoteSeedPending = false;
 			}
 			const sshSession = await createOpenShellSshSession({ context: this.params.execContext });
@@ -640,6 +821,7 @@ var OpenShellSandboxBackendImpl = class {
 				return {
 					argv: prepared.argv,
 					token: {
+						baseline,
 						workspaceLease,
 						cleanup: async () => {
 							try {
@@ -714,7 +896,7 @@ var OpenShellSandboxBackendImpl = class {
 	async finalizeExec(token) {
 		const workspaceLease = token?.workspaceLease ?? (this.params.execContext.config.mode === "mirror" ? await this.acquireWorkspaceLease() : void 0);
 		try {
-			if (this.params.execContext.config.mode === "mirror") await this.syncWorkspaceFromRemote();
+			if (this.params.execContext.config.mode === "mirror") await this.syncWorkspaceFromRemote(token?.baseline);
 		} finally {
 			try {
 				await token?.cleanup();
@@ -977,7 +1159,7 @@ var OpenShellSandboxBackendImpl = class {
 			owner
 		}));
 	}
-	async syncWorkspaceToRemote() {
+	async syncWorkspaceToRemote(baseline) {
 		const roots = this.workspaceUploadRoots();
 		for (const [index, root] of roots.entries()) {
 			const containingRoot = roots.slice(0, index).toReversed().find((candidate) => isOpenShellRemotePathInside(candidate.remote, root.remote));
@@ -989,7 +1171,10 @@ var OpenShellSandboxBackendImpl = class {
 					containingRoot ? "1" : "0"
 				]
 			});
-			await this.uploadPathToRemote(root.local, root.remote);
+			await this.uploadPathToRemote(root.local, root.remote, root.owner === "workspace" && baseline ? {
+				entries: baseline,
+				shadowPaths: [...nestedWorkspacePaths(root.remote, roots.slice(index + 1)), MATERIALIZED_SKILLS_REMOTE_PARTS.join("/")]
+			} : void 0);
 		}
 		await this.syncSkillsWorkspaceToRemote();
 	}
@@ -1004,7 +1189,7 @@ var OpenShellSandboxBackendImpl = class {
 		if (!stats?.isDirectory() || stats.isSymbolicLink()) return;
 		await this.uploadPathToRemote(this.params.createParams.skillsWorkspaceDir, remoteSkillsWorkspaceDir);
 	}
-	async syncWorkspaceFromRemote() {
+	async syncWorkspaceFromRemote(baseline) {
 		const remoteSkillsWorkspaceDir = resolveRemoteMaterializedSkillsWorkspaceDir(this.params.remoteWorkspaceDir);
 		const roots = this.workspaceUploadRoots();
 		for (const [index, root] of roots.entries()) {
@@ -1023,9 +1208,8 @@ var OpenShellSandboxBackendImpl = class {
 				const preservedShadows = [];
 				const failures = [];
 				try {
-					for (const shadowedRoot of roots.slice(index + 1)) {
-						if (root.remote === shadowedRoot.remote || !isOpenShellRemotePathInside(root.remote, shadowedRoot.remote)) continue;
-						const relativeParts = path.posix.relative(root.remote, shadowedRoot.remote).split("/").filter(Boolean);
+					for (const shadowPath of nestedWorkspacePaths(root.remote, roots.slice(index + 1))) {
+						const relativeParts = shadowPath.split("/").filter(Boolean);
 						await removeDownloadedWorkspacePath(tmpDir, relativeParts);
 						await moveLocalShadowAside({
 							workspaceDir: root.local,
@@ -1045,6 +1229,10 @@ var OpenShellSandboxBackendImpl = class {
 					await replaceDirectoryContents({
 						sourceDir: tmpDir,
 						targetDir: root.local,
+						merge: baseline && {
+							baseline,
+							recoveryRoot: path.dirname(tmpDir)
+						},
 						excludeDirs: DEFAULT_OPEN_SHELL_MIRROR_EXCLUDE_DIRS
 					});
 				} catch (error) {
@@ -1069,7 +1257,7 @@ var OpenShellSandboxBackendImpl = class {
 			});
 		}
 	}
-	async uploadPathToRemote(localPath, remotePath) {
+	async uploadPathToRemote(localPath, remotePath, baseline) {
 		await withTempWorkspace({
 			rootDir: resolveOpenShellTmpRoot(),
 			prefix: "openclaw-openshell-upload-"
@@ -1081,6 +1269,7 @@ var OpenShellSandboxBackendImpl = class {
 				targetDir: stagedRoot,
 				excludeDirs: DEFAULT_OPEN_SHELL_MIRROR_EXCLUDE_DIRS
 			});
+			if (baseline) await captureMirrorBaseline(stagedRoot, baseline);
 			for (const entry of (await fsPromises.readdir(stagedRoot)).toSorted()) await this.uploadFileToRemote(path.join(stagedRoot, entry), `${normalizeRemotePath(remotePath)}/`);
 		});
 	}
@@ -1145,28 +1334,8 @@ function resolveRemoteMaterializedSkillsWorkspaceDir(remoteWorkspaceDir) {
 	const root = remoteWorkspaceDir.replace(/\\/g, "/").replace(/\/+$/, "") || "/";
 	return path.posix.join(root, ...MATERIALIZED_SKILLS_REMOTE_PARTS);
 }
-async function removeDownloadedWorkspacePath(tmpDir, parts) {
-	if (parts.length === 0) {
-		for (const entry of await fsPromises.readdir(tmpDir)) await fsPromises.rm(path.join(tmpDir, entry), {
-			recursive: true,
-			force: true
-		});
-		return;
-	}
-	let cursor = tmpDir;
-	for (const [index, part] of parts.entries()) {
-		const next = path.join(cursor, part);
-		const stats = await lstatIfExists(next, "ENOENT");
-		if (!stats) return;
-		if (index === parts.length - 1 || stats.isSymbolicLink() || !stats.isDirectory()) {
-			await fsPromises.rm(next, {
-				recursive: true,
-				force: true
-			});
-			return;
-		}
-		cursor = next;
-	}
+function nestedWorkspacePaths(root, laterRoots) {
+	return laterRoots.filter(({ remote }) => remote !== root && isOpenShellRemotePathInside(root, remote)).map(({ remote }) => path.posix.relative(root, remote));
 }
 async function moveLocalShadowAside(params) {
 	const shadowPath = path.join(params.workspaceDir, ...params.relativeParts);
@@ -1241,7 +1410,7 @@ var openshell_default = definePluginEntry({
 	configSchema: createOpenShellPluginConfigSchema(),
 	register(api) {
 		api.registerCli(async ({ program, config }) => {
-			const { registerOpenShellWorkerCli } = await import("./.setup/worker-cli-XLe-0Q5X.mjs");
+			const { registerOpenShellWorkerCli } = await import("./.setup/worker-cli-DalbWCSz.mjs");
 			registerOpenShellWorkerCli(program, config);
 		}, { descriptors: [{
 			name: "openshell",

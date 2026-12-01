@@ -1,0 +1,3 @@
+import{t as listAgentIdsCompatibility}from"./agent-scope-runtime-DKb8jQZx.mjs";import{a as resolveMemorySearchSyncConfig}from"./memory-search-CJzs-6QP.mjs";import"./memory-core-host-engine-foundation-DBV0lXIm.mjs";
+//!extensions/memory-core/prewarm-api.ts
+async function prewarmMemorySearchWorker(e){if(!listAgentIdsCompatibility(e).some(t=>resolveMemorySearchSyncConfig(e,t)))return;await(await import(`./manager-cpu-worker-runtime-CQp3a0Py.mjs`)).prewarmMemorySearchWorker()}export{prewarmMemorySearchWorker as t};

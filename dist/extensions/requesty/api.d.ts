@@ -1,6 +1,6 @@
-import { l as ModelDefinitionConfig } from "../../types.openclaw-D8uW-XQA.js";
-import "../../provider-model-shared-OQQj5XdR.js";
-import { t as OpenAICompatibleModelDiscoveryOptions } from "../../provider-catalog-live-runtime-DnKGuU0_.js";
+import { l as ModelDefinitionConfig } from "../../types.openclaw-A0y1x1SF.js";
+import "../../provider-model-shared-DetBoEKq.js";
+import { t as OpenAICompatibleModelDiscoveryOptions } from "../../provider-catalog-live-runtime-CPRoPM-F.js";
 export declare const REQUESTY_LIVE_MODEL_DISCOVERY: OpenAICompatibleModelDiscoveryOptions;
 export declare const REQUESTY_PROVIDER_ID = "requesty";
 export declare const REQUESTY_BASE_URL: string;

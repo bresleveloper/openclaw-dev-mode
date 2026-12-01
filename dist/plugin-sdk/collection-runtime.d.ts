@@ -15,6 +15,7 @@ export declare function createStaleWhileRevalidateCache<T>(options: {
     value: T;
     stale: boolean;
   }>;
+  delete(key: string): void;
   deleteValue(value: T): void;
   clear(): void;
 };

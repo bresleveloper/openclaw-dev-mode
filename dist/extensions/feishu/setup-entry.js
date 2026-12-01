@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 var setup_entry_default = defineBundledChannelSetupEntry({
 	importMetaUrl: import.meta.url,
 	plugin: {
-		specifier: fileURLToPath(new URL(".setup/setup-api-BE8HN15W.mjs", import.meta.url).href),
+		specifier: fileURLToPath(new URL(".setup/setup-api-B_zSzRDx.mjs", import.meta.url).href),
 		exportName: "feishuPlugin"
 	},
 	secrets: {

@@ -1,0 +1,3 @@
+import"./utils-Dlk0IYAa.mjs";import"./session-key-BPgKfU2m.mjs";import"./account-lookup-DXbrh7Os.mjs";import"./account-helpers-Brjsp5C9.mjs";
+//!src/plugin-sdk/account-core.ts
+function resolveAccountWithDefaultFallback(e){const t=Boolean(e.accountId?.trim());const n=e.normalizeAccountId(e.accountId);const r=e.resolvePrimary(n);if(t||e.hasCredential(r))return r;const i=e.resolveDefaultAccountId();if(i===n)return r;const a=e.resolvePrimary(i);if(!e.hasCredential(a))return r;return a}export{resolveAccountWithDefaultFallback as t};

@@ -1,1 +1,1 @@
-export { t as ircPlugin } from "./.setup/channel-5qX9W2CU.mjs";
+export { t as ircPlugin } from "./.setup/channel-D2PNfIqH.mjs";

@@ -1,7 +1,7 @@
-import "../config-contracts-hzlacViZ.js";
-import { Cn as NativeCommandsSetting, r as OpenClawConfig } from "../types.openclaw-D8uW-XQA.js";
-import "../types-ACDCRjU-.js";
-import { m as ChannelId } from "../manifest-registry-CNNq5Vj2.js";
+import "../config-contracts-BcsHtjyP.js";
+import { Cn as NativeCommandsSetting, r as OpenClawConfig } from "../types.openclaw-A0y1x1SF.js";
+import "../types-BlIxQ8NP.js";
+import { m as ChannelId } from "../manifest-registry-DEOm-7AJ.js";
 type NativeCommandSettingParams = {
   providerId: ChannelId;
   providerSetting?: NativeCommandsSetting;

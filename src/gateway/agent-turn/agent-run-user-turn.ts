@@ -14,12 +14,9 @@ import type { ExecElevatedDefaults } from "../../agents/bash-tools.exec-types.js
 import { runAgentHarnessBeforeMessageWriteHook } from "../../agents/harness/hook-helpers.js";
 import type { RuntimeContextFragment } from "../../agents/internal-runtime-context.js";
 import type { ReplyExpectation } from "../../agents/reply-completion.js";
-import {
-  captureRequesterOrigin,
-  resolveRequesterPrincipalKey,
-  type RequesterOrigin,
-} from "../../agents/requester-origin.js";
+import { captureRequesterOrigin, type RequesterOrigin } from "../../agents/requester-origin.js";
 import { isAgentRunRestartAbortReason } from "../../agents/run-termination.js";
+import { isSubagentAnnounceCompletionHandoff } from "../../agents/subagents/announce/subagent-announce-handoff.js";
 import { prepareCommandOwnerAuthority } from "../../auto-reply/command-auth.js";
 import type { InternalSessionEntry } from "../../config/sessions.js";
 import { readSessionSubmittedInput } from "../../config/sessions/session-accessor.pending-inputs.js";
@@ -50,7 +47,6 @@ import {
   type ChatImageContent,
   type OffloadedRef,
 } from "../chat-attachments.js";
-import { hasGatewayAdminScope } from "../operator-scopes.js";
 import type { AgentRunRequest } from "../server-methods/agent-request-types.js";
 import { resolveSessionRuntimeCwd } from "../server-methods/agent-session-reset.js";
 import { gatewayClientSenderFields } from "../server-methods/gateway-client-identity.js";
@@ -179,6 +175,7 @@ export async function prepareAgentRunUserTurn(params: {
   inputProvenance?: InputProvenance;
   runId: string;
   client: AgentTurnPrincipal | null;
+  senderIsOwner: boolean;
   context: AgentTurnContext;
 }): Promise<PreparedAgentRunUserTurn> {
   const caller = params.client?.internal?.agentToolCaller;
@@ -194,14 +191,6 @@ export async function prepareAgentRunUserTurn(params: {
             operatorAuthority?.profileId ?? params.client?.authenticatedUserProfile?.profileId,
         })
       : undefined;
-  const resolveRuntimeSenderIsOwner = () =>
-    hasGatewayAdminScope(params.client) &&
-    (!requesterOrigin ||
-      Boolean(requesterOrigin.operatorProfileId) ||
-      ((!requesterOrigin.messageProvider ||
-        requesterOrigin.messageProvider === INTERNAL_MESSAGE_CHANNEL) &&
-        !resolveRequesterPrincipalKey({ requesterOrigin }) &&
-        params.client?.internal?.operatorRoleActor?.kind === "system"));
   const execApprovalFollowupHandoffClaimId = randomUUID();
   let claimedExecApprovalFollowupHandoffId: string | undefined;
   let createdMediaIds: string[] = [];
@@ -245,7 +234,6 @@ export async function prepareAgentRunUserTurn(params: {
       throw new Error("exec approval followup runtime handoff is unavailable");
     }
 
-    let senderIsOwner = resolveRuntimeSenderIsOwner();
     const settleWakeReplay = params.settleWakeReplay;
     if (
       settleWakeReplay &&
@@ -273,7 +261,11 @@ export async function prepareAgentRunUserTurn(params: {
     const trackRequesterCompletion =
       params.privateCompletion ||
       settleWakeReplay !== undefined ||
-      Boolean(params.subagentCompletions?.length);
+      Boolean(params.subagentCompletions?.length) ||
+      isSubagentAnnounceCompletionHandoff({
+        inputProvenance: params.inputProvenance,
+        internalEvents: params.request.internalEvents,
+      });
     const suppressPromptPersistence =
       !params.privateCompletion && params.requestedPromptPersistenceSuppression;
     if (
@@ -347,6 +339,16 @@ export async function prepareAgentRunUserTurn(params: {
         params.assertCurrent();
         const sender = senderFields.sender;
         const metadata = submitted?.["__openclaw"];
+        const acceptedOrigin = metadata?.requesterOrigin;
+        // Restart re-admits the operator, but has no tool caller to carry the original channel facts.
+        if (
+          !caller &&
+          operatorAuthority?.profileId &&
+          acceptedOrigin?.operatorProfileId === operatorAuthority.profileId &&
+          acceptedOrigin.sessionKey === params.resolvedSessionKey
+        ) {
+          requesterOrigin = acceptedOrigin;
+        }
         const senderId = sender?.id ?? requesterOrigin?.operatorProfileId;
         if (senderId && metadata?.senderId === senderId) {
           // Restart authority retains the profile without its presentation client.
@@ -374,7 +376,7 @@ export async function prepareAgentRunUserTurn(params: {
         timestamp: Date.now(),
         idempotencyKey: buildRunUserTurnIdempotencyKey(params.runId),
         ...senderFields,
-        senderIsOwner,
+        senderIsOwner: params.senderIsOwner,
         requesterOrigin,
         ...(params.inputProvenance ? { provenance: params.inputProvenance } : {}),
         ...(media.length > 0 ? { media } : {}),
@@ -458,10 +460,7 @@ export async function prepareAgentRunUserTurn(params: {
           })
         : undefined;
     params.assertCurrent();
-    if (requesterOrigin && !requesterOrigin.operatorProfileId) {
-      senderIsOwner =
-        requesterOwner?.isCurrent(params.cfg) === true || resolveRuntimeSenderIsOwner();
-    }
+    const senderIsOwner = params.senderIsOwner || requesterOwner?.isCurrent(params.cfg) === true;
     const assertRequesterCurrent =
       requesterOwner && senderIsOwner
         ? () => {

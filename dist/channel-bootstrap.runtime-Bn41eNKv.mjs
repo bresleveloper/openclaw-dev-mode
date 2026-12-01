@@ -1,0 +1,1 @@
+import{n as bootstrapOutboundChannelPluginAsync,t as bootstrapOutboundChannelPlugin}from"./channel-bootstrap.runtime-DsQ25Pp4.mjs";export{bootstrapOutboundChannelPlugin,bootstrapOutboundChannelPluginAsync};

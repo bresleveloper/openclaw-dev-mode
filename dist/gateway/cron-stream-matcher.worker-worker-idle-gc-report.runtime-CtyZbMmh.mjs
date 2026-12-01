@@ -1,0 +1,1 @@
+import{t as e}from"./cron-stream-matcher.worker-subsystem-C_dsAZTB.mjs";const t=e(`worker/idle-gc`);function reportSlowIdleWorkerGc(e){t.warn(`slow idle worker garbage collection`,e)}export{reportSlowIdleWorkerGc};

@@ -1,3 +1,3 @@
 import{fileURLToPath}from"node:url";import{defineBundledChannelSetupEntry}from"openclaw/plugin-sdk/channel-entry-contract";
 //!extensions/a2a/setup-entry.ts
-var setup_entry_default=defineBundledChannelSetupEntry({importMetaUrl:import.meta.url,plugin:{specifier:fileURLToPath(new URL(`.setup/setup-plugin-api-D5iXLdSh.mjs`,import.meta.url).href),exportName:`a2aChannelSetupPlugin`},runtime:{specifier:fileURLToPath(new URL(`.setup/api-5k6kHUmT.mjs`,import.meta.url).href),exportName:`setA2aChannelRuntime`}});export{setup_entry_default as default};
+var setup_entry_default=defineBundledChannelSetupEntry({importMetaUrl:import.meta.url,plugin:{specifier:fileURLToPath(new URL(`.setup/setup-plugin-api-3ofBe7L3.mjs`,import.meta.url).href),exportName:`a2aChannelSetupPlugin`},runtime:{specifier:fileURLToPath(new URL(`.setup/api-DzwAj_iO.mjs`,import.meta.url).href),exportName:`setA2aChannelRuntime`}});export{setup_entry_default as default};

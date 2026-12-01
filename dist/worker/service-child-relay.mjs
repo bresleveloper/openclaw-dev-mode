@@ -9,6 +9,7 @@ import os, { platform } from "node:os";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { getSystemErrorName } from "node:util";
 // \0rolldown/runtime.js
+var __defProp = Object.defineProperty;
 var __esmMin = (fn, res, err) => () => {
 	if (err) throw err[0];
 	try {
@@ -16,6 +17,15 @@ var __esmMin = (fn, res, err) => () => {
 	} catch (e) {
 		throw err = [e], e;
 	}
+};
+var __exportAll = (all, no_symbols) => {
+	let target = {};
+	for (var name in all) __defProp(target, name, {
+		get: all[name],
+		enumerable: true
+	});
+	if (!no_symbols) __defProp(target, Symbol.toStringTag, { value: "Module" });
+	return target;
 };
 // node-runtime-env.mjs
 function parseNodeOptionsEnvVar(value) {
@@ -49,6 +59,10 @@ function parseNodeOptionsEnvVar(value) {
 function isNodeStartupHook(arg) {
 	return /^(?:--(?:import|require|(?:experimental-)?loader)(?:=|$)|-r)/u.test(arg.replaceAll("_", "-"));
 }
+function hasNodeStartupHooks(execArgv, nodeOptions) {
+	const envArgs = parseNodeOptionsEnvVar(nodeOptions);
+	return envArgs === null || [...execArgv, ...envArgs].some(isNodeStartupHook);
+}
 /** Dedicated process owners must not inherit the caller's instrumentation loaders. */
 function stripNodeStartupHooks(nodeOptions) {
 	const args = parseNodeOptionsEnvVar(nodeOptions);
@@ -63,24 +77,20 @@ function stripNodeStartupHooks(nodeOptions) {
 	}
 	return retained.join(" ");
 }
-// cli-parent-lifetime.mjs
-const parentKey = Symbol.for("openclaw.cliRespawnParent");
-const CLI_RESPAWN_PARENT_ENV = "OPENCLAW_CLI_RESPAWN_PARENT";
-const inheritedParent = process.env[CLI_RESPAWN_PARENT_ENV];
-delete process.env[CLI_RESPAWN_PARENT_ENV];
-if (inheritedParent === String(process.ppid)) globalThis[parentKey] = { pid: process.ppid };
-`${encodeURIComponent(`
+var init_node_runtime_env = __esmMin((() => {})), parentKey, CLI_RESPAWN_PARENT_ENV, inheritedParent;
+var init_cli_parent_lifetime = __esmMin((() => {
+	parentKey = Symbol.for("openclaw.cliRespawnParent");
+	CLI_RESPAWN_PARENT_ENV = "OPENCLAW_CLI_RESPAWN_PARENT";
+	inheritedParent = process.env[CLI_RESPAWN_PARENT_ENV];
+	delete process.env[CLI_RESPAWN_PARENT_ENV];
+	if (inheritedParent === String(process.ppid)) globalThis[parentKey] = { pid: process.ppid };
+	`${encodeURIComponent(`
   globalThis[Symbol.for("openclaw.cliRespawnParent")] = { pid: process.ppid };
   process.execArgv = process.execArgv.filter((arg, index, args) =>
     arg !== import.meta.url && !(arg === "--import" && args[index + 1] === import.meta.url));
 `)}`;
-// cli-invocation.mjs
-const windowsNativeRedirectStartupKey = Symbol.for("openclaw.windowsNativeRedirectStartup");
-process.platform === "win32" && !process.versions.bun && (globalThis[windowsNativeRedirectStartupKey] ??= Object.freeze({
-	execArgv: Object.freeze([...process.execArgv]),
-	appRoot: process.env.OPENCLAW_NATIVE_APP_ROOT,
-	stagedRoot: process.env.OPENCLAW_NATIVE_STAGED_ROOT
 }));
+// cli-invocation.mjs
 /** Packaging owns hashes; launch planning consumes only the artifact identity. */
 function readStandaloneRuntimeManifest(executable = process.execPath) {
 	return readStandaloneManifest({ executable });
@@ -209,6 +219,11 @@ function resolveStandaloneSidecarRoot(executable = process.execPath) {
 function isStandaloneRuntimeExecutable(executable = process.execPath) {
 	return resolveStandaloneSidecarRoot(executable) !== void 0;
 }
+/** Startup hooks can own a separate compiler/reaper; source filenames cannot prove that. */
+function runtimeHasSourceLoader() {
+	if (process.env.BUN_BE_BUN !== "1" && isStandaloneRuntimeExecutable()) return false;
+	return hasNodeStartupHooks(process.execArgv, process.env.NODE_OPTIONS);
+}
 /** A compiled Bun executable needs this mode to execute a disk program as Bun. */
 function resolveRuntimeScriptEnv(env) {
 	return isStandaloneRuntimeExecutable() ? {
@@ -216,7 +231,19 @@ function resolveRuntimeScriptEnv(env) {
 		BUN_BE_BUN: "1"
 	} : { ...env };
 }
+var windowsNativeRedirectStartupKey;
+var init_cli_invocation = __esmMin((() => {
+	init_cli_parent_lifetime();
+	init_node_runtime_env();
+	windowsNativeRedirectStartupKey = Symbol.for("openclaw.windowsNativeRedirectStartup");
+	process.platform === "win32" && !process.versions.bun && (globalThis[windowsNativeRedirectStartupKey] ??= Object.freeze({
+		execArgv: Object.freeze([...process.execArgv]),
+		appRoot: process.env.OPENCLAW_NATIVE_APP_ROOT,
+		stagedRoot: process.env.OPENCLAW_NATIVE_STAGED_ROOT
+	}));
+}));
 // src/infra/runtime-process-manifest.ts
+init_cli_invocation();
 function createRuntimeProcessEntrypoints(currentModuleUrl) {
 	const runtimeProcessEntrypoint = (path, distModulePath = path, extension = ".js", sourceExtension) => ({
 		currentModuleUrl,
@@ -389,7 +416,7 @@ const runtimeProcessSealedManifest = {
 	},
 	serviceChildRelay: {
 		ownerSource: "src/process/supervisor/service-child-relay.ts",
-		entries: [["serviceChildGroupAnchor", "service-child-group-anchor"]]
+		entries: [["serviceChildRelay", "service-child-relay"], ["serviceChildGroupAnchor", "service-child-group-anchor"]]
 	}
 };
 // src/infra/runtime-process-entrypoints.ts
@@ -406,7 +433,7 @@ function categorizeFsSafeError(code) {
 	return OPERATIONAL_CODES.has(code) ? "operational" : "policy";
 }
 var OPERATIONAL_CODES, FsSafeError;
-var init_errors = __esmMin((() => {
+var init_errors$1 = __esmMin((() => {
 	OPERATIONAL_CODES = /* @__PURE__ */ new Set([
 		"helper-failed",
 		"helper-unavailable",
@@ -433,7 +460,7 @@ var init_errors = __esmMin((() => {
 	};
 }));
 // node_modules/.pnpm/@openclaw+fs-safe@0.27.1/node_modules/@openclaw/fs-safe/dist/bounded-read.js
-init_errors();
+init_errors$1();
 const READ_CHUNK_BYTES = 65536;
 const MAX_INITIAL_READ_BYTES = 16777216;
 function createInitialBuffer(maxBytes, size, allocate = Buffer.allocUnsafe) {
@@ -501,7 +528,7 @@ function readFileDescriptorBoundedSync(fd, maxBytes) {
 	});
 }
 // node_modules/.pnpm/@openclaw+fs-safe@0.27.1/node_modules/@openclaw/fs-safe/dist/exact-identity.js
-init_errors();
+init_errors$1();
 /** Copy scalars from one observation; never try to recover rounded identity bits. */
 function exactFileIdentity(stat) {
 	const { dev, ino } = stat;
@@ -691,7 +718,7 @@ function assertNoWindowsPathAlias(value, kind = "filesystem", message = "path us
 	assertNoWindowsPathAliasForPlatform(value, kind, message, platform);
 }
 var init_windows_path_alias = __esmMin((() => {
-	init_errors();
+	init_errors$1();
 	init_windows_path_syntax();
 }));
 // node_modules/.pnpm/@openclaw+fs-safe@0.27.1/node_modules/@openclaw/fs-safe/dist/local-file-access.js
@@ -907,7 +934,7 @@ function inspectFileIdentitySync(inspect, expected, platform = process.platform,
 	throw mismatch();
 }
 var init_strict_file_identity = __esmMin((() => {
-	init_errors();
+	init_errors$1();
 	init_file_observation();
 }));
 // node_modules/.pnpm/@openclaw+fs-safe@0.27.1/node_modules/@openclaw/fs-safe/dist/native-binding.js
@@ -916,7 +943,7 @@ function captureNativeFdClose(binding) {
 	return binding.closeOwnedFd.bind(binding);
 }
 var init_native_binding = __esmMin((() => {
-	init_errors();
+	init_errors$1();
 }));
 // node_modules/.pnpm/@openclaw+fs-safe@0.27.1/node_modules/@openclaw/fs-safe/dist/native-config.js
 function parseMode(value) {
@@ -944,7 +971,7 @@ var init_native_config = __esmMin((() => {
 // node_modules/.pnpm/@openclaw+fs-safe@0.27.1/node_modules/@openclaw/fs-safe/dist/native.js
 function loadFailure(error, packageName) {
 	try {
-		return classifyLoadFailure(error, packageName);
+		return classifyLoadFailure$1(error, packageName);
 	} catch {
 		return {
 			reason: "load-failed",
@@ -952,7 +979,7 @@ function loadFailure(error, packageName) {
 		};
 	}
 }
-function classifyLoadFailure(error, packageName) {
+function classifyLoadFailure$1(error, packageName) {
 	const code = typeof error === "object" && error !== null && "code" in error ? error.code : void 0;
 	if (code === "MODULE_NOT_FOUND" && error instanceof Error && error.message.split("\n", 1)[0] === `Cannot find module '${packageName}'`) try {
 		resolvePackage(packageName);
@@ -973,30 +1000,30 @@ function classifyLoadFailure(error, packageName) {
 		].includes(code) ? code : "UNKNOWN"
 	};
 }
-function isMuslFilename(file) {
+function isMuslFilename$1(file) {
 	return file.includes("libc.musl-") || file.includes("ld-musl-");
 }
-function isMuslFromReport() {
+function isMuslFromReport$1() {
 	try {
 		if (!process.report || typeof process.report.getReport !== "function") return void 0;
 		const report = process.report.getReport();
 		if (report.header?.glibcVersionRuntime) return false;
-		if (report.sharedObjects?.some(isMuslFilename)) return true;
+		if (report.sharedObjects?.some(isMuslFilename$1)) return true;
 	} catch {}
 }
-function isMuslFromFilesystem() {
+function isMuslFromFilesystem$1() {
 	for (const directory of ["/lib", "/usr/lib"]) try {
-		if (readdirSync(directory).some(isMuslFilename)) return true;
+		if (readdirSync(directory).some(isMuslFilename$1)) return true;
 	} catch {}
 }
-function readUInt(buffer, offset, bytes, littleEndian) {
+function readUInt$1(buffer, offset, bytes, littleEndian) {
 	if (offset < 0 || offset + bytes > buffer.length) return void 0;
 	if (bytes === 2) return littleEndian ? buffer.readUInt16LE(offset) : buffer.readUInt16BE(offset);
 	if (bytes === 4) return littleEndian ? buffer.readUInt32LE(offset) : buffer.readUInt32BE(offset);
 	const value = littleEndian ? buffer.readBigUInt64LE(offset) : buffer.readBigUInt64BE(offset);
 	return value <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(value) : void 0;
 }
-function isMuslFromElfInterpreter() {
+function isMuslFromElfInterpreter$1() {
 	let fd;
 	try {
 		fd = openSync(process.execPath, "r");
@@ -1013,21 +1040,21 @@ function isMuslFromElfInterpreter() {
 		if (elfClass !== 1 && elfClass !== 2 || dataEncoding !== 1 && dataEncoding !== 2) return;
 		const littleEndian = dataEncoding === 1;
 		const is64Bit = elfClass === 2;
-		const tableOffset = readUInt(header, is64Bit ? 32 : 28, is64Bit ? 8 : 4, littleEndian);
-		const entrySize = readUInt(header, is64Bit ? 54 : 42, 2, littleEndian);
-		const entryCount = readUInt(header, is64Bit ? 56 : 44, 2, littleEndian);
+		const tableOffset = readUInt$1(header, is64Bit ? 32 : 28, is64Bit ? 8 : 4, littleEndian);
+		const entrySize = readUInt$1(header, is64Bit ? 54 : 42, 2, littleEndian);
+		const entryCount = readUInt$1(header, is64Bit ? 56 : 44, 2, littleEndian);
 		if (tableOffset === void 0 || entrySize === void 0 || entryCount === void 0 || entrySize < (is64Bit ? 56 : 32) || entryCount > 1024) return;
 		const programHeader = Buffer.alloc(entrySize);
 		for (let index = 0; index < entryCount; index += 1) {
 			const offset = tableOffset + index * entrySize;
 			if (readSync(fd, programHeader, 0, entrySize, offset) !== entrySize) return void 0;
-			if (readUInt(programHeader, 0, 4, littleEndian) !== 3) continue;
-			const interpreterOffset = readUInt(programHeader, is64Bit ? 8 : 4, is64Bit ? 8 : 4, littleEndian);
-			const interpreterSize = readUInt(programHeader, is64Bit ? 32 : 16, is64Bit ? 8 : 4, littleEndian);
+			if (readUInt$1(programHeader, 0, 4, littleEndian) !== 3) continue;
+			const interpreterOffset = readUInt$1(programHeader, is64Bit ? 8 : 4, is64Bit ? 8 : 4, littleEndian);
+			const interpreterSize = readUInt$1(programHeader, is64Bit ? 32 : 16, is64Bit ? 8 : 4, littleEndian);
 			if (interpreterOffset === void 0 || interpreterSize === void 0 || interpreterSize < 1 || interpreterSize > 4096) return;
 			const interpreter = Buffer.alloc(interpreterSize);
 			if (readSync(fd, interpreter, 0, interpreterSize, interpreterOffset) !== interpreterSize) return;
-			return isMuslFilename(interpreter.toString("utf8"));
+			return isMuslFilename$1(interpreter.toString("utf8"));
 		}
 	} catch {
 		return;
@@ -1037,12 +1064,12 @@ function isMuslFromElfInterpreter() {
 		} catch {}
 	}
 }
-function isMusl() {
+function isMusl$1() {
 	if (process.platform !== "linux") return false;
 	for (const detector of [
-		isMuslFromReport,
-		isMuslFromElfInterpreter,
-		isMuslFromFilesystem
+		isMuslFromReport$1,
+		isMuslFromElfInterpreter$1,
+		isMuslFromFilesystem$1
 	]) {
 		const result = detector();
 		if (result !== void 0) return result;
@@ -1057,10 +1084,10 @@ function targetFor(platform, arch, musl) {
 	if (platform === "linux" && (arch === "x64" || arch === "arm64")) return `linux-${arch}-${musl ? "musl" : "gnu"}`;
 }
 function bundledTarget() {
-	const musl = isMusl();
-	selectedTarget = targetFor(process.platform, process.arch, musl);
-	targetDescription = selectedTarget ?? `${process.platform}-${process.arch}${process.platform === "linux" ? `-${musl ? "musl" : "gnu"}` : ""}`;
-	return selectedTarget;
+	const musl = isMusl$1();
+	selectedTarget$1 = targetFor(process.platform, process.arch, musl);
+	targetDescription$1 = selectedTarget$1 ?? `${process.platform}-${process.arch}${process.platform === "linux" ? `-${musl ? "musl" : "gnu"}` : ""}`;
+	return selectedTarget$1;
 }
 function nativePackageForTarget(target) {
 	return `@openclaw/fs-safe-${target}`;
@@ -1068,11 +1095,11 @@ function nativePackageForTarget(target) {
 function loadBundledBinding() {
 	const target = bundledTarget();
 	if (!target) {
-		loadOutcome = { reason: "unsupported-target" };
+		loadOutcome$1 = { reason: "unsupported-target" };
 		throw new Error(`Unsupported OS or architecture: ${process.platform}-${process.arch}`);
 	}
-	const loaded = runNativeInitialization(() => require(nativePackageForTarget(target)));
-	if (typeof loaded.closeOwnedFd !== "function") loadOutcome = {
+	const loaded = runNativeInitialization(() => require$1(nativePackageForTarget(target)));
+	if (typeof loaded.closeOwnedFd !== "function") loadOutcome$1 = {
 		reason: "capability-missing",
 		capabilities: ["closeOwnedFd"]
 	};
@@ -1085,42 +1112,42 @@ function selectNativeBinding(native, ...capabilities) {
 	if (missing.length === 0) return native;
 	if (getFsSafeNativeConfig().mode === "require") throw new FsSafeError("helper-unavailable", `native fs-safe capabilities unavailable: ${missing.join(", ")}`);
 }
-function getNativeBinding(...capabilities) {
+function getNativeBinding$1(...capabilities) {
 	const { mode } = getFsSafeNativeConfig();
 	if (mode === "off") return void 0;
-	if (!attempted) {
-		attempted = true;
+	if (!attempted$1) {
+		attempted$1 = true;
 		try {
 			const loaded = loadBinding();
-			if (typeof loaded.closeOwnedFd !== "function") loadOutcome = {
+			if (typeof loaded.closeOwnedFd !== "function") loadOutcome$1 = {
 				reason: "capability-missing",
 				capabilities: ["closeOwnedFd"]
 			};
 			captureNativeFdClose(loaded);
-			binding = loaded;
-			loadOutcome = { reason: "loaded" };
+			binding$2 = loaded;
+			loadOutcome$1 = { reason: "loaded" };
 		} catch (error) {
-			loadError = error;
-			if (loadOutcome.reason === "not-probed") {
-				selectedTarget ??= bundledTarget();
-				loadOutcome = loadFailure(error, nativePackageForTarget(selectedTarget ?? `${process.platform}-${process.arch}`));
+			loadError$1 = error;
+			if (loadOutcome$1.reason === "not-probed") {
+				selectedTarget$1 ??= bundledTarget();
+				loadOutcome$1 = loadFailure(error, nativePackageForTarget(selectedTarget$1 ?? `${process.platform}-${process.arch}`));
 			}
 		}
 	}
-	if (binding) return selectNativeBinding(binding, ...capabilities);
-	if (mode === "require") throw new FsSafeError("helper-unavailable", "native fs-safe helper is unavailable", { cause: loadError });
+	if (binding$2) return selectNativeBinding(binding$2, ...capabilities);
+	if (mode === "require") throw new FsSafeError("helper-unavailable", "native fs-safe helper is unavailable", { cause: loadError$1 });
 }
-var require, runNativeInitialization, binding, loadError, attempted, loadBinding, resolvePackage, loadOutcome, selectedTarget, targetDescription;
-var init_native = __esmMin((() => {
-	init_errors();
+var require$1, runNativeInitialization, binding$2, loadError$1, attempted$1, loadBinding, resolvePackage, loadOutcome$1, selectedTarget$1, targetDescription$1;
+var init_native$1 = __esmMin((() => {
+	init_errors$1();
 	init_native_binding();
 	init_native_config();
-	require = createRequire(import.meta.url);
+	require$1 = createRequire(import.meta.url);
 	runNativeInitialization = AsyncLocalStorage.snapshot();
-	attempted = false;
+	attempted$1 = false;
 	loadBinding = loadBundledBinding;
-	resolvePackage = (name) => require.resolve(name);
-	loadOutcome = { reason: "not-probed" };
+	resolvePackage = (name) => require$1.resolve(name);
+	loadOutcome$1 = { reason: "not-probed" };
 }));
 // node_modules/.pnpm/@openclaw+fs-safe@0.27.1/node_modules/@openclaw/fs-safe/dist/windows-appcontainer.js
 /** The native owner caches immutable primary-token membership across Workers. */
@@ -1135,7 +1162,7 @@ function isWindowsAppContainer(binding) {
 	}
 }
 var init_windows_appcontainer = __esmMin((() => {
-	init_errors();
+	init_errors$1();
 }));
 // node_modules/.pnpm/@openclaw+fs-safe@0.27.1/node_modules/@openclaw/fs-safe/dist/realpath.js
 function resolve(input, native) {
@@ -1145,7 +1172,7 @@ function resolve(input, native) {
 		if (error.code !== "EPERM" || error.syscall !== "realpath") throw error;
 		let binding;
 		try {
-			binding = getNativeBinding();
+			binding = getNativeBinding$1();
 		} catch {
 			binding = void 0;
 		}
@@ -1162,7 +1189,7 @@ function resolve(input, native) {
 	}
 	if (bunPosix) {
 		if (input.includes("\0")) throw Object.assign(/* @__PURE__ */ new TypeError("realpath input must not contain null bytes"), { code: "ERR_INVALID_ARG_VALUE" });
-		const binding = getNativeBinding();
+		const binding = getNativeBinding$1();
 		if (binding?.canonicalizePath) {
 			const result = binding.canonicalizePath(input, !native);
 			if (result.path !== void 0) return result.path;
@@ -1191,8 +1218,8 @@ async function realpathNative(input) {
 }
 var runtimePlatform, bunPosix, realpathSync;
 var init_realpath = __esmMin((() => {
-	init_errors();
-	init_native();
+	init_errors$1();
+	init_native$1();
 	init_native_config();
 	init_windows_appcontainer();
 	runtimePlatform = process.versions.bun ? platform() : void 0;
@@ -1206,7 +1233,7 @@ function assertNoDriveRelativePathSegments(value, label) {
 }
 var DRIVE_RELATIVE_SEGMENT;
 var init_safe_path_segment = __esmMin((() => {
-	init_errors();
+	init_errors$1();
 	DRIVE_RELATIVE_SEGMENT = /(?:^|\/)[A-Za-z]:(?!\\)/;
 }));
 // node_modules/.pnpm/@openclaw+fs-safe@0.27.1/node_modules/@openclaw/fs-safe/dist/path.js
@@ -1224,6 +1251,9 @@ function resolveWindowsPathForComparison(input) {
 }
 function isNodeError(value) {
 	return Boolean(value && typeof value === "object" && "code" in value);
+}
+function hasNodeErrorCode(value, code) {
+	return isNodeError(value) && value.code === code;
 }
 function assertNoNulPathInput(filePath, message = "path contains a NUL byte") {
 	if (filePath.includes("\0")) throw new FsSafeError("invalid-path", message);
@@ -1263,7 +1293,7 @@ function isPathRelativeEscape(relativePath) {
 }
 var NOT_FOUND_CODES, SYMLINK_OPEN_CODES, POSIX_SEPARATOR_CHAR_CODE;
 var init_path = __esmMin((() => {
-	init_errors();
+	init_errors$1();
 	init_windows_path_alias();
 	init_device_path();
 	NOT_FOUND_CODES = /* @__PURE__ */ new Set(["ENOENT", "ENOTDIR"]);
@@ -1304,7 +1334,7 @@ function errorCauseOptions(error) {
 	return { cause: error instanceof Error ? error : void 0 };
 }
 var init_root_errors = __esmMin((() => {
-	init_errors();
+	init_errors$1();
 }));
 // node_modules/.pnpm/@openclaw+fs-safe@0.27.1/node_modules/@openclaw/fs-safe/dist/directory-entry-path.js
 /** Strip only trailing separators: lstat must inspect the entry, not follow a leaf link. */
@@ -1546,7 +1576,7 @@ function admitPathInsideRoot(params) {
 	}
 }
 // node_modules/.pnpm/@openclaw+fs-safe@0.27.1/node_modules/@openclaw/fs-safe/dist/root-path-existing.js
-init_errors();
+init_errors$1();
 init_path();
 init_realpath();
 init_windows_path_alias();
@@ -1702,7 +1732,7 @@ function isNativeStatIdentity(value) {
 }
 var init_native_stat_identity = __esmMin((() => {}));
 // node_modules/.pnpm/@openclaw+fs-safe@0.27.1/node_modules/@openclaw/fs-safe/dist/native-directory-observation.js
-init_errors();
+init_errors$1();
 init_strict_file_identity();
 init_native_stat_identity();
 function validateNativeDirectoryObservation(observation) {
@@ -1730,7 +1760,7 @@ function isNativeDirectoryObservationGuard(guard) {
 }
 // node_modules/.pnpm/@openclaw+fs-safe@0.27.1/node_modules/@openclaw/fs-safe/dist/root-path-observation.js
 init_directory_guard();
-init_errors();
+init_errors$1();
 init_realpath();
 init_stat_observation();
 var RootPathObservationError = class extends Error {
@@ -1849,7 +1879,7 @@ function captureRootPathObservedDirectory(observation, observed, publicPath, can
 	return true;
 }
 // node_modules/.pnpm/@openclaw+fs-safe@0.27.1/node_modules/@openclaw/fs-safe/dist/root-path.js
-init_errors();
+init_errors$1();
 init_path();
 init_safe_path_segment();
 init_windows_path_alias();
@@ -2192,7 +2222,7 @@ function readSymlinkResolution(symlinks) {
 }
 // node_modules/.pnpm/@openclaw+fs-safe@0.27.1/node_modules/@openclaw/fs-safe/dist/pinned-open.js
 init_device_path();
-init_errors();
+init_errors$1();
 init_strict_file_identity();
 init_windows_path_alias();
 init_realpath();
@@ -2291,7 +2321,7 @@ function assertAllowedStat(stat, allowedType, params) {
 	if (params.maxBytes !== void 0 && stat.isFile() && stat.size > params.maxBytes) throw new FsSafeError("too-large", "file exceeds byte limit");
 }
 // node_modules/.pnpm/@openclaw+fs-safe@0.27.1/node_modules/@openclaw/fs-safe/dist/root-file-final-admission.js
-init_errors();
+init_errors$1();
 init_realpath();
 init_root_errors();
 init_strict_file_identity();
@@ -2368,7 +2398,7 @@ function createRootFileFinalAdmission(ioFs, root, boundaryLabel, rejectHardlinks
 }
 // node_modules/.pnpm/@openclaw+fs-safe@0.27.1/node_modules/@openclaw/fs-safe/dist/root-file.js
 init_windows_path_alias();
-init_errors();
+init_errors$1();
 function absoluteRootFilePath(filePath) {
 	if (path.isAbsolute(filePath)) return filePath;
 	const drive = path.parse(filePath).root;
@@ -2626,6 +2656,7 @@ function resolveRuntimeWorkerEnv(url, env) {
 	return resolveRuntimeScriptEnv(env);
 }
 // src/infra/runtime-process-url.ts
+init_cli_invocation();
 function createSealedRuntimeProcessEntrypoints(group, currentModuleUrl) {
 	const runtimeEntries = new Map(Object.entries(createRuntimeProcessEntrypoints(currentModuleUrl)));
 	return runtimeProcessSealedManifest[group].entries.map(([name, entry]) => ({
@@ -2682,6 +2713,234 @@ function extractErrorCode(err) {
 	const code = readProperty(err, "code");
 	return typeof code === "string" || typeof code === "number" ? String(code) : void 0;
 }
+// node_modules/.pnpm/@openclaw+proc-safe@0.4.2/node_modules/@openclaw/proc-safe/dist/errors.js
+var ProcSafeError;
+var init_errors = __esmMin((() => {
+	ProcSafeError = class extends Error {
+		code;
+		details;
+		constructor(code, message, options = {}) {
+			super(message, options);
+			this.name = "ProcSafeError";
+			this.code = code;
+			this.details = options.details;
+		}
+	};
+}));
+// node_modules/.pnpm/@openclaw+proc-safe@0.4.2/node_modules/@openclaw/proc-safe/dist/native-error.js
+/** Internal native errors carry a closed code before the first colon. */
+function fromNativeError(error) {
+	if (error instanceof ProcSafeError) return error;
+	const message = error instanceof Error ? error.message : String(error);
+	const code = message.slice(0, message.indexOf(":"));
+	const dbusErrorName = /^[^:]+: dbus-error\[([A-Za-z0-9_.]+)\]$/.exec(message)?.[1];
+	const peerUidMismatch = /^access-denied: peer-uid-mismatch\[(\d+),(\d+)\]$/.exec(message);
+	const pinAccess = /^invalid-argument: insufficient-pin-access\[(lifetime-owner|job-member),(observe|lifetime-owner|job-member)\]$/.exec(message);
+	return new ProcSafeError(nativeCodes.has(code) ? code : "operation-failed", message, {
+		cause: error,
+		...dbusErrorName ? { details: { dbusErrorName } } : {},
+		...peerUidMismatch ? { details: {
+			reason: "peer-uid-mismatch",
+			expectedUid: Number(peerUidMismatch[1]),
+			actualUid: Number(peerUidMismatch[2])
+		} } : {},
+		...pinAccess ? { details: {
+			reason: "insufficient-pin-access",
+			required: pinAccess[1],
+			actual: pinAccess[2]
+		} } : {},
+		...code === "access-denied" && message === "access-denied: visibility-policy" ? { details: { reason: "visibility-policy" } } : {},
+		...code === "operation-failed" && message === "operation-failed: not-a-child" ? { details: { reason: "not-a-child" } } : {}
+	});
+}
+var nativeCodes;
+var init_native_error = __esmMin((() => {
+	init_errors();
+	nativeCodes = /* @__PURE__ */ new Set([
+		"unsupported-platform",
+		"helper-unavailable",
+		"access-denied",
+		"layout-mismatch",
+		"timeout",
+		"incomplete",
+		"invalid-argument",
+		"operation-failed"
+	]);
+}));
+// node_modules/.pnpm/@openclaw+proc-safe@0.4.2/node_modules/@openclaw/proc-safe/dist/native-load-error.js
+/** Recognize only a resolver error naming the selected package, not a missing child dependency. */
+function isMissingNativePackage(error, packageName) {
+	if (!(error instanceof Error) || !("code" in error) || error.code !== "MODULE_NOT_FOUND") return false;
+	const firstLine = error.message.split("\n", 1)[0];
+	const missing = `Cannot find module '${packageName}'`;
+	return firstLine === missing || firstLine?.startsWith(`${missing} from '`) === true && firstLine.endsWith("'");
+}
+var init_native_load_error = __esmMin((() => {}));
+// node_modules/.pnpm/@openclaw+proc-safe@0.4.2/node_modules/@openclaw/proc-safe/dist/native.js
+function getNativeModeSetting() {
+	const mode = process.env.PROC_SAFE_NATIVE ?? "auto";
+	if (mode !== "auto" && mode !== "off" && mode !== "require") throw new ProcSafeError("invalid-argument", "PROC_SAFE_NATIVE must be auto, off, or require");
+	return {
+		mode,
+		source: process.env.PROC_SAFE_NATIVE === void 0 ? "default" : "PROC_SAFE_NATIVE"
+	};
+}
+function classifyLoadFailure(error, packageName) {
+	try {
+		const code = typeof error === "object" && error !== null && "code" in error ? error.code : void 0;
+		if (isMissingNativePackage(error, packageName)) try {
+			require.resolve(packageName);
+		} catch (resolutionError) {
+			if (isMissingNativePackage(resolutionError, packageName)) return { reason: "package-missing" };
+		}
+		return {
+			reason: "load-failed",
+			code: typeof code === "string" && [
+				"ERR_DLOPEN_FAILED",
+				"MODULE_NOT_FOUND",
+				"ERR_MODULE_NOT_FOUND",
+				"ERR_PACKAGE_PATH_NOT_EXPORTED",
+				"ERR_INVALID_PACKAGE_CONFIG",
+				"EACCES",
+				"EPERM",
+				"ENOENT"
+			].includes(code) ? code : "UNKNOWN"
+		};
+	} catch {
+		return {
+			reason: "load-failed",
+			code: "UNKNOWN"
+		};
+	}
+}
+function isMuslFilename(file) {
+	return file.includes("libc.musl-") || file.includes("ld-musl-");
+}
+function isMuslFromReport() {
+	try {
+		if (!process.report || typeof process.report.getReport !== "function") return void 0;
+		const report = process.report.getReport();
+		if (report.header?.glibcVersionRuntime) return false;
+		if (report.sharedObjects?.some(isMuslFilename)) return true;
+	} catch {}
+}
+function isMuslFromFilesystem() {
+	for (const directory of ["/lib", "/usr/lib"]) try {
+		if (readdirSync(directory).some(isMuslFilename)) return true;
+	} catch {}
+}
+function readUInt(buffer, offset, bytes, littleEndian) {
+	if (offset < 0 || offset + bytes > buffer.length) return void 0;
+	if (bytes === 2) return littleEndian ? buffer.readUInt16LE(offset) : buffer.readUInt16BE(offset);
+	if (bytes === 4) return littleEndian ? buffer.readUInt32LE(offset) : buffer.readUInt32BE(offset);
+	const value = littleEndian ? buffer.readBigUInt64LE(offset) : buffer.readBigUInt64BE(offset);
+	return value <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(value) : void 0;
+}
+function isMuslFromElfInterpreter() {
+	let fd;
+	try {
+		fd = openSync(process.execPath, "r");
+		const header = Buffer.alloc(64);
+		if (readSync(fd, header, 0, header.length, 0) < 52) return void 0;
+		if (!header.subarray(0, 4).equals(Buffer.from([
+			127,
+			69,
+			76,
+			70
+		]))) return void 0;
+		const elfClass = header[4];
+		const dataEncoding = header[5];
+		if (elfClass !== 1 && elfClass !== 2 || dataEncoding !== 1 && dataEncoding !== 2) return;
+		const littleEndian = dataEncoding === 1;
+		const is64Bit = elfClass === 2;
+		const tableOffset = readUInt(header, is64Bit ? 32 : 28, is64Bit ? 8 : 4, littleEndian);
+		const entrySize = readUInt(header, is64Bit ? 54 : 42, 2, littleEndian);
+		const entryCount = readUInt(header, is64Bit ? 56 : 44, 2, littleEndian);
+		if (tableOffset === void 0 || entrySize === void 0 || entryCount === void 0 || entrySize < (is64Bit ? 56 : 32) || entryCount > 1024) return;
+		const programHeader = Buffer.alloc(entrySize);
+		for (let index = 0; index < entryCount; index += 1) {
+			const offset = tableOffset + index * entrySize;
+			if (readSync(fd, programHeader, 0, entrySize, offset) !== entrySize) return void 0;
+			if (readUInt(programHeader, 0, 4, littleEndian) !== 3) continue;
+			const interpreterOffset = readUInt(programHeader, is64Bit ? 8 : 4, is64Bit ? 8 : 4, littleEndian);
+			const interpreterSize = readUInt(programHeader, is64Bit ? 32 : 16, is64Bit ? 8 : 4, littleEndian);
+			if (interpreterOffset === void 0 || interpreterSize === void 0 || interpreterSize < 1 || interpreterSize > 4096) return;
+			const interpreter = Buffer.alloc(interpreterSize);
+			if (readSync(fd, interpreter, 0, interpreterSize, interpreterOffset) !== interpreterSize) return;
+			return isMuslFilename(interpreter.toString("utf8"));
+		}
+	} catch {
+		return;
+	} finally {
+		if (fd !== void 0) try {
+			closeSync(fd);
+		} catch {}
+	}
+}
+function isMusl() {
+	if (process.platform !== "linux") return false;
+	for (const detector of [
+		isMuslFromReport,
+		isMuslFromElfInterpreter,
+		isMuslFromFilesystem
+	]) {
+		const result = detector();
+		if (result !== void 0) return result;
+	}
+	return false;
+}
+function target() {
+	if (targetDescription !== void 0) return selectedTarget;
+	const { platform, arch } = process;
+	targetDescription = `${platform}-${arch}${platform === "linux" ? `-${isMusl() ? "musl" : "gnu"}` : platform === "win32" ? "-msvc" : ""}`;
+	if ((arch === "x64" || arch === "arm64") && [
+		"darwin",
+		"freebsd",
+		"win32",
+		"linux"
+	].includes(platform)) selectedTarget = targetDescription;
+	return selectedTarget;
+}
+function getNativeBinding() {
+	const { mode } = getNativeModeSetting();
+	if (mode === "off") return void 0;
+	if (!attempted) {
+		attempted = true;
+		try {
+			const selected = target();
+			if (selected) {
+				binding$1 = initialize(() => require(`@openclaw/proc-safe-${selected}`));
+				loadOutcome = { reason: typeof binding$1?.readProcessIdentity === "function" ? "loaded" : "capability-missing" };
+			} else loadOutcome = { reason: "unsupported-target" };
+		} catch (error) {
+			loadError = error;
+			loadOutcome = classifyLoadFailure(error, `@openclaw/proc-safe-${selectedTarget}`);
+		}
+	}
+	if (!binding$1 && mode === "require") throw new ProcSafeError("helper-unavailable", "native proc-safe binding is unavailable", { cause: loadError });
+	return binding$1;
+}
+function validatePid(pid) {
+	const max = process.platform === "win32" ? 4294967295 : 2147483647;
+	if (!Number.isInteger(pid) || pid <= 0 || pid > max) throw new ProcSafeError("invalid-argument", "pid must be a positive platform PID");
+}
+var require, initialize, binding$1, attempted, loadError, loadOutcome, selectedTarget, targetDescription;
+var init_native = __esmMin((() => {
+	init_errors();
+	init_native_load_error();
+	require = createRequire(import.meta.url);
+	initialize = AsyncLocalStorage.snapshot();
+	attempted = false;
+}));
+// src/infra/errno.ts
+/** Ignore only ENOENT; all other failures retain their original identity. */
+function ignoreMissingPath(error) {
+	if (hasNodeErrorCode(error, "ENOENT")) return;
+	throw error;
+}
+var init_errno = __esmMin((() => {
+	init_path();
+}));
 // src/process/supervisor/service-child-group-ownership.ts
 /**
 * For the relay's own anchor group: only kernel absence, observed outside the owned group, confirms extinction.
@@ -2709,7 +2968,169 @@ function reserveStdioEntry(stdio, value) {
 	setStdioEntry(stdio, fd, value);
 	return fd;
 }
+// node_modules/.pnpm/@openclaw+proc-safe@0.4.2/node_modules/@openclaw/proc-safe/dist/reaper.js
+function binding() {
+	if (process.platform !== "linux") throw new ProcSafeError("unsupported-platform", "child reaping requires Linux");
+	const native = getNativeBinding();
+	if (!native?.becomeChildSubreaper || !native.isChildSubreaper || !native.inspectChildWaitState || !native.reapChild) throw new ProcSafeError("helper-unavailable", "native child reaping is unavailable");
+	return native;
+}
+/** Process-wide adoption setting. Coordinate all child owners before enabling it. */
+function becomeChildSubreaper() {
+	try {
+		binding().becomeChildSubreaper();
+	} catch (error) {
+		throw fromNativeError(error);
+	}
+}
+function isChildSubreaper() {
+	try {
+		return binding().isChildSubreaper();
+	} catch (error) {
+		throw fromNativeError(error);
+	}
+}
+/** Non-consuming wait observation. Omitting pid observes all our children. */
+function inspectChildWaitState(pid) {
+	if (pid !== void 0) validatePid(pid);
+	try {
+		const result = binding().inspectChildWaitState(pid);
+		return result.kind === "exited" ? Object.freeze({
+			kind: "exited",
+			pid: result.pid
+		}) : Object.freeze({ kind: result.kind });
+	} catch (error) {
+		throw fromNativeError(error);
+	}
+}
+/** Reap only a caller-selected child; never pass a libuv-owned child here. */
+function reapChild(pid) {
+	validatePid(pid);
+	try {
+		const result = binding().reapChild(pid);
+		return result === null ? null : Object.freeze({
+			pid: result.pid,
+			exitCode: result.exitCode ?? null,
+			signal: result.signal ?? null,
+			signalNumber: result.signalNumber ?? null
+		});
+	} catch (error) {
+		throw fromNativeError(error);
+	}
+}
+var init_reaper = __esmMin((() => {
+	init_errors();
+	init_native_error();
+	init_native();
+}));
+// src/process/supervisor/linux-child-subreaper.ts
+var linux_child_subreaper_exports = /* @__PURE__ */ __exportAll({ acquireLinuxChildSubreaper: () => acquireLinuxChildSubreaper });
+function childPids() {
+	const children = /* @__PURE__ */ new Set();
+	let sawChildrenFile = false;
+	for (const thread of readdirSync("/proc/self/task")) {
+		let value;
+		try {
+			value = readFileSync("/proc/self/task/" + thread + "/children", "utf8");
+			sawChildrenFile = true;
+		} catch (error) {
+			ignoreMissingPath(error);
+			continue;
+		}
+		for (const pid of value.trim().split(/\s+/u).filter(Boolean)) {
+			if (!/^\d+$/u.test(pid) || !Number.isSafeInteger(Number(pid)) || Number(pid) <= 0) throw new Error("Linux process owner could not enumerate its children");
+			children.add(Number(pid));
+		}
+	}
+	if (!sawChildrenFile) return childPidsFromProcStat();
+	return [...children];
+}
+/** Parent-id enumeration from /proc stat files, the kernel-independent floor. */
+function childPidsFromProcStat() {
+	const children = [];
+	let sawStatFile = false;
+	for (const entry of readdirSync("/proc")) {
+		if (!/^\d+$/u.test(entry)) continue;
+		let stat;
+		try {
+			stat = readFileSync("/proc/" + entry + "/stat", "utf8");
+		} catch (error) {
+			if (Number(entry) !== process.pid && (hasNodeErrorCode(error, "ENOENT") || hasNodeErrorCode(error, "ESRCH"))) continue;
+			throw error;
+		}
+		sawStatFile = true;
+		const [, parentText] = stat.slice(stat.lastIndexOf(")") + 2).split(" ");
+		const parent = Number(parentText);
+		if (!/^\d+$/u.test(parentText ?? "") || !Number.isSafeInteger(parent)) throw new Error("Linux process owner could not enumerate its children");
+		if (parent === process.pid) children.push(Number(entry));
+	}
+	if (!sawStatFile) throw new Error("Linux process owner could not enumerate its children");
+	return children;
+}
+/** One dedicated process acquires adoption before launching any application work. */
+function acquireLinuxChildSubreaper() {
+	if (process.platform !== "linux") throw new Error("Linux child ownership requires Linux");
+	if (runtimeHasSourceLoader()) throw new Error("Linux child ownership requires a process owner without source-loader hooks");
+	becomeChildSubreaper();
+	if (!isChildSubreaper()) throw new Error("Linux child ownership admission verification failed");
+	const spawnedChildren = /* @__PURE__ */ new Set();
+	const signaledChildren = /* @__PURE__ */ new Map();
+	let observingChildExits = false;
+	const retainSpawnedChild = (pid, child) => {
+		if (child.pid !== pid || !Number.isSafeInteger(pid) || pid <= 0) throw new Error("Linux child ownership requires a spawned root");
+		spawnedChildren.add(pid);
+		if (!observingChildExits) {
+			process.on("SIGCHLD", reapExitedChildren);
+			observingChildExits = true;
+		}
+		child.once("exit", () => {
+			spawnedChildren.delete(pid);
+			signaledChildren.delete(pid);
+		});
+	};
+	if (childPids().length > 0) throw new Error("Linux child ownership requires a dedicated owner without existing children");
+	let closed = false;
+	const owner = {
+		retainSpawnedChild,
+		/** Current direct and adopted children; observation only, never signal authority. */
+		children: childPids,
+		/** Discovery selects candidates; a retained kernel wait pins every signal target. */
+		drain(signal) {
+			if (closed) return true;
+			for (const pid of childPids()) {
+				const state = inspectChildWaitState(pid);
+				if (state.kind === "none") continue;
+				const previousSignal = signaledChildren.get(pid);
+				if (state.kind === "running" && signal && previousSignal !== signal && previousSignal !== "SIGKILL") {
+					try {
+						process.kill(pid, signal);
+					} catch (error) {
+						if (!hasNodeErrorCode(error, "ESRCH")) throw error;
+					}
+					signaledChildren.set(pid, signal);
+				}
+				if (state.kind === "exited" && !spawnedChildren.has(pid) && reapChild(pid)) signaledChildren.delete(pid);
+			}
+			if (inspectChildWaitState().kind !== "none") return false;
+			closed = true;
+			process.off("SIGCHLD", reapExitedChildren);
+			return true;
+		}
+	};
+	const reapExitedChildren = () => {
+		try {
+			owner.drain();
+		} catch {}
+	};
+	return owner;
+}
+var init_linux_child_subreaper = __esmMin((() => {
+	init_reaper();
+	init_cli_invocation();
+	init_errno();
+}));
 // src/process/supervisor/service-child-relay.ts
+init_node_runtime_env();
 registerSealedRuntimeProcessEntrypoints("serviceChildRelay", import.meta.url);
 function runServiceChildRelay() {
 	let generation;
@@ -2719,6 +3140,7 @@ function runServiceChildRelay() {
 	let anchorExit;
 	let parentLineageFds = [];
 	let parentLineageReleased = false;
+	let subreaper;
 	const report = (message) => {
 		if (!process.connected) return;
 		try {
@@ -2731,11 +3153,20 @@ function runServiceChildRelay() {
 		if (process.connected) process.disconnect?.();
 	};
 	const releaseParentLineage = async () => {
+		if (subreaper) {
+			while (!subreaper.drain("SIGKILL")) await setTimeout$1(10);
+			if (process.connected) await new Promise((resolve) => {
+				process.send?.({
+					type: "custody-closed",
+					generation
+				}, () => resolve());
+			});
+		}
 		if (parentLineageFds.length > 0) {
 			let reportedFailure = false;
 			for (;;) {
 				try {
-					if (isOwnedProcessGroupGone(anchor.pid)) break;
+					if (subreaper || isOwnedProcessGroupGone(anchor.pid)) break;
 				} catch (error) {
 					if (!reportedFailure) {
 						reportedFailure = true;
@@ -2769,7 +3200,7 @@ function runServiceChildRelay() {
 	process.once("disconnect", notifyParentLoss);
 	process.on("SIGTERM", notifyParentLoss);
 	process.on("SIGINT", notifyParentLoss);
-	process.on("message", (raw) => {
+	const onMessage = async (raw) => {
 		const start = raw;
 		if (start?.type === "release") {
 			if (!generation || !anchor || start.generation !== generation) return;
@@ -2826,6 +3257,10 @@ function runServiceChildRelay() {
 		]) if (fd !== void 0) setStdioEntry(stdio, fd, fd);
 		reserveStdioEntry(stdio, "ipc");
 		try {
+			if (start.retainNativeCustody) {
+				if (start.treeOwnership !== "linux-subreaper" || start.releaseOnRootExit || start.ownedWorker) throw new Error("Retained native custody requires a strict Linux command scope");
+				subreaper = (await Promise.resolve().then(() => (init_linux_child_subreaper(), linux_child_subreaper_exports))).acquireLinuxChildSubreaper();
+			}
 			const executable = resolveLaunchableNodePath();
 			const env = resolveRuntimeWorkerEnv(anchorUrl, process.env);
 			if (env.NODE_OPTIONS !== void 0) env.NODE_OPTIONS = stripNodeStartupHooks(env.NODE_OPTIONS);
@@ -2836,6 +3271,7 @@ function runServiceChildRelay() {
 				windowsHide: true,
 				env
 			});
+			if (anchor.pid) subreaper?.retainSpawnedChild(anchor.pid, anchor);
 		} catch (error) {
 			report({
 				type: "relay-error",
@@ -2902,6 +3338,16 @@ function runServiceChildRelay() {
 					error: error instanceof Error ? error.message : String(error)
 				});
 			});
+		});
+	};
+	process.on("message", (raw) => {
+		onMessage(raw).catch((error) => {
+			if (generation) report({
+				type: "relay-error",
+				generation,
+				error: String(error)
+			});
+			notifyParentLoss();
 		});
 	});
 }

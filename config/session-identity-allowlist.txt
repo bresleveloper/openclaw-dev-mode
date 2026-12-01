@@ -320,7 +320,7 @@ src/agents/cli-runner/prepare.ts	3
 src/agents/cli-runner/session-history.ts	11
 src/agents/cli-runner/tool-authority.ts	1
 src/agents/cli-runner/types.ts	1
-src/agents/cli-session-store.ts	19
+src/agents/cli-session-store.ts	17
 src/agents/cli-session.ts	1
 src/agents/code-mode-runtime.ts	1
 src/agents/code-mode-session-store.ts	1
@@ -485,7 +485,7 @@ src/agents/subagents/registry/subagent-registry-helpers.ts	13
 src/agents/subagents/registry/subagent-registry-lifecycle-announce-cleanup.ts	5
 src/agents/subagents/registry/subagent-registry-lifecycle-bookkeeping.ts	1
 src/agents/subagents/registry/subagent-registry-lifecycle-cleanup.ts	6
-src/agents/subagents/registry/subagent-registry-lifecycle-delivery.ts	3
+src/agents/subagents/registry/subagent-registry-lifecycle-delivery.ts	2
 src/agents/subagents/registry/subagent-registry-lifecycle-finalize-cleanup.ts	2
 src/agents/subagents/registry/subagent-registry-lifecycle-persistence.ts	3
 src/agents/subagents/registry/subagent-registry-lifecycle-wake.ts	2
@@ -644,7 +644,7 @@ src/auto-reply/reply/session-diff-baseline.ts	4
 src/auto-reply/reply/session-entry-persistence.ts	1
 src/auto-reply/reply/session-event-batch.ts	2
 src/auto-reply/reply/session-event-context.ts	1
-src/auto-reply/reply/session-event-handoff.ts	11
+src/auto-reply/reply/session-event-handoff.ts	9
 src/auto-reply/reply/session-event-target.ts	4
 src/auto-reply/reply/session-initialization-admission.ts	1
 src/auto-reply/reply/session-reset-cleanup.ts	8
@@ -1153,7 +1153,6 @@ src/gateway/session-transcript-title-reader.worker.ts	4
 src/gateway/session-utils-read-lifetime.ts	4
 src/gateway/sessions-history-http.ts	8
 src/gateway/sessions-patch-admission.ts	2
-src/gateway/sessions-patch-display-metadata.ts	2
 src/gateway/sessions-resolve.ts	3
 src/gateway/subagent-completion-tool-handoff.ts	4
 src/gateway/talk/client-agent-consult.ts	8

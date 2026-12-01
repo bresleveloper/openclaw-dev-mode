@@ -92,6 +92,8 @@ export async function createSessionRowProjection(params: records.ProjectionOptio
   );
   let epoch = 0;
   const revisions = createSessionRowProjectionRevisions(rows, byKey);
+  // Fence committed and reconciled membership, not its later copy into a display row.
+  membership.onMembershipChange(() => revisions.invalidate());
   let materializedCount = 0;
   let scope: ReturnType<typeof rowScope.prepareSessionRowScopes>;
   const ensureMaterialized = createSessionProjectionDrain({
@@ -455,7 +457,7 @@ export async function createSessionRowProjection(params: records.ProjectionOptio
       stores,
       disposed,
       topologyDirty: topologyDirty || !profiles.isUserProfileCatalogReady(profileCatalogPath),
-      registryPrepared: Boolean(inOwnerContext(subagents.snapshotIdentity)),
+      registryPrepared: !disposed && Boolean(inOwnerContext(subagents.snapshotIdentity)),
     }),
     runAsOwner: inOwnerContext,
     lookup,

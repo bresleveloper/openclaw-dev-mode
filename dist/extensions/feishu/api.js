@@ -1,10 +1,10 @@
-import { a as setFeishuNamedAccountEnabled, i as feishuSetupAdapter, n as feishuSetupWizard, r as runFeishuLogin, t as feishuPlugin } from "./.setup/channel-Bp5AqILl.mjs";
+import { a as setFeishuNamedAccountEnabled, i as feishuSetupAdapter, n as feishuSetupWizard, r as runFeishuLogin, t as feishuPlugin } from "./.setup/channel-C1xRqCu6.mjs";
 import { a as parseFeishuTargetId, i as parseFeishuDirectConversationId, n as buildFeishuModelOverrideParentCandidates, r as parseFeishuConversationId, t as buildFeishuConversationId } from "./.setup/conversation-id-N6q3vKm-.mjs";
-import { $ as resolveFeishuToolAccount, Q as unknownToolActionResult, X as registerFeishuTool, Y as registerFeishuDriveTools, Z as feishuExternalToolResult, _t as visitFeishuMarkdown, et as assertFeishuApiSuccess, ft as chunkFeishuMarkdown, ht as parseFeishuMarkdown } from "./.setup/reply-delivery-result-DTuuSfED.mjs";
+import { $ as resolveFeishuToolAccount, Q as unknownToolActionResult, X as registerFeishuTool, Y as registerFeishuDriveTools, Z as feishuExternalToolResult, _t as visitFeishuMarkdown, et as assertFeishuApiSuccess, ft as chunkFeishuMarkdown, ht as parseFeishuMarkdown } from "./.setup/reply-delivery-result-Bo6YEpxt.mjs";
 import { t as getFeishuRuntime } from "./.setup/runtime-6V3uDMw5.mjs";
 import { f as resolveConfiguredHttpTimeoutMs, r as createFeishuClient } from "./.setup/client-BAiJnY41.mjs";
 import { n as getFeishuThreadBindingManager, t as createFeishuThreadBindingManager } from "./.setup/thread-bindings-6eyktxK_.mjs";
-import { o as registerFeishuChatTools } from "./.setup/chat-Cu_YNdXv.mjs";
+import { o as registerFeishuChatTools } from "./.setup/chat-Gl2Z-0Gc.mjs";
 import { n as handleFeishuSubagentEnded, t as handleFeishuSubagentDeliveryTarget } from "./.setup/subagent-hooks-BRem84Mh.mjs";
 import { optionalPositiveIntegerSchema } from "openclaw/plugin-sdk/channel-actions";
 import { formatErrorMessage } from "openclaw/plugin-sdk/error-runtime";

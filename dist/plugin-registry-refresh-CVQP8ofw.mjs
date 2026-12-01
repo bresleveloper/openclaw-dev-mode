@@ -1,0 +1,3 @@
+import{s as resolveControlPlaneRegistryParams}from"./plugin-registry-snapshot-BKPTF-5C.mjs";import{i as refreshPersistedInstalledPluginIndex}from"./installed-plugin-index-store-write-BG54I87J.mjs";
+//!src/plugins/plugin-registry-refresh.ts
+async function refreshPluginRegistry(e){return await refreshPersistedInstalledPluginIndex(resolveControlPlaneRegistryParams(e))}export{refreshPluginRegistry as t};

@@ -1,10 +1,10 @@
-import { A as OpenClawPluginCliRootCommandDescriptor, Gt as OpenClawPluginApi, J as PluginRuntime, M as OpenClawPluginNodeInvokePolicy, ND as RealtimeVoiceTool, PD as RealtimeVoiceToolCallEvent, QE as RealtimeVoiceProviderPlugin, Wt as OpenClawPluginConfigSchema, ZE as RealtimeTranscriptionProviderPlugin, _D as TranscriptStartRequest, bD as TranscriptsStopResult, qD as PluginStateKeyedStore, tl as RuntimeLogger, vD as TranscriptStopRequest, yD as TranscriptsStartResult } from "../config-contracts-hzlacViZ.js";
-import { r as OpenClawConfig } from "../types.openclaw-D8uW-XQA.js";
+import { $E as RealtimeVoiceProviderPlugin, A as OpenClawPluginCliRootCommandDescriptor, FD as RealtimeVoiceToolCallEvent, Gt as OpenClawPluginConfigSchema, J as PluginRuntime, JD as PluginStateKeyedStore, Kt as OpenClawPluginApi, M as OpenClawPluginNodeInvokePolicy, PD as RealtimeVoiceTool, QE as RealtimeTranscriptionProviderPlugin, bD as TranscriptsStartResult, nl as RuntimeLogger, vD as TranscriptStartRequest, xD as TranscriptsStopResult, yD as TranscriptStopRequest } from "../config-contracts-BcsHtjyP.js";
+import { r as OpenClawConfig } from "../types.openclaw-A0y1x1SF.js";
 import { t as SchemaContract } from "../schema-contract-c2sTcmgZ.js";
-import { z as TalkEventInput } from "../diagnostic-events-ClGLRZ6Y.js";
-import { n as callGatewayFromCli } from "../gateway-rpc-DXTfd5fR.js";
-import { n as RealtimeVoiceBridgeSession, r as RealtimeVoiceAgentConsultToolPolicy, t as RealtimeVoiceSessionHarness } from "../realtime-session-harness-C4CQCSgC.js";
-import "../api-DuNYjaOL.js";
+import { z as TalkEventInput } from "../diagnostic-events-DxDWGvfe.js";
+import { n as callGatewayFromCli } from "../gateway-rpc-DXn8az76.js";
+import { n as RealtimeVoiceBridgeSession, r as RealtimeVoiceAgentConsultToolPolicy, t as RealtimeVoiceSessionHarness } from "../realtime-session-harness-DOrtf0Ju.js";
+import "../api-DH8dZ30p.js";
 import { z } from "zod";
 import { TObject } from "typebox";
 import { Writable } from "node:stream";
@@ -31,6 +31,8 @@ interface MeetingRealtimeAudioTransport {
   /** Delivers a prior failure immediately so provider setup cannot outrun transport teardown. */
   onFatal(handler: () => void): void;
   startInput(onAudio: (audio: Buffer) => void): void;
+  /** Return buffered input once and reset its conversion history at a stream boundary. */
+  drainInput?(): Buffer | undefined;
   /** Starts one assistant-output generation so loopback proof cannot reuse older audio. */
   beginOutput?(): void;
   stop(): Promise<void>;
@@ -416,6 +418,17 @@ type MeetingParticipationOptions<TSession> = {
   validateAction(action: MeetingParticipationAction): string | undefined;
   execute(session: TSession, request: MeetingParticipationRequest, assertCurrent: () => void): Promise<MeetingParticipationEffectResult>;
 };
+type MeetingBrowserTabRelease<TTab> = {
+  messages: {
+    noTrackedTab: string;
+    sharedTab: string;
+    leaveFailed(error: string): string;
+  };
+  leave: (tab: TTab) => Promise<{
+    left: boolean;
+    note: string;
+  }>;
+};
 type MeetingSpeechReadinessMessages<TReason extends string> = {
   audioBridgeUnavailable: string;
   audioBridgeUnavailableReason: TReason;
@@ -477,6 +490,7 @@ type MeetingSessionRuntimeOptions<TSession extends MeetingSessionRecord<TTranspo
   joinTimeoutMs: number;
   transientSpeechBlockedReasons: ReadonlySet<TSpeechBlockedReason>;
   resolveJoin(request: TRequest): MeetingResolvedJoin<TTransport, TMode>;
+  getRequesterSessionKey?(request: TRequest): string | undefined;
   createSession(params: {
     request: TRequest;
     resolved: MeetingResolvedJoin<TTransport, TMode>;
@@ -507,7 +521,7 @@ type MeetingSessionRuntimeOptions<TSession extends MeetingSessionRecord<TTranspo
   refreshReusableSession(session: TSession, request: TRequest, resolved: MeetingResolvedJoin<TTransport, TMode>): Promise<{
     keepBrowserTab: boolean;
   } | void>;
-  ensureRealtimeBridge(session: TSession): Promise<MeetingSessionRuntimeHandles<THealth> | undefined>;
+  ensureRealtimeBridge(session: TSession, requesterSessionKey?: string): Promise<MeetingSessionRuntimeHandles<THealth> | undefined>;
   captureTranscript(session: TSession, options?: {
     finalize?: boolean;
   }): Promise<MeetingTranscriptSnapshot | undefined>;
@@ -593,6 +607,7 @@ export declare class MeetingSessionRuntime<TSession extends MeetingSessionRecord
   reconcileTranscriptPolicy(enabled: boolean): Promise<void>;
   stopTranscriptSource(request: TranscriptStopRequest): Promise<TranscriptsStopResult>;
   isReusableSession(session: TSession, resolved: MeetingResolvedJoin<TTransport, TMode>): boolean;
+  protected forgetMeetingRequesterSessionKey(sessionId: string): void;
   join(request: TRequest): Promise<{
     session: TSession;
     spoken?: boolean;
@@ -600,6 +615,8 @@ export declare class MeetingSessionRuntime<TSession extends MeetingSessionRecord
   leave(sessionId: string, options?: {
     keepBrowserTab?: boolean;
   }): Promise<MeetingSessionLeaveResult<TSession>>;
+  /** Release the tracked participant for explicit leave or failed-join cleanup. */
+  protected releaseTrackedBrowserTab(session: TSession, release: MeetingBrowserTabRelease<TTab>): Promise<boolean | undefined>;
   speak(sessionId: string, instructions?: string): Promise<{
     found: boolean;
     spoken: boolean;
@@ -608,6 +625,7 @@ export declare class MeetingSessionRuntime<TSession extends MeetingSessionRecord
   speakWhenReady(session: TSession, instructions: string): Promise<boolean>;
   hasHealthHandle(sessionId: string): boolean;
   refreshHealth(sessionId?: string): void;
+  protected canObserveBrowser(session: TSession): boolean;
   refreshBrowserHealth(session: TSession, options?: {
     force?: boolean;
     readOnly?: boolean;

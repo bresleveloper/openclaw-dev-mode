@@ -1,0 +1,3 @@
+import{v as resolveAgentDeletionRecoveryHolds}from"./agent-deletion-journal-Dee50E62.mjs";import"./agent-deletion-journal-recovery.kernel-DcfNqwh_.mjs";
+//!src/state/agent-deletion-recovery.worker.ts
+const agentRecoveryOperations={"agentRecovery.resolveHolds":(e,t)=>t.writeAdmitted(t=>resolveAgentDeletionRecoveryHolds(t,e.predicate.agentId,e.paths,e.predicate),{operationLabel:`agent.recovery.resolve`})};export{agentRecoveryOperations};

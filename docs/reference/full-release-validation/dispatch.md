@@ -36,6 +36,14 @@ Invoking attests review of exact C/Q/coverage. `--trusted-workflow-ref main` and
 protected-tooling routes supply diagnostic/main-qualification/postpublish-confidence
 evidence only, never fresh publication evidence.
 
+Before creating a fresh validation request, the helper scans mock factories and
+the baseline from the committed candidate SHA using the installed tooling. It
+does not check out the candidate or execute its code. A failure stops dispatch.
+Use `--skip-local-mock-preflight` only to defer the local check to the hosted
+workflow (for example, when diagnosing older tooling). The override logs the
+candidate SHA and does not change the hosted guard or admission. Build-only
+preparation and retained requests do not run this local scan.
+
 ```bash
 PUBLISHER_SHA="<recorded-full-trusted-main-ancestor-sha>"
 PUBLICATION_SELECTION='{"route":"normal","npmDistTag":"latest","publishOpenclawNpm":true,"pluginPublishScope":"all-publishable","plugins":[]}'
@@ -82,6 +90,27 @@ state rejects contradictory resumes; historical routeless state retains normal
 recovery without source admission. Registry-admitted parents supply authenticated
 planning summaries instead of two local registry sweeps. Preparation/publication
 compare actual operands: changing the command cannot turn normal admission into prepared.
+
+## Check the hosted npm source and package build
+
+For all-group Full Release Validation (FRV), follow the admitted **Prepare npm
+artifacts** child when it exists. Verify its exact run and attempt, the selected
+Code SHA (C), and the reviewed Tooling SHA (Q) from the parent dispatch evidence.
+
+Before FRV, use a standalone npm preflight only as a diagnostic. In
+.github/workflows/openclaw-npm-release.yml, use the full C as the tag input,
+select preflight_only, and use the protected tooling tag for Q. Record the run
+ID and reconcile an uncertain dispatch before retrying. The run title marks
+a standalone preflight as parent=manual/1; it is not the admitted FRV child.
+
+For either caller, confirm the reusable npm preflight workflow ran at Q. Match
+the exact attempt and record **Check npm release source** and **Prepare publishable
+npm package** only when both jobs complete successfully. If the source check is
+split, inspect the aggregate result. Keep failed or unfinished work unverified.
+
+These jobs are not the full npm qualification: **Qualify prepared npm package**
+owns that result. Standalone diagnostics can inform a fix handoff but do not
+replace FRV admission or its evidence reuse requirements.
 
 ## Recover qualification tooling without changing the candidate
 
@@ -144,6 +173,15 @@ new request is admitted:
 Both selections are frozen in P admission and the execution plan. Resume keeps
 them unchanged even when npm advances. The new parent must pass its own gates;
 selecting a failed historical parent never adopts its aggregate verdict.
+
+Ordinary `reuse_evidence=true` is not an explicit selection of a publication
+artifact source. For a candidate publish request with `rerun_group=all`, the
+helper warns in the preview and at dispatch if no
+`publication_artifact_source_json` was selected. The request can
+still qualify normally, but it will not be eligible for the
+[pinned recovery procedure](/reference/full-release-validation/continuation#pinned-aggregate-recovery).
+If that procedure is needed, select and verify the exact publication source
+before admission; it cannot be added to an existing run.
 
 The helper obtains P admission through `openclaw-release-prepare.yml`, then
 creates immutable `release-ci/*` at Q. Never create it or assemble admission

@@ -26727,347 +26727,6 @@ var init_logger_file_message = __esmMin((() => {
 	init_utf16_slice();
 	MAX_FILE_LOG_MESSAGE_CHARS = 4096;
 }));
-// src/logging/redact-bounded.ts
-/** Applies a regex replacement in chunks once input crosses the redaction size threshold. */
-function replacePatternBounded(text, pattern, replacer) {
-	if (text.length <= REDACT_REGEX_CHUNK_THRESHOLD) return text.replace(pattern, replacer);
-	let output;
-	for (let index = 0; index < text.length; index += REDACT_REGEX_CHUNK_SIZE) {
-		const chunk = text.slice(index, index + REDACT_REGEX_CHUNK_SIZE);
-		const replaced = chunk.replace(pattern, replacer);
-		if (output !== void 0) output += replaced;
-		else if (replaced !== chunk) output = text.slice(0, index) + replaced;
-	}
-	return output ?? text;
-}
-var REDACT_REGEX_CHUNK_THRESHOLD, REDACT_REGEX_CHUNK_SIZE;
-var init_redact_bounded = __esmMin((() => {
-	REDACT_REGEX_CHUNK_THRESHOLD = 32768;
-	REDACT_REGEX_CHUNK_SIZE = 16384;
-}));
-// src/logging/redact-edit-composition.ts
-/** Compose sorted, disjoint current-value edits while retaining original source spans. */
-function composeRedactionEdits(length, previous, edits) {
-	if (previous.length === 0) return edits;
-	const pieces = [];
-	let source = 0;
-	for (const edit of previous) {
-		if (source < edit.start) pieces.push({
-			start: source,
-			end: edit.start
-		});
-		pieces.push(edit);
-		source = edit.end;
-	}
-	if (source < length) pieces.push({
-		start: source,
-		end: length
-	});
-	const output = [];
-	let index = 0;
-	let offset = 0;
-	let position = 0;
-	const consume = (end, keep) => {
-		if (end === position) {
-			const piece = pieces[index];
-			if (!piece) return {
-				start: length,
-				end: length
-			};
-			const start = piece.replacement === void 0 ? piece.start + offset : piece.start;
-			return {
-				start,
-				end: piece.replacement !== void 0 && offset > 0 ? piece.end : start
-			};
-		}
-		let sourceStart;
-		let sourceEnd = 0;
-		while (position < end) {
-			const piece = expectDefined(pieces[index], "current redaction piece");
-			const size = piece.replacement?.length ?? piece.end - piece.start;
-			const count = Math.min(size - offset, end - position);
-			const start = piece.replacement === void 0 ? piece.start + offset : piece.start;
-			const finish = piece.replacement === void 0 ? start + count : piece.end;
-			sourceStart ??= start;
-			sourceEnd = finish;
-			if (keep && count > 0) output.push({
-				start,
-				end: finish,
-				replacement: piece.replacement?.slice(offset, offset + count)
-			});
-			position += count;
-			offset += count;
-			if (offset === size) {
-				index += 1;
-				offset = 0;
-			}
-		}
-		return {
-			start: sourceStart ?? sourceEnd,
-			end: sourceEnd
-		};
-	};
-	for (const edit of edits) {
-		consume(edit.start, true);
-		output.push({
-			...consume(edit.end, false),
-			replacement: edit.replacement
-		});
-	}
-	while (index < pieces.length) {
-		const piece = expectDefined(pieces[index], "remaining redaction piece");
-		consume(position + (piece.replacement?.length ?? piece.end - piece.start) - offset, true);
-	}
-	const composed = [];
-	let fragments = [];
-	let pending;
-	const flush = () => {
-		if (pending) {
-			pending.replacement = fragments.join("");
-			composed.push(pending);
-			pending = void 0;
-			fragments = [];
-		}
-	};
-	for (const piece of output) {
-		if (piece.replacement === void 0) {
-			flush();
-			continue;
-		}
-		const sameEmptySpan = pending && pending.start === piece.start && pending.end === piece.end && piece.start === piece.end;
-		if (!pending || piece.start >= pending.end && !sameEmptySpan) {
-			flush();
-			pending = {
-				start: piece.start,
-				end: piece.end,
-				replacement: ""
-			};
-		} else pending.end = Math.max(pending.end, piece.end);
-		fragments.push(piece.replacement);
-	}
-	flush();
-	return composed;
-}
-/** Project source-span replacements onto a value that already contains replacements. */
-function rebaseRedactionEdits(previous, edits) {
-	let shift = 0;
-	const spans = previous.map((edit) => {
-		const start = edit.start + shift;
-		shift += edit.replacement.length - (edit.end - edit.start);
-		return {
-			...edit,
-			currentStart: start,
-			currentEnd: edit.end + shift
-		};
-	});
-	const boundary = (position, end) => {
-		let low = 0;
-		let high = spans.length;
-		while (low < high) {
-			const middle = low + high >>> 1;
-			const span = expectDefined(spans[middle], "source redaction span");
-			if (span.end < position || span.end === position && span.start !== span.end) low = middle + 1;
-			else high = middle;
-		}
-		const span = spans[low];
-		if (span && (position > span.start || position === span.start && span.start === span.end)) return end ? span.currentEnd : span.currentStart;
-		const before = spans[low - 1];
-		return position + (before ? before.currentEnd - before.end : 0);
-	};
-	return edits.map((edit) => ({
-		start: boundary(edit.start, false),
-		end: boundary(edit.end, true),
-		replacement: edit.replacement
-	}));
-}
-function mergeRedactionEdits(edits) {
-	edits.sort((left, right) => left.start - right.start || left.end - right.end);
-	const merged = [];
-	for (const edit of edits) {
-		const previous = merged.at(-1);
-		if (!previous || edit.start >= previous.end) merged.push({ ...edit });
-		else if (edit.start !== previous.start || edit.end !== previous.end || edit.replacement !== previous.replacement) {
-			previous.end = Math.max(previous.end, edit.end);
-			previous.replacement = "***";
-		}
-	}
-	return merged;
-}
-function applyRedactionEdits(value, edits) {
-	const parts = [];
-	let cursor = 0;
-	for (const edit of mergeRedactionEdits(edits)) {
-		parts.push(value.slice(cursor, edit.start), edit.replacement);
-		cursor = edit.end;
-	}
-	return parts.join("") + value.slice(cursor);
-}
-var init_redact_edit_composition = __esmMin((() => {
-	init_src$3();
-}));
-// src/logging/redact-json-tokens.ts
-function skipWhitespace(text, start) {
-	let offset = start;
-	while (text[offset] === " " || text[offset] === "	" || text[offset] === "\r" || text[offset] === "\n") offset += 1;
-	return offset;
-}
-function readScalarTokens(text, origins) {
-	const tokens = [];
-	const containers = [];
-	const root = {
-		key: "",
-		path: [],
-		origins,
-		origin: origins.value,
-		objectPath: true
-	};
-	const valueContext = (parent) => !parent ? root : parent.array ? {
-		...parent.context,
-		origin: parent.context.origins?.value ?? parent.context.origin,
-		origins: parent.context.origins?.children.get(String(parent.nextIndex++))
-	} : expectDefined(parent.field, "JSON object field context");
-	for (const match of text.matchAll(JSON_TOKEN_RE)) {
-		const raw = match[0];
-		const parent = containers.at(-1);
-		if (raw === "{" || raw === "[") {
-			const context = valueContext(parent);
-			const array = raw === "[";
-			containers.push({
-				array,
-				nextIndex: 0,
-				context: array ? {
-					...context,
-					objectPath: false
-				} : context,
-				start: match.index,
-				tokenStart: tokens.length
-			});
-			continue;
-		}
-		if (raw === "}" || raw === "]") {
-			const container = expectDefined(containers.pop(), "JSON container");
-			if (container.tokenStart === tokens.length) {
-				const end = match.index + 1;
-				const value = text.slice(container.start, end);
-				tokens.push({
-					...container.context,
-					isKey: false,
-					string: false,
-					value,
-					start: container.start,
-					end,
-					escaped: false,
-					edits: [],
-					projectedEdits: [],
-					currentValue: value,
-					currentStart: container.start,
-					currentEnd: end
-				});
-			}
-			continue;
-		}
-		const start = match.index;
-		const end = start + raw.length;
-		const string = raw.startsWith("\"");
-		const value = string ? JSON.parse(raw) : raw;
-		const next = skipWhitespace(text, end);
-		const isKey = string && text[next] === ":";
-		let context;
-		if (isKey) {
-			const container = expectDefined(parent, "JSON property container");
-			const inherited = container.context;
-			context = {
-				key: "",
-				path: [],
-				origin: inherited.origin,
-				objectPath: false,
-				rootKey: inherited.rootKey,
-				rootValueStart: inherited.rootValueStart
-			};
-			const valueStart = skipWhitespace(text, next + 1);
-			container.field = {
-				key: value,
-				path: [...inherited.path, value],
-				origins: inherited.origins?.children.get(value),
-				origin: inherited.origins?.value ?? inherited.origin,
-				objectPath: inherited.objectPath,
-				rootKey: containers.length === 1 ? value : inherited.rootKey,
-				rootValueStart: containers.length === 1 ? valueStart : inherited.rootValueStart
-			};
-		} else context = valueContext(parent);
-		const origin = isKey ? {
-			structured: false,
-			primitiveMask: false
-		} : context.origins?.value ?? context.origin;
-		tokens.push({
-			...context,
-			origin,
-			start,
-			end,
-			isKey,
-			string,
-			value,
-			escaped: string && raw.includes("\\"),
-			edits: [],
-			projectedEdits: [],
-			currentValue: value,
-			currentStart: start,
-			currentEnd: end
-		});
-	}
-	return tokens;
-}
-function readBatchTokens(input, origins, preserveLines = false) {
-	const tokens = [];
-	let offset = 0;
-	for (const line of input.split("\n")) {
-		let json = false;
-		try {
-			JSON.parse(line);
-			json = true;
-		} catch {}
-		if (json) for (const token of readScalarTokens(line, origins)) {
-			token.deferEncoding = !token.string;
-			token.start += offset;
-			token.end += offset;
-			token.currentStart += offset;
-			token.currentEnd += offset;
-			tokens.push(token);
-		}
-		else {
-			const previous = tokens.at(-1);
-			if (!preserveLines && previous?.raw && previous.end + 1 === offset) {
-				previous.value += `\n${line}`;
-				previous.currentValue = previous.value;
-				previous.end = previous.currentEnd = offset + line.length;
-			} else tokens.push({
-				raw: true,
-				origin: origins.value,
-				key: "",
-				path: [],
-				objectPath: false,
-				isKey: false,
-				string: false,
-				value: line,
-				escaped: false,
-				start: offset,
-				end: offset + line.length,
-				currentStart: offset,
-				currentEnd: offset + line.length,
-				currentValue: line,
-				edits: [],
-				projectedEdits: []
-			});
-		}
-		offset += line.length + 1;
-	}
-	return tokens;
-}
-var JSON_TOKEN_RE;
-var init_redact_json_tokens = __esmMin((() => {
-	init_src$3();
-	JSON_TOKEN_RE = /"(?:[^"\\]|\\.)*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|true|false|null|[{}[\]]/g;
-}));
 // src/logging/redact-pattern-runtime.ts
 function parseRedactPatternSource(raw) {
 	const literal = raw.match(/^\/(.+)\/([gimsuy]*)$/);
@@ -27306,6 +26965,409 @@ var init_redact_pattern_runtime = __esmMin((() => {
 	patternPrefilters = /* @__PURE__ */ new WeakMap();
 	indexedPatterns = /* @__PURE__ */ new WeakMap();
 	globalPatterns = /* @__PURE__ */ new WeakMap();
+}));
+// src/logging/redact-bounded.ts
+/** Applies a regex replacement in chunks once input crosses the redaction size threshold. */
+function replacePatternBounded(text, pattern, replacer) {
+	if (text.length <= REDACT_REGEX_CHUNK_THRESHOLD) return text.replace(pattern, replacer);
+	let output;
+	for (let index = 0; index < text.length; index += REDACT_REGEX_CHUNK_SIZE) {
+		const chunk = text.slice(index, index + REDACT_REGEX_CHUNK_SIZE);
+		const replaced = chunk.replace(pattern, replacer);
+		if (output !== void 0) output += replaced;
+		else if (replaced !== chunk) output = text.slice(0, index) + replaced;
+	}
+	return output ?? text;
+}
+var REDACT_REGEX_CHUNK_THRESHOLD, REDACT_REGEX_CHUNK_SIZE;
+var init_redact_bounded = __esmMin((() => {
+	REDACT_REGEX_CHUNK_THRESHOLD = 32768;
+	REDACT_REGEX_CHUNK_SIZE = 16384;
+}));
+// src/logging/redact-edit-composition.ts
+/** Compose sorted, disjoint current-value edits while retaining original source spans. */
+function composeRedactionEdits(length, previous, edits) {
+	if (previous.length === 0) return edits;
+	const pieces = [];
+	let source = 0;
+	for (const edit of previous) {
+		if (source < edit.start) pieces.push({
+			start: source,
+			end: edit.start
+		});
+		pieces.push(edit);
+		source = edit.end;
+	}
+	if (source < length) pieces.push({
+		start: source,
+		end: length
+	});
+	const output = [];
+	let index = 0;
+	let offset = 0;
+	let position = 0;
+	const consume = (end, keep) => {
+		if (end === position) {
+			const piece = pieces[index];
+			if (!piece) return {
+				start: length,
+				end: length
+			};
+			const start = piece.replacement === void 0 ? piece.start + offset : piece.start;
+			return {
+				start,
+				end: piece.replacement !== void 0 && offset > 0 ? piece.end : start
+			};
+		}
+		let sourceStart;
+		let sourceEnd = 0;
+		while (position < end) {
+			const piece = expectDefined(pieces[index], "current redaction piece");
+			const size = piece.replacement?.length ?? piece.end - piece.start;
+			const count = Math.min(size - offset, end - position);
+			const start = piece.replacement === void 0 ? piece.start + offset : piece.start;
+			const finish = piece.replacement === void 0 ? start + count : piece.end;
+			sourceStart ??= start;
+			sourceEnd = finish;
+			if (keep && count > 0) output.push({
+				start,
+				end: finish,
+				replacement: piece.replacement?.slice(offset, offset + count)
+			});
+			position += count;
+			offset += count;
+			if (offset === size) {
+				index += 1;
+				offset = 0;
+			}
+		}
+		return {
+			start: sourceStart ?? sourceEnd,
+			end: sourceEnd
+		};
+	};
+	for (const edit of edits) {
+		consume(edit.start, true);
+		output.push({
+			...consume(edit.end, false),
+			replacement: edit.replacement
+		});
+	}
+	while (index < pieces.length) {
+		const piece = expectDefined(pieces[index], "remaining redaction piece");
+		consume(position + (piece.replacement?.length ?? piece.end - piece.start) - offset, true);
+	}
+	const composed = [];
+	let fragments = [];
+	let pending;
+	const flush = () => {
+		if (pending) {
+			pending.replacement = fragments.join("");
+			composed.push(pending);
+			pending = void 0;
+			fragments = [];
+		}
+	};
+	for (const piece of output) {
+		if (piece.replacement === void 0) {
+			flush();
+			continue;
+		}
+		const sameEmptySpan = pending && pending.start === piece.start && pending.end === piece.end && piece.start === piece.end;
+		if (!pending || piece.start >= pending.end && !sameEmptySpan) {
+			flush();
+			pending = {
+				start: piece.start,
+				end: piece.end,
+				replacement: ""
+			};
+		} else pending.end = Math.max(pending.end, piece.end);
+		fragments.push(piece.replacement);
+	}
+	flush();
+	return composed;
+}
+/** Project source-span replacements onto a value that already contains replacements. */
+function rebaseRedactionEdits(previous, edits) {
+	let shift = 0;
+	const spans = previous.map((edit) => {
+		const start = edit.start + shift;
+		shift += edit.replacement.length - (edit.end - edit.start);
+		return {
+			...edit,
+			currentStart: start,
+			currentEnd: edit.end + shift
+		};
+	});
+	const boundary = (position, end) => {
+		let low = 0;
+		let high = spans.length;
+		while (low < high) {
+			const middle = low + high >>> 1;
+			const span = expectDefined(spans[middle], "source redaction span");
+			if (span.end < position || span.end === position && span.start !== span.end) low = middle + 1;
+			else high = middle;
+		}
+		const span = spans[low];
+		if (span && (position > span.start || position === span.start && span.start === span.end)) return end ? span.currentEnd : span.currentStart;
+		const before = spans[low - 1];
+		return position + (before ? before.currentEnd - before.end : 0);
+	};
+	return edits.map((edit) => ({
+		start: boundary(edit.start, false),
+		end: boundary(edit.end, true),
+		replacement: edit.replacement
+	}));
+}
+function mergeRedactionEdits(edits) {
+	edits.sort((left, right) => left.start - right.start || left.end - right.end);
+	const merged = [];
+	for (const edit of edits) {
+		const previous = merged.at(-1);
+		if (!previous || edit.start >= previous.end) merged.push({ ...edit });
+		else if (edit.start !== previous.start || edit.end !== previous.end || edit.replacement !== previous.replacement) {
+			previous.end = Math.max(previous.end, edit.end);
+			previous.replacement = "***";
+		}
+	}
+	return merged;
+}
+function applyRedactionEdits(value, edits) {
+	const parts = [];
+	let cursor = 0;
+	for (const edit of mergeRedactionEdits(edits)) {
+		parts.push(value.slice(cursor, edit.start), edit.replacement);
+		cursor = edit.end;
+	}
+	return parts.join("") + value.slice(cursor);
+}
+var init_redact_edit_composition = __esmMin((() => {
+	init_src$3();
+}));
+// src/logging/redact-json-tokens.ts
+function isPlainRedactableObject(value) {
+	const prototype = Object.getPrototypeOf(value);
+	return prototype === Object.prototype || prototype === null;
+}
+/** Serializes native values and records their protection origin in the same pass. */
+function serializeRedactionRecord(record, shouldMaskPrimitive) {
+	const origins = {
+		value: {
+			structured: true,
+			primitiveMask: false
+		},
+		children: /* @__PURE__ */ new Map()
+	};
+	const ancestors = [];
+	return {
+		json: JSON.stringify(record, function(key, value) {
+			while (ancestors.length > 0 && ancestors.at(-1)?.value !== this) ancestors.pop();
+			const parent = ancestors.at(-1);
+			const array = Array.isArray(this);
+			const fieldKey = array && parent ? parent.key : key;
+			const path = array && parent ? parent.path : parent ? [...parent.path, key] : [];
+			const source = value;
+			const structured = (parent?.structured ?? true) && (source === null || typeof source !== "object" || Array.isArray(source) || isPlainRedactableObject(source));
+			const primitiveMask = structured && [
+				"number",
+				"boolean",
+				"bigint"
+			].includes(typeof source) && shouldMaskPrimitive({
+				key: fieldKey,
+				path,
+				objectPath: !array
+			});
+			const circular = value !== null && typeof value === "object" && ancestors.some((frame) => frame.value === value);
+			const emitted = circular ? "[Circular]" : typeof value === "bigint" ? String(value) : value;
+			const container = emitted !== null && typeof emitted === "object";
+			let node = origins;
+			if (parent && parent.structured && (container || !structured || primitiveMask || circular)) {
+				node = {
+					value: {
+						structured: structured && !circular,
+						primitiveMask
+					},
+					children: /* @__PURE__ */ new Map()
+				};
+				parent.origins.children.set(key, node);
+			} else if (parent) node = parent.origins;
+			else origins.value = {
+				structured,
+				primitiveMask
+			};
+			if (container) ancestors.push({
+				value: emitted,
+				path,
+				key: fieldKey,
+				origins: node,
+				structured
+			});
+			return emitted;
+		}),
+		origins
+	};
+}
+function skipWhitespace(text, start) {
+	let offset = start;
+	while (text[offset] === " " || text[offset] === "	" || text[offset] === "\r" || text[offset] === "\n") offset += 1;
+	return offset;
+}
+function readScalarTokens(text, origins) {
+	const tokens = [];
+	const containers = [];
+	const root = {
+		key: "",
+		path: [],
+		origins,
+		origin: origins.value,
+		objectPath: true
+	};
+	const valueContext = (parent) => !parent ? root : parent.array ? {
+		...parent.context,
+		origin: parent.context.origins?.value ?? parent.context.origin,
+		origins: parent.context.origins?.children.get(String(parent.nextIndex++))
+	} : expectDefined(parent.field, "JSON object field context");
+	for (const match of text.matchAll(JSON_TOKEN_RE)) {
+		const raw = match[0];
+		const parent = containers.at(-1);
+		if (raw === "{" || raw === "[") {
+			const context = valueContext(parent);
+			const array = raw === "[";
+			containers.push({
+				array,
+				nextIndex: 0,
+				context: array ? {
+					...context,
+					objectPath: false
+				} : context,
+				start: match.index,
+				tokenStart: tokens.length
+			});
+			continue;
+		}
+		if (raw === "}" || raw === "]") {
+			const container = expectDefined(containers.pop(), "JSON container");
+			if (container.tokenStart === tokens.length) {
+				const end = match.index + 1;
+				const value = text.slice(container.start, end);
+				tokens.push({
+					...container.context,
+					isKey: false,
+					string: false,
+					value,
+					start: container.start,
+					end,
+					escaped: false,
+					edits: [],
+					projectedEdits: [],
+					currentValue: value,
+					currentStart: container.start,
+					currentEnd: end
+				});
+			}
+			continue;
+		}
+		const start = match.index;
+		const end = start + raw.length;
+		const string = raw.startsWith("\"");
+		const value = string ? JSON.parse(raw) : raw;
+		const next = skipWhitespace(text, end);
+		const isKey = string && text[next] === ":";
+		let context;
+		if (isKey) {
+			const container = expectDefined(parent, "JSON property container");
+			const inherited = container.context;
+			context = {
+				key: "",
+				path: [],
+				origin: inherited.origin,
+				objectPath: false,
+				rootKey: inherited.rootKey,
+				rootValueStart: inherited.rootValueStart
+			};
+			const valueStart = skipWhitespace(text, next + 1);
+			container.field = {
+				key: value,
+				path: [...inherited.path, value],
+				origins: inherited.origins?.children.get(value),
+				origin: inherited.origins?.value ?? inherited.origin,
+				objectPath: inherited.objectPath,
+				rootKey: containers.length === 1 ? value : inherited.rootKey,
+				rootValueStart: containers.length === 1 ? valueStart : inherited.rootValueStart
+			};
+		} else context = valueContext(parent);
+		const origin = isKey ? {
+			structured: false,
+			primitiveMask: false
+		} : context.origins?.value ?? context.origin;
+		tokens.push({
+			...context,
+			origin,
+			start,
+			end,
+			isKey,
+			string,
+			value,
+			escaped: string && raw.includes("\\"),
+			edits: [],
+			projectedEdits: [],
+			currentValue: value,
+			currentStart: start,
+			currentEnd: end
+		});
+	}
+	return tokens;
+}
+function readBatchTokens(input, origins, preserveLines = false) {
+	const tokens = [];
+	let offset = 0;
+	for (const line of input.split("\n")) {
+		let json = false;
+		try {
+			JSON.parse(line);
+			json = true;
+		} catch {}
+		if (json) for (const token of readScalarTokens(line, origins)) {
+			token.deferEncoding = !token.string;
+			token.start += offset;
+			token.end += offset;
+			token.currentStart += offset;
+			token.currentEnd += offset;
+			tokens.push(token);
+		}
+		else {
+			const previous = tokens.at(-1);
+			if (!preserveLines && previous?.raw && previous.end + 1 === offset) {
+				previous.value += `\n${line}`;
+				previous.currentValue = previous.value;
+				previous.end = previous.currentEnd = offset + line.length;
+			} else tokens.push({
+				raw: true,
+				origin: origins.value,
+				key: "",
+				path: [],
+				objectPath: false,
+				isKey: false,
+				string: false,
+				value: line,
+				escaped: false,
+				start: offset,
+				end: offset + line.length,
+				currentStart: offset,
+				currentEnd: offset + line.length,
+				currentValue: line,
+				edits: [],
+				projectedEdits: []
+			});
+		}
+		offset += line.length + 1;
+	}
+	return tokens;
+}
+var JSON_TOKEN_RE;
+var init_redact_json_tokens = __esmMin((() => {
+	init_src$3();
+	JSON_TOKEN_RE = /"(?:[^"\\]|\\.)*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|true|false|null|[{}[\]]/g;
 }));
 // src/logging/redact-json.ts
 function stringBoundaries(text, start, end) {
@@ -27550,10 +27612,11 @@ function redactJsonRecord(input, origins, patternPhases, getCapture, legacyField
 			if (edit && edit.end >= edit.start) add(decodedToken, edit);
 		};
 		for (const group of groups) {
+			const visitMatches = group.visitMatches ?? visitRedactMatches;
 			if (group.couldMatch && !group.couldMatch(current)) continue;
 			for (const pattern of group.patterns) {
-				if (phase === 0) for (decodedToken of decodedTokens) visitRedactMatches(decodedToken.currentValue, pattern, visitDecodedMatch);
-				else visitRedactMatches(current, pattern, (match) => {
+				if (phase === 0) for (decodedToken of decodedTokens) visitMatches(decodedToken.currentValue, pattern, visitDecodedMatch);
+				else visitMatches(current, pattern, (match) => {
 					const capture = getCapture(match, pattern);
 					if (!capture || capture.end < capture.start) return;
 					if (batch && tokens.length === 0) tokens = readBatchTokens(input, origins, batch.preserveLines);
@@ -28835,7 +28898,7 @@ function createSecretValueRedactor(values) {
 		}
 		if (!couldMatch) return text;
 		if (!compiledMatcher) {
-			const buckets = groupPluginRecords(values.toSorted((left, right) => right.length - left.length), (value) => value.slice(0, MIN_SECRET_VALUE_LENGTH));
+			const buckets = groupPluginRecords(values.toSorted((left, right) => right.length - left.length), (value) => value.slice(0, 6));
 			compiledMatcher = {
 				prefixes: new RegExp([...buckets.keys()].map(escapeRegExp).join("|"), "g"),
 				buckets
@@ -28866,12 +28929,11 @@ function resetSecretRedactionRegistryForTest() {
 	state$6.registeredValues.clear();
 	invalidateMatcher();
 }
-var MIN_SECRET_VALUE_LENGTH, state$6;
+var state$6;
 var init_secret_redaction_registry = __esmMin((() => {
 	init_record_groups();
 	init_global_singleton();
 	init_regexp();
-	MIN_SECRET_VALUE_LENGTH = 6;
 	state$6 = resolveGlobalSingleton(Symbol.for("openclaw.secretRedactionRegistry"), () => ({
 		revision: 0,
 		registeredValues: /* @__PURE__ */ new Map(),
@@ -29192,10 +29254,10 @@ function shouldPreserveShellReferenceMatch(match, token) {
 function isEmptyShellParameterExpansionTail(token) {
 	return /^[-=?+]\}$/.test(token);
 }
-function prepareRedactionCapture({ match, groups, input, offset, replacement: policyReplacement }, pattern) {
+function prepareRedactionCapture({ match, groups, input, offset, sourceOffset = 0, replacement: policyReplacement }, pattern) {
 	if (match.includes("PRIVATE KEY-----")) return {
-		start: offset,
-		end: offset + match.length,
+		start: sourceOffset + offset,
+		end: sourceOffset + offset + match.length,
 		value: match,
 		redact: (target) => ({
 			start: target.start,
@@ -29208,7 +29270,7 @@ function prepareRedactionCapture({ match, groups, input, offset, replacement: po
 	if (selected.value === "***") return;
 	const tokenIndex = selected.value === match ? 0 : getSecretCaptureStart(pattern, input, match, offset, selected);
 	if (tokenIndex < 0) return;
-	const start = offset + tokenIndex;
+	const start = sourceOffset + offset + tokenIndex;
 	return {
 		start,
 		end: start + selected.value.length,
@@ -29236,6 +29298,9 @@ function redactMatch(match, pattern) {
 	const edit = capture?.redact(capture);
 	return edit ? match.match.slice(0, edit.start - match.offset) + edit.replacement + match.match.slice(edit.end - match.offset) : match.match;
 }
+function usesBoundedScan(pattern) {
+	return pattern instanceof RegExp && !builtInResolvedPatterns.has(pattern) && !chunkUnsafePatterns.has(pattern);
+}
 function redactText(text, patterns, options) {
 	const finishMeasurement = startRedactionMeasurement("text");
 	let outcome = "error";
@@ -29257,7 +29322,7 @@ function redactText(text, patterns, options) {
 					continue;
 				}
 			}
-			next = pattern instanceof RegExp && !options?.fullContext && !builtInResolvedPatterns.has(pattern) && !chunkUnsafePatterns.has(pattern) ? replacePatternBounded(next, pattern, replaceRegex) : replaceRedactPattern(next, pattern, replace, replaceRegex);
+			next = !options?.fullContext && usesBoundedScan(pattern) ? replacePatternBounded(next, pattern, replaceRegex) : replaceRedactPattern(next, pattern, replace, replaceRegex);
 		}
 		outcome = "ok";
 		return next;
@@ -29332,10 +29397,6 @@ function redactSensitiveFieldValueWithOptions(key, value, options, path = [key],
 function shouldRedactStructuredPrimitiveField(key, path) {
 	const normalizedKey = key.toLowerCase();
 	return isPublicShareIdPath(path) || shouldRedactStructuredAuthorizationCode(normalizedKey, path) || isSensitiveFieldKey(key);
-}
-function isPlainRedactableObject(value) {
-	const prototype = Object.getPrototypeOf(value);
-	return prototype === Object.prototype || prototype === null;
 }
 function redactStructuredSecretValue(key, value, seen, options, couldMatch, path = key ? [key] : [], objectPath = true) {
 	if (typeof value === "string") return redactSensitiveFieldValueWithOptions(key, value, options, path, objectPath, couldMatch);
@@ -29461,54 +29522,7 @@ function redactLogRecordForTransport(record, tail) {
 	let inputChars;
 	try {
 		const resolved = tail?.redaction ?? resolveRedactOptions();
-		const origins = {
-			value: {
-				structured: true,
-				primitiveMask: false
-			},
-			children: /* @__PURE__ */ new Map()
-		};
-		const ancestors = [];
-		const json = JSON.stringify(record, function(key, value) {
-			while (ancestors.length > 0 && ancestors.at(-1)?.value !== this) ancestors.pop();
-			const parent = ancestors.at(-1);
-			const array = Array.isArray(this);
-			const fieldKey = array && parent ? parent.key : key;
-			const path = array && parent ? parent.path : parent ? [...parent.path, key] : [];
-			const source = value;
-			const structured = (parent?.structured ?? true) && (source === null || typeof source !== "object" || Array.isArray(source) || isPlainRedactableObject(source));
-			const primitiveMask = structured && [
-				"number",
-				"boolean",
-				"bigint"
-			].includes(typeof source) && classifyLogFieldProtection(fieldKey, path, !array, void 0) === "legacy";
-			const circular = value !== null && typeof value === "object" && ancestors.some((frame) => frame.value === value);
-			const emitted = circular ? "[Circular]" : typeof value === "bigint" ? String(value) : value;
-			const container = emitted !== null && typeof emitted === "object";
-			let node = origins;
-			if (parent && parent.structured && (container || !structured || primitiveMask || circular)) {
-				node = {
-					value: {
-						structured: structured && !circular,
-						primitiveMask
-					},
-					children: /* @__PURE__ */ new Map()
-				};
-				parent.origins.children.set(key, node);
-			} else if (parent) node = parent.origins;
-			else origins.value = {
-				structured,
-				primitiveMask
-			};
-			if (container) ancestors.push({
-				value: emitted,
-				path,
-				key: fieldKey,
-				origins: node,
-				structured
-			});
-			return emitted;
-		});
+		const { json, origins } = serializeRedactionRecord(record, ({ key, path, objectPath }) => classifyLogFieldProtection(key, path, objectPath, void 0) === "legacy");
 		inputChars = json.length;
 		const couldMatch = createRedactPrefilter(couldMatchDefaultFullContextPatterns);
 		const result = JSON.parse(redactJsonRecord(json, origins, [[{ patterns: resolved.patterns }], [{ patterns: preparationPatterns }, {
@@ -29529,6 +29543,7 @@ var init_redact = __esmMin((() => {
 	init_config$1();
 	init_redact_bounded();
 	init_redact_edit_composition();
+	init_redact_json_tokens();
 	init_redact_json();
 	init_redact_linear_matchers();
 	init_redact_mask();
@@ -55065,7 +55080,7 @@ var init_runtime_process_manifest = __esmMin((() => {
 		},
 		serviceChildRelay: {
 			ownerSource: "src/process/supervisor/service-child-relay.ts",
-			entries: [["serviceChildGroupAnchor", "service-child-group-anchor"]]
+			entries: [["serviceChildRelay", "service-child-relay"], ["serviceChildGroupAnchor", "service-child-group-anchor"]]
 		}
 	};
 	runtimeProcessExternalPackageEntrypoints = {
@@ -60613,6 +60628,54 @@ var init_process_exit_cleanup = __esmMin((() => {
 	init_global_singleton();
 	cleanupState$1 = resolveGlobalSingleton(Symbol.for("openclaw.processExitCleanup"), () => ({}));
 }));
+// src/shared/lazy-promise.ts
+/**
+* Creates a small promise cache that dedupes concurrent loads and can be cleared manually.
+*
+* Rejections are evicted by default so transient dynamic-import/runtime failures can recover.
+*/
+function createLazyPromiseLoader(load, options = {}) {
+	let promise;
+	const createPromise = () => {
+		const loaded = Promise.resolve().then(load);
+		if (options.cacheRejections !== true) loaded.catch(() => {
+			if (promise === loaded) promise = void 0;
+		});
+		return loaded;
+	};
+	return {
+		load() {
+			promise ??= createPromise();
+			return promise;
+		},
+		peek() {
+			return promise;
+		},
+		clear() {
+			promise = void 0;
+		}
+	};
+}
+var init_lazy_promise = __esmMin((() => {}));
+// src/shared/lazy-runtime.ts
+function createLazyRuntimeSurface(importer, select) {
+	const loader = createLazyPromiseLoader(() => importer().then(select), { cacheRejections: true });
+	return Object.assign(loader.load, {
+		peek: loader.peek,
+		clear: loader.clear
+	});
+}
+/** Cache the raw dynamically imported runtime module behind a stable loader. */
+function createLazyRuntimeModule(importer) {
+	return createLazyRuntimeSurface(importer, (module) => module);
+}
+/** Cache a single named runtime export without repeating a custom selector closure per caller. */
+function createLazyRuntimeNamedExport(importer, key) {
+	return createLazyRuntimeSurface(importer, (module) => module[key]);
+}
+var init_lazy_runtime = __esmMin((() => {
+	init_lazy_promise();
+}));
 // src/logging/logger-file-io.ts
 function rotatedLogPath(file, index) {
 	const ext = path.extname(file);
@@ -65347,50 +65410,6 @@ var init_src$1 = __esmMin((() => {
 	init_worker_task_capacity$1();
 	init_worker_task_pool_owned();
 }));
-// src/shared/lazy-promise.ts
-/**
-* Creates a small promise cache that dedupes concurrent loads and can be cleared manually.
-*
-* Rejections are evicted by default so transient dynamic-import/runtime failures can recover.
-*/
-function createLazyPromiseLoader(load, options = {}) {
-	let promise;
-	const createPromise = () => {
-		const loaded = Promise.resolve().then(load);
-		if (options.cacheRejections !== true) loaded.catch(() => {
-			if (promise === loaded) promise = void 0;
-		});
-		return loaded;
-	};
-	return {
-		load() {
-			promise ??= createPromise();
-			return promise;
-		},
-		peek() {
-			return promise;
-		},
-		clear() {
-			promise = void 0;
-		}
-	};
-}
-var init_lazy_promise = __esmMin((() => {}));
-// src/shared/lazy-runtime.ts
-function createLazyRuntimeSurface(importer, select) {
-	const loader = createLazyPromiseLoader(() => importer().then(select), { cacheRejections: true });
-	return Object.assign(loader.load, {
-		peek: loader.peek,
-		clear: loader.clear
-	});
-}
-/** Cache the raw dynamically imported runtime module behind a stable loader. */
-function createLazyRuntimeModule(importer) {
-	return createLazyRuntimeSurface(importer, (module) => module);
-}
-var init_lazy_runtime = __esmMin((() => {
-	init_lazy_promise();
-}));
 // src/infra/error-graph-internal.ts
 /** Keep an aggregate envelope even when only one joined operation failed. */
 function throwSettledAggregate(results, message) {
@@ -65611,6 +65630,23 @@ var init_worker_heap_flag = __esmMin((() => {
 // packages/worker-runtime/src/lifecycle.ts
 var init_lifecycle = __esmMin((() => {
 	init_retained_operation();
+}));
+// src/infra/runtime-worker-process-generation.ts
+/** Map a worker script to the retained runtime when this process retains one. */
+function resolveProcessRuntimeWorkerFile(filename) {
+	const resolve = holder.resolve;
+	if (!resolve) return filename;
+	if (filename instanceof URL) return filename.protocol === "file:" ? resolve(filename) : filename;
+	if (typeof filename === "string" && filename.startsWith("/")) {
+		const resolved = resolve(pathToFileURL(filename));
+		return resolved.protocol === "file:" ? fileURLToPath(resolved) : filename;
+	}
+	return filename;
+}
+var holder;
+var init_runtime_worker_process_generation = __esmMin((() => {
+	init_global_singleton();
+	holder = resolveGlobalSingleton(Symbol.for("openclaw.processRuntimeWorkerGeneration"), () => ({}));
 }));
 // src/infra/sqlite-reader-metrics.ts
 function accumulateSqliteReaderCounters(totals, counters) {
@@ -65886,6 +65922,7 @@ var init_sqlite_worker_request_class = __esmMin((() => {
 		"hasPending",
 		"index.facts",
 		"index.upgradeProviderKey",
+		"index.writeEmbeddingRefusal",
 		"index.writeMetadata",
 		"involvement",
 		"list",
@@ -68116,7 +68153,7 @@ var init_diagnostic_worker_gc_profile = __esmMin((() => {
 }));
 // src/infra/worker-cpu.ts
 function createCpuTrackedWorker(filename, options, requestClass) {
-	const worker = runWithMainThreadTask(`worker:${workerScriptName(filename, options?.eval)}`, () => new Worker(filename, options));
+	const worker = runWithMainThreadTask(`worker:${workerScriptName(filename, options?.eval)}`, () => new Worker(options?.eval ? filename : resolveProcessRuntimeWorkerFile(filename), options));
 	trackNativeWorkerForCpu(worker, filename, options?.eval);
 	Object.assign(trackedWorkers.workers.get(worker), {
 		internalMessages: true,
@@ -68424,6 +68461,7 @@ var init_worker_cpu = __esmMin((() => {
 	init_lifecycle();
 	init_global_singleton();
 	init_main_thread_stall();
+	init_runtime_worker_process_generation();
 	init_sqlite_reader_metrics();
 	init_worker_diagnostic_script();
 	init_worker_message_metrics();
@@ -73951,6 +73989,13 @@ function revokeSqliteDatabaseAdmissionsForPath(location) {
 function* captureSqliteDatabaseDescriptorCustodyLocations() {
 	for (const { location } of state$2.registry.descriptors.values()) yield location;
 }
+/** Release registered identities, including files removed or replaced since admission. */
+function retireSqliteDatabaseDescriptorCustody() {
+	withSqliteDatabaseAdmissionSettlement(() => {
+		for (const [identity, custody] of state$2.registry.descriptors) if (!state$2.registry.retireDescriptor(identity, {})) throw new Error(`OpenClaw state database descriptor custody remains held for ${custody.location}.`);
+		state$2.localSchemaRevisions.clear();
+	});
+}
 /** Explicit removal or maintenance calls this only after its owner has joined native consumers. */
 function retireSqliteDatabaseAdmissionForPath(location, options = {}) {
 	withSqliteDatabaseAdmissionSettlement(() => {
@@ -74605,6 +74650,9 @@ var init_sqlite_worker_request_custody = __esmMin((() => {
 		}
 		createRequest() {
 			return new SqliteWorkerRequestCustody(this.state);
+		}
+		get retired() {
+			return Atomics.load(this.state, 0) === 0;
 		}
 		retire() {
 			Atomics.store(this.state, 0, 0);
@@ -79144,6 +79192,7 @@ var init_runtime_worker_generation = __esmMin((() => {
 	init_src$2();
 	init_signal_exit_barrier();
 	init_global_singleton();
+	init_runtime_worker_process_generation();
 	scope = resolveGlobalSingleton(Symbol.for("openclaw.runtimeWorkerGeneration"), () => new AsyncLocalStorage());
 }));
 // src/infra/worker-native-port.ts
@@ -80100,7 +80149,16 @@ var init_worker_native_lifecycle = __esmMin((() => {
 		nextId: 0,
 		sources: /* @__PURE__ */ new WeakMap(),
 		defaultBroker: {}
-	}), closeDefaultRetainedNativeWorkerSource);
+	}), closeDefaultRetainedNativeWorkerSource, "native-workers");
+}));
+// packages/normalization-core/src/mountinfo-path.ts
+/** Decodes an octal-escaped path field from a Linux procfs mount table. */
+function decodeMountInfoPath(value) {
+	return value.replace(MOUNT_PATH_OCTAL_ESCAPE_RE, (_match, octal) => String.fromCharCode(Number.parseInt(octal, 8)));
+}
+var MOUNT_PATH_OCTAL_ESCAPE_RE;
+var init_mountinfo_path = __esmMin((() => {
+	MOUNT_PATH_OCTAL_ESCAPE_RE = /\\([0-7]{3})/g;
 }));
 // src/infra/worker-pool-sizing.ts
 function resolveWorkerComputeLimit() {
@@ -81748,10 +81806,34 @@ async function isRetainedRuntimeMarker(marker) {
 	const value = JSON.parse(await asyncFs.readFile(marker, "utf8"));
 	return isRecord$2(value) && value.name === "openclaw";
 }
+function projectRetainedSource(directory, source) {
+	const base = path.parse(source).root;
+	return path.join(directory, "tree", Buffer.from(base).toString("hex"), path.relative(base, source));
+}
+/**
+* Updaters through 2026.11.10 record no owner, and their projection encodes the
+* installation they ran from, which pnpm global installs and Git release folders
+* replace with a new path. Their own file list begins with the retained
+* package.json, so the runtime still proves what it holds after that move.
+*/
+async function recognizesShippedRuntime(directory) {
+	const entries = await asyncFs.readdir(directory, { withFileTypes: true });
+	if (entries.length !== shippedRuntimeEntries.size || !entries.every((entry) => shippedRuntimeEntries.has(entry.name) && (entry.name === "tree" ? entry.isDirectory() : entry.isFile()))) return false;
+	const handle = await asyncFs.open(path.join(directory, retainedFileList), "r");
+	let head;
+	try {
+		const buffer = Buffer.alloc(65536);
+		const { bytesRead } = await handle.read(buffer, 0, buffer.length, 0);
+		head = buffer.toString("utf8", 0, bytesRead);
+	} finally {
+		await handle.close();
+	}
+	const first = /^\[("(?:[^"\\]|\\.)*")/u.exec(head)?.[1];
+	const manifest = first ? JSON.parse(first) : void 0;
+	return typeof manifest === "string" && path.isAbsolute(manifest) && path.normalize(manifest) === manifest && path.basename(manifest) === "package.json" && await isRetainedRuntimeMarker(projectRetainedSource(directory, manifest));
+}
 async function recognizesRetainedRuntime(directory, packageRoot) {
-	const base = path.parse(packageRoot).root;
-	const tree = path.join(directory, "tree", Buffer.from(base).toString("hex"));
-	const projectedRoot = path.join(tree, path.relative(base, packageRoot));
+	const projectedRoot = projectRetainedSource(directory, packageRoot);
 	if (await isRetainedRuntimeMarker(path.join(projectedRoot, "package.json"))) return true;
 	const modules = path.dirname(projectedRoot);
 	const version = path.dirname(modules);
@@ -81786,7 +81868,8 @@ async function maintainRetainedUpdateRuntimes(params) {
 					marked = true;
 					break;
 				}
-				if (!marked) throw new Error("no recognized runtime marker; inspect it before manual cleanup");
+				marked ||= await recognizesShippedRuntime(directory);
+				if (!marked) throw new Error("it does not match a runtime an OpenClaw updater created, so it is kept");
 				if (!params.repair) {
 					messages.push(`Runtime retained at ${directory}: run \`openclaw doctor --fix\` after its workers stop`);
 					continue;
@@ -81824,7 +81907,7 @@ function removeTemporaryArtifacts(directory, owner, onError = (error) => log$16.
 		onError
 	});
 }
-var log$16, retainedRuntimes;
+var log$16, retainedRuntimes, retainedFileList, shippedRuntimeEntries;
 var init_temp_artifact_cleanup = __esmMin((() => {
 	init_record_coerce();
 	init_utf16_slice();
@@ -81837,6 +81920,12 @@ var init_temp_artifact_cleanup = __esmMin((() => {
 	init_path_guards();
 	log$16 = createSubsystemLogger("infra:temp-artifacts");
 	retainedRuntimes = resolveGlobalSingleton(Symbol.for("openclaw.retainedUpdateRuntimes"), () => /* @__PURE__ */ new Set());
+	retainedFileList = "retained-files.json";
+	shippedRuntimeEntries = /* @__PURE__ */ new Set([
+		retainedFileList,
+		"tree",
+		"update-native-gate.mjs"
+	]);
 }));
 // src/infra/worker-task-host.ts
 function createWorkerTaskHost(owner = {}, workerClass) {
@@ -82010,6 +82099,9 @@ function createOwnedWorkerTaskPool(options, ownerOptions) {
 		closeResources: (key) => core.startCloseResources(key).result,
 		startCloseResources: (key) => core.startCloseResources(key),
 		startRotate: () => core.startRotate(),
+		get isClosed() {
+			return core.isClosed;
+		},
 		getSnapshot: () => core.getSnapshot(),
 		close: (error) => core.close(error)
 	};
@@ -82066,8 +82158,7 @@ var init_logger_file_worker = __esmMin((() => {
 // src/logging/logger-file-transport.ts
 async function runFileLogIO(request) {
 	if (!isMainThread) return await executeFileLogIO(request);
-	const { runFileLogIOInWorker } = await Promise.resolve().then(() => (init_logger_file_worker(), logger_file_worker_exports));
-	return runFileLogIOInWorker(request, () => fileLogTransport.flush());
+	return (await prepareFileLogWriter())(request, () => fileLogTransport.flush());
 }
 function resolveTarget(target, synchronous = false) {
 	const root = target.defaultRoot;
@@ -82376,16 +82467,18 @@ function drainFileLogQueueSync() {
 	entries.push(...claimQueuedEntries());
 	writeEntriesSync(entries);
 }
-var DEFAULT_MAX_QUEUED_RECORDS, MAX_APPEND_BATCH_BYTES, MAX_TRACKED_APPEND_FAILURE_FILES, queue, queueStart, activeBatch, activeIndex, droppedCount, droppedTarget, scheduledFlush, flushPromise, processExiting, processHooksInstalled, warnedRotationFiles, warnedAppendFiles, appendFailureTrackingSaturated, fileLogTransport;
+var prepareFileLogWriter, DEFAULT_MAX_QUEUED_RECORDS, MAX_APPEND_BATCH_BYTES, MAX_TRACKED_APPEND_FAILURE_FILES, queue, queueStart, activeBatch, activeIndex, droppedCount, droppedTarget, scheduledFlush, flushPromise, processExiting, processHooksInstalled, warnedRotationFiles, warnedAppendFiles, appendFailureTrackingSaturated, fileLogTransport;
 var init_logger_file_transport = __esmMin((() => {
 	init_advanced();
 	init_state_dir();
 	init_process_exit_cleanup();
 	init_global_singleton();
+	init_lazy_runtime();
 	init_json_console_line();
 	init_logger_file_io();
 	init_redact();
 	init_timestamps();
+	prepareFileLogWriter = createLazyRuntimeNamedExport(() => Promise.resolve().then(() => (init_logger_file_worker(), logger_file_worker_exports)), "runFileLogIOInWorker");
 	DEFAULT_MAX_QUEUED_RECORDS = 4096;
 	MAX_APPEND_BATCH_BYTES = 65536;
 	MAX_TRACKED_APPEND_FAILURE_FILES = 64;
@@ -84649,6 +84742,13 @@ function resolveSqliteFileUriPath(pathname, platform) {
 	}
 	return pathToFileURL(path.resolve(pathname)).href;
 }
+/**
+* Read a WAL database without writing its shared-memory index: no reader mark, no
+* index rebuild. SQLite reads the WAL itself when no live writer keeps the index valid.
+*/
+function resolveReadOnlyShmSqliteFileUri(pathname, platform = process.platform) {
+	return `${resolveSqliteFileUriPath(pathname, platform)}?mode=ro&readonly_shm=1`;
+}
 /** Open an existing writable database without SQLite's create-if-missing flag. */
 function resolveExistingSqliteFileUri(pathname, platform = process.platform) {
 	return `${resolveSqliteFileUriPath(pathname, platform)}?mode=rw`;
@@ -84708,6 +84808,105 @@ function quoteCliArg(value) {
 	return `'${value.replaceAll("'", "'\\''")}'`;
 }
 var init_quote_cli_arg = __esmMin((() => {}));
+// src/infra/package-update-integrity-drift.ts
+init_zod();
+init_command_format();
+init_directory_durability();
+init_kysely_sync();
+init_node_sqlite$1();
+const STAT_FIELDS = [
+	"dev",
+	"ino",
+	"mode",
+	"uid",
+	"gid",
+	"nlink",
+	"size",
+	"mtimeNs",
+	"ctimeNs"
+];
+function packageStatUnchanged(left, right) {
+	return left.ino !== 0n && STAT_FIELDS.every((field) => left[field] === right[field]);
+}
+/**
+* Attribute, ACL and extended-attribute writes, same-mode chmod and hard-link
+* changes move only the change time and link count. A content write also moves
+* size or mtime, so such drift is accepted only after the bytes are confirmed.
+*/
+function packageStatMetadataOnlyDrift(left, right) {
+	return left.ino !== 0n && STAT_FIELDS.every((field) => field === "nlink" || field === "ctimeNs" || left[field] === right[field]);
+}
+function packageStatChanges(stat, current) {
+	const fields = STAT_FIELDS.filter((field) => stat[field] !== current[field]);
+	const changes = Object.fromEntries(fields.map((field) => [field, {
+		before: String(stat[field]),
+		after: String(current[field])
+	}]));
+	return {
+		fields,
+		changes: JSON.stringify(changes)
+	};
+}
+/**
+* Final sweep of a package tree scan: every observed entry must still match
+* its stat. Backup, sync, indexing and security tools change attributes
+* without writing bytes, so drift in only the change time or link count
+* re-reads that entry, after every strict refusal and in traversal order, and
+* is accepted when the bytes, link target or entry names the scan recorded
+* still hold. If an indexer touched every entry, this repeats the scan's
+* reads once under the reader's deadline. Accepted observations take the new
+* stat so later owner checks compare it.
+*/
+async function sweepPackageTreeObservations(observed, io) {
+	const changed = async ({ file, relative, current }) => {
+		if (current.isFile()) {
+			const expected = io.recorded(relative)?.get("sha256");
+			return (expected && await io.hash(file, current)) === expected ? void 0 : "contents";
+		}
+		if (current.isSymbolicLink()) return await io.readlink(file) === io.recorded(relative)?.get("target") ? void 0 : "target";
+		const before = io.children(relative);
+		const after = await io.entries(file);
+		return after.length === before.length && after.every((name, at) => name === before[at]) ? void 0 : "children";
+	};
+	const drifted = [];
+	for (let start = 0; start < observed.length; start += 32) {
+		const results = await Promise.allSettled(observed.slice(start, start + 32).map(async (observation) => {
+			const { file, stat } = observation;
+			const current = await io.lstat(file);
+			if (packageStatUnchanged(stat, current)) return;
+			const relative = io.relative(file);
+			if (!io.acceptMetadataDrift || !packageStatMetadataOnlyDrift(stat, current)) throw io.refuse(relative, stat, current);
+			return {
+				file,
+				relative,
+				stat,
+				current,
+				observation
+			};
+		}));
+		for (const result of results) {
+			if (result.status === "rejected") throw result.reason;
+			if (result.value) drifted.push(result.value);
+		}
+	}
+	for (let start = 0; start < drifted.length; start += 32) {
+		const batch = drifted.slice(start, start + 32);
+		const results = await Promise.allSettled(batch.map(changed));
+		for (const [index, result] of results.entries()) {
+			if (result.status === "rejected") throw result.reason;
+			if (result.value) {
+				const { relative, stat, current } = batch[index];
+				throw io.refuse(relative, stat, current, result.value);
+			}
+		}
+	}
+	for (const entry of drifted) entry.observation.stat = entry.current;
+	return drifted;
+}
+function formatPackageMetadataDriftWarning(drifted) {
+	const first = drifted.slice(0, 3).map(({ relative, stat, current }) => `entry=${JSON.stringify(relative || ".")}; changes=${packageStatChanges(stat, current).changes}`);
+	return `Package metadata changed during verification on ${drifted.length} ${drifted.length === 1 ? "entry" : "entries"} whose contents, size, type and mode are unchanged; accepted after re-reading them. ${first.join(" | ")}`;
+}
 // src/infra/package-update-refusal.ts
 var PACKAGE_REFUSAL_CODES, packageUpdateRefusal;
 var init_package_update_refusal = __esmMin((() => {
@@ -84715,11 +84914,6 @@ var init_package_update_refusal = __esmMin((() => {
 	packageUpdateRefusal = (code, message) => Object.assign(new Error(message), { code });
 }));
 // src/infra/package-update-activation-paths.ts
-init_zod();
-init_command_format();
-init_directory_durability();
-init_kysely_sync();
-init_node_sqlite$1();
 init_package_update_refusal();
 const PACKAGE_ACTIVATION_PREFIX = ".openclaw.package-activation-";
 const LEGACY_PACKAGE_RECOVERY_HELPER = "e08dfc1fb3ba7962f9e01d7a6770117c6cd77406b3fa4f7ba94788a670030ba0";
@@ -84780,17 +84974,7 @@ function repairPackagePermissions(file, stat, mode) {
 	const fd = fs.openSync(file, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK);
 	try {
 		const opened = fs.fstatSync(fd, { bigint: true });
-		if ([
-			"dev",
-			"ino",
-			"mode",
-			"uid",
-			"gid",
-			"nlink",
-			"size",
-			"mtimeNs",
-			"ctimeNs"
-		].some((field) => opened[field] !== stat[field])) throw new Error("object changed before permission repair");
+		if (!packageStatUnchanged(stat, opened) && !packageStatMetadataOnlyDrift(stat, opened)) throw new Error("object changed before permission repair");
 		fs.fchmodSync(fd, mode);
 		if ((fs.fstatSync(fd, { bigint: true }).mode & 4095n) !== BigInt(mode) || packageActivationIdentity(file, stat.isDirectory()) !== `${stat.dev}:${stat.ino}`) throw new Error("owner-only permission repair could not be verified");
 	} finally {
@@ -86024,16 +86208,16 @@ function assertOpenFileIdentitySync(fileDescriptor, filePath, expectedIdentity) 
 	const currentIdentity = fs.lstatSync(filePath, { bigint: true });
 	if (!openedIdentity.isFile() || !currentIdentity.isFile() || !sameFileIdentity(expectedIdentity, openedIdentity) || !sameFileIdentity(expectedIdentity, currentIdentity)) throw new Error(`SQLite snapshot file changed: ${filePath}`);
 }
-function hashPublishedFileSync(filePath, expectedIdentity) {
+function hashPublishedFileSync(filePath, expectedIdentity, hashDescriptor = hashFileDescriptorSync) {
 	const fileDescriptor = fs.openSync(filePath, "r");
 	try {
 		assertOpenFileIdentitySync(fileDescriptor, filePath, expectedIdentity);
 		const initialStat = fs.fstatSync(fileDescriptor, { bigint: true });
-		const content = hashFileDescriptorSync(fileDescriptor);
+		const content = hashDescriptor(fileDescriptor);
 		const finalStat = fs.fstatSync(fileDescriptor, { bigint: true });
 		if (!sameFileMutationFingerprint(initialStat, finalStat)) {
 			if (!sameFileStatFingerprint(initialStat, finalStat)) throw new Error(`SQLite snapshot file changed while reading: ${filePath}`);
-			assertExpectedContent(hashFileDescriptorSync(fileDescriptor), content, filePath);
+			assertExpectedContent(hashDescriptor(fileDescriptor), content, filePath);
 		}
 		assertOpenFileIdentitySync(fileDescriptor, filePath, expectedIdentity);
 		return content;
@@ -86107,23 +86291,6 @@ async function hashOpenPublishedFile(handle, filePath, expectedIdentity) {
 var init_sqlite_snapshot_file = __esmMin((() => {
 	init_advanced();
 	init_file_descriptor();
-}));
-// src/infra/sqlite-backup.ts
-async function backupNodeSqliteDatabase(source, targetPath, onProgress) {
-	const checkpoint = setInterval(() => {}, 100);
-	try {
-		const totalPages = await requireNodeSqlite().backup(source, resolveSqliteFilesystemPath(targetPath), { progress: onProgress });
-		onProgress?.({
-			totalPages,
-			remainingPages: 0
-		});
-		return totalPages;
-	} finally {
-		clearInterval(checkpoint);
-	}
-}
-var init_sqlite_backup = __esmMin((() => {
-	init_node_sqlite$1();
 }));
 // src/infra/sqlite-file-copy.ts
 /** Copy a physical SQLite file, not a coherent family. Its caller owns coherence and byte checks. */
@@ -86344,6 +86511,10 @@ function withSqliteWritableSchema(database, operation) {
 	} finally {
 		close();
 	}
+}
+/** Read logical image bytes, including WAL growth but excluding historical frames. */
+function readSqliteImageSizeBytes(database) {
+	return Number(database.prepare("PRAGMA page_count;").get()?.page_count) * Number(database.prepare("PRAGMA page_size;").get()?.page_size);
 }
 /** Reuse actual catalog facts only within one unchanged read transaction on this connection. */
 function createSqliteTableContractReader(database, viewNames = [], tableNames = []) {
@@ -86603,6 +86774,10 @@ function assertSqliteIntegrity(database, databaseLabel, options = {}) {
 		runSqliteCheck(database, databaseLabel, check, void 0, options.allFindings || options.ftsSchemas !== void 0);
 	} catch (error) {
 		if (!options.ftsSchemas || !(error instanceof SqliteIntegrityError) || !error.findings || !classifySqliteFtsIntegrityFindings(database, error.findings, options.ftsSchemas)) throw error;
+		if (check === "quick_check") return assertSqliteIntegrity(database, databaseLabel, {
+			check: "full",
+			ftsSchemas: options.ftsSchemas
+		});
 		staleFts = true;
 	}
 	if (check === "quick_check" && options.tables?.length) {
@@ -86611,7 +86786,10 @@ function assertSqliteIntegrity(database, databaseLabel, options = {}) {
 	}
 	runSqliteForeignKeyCheck(database, databaseLabel);
 	if (check === "integrity_check" && !staleFts) recordSqliteDatabaseIntegrity(database);
-	return { integrityCheck: "ok" };
+	return staleFts ? {
+		integrityCheck: "ok",
+		staleFts: true
+	} : { integrityCheck: "ok" };
 }
 /** Only exact, owned FTS definitions may treat their inverted index as derived data. */
 function classifySqliteFtsIntegrityFindings(database, findings, schemas) {
@@ -87409,6 +87587,23 @@ var init_sqlite_readonly_location_cleanup = __esmMin((() => {
 		retryDelay: 20
 	};
 }));
+// src/infra/sqlite-backup.ts
+async function backupNodeSqliteDatabase(source, targetPath, onProgress) {
+	const checkpoint = setInterval(() => {}, 100);
+	try {
+		const totalPages = await requireNodeSqlite().backup(source, resolveSqliteFilesystemPath(targetPath), { progress: onProgress });
+		onProgress?.({
+			totalPages,
+			remainingPages: 0
+		});
+		return totalPages;
+	} finally {
+		clearInterval(checkpoint);
+	}
+}
+var init_sqlite_backup = __esmMin((() => {
+	init_node_sqlite$1();
+}));
 // src/infra/sqlite-snapshot-policy.ts
 function sqliteSnapshotSourceFileSize(pathname) {
 	try {
@@ -87419,13 +87614,13 @@ function sqliteSnapshotSourceFileSize(pathname) {
 		throw error;
 	}
 }
-function assertSqliteSnapshotSpace(pathname, destination) {
-	if (pathname === null) return;
-	const requiredBytes = [
+/** Native backups copy logical pages; raw copies retain the complete recovery family. */
+function assertSqliteSnapshotSpace(source, destination) {
+	const requiredBytes = typeof source === "string" ? [
 		"",
 		"-wal",
 		"-journal"
-	].reduce((bytes, suffix) => bytes + sqliteSnapshotSourceFileSize(pathname + suffix), 0);
+	].reduce((bytes, suffix) => bytes + sqliteSnapshotSourceFileSize(source + suffix), 0) : readSqliteImageSizeBytes(source);
 	const space = tryReadDiskSpace(destination);
 	if (space && space.availableBytes < requiredBytes) throw Object.assign(/* @__PURE__ */ new Error(`SQLite read-only snapshot needs ${formatDiskSpaceBytes(requiredBytes)} (${requiredBytes} bytes) near ${destination}, but only ${formatDiskSpaceBytes(space.availableBytes)} (${space.availableBytes} bytes) is available. Free disk space before retrying.`), { code: "ENOSPC" });
 }
@@ -87438,6 +87633,7 @@ var SQLITE_SOURCE_READ_BUSY_TIMEOUT_MS, SNAPSHOT_RETRY_BASE_MS, SNAPSHOT_RETRY_M
 var init_sqlite_snapshot_policy = __esmMin((() => {
 	init_disk_space();
 	init_errno();
+	init_sqlite_schema_catalog();
 	SQLITE_SOURCE_READ_BUSY_TIMEOUT_MS = 3e4;
 	SNAPSHOT_RETRY_BASE_MS = 10;
 	SNAPSHOT_RETRY_MAX_MS = 80;
@@ -87568,6 +87764,16 @@ var init_sqlite_readonly_operation_lifecycle = __esmMin((() => {
 		"startupMetadata.rollbackRecoveryRequired": "retire-after-result"
 	};
 }));
+// src/infra/exec-wrapper-tokens.ts
+/** Normalize the shorter POSIX/Windows basename, removing native executable suffixes. */
+function normalizeExecutableToken(token) {
+	const win = path.win32.basename(token);
+	const posix = path.posix.basename(token);
+	return normalizeLowercaseStringOrEmpty(win.length < posix.length ? win : posix).replace(/\.(?:exe|cmd|bat|com)$/, "");
+}
+var init_exec_wrapper_tokens = __esmMin((() => {
+	init_string_coerce();
+}));
 // src/infra/shell-inline-command.ts
 function expandPowerShellSwitchPrefixForms(match, smallestMatch) {
 	const forms = [];
@@ -87587,15 +87793,15 @@ function expandPowerShellSwitchForms(names) {
 		];
 	});
 }
-function countSeparateValueOptionChars(token) {
+function countSeparateValueOptionChars(token, shell) {
 	let count = 0;
 	for (let index = 1; index < token.length; index += 1) {
 		const char = token[index];
-		if (char === "o" || char === "O") count += 1;
+		if (char === "o" || char === "O" && shell !== "zsh") count += 1;
 	}
 	return count;
 }
-function parseCombinedCommandFlag(token) {
+function parseCombinedCommandFlag(token, shell) {
 	if (token.length < 2 || token[0] !== "-" || token[1] === "-") return null;
 	const optionChars = token.slice(1);
 	const commandFlagIndex = optionChars.indexOf("c");
@@ -87607,16 +87813,16 @@ function parseCombinedCommandFlag(token) {
 	};
 	return {
 		attachedCommand: null,
-		separateValueCount: countSeparateValueOptionChars(token)
+		separateValueCount: countSeparateValueOptionChars(token, shell)
 	};
 }
-function combinedSeparateValueOptionCount(token) {
+function combinedSeparateValueOptionCount(token, shell) {
 	if (token.length < 2 || token[0] !== "-" && token[0] !== "+" || token[1] === "-" || token.slice(1).includes("-")) return 0;
-	return countSeparateValueOptionChars(token);
+	return countSeparateValueOptionChars(token, shell);
 }
 /** Return how many argv tokens a POSIX shell option consumes while scanning. */
-function advancePosixInlineOptionScan(token) {
-	const combinedValueCount = combinedSeparateValueOptionCount(token);
+function advancePosixInlineOptionScan(token, shell) {
+	const combinedValueCount = combinedSeparateValueOptionCount(token, shell);
 	if (combinedValueCount > 0) return 1 + combinedValueCount;
 	if (POSIX_SHELL_OPTIONS_WITH_SEPARATE_VALUES.has(token)) return 2;
 	return 1;
@@ -87626,6 +87832,7 @@ function isPowerShellOptionToken(token) {
 }
 /** Find the inline command payload for a shell wrapper argv. */
 function resolveInlineCommandMatch(argv, flags, options = {}) {
+	const shell = normalizeExecutableToken(argv[0] ?? "");
 	for (let i = 1; i < argv.length;) {
 		const token = argv[i]?.trim();
 		if (!token) {
@@ -87636,7 +87843,7 @@ function resolveInlineCommandMatch(argv, flags, options = {}) {
 		if (lower === "--") break;
 		const comparableToken = options.allowCombinedC ? token : lower;
 		const exact = flags.has(comparableToken);
-		const combined = !exact && options.allowCombinedC ? parseCombinedCommandFlag(token) : null;
+		const combined = !exact && options.allowCombinedC ? parseCombinedCommandFlag(token, shell) : null;
 		if (exact || combined) {
 			if (combined && combined.attachedCommand !== null) return {
 				command: combined.attachedCommand.trim() || null,
@@ -87657,7 +87864,7 @@ function resolveInlineCommandMatch(argv, flags, options = {}) {
 		const isOptionToken = options.isOptionToken?.(token) ?? (token.startsWith("-") || token.startsWith("+"));
 		if (options.stopAtFirstNonOption && !isOptionToken) break;
 		if (options.allowCombinedC && !token.startsWith("-") && !token.startsWith("+")) break;
-		i += options.allowCombinedC ? advancePosixInlineOptionScan(token) : 1;
+		i += options.allowCombinedC ? advancePosixInlineOptionScan(token, shell) : 1;
 	}
 	return {
 		command: null,
@@ -87680,6 +87887,7 @@ function isPowerShellInlineFileCommandFlag(token) {
 var POSIX_INLINE_COMMAND_FLAGS, POWERSHELL_COMMAND_FLAGS, POWERSHELL_FILE_FLAGS, POWERSHELL_INLINE_FILE_FLAGS, POWERSHELL_INLINE_ENCODED_COMMAND_FLAGS, POWERSHELL_INLINE_COMMAND_FLAGS, POWERSHELL_INLINE_REST_COMMAND_FLAGS, POWERSHELL_OPTIONS_WITH_SEPARATE_VALUES, POSIX_SHELL_OPTIONS_WITH_SEPARATE_VALUES;
 var init_shell_inline_command = __esmMin((() => {
 	init_string_coerce();
+	init_exec_wrapper_tokens();
 	POSIX_INLINE_COMMAND_FLAGS = /* @__PURE__ */ new Set([
 		"-lc",
 		"-c",
@@ -87745,14 +87953,7 @@ var init_shell_inline_command = __esmMin((() => {
 			"wd"
 		])
 	]);
-	POSIX_SHELL_OPTIONS_WITH_SEPARATE_VALUES = /* @__PURE__ */ new Set([
-		"--init-file",
-		"--rcfile",
-		"-O",
-		"-o",
-		"+O",
-		"+o"
-	]);
+	POSIX_SHELL_OPTIONS_WITH_SEPARATE_VALUES = /* @__PURE__ */ new Set(["--init-file", "--rcfile"]);
 }));
 // src/process/linux-oom-score-spawn.ts
 /** Diagnostics attribute the final command without changing the wrapper's execution policy. */
@@ -89747,7 +89948,7 @@ function runOneShotSqliteInspection(params) {
 				encoding: "utf8",
 				windowsHide: true,
 				env,
-				cwd,
+				...cwd === tryProcessCwd() ? {} : { cwd },
 				maxBuffer: SQLITE_READONLY_WORKER_MAX_BUFFER,
 				timeout: params.deadlineOwnedByCaller ? void 0 : timeoutMs,
 				killSignal: "SIGKILL"
@@ -92151,22 +92352,16 @@ async function createOnlineReadOnlyBackup(pathname, stagingRoot, signal, onProgr
 	const tempDir = typeof stagingRoot === "object" ? stagingRoot.directory : await createSqliteSnapshotStagingDirectory(stagingRoot, false, signal);
 	const snapshotPath = path.join(tempDir, "database.sqlite.partial");
 	try {
-		assertSqliteSnapshotSpace(pathname, tempDir);
 		if (process.platform !== "win32") fs.chmodSync(tempDir, 448);
 		const source = withSqliteInspectionOperation("source", () => openNodeSqliteDatabase(pathname, { readOnly: true }));
 		try {
 			source.exec(`PRAGMA busy_timeout = ${SQLITE_SOURCE_READ_BUSY_TIMEOUT_MS}; PRAGMA trusted_schema = OFF; BEGIN;`);
 			source.prepare("PRAGMA schema_version;").get();
+			assertSqliteSnapshotSpace(source, tempDir);
 			await retainSnapshotWork(backupNodeSqliteDatabase(source, snapshotPath, onProgress));
 			source.exec("ROLLBACK;");
 		} finally {
 			if (source.isOpen) source.close();
-		}
-		const snapshot = openNodeSqliteDatabase(snapshotPath);
-		try {
-			snapshot.exec("PRAGMA journal_mode = DELETE;");
-		} finally {
-			snapshot.close();
 		}
 		syncPrivateSnapshot(snapshotPath);
 		return publishPreparedCopy(tempDir);
@@ -92256,7 +92451,7 @@ async function prepareSqliteReadOnlyLocationFromOwnedDatabase(database, assertCu
 	const directory = await createSqliteSnapshotStagingDirectory(void 0, false, signal, cleanupMode === "async");
 	try {
 		assertReady();
-		assertSqliteSnapshotSpace(database.location(), directory);
+		assertSqliteSnapshotSpace(database, directory);
 		await retainSnapshotWork(backupNodeSqliteDatabase(database, path.join(directory, "database.sqlite.partial")));
 		signal?.throwIfAborted();
 		assertCurrent();
@@ -93759,15 +93954,6 @@ var init_copy = __esmMin((() => {
 	init_native$1();
 	init_staged_directory();
 }));
-// packages/normalization-core/src/mountinfo-path.ts
-/** Decodes an octal-escaped path field from a Linux procfs mount table. */
-function decodeMountInfoPath(value) {
-	return value.replace(MOUNT_PATH_OCTAL_ESCAPE_RE, (_match, octal) => String.fromCharCode(Number.parseInt(octal, 8)));
-}
-var MOUNT_PATH_OCTAL_ESCAPE_RE;
-var init_mountinfo_path = __esmMin((() => {
-	MOUNT_PATH_OCTAL_ESCAPE_RE = /\\([0-7]{3})/g;
-}));
 // src/infra/sqlite-wal-filesystem.ts
 function findExistingVolumePaths(targetPath) {
 	let current = path.resolve(targetPath);
@@ -94739,8 +94925,8 @@ async function publishSqliteFile(options, consumeOwnedSource) {
 /**
 * Compact one SQLite database into a fresh private file and verify the result.
 *
-* The final private image receives integrity and foreign-key checks before
-* publication. Source checks also precede rewrites, backups, and caller validators.
+* The final private image receives integrity and foreign-key checks before publication.
+* Raw-image checks precede normalization, rewrites, and caller validators.
 * SQLite copies and checks vec0 shadow tables without loading sqlite-vec;
 * native extension loading here can crash backups on unsupported CPUs.
 */
@@ -94778,39 +94964,42 @@ async function createVerifiedSqliteSnapshot(options) {
 				return verifyAndPublishSqliteSnapshot(options, privateSourcePath);
 			}, cleanupOptions);
 		}
-		return verifyAndPublishSqliteSnapshot(options);
+		return withPreparedSqliteSnapshot(await acquireSource(() => withSqliteSnapshotSource(sourcePath, async (snapshotSourcePath) => {
+			const sourceBytes = options.onStage ? (await asyncFs.stat(snapshotSourcePath)).size : 0;
+			options.onStage?.("online-copy", "start", sourceBytes);
+			return createOnlineReadOnlyBackup(snapshotSourcePath, path.dirname(options.targetPath), void 0, options.onProgress);
+		})).catch((error) => {
+			throw new Error(`SQLite database cannot be snapshotted safely: ${options.sourcePath}. ${formatErrorMessage$1(error)}`, { cause: error });
+		}), async (privateSourcePath) => {
+			if (options.onStage) options.onStage("online-copy", "done", (await asyncFs.stat(privateSourcePath)).size);
+			await reportAcquired(privateSourcePath);
+			return verifyAndPublishSqliteSnapshot(options, privateSourcePath);
+		});
 	};
 	return retained ? withPreparedSqliteSnapshot(retained.prepared, create, cleanupOptions) : create();
 }
 async function verifyAndPublishSqliteSnapshot(options, privateSourcePath, recordSourceIntegrity) {
-	const stagingDir = privateSourcePath ? path.dirname(privateSourcePath) : await createPrivateSqliteTempDirectory(path.dirname(options.targetPath), ".sqlite-snapshot-");
+	const stagingDir = path.dirname(privateSourcePath);
 	await asyncFs.chmod(stagingDir, 448);
-	const stagedPath = privateSourcePath ?? path.join(stagingDir, "database.sqlite");
+	const stagedPath = privateSourcePath;
 	let outputPath = stagedPath;
 	let sourceBytes = 0;
 	let stagedIdentity;
 	try {
-		await withSqliteSnapshotSource(privateSourcePath ?? options.sourcePath, async (snapshotSourcePath) => {
+		await withSqliteSnapshotSource(privateSourcePath, async (snapshotSourcePath) => {
 			if (options.onStage) sourceBytes = (await asyncFs.stat(snapshotSourcePath)).size;
-			if (!privateSourcePath) await asyncFs.rm(stagedPath, { force: true });
 			const source = openNodeSqliteDatabase(snapshotSourcePath, { readOnly: true });
 			try {
 				source.exec("PRAGMA busy_timeout = 30000; PRAGMA trusted_schema = OFF; BEGIN;");
 				try {
-					source.prepare("PRAGMA schema_version;").get();
-					const autoVacuum = privateSourcePath && options.preserveRowIds === true && !options.transform && !options.validate ? source.prepare("PRAGMA auto_vacuum;").get()?.auto_vacuum : void 0;
+					const autoVacuum = options.preserveRowIds === true && !options.transform && !options.validate ? source.prepare("PRAGMA auto_vacuum;").get()?.auto_vacuum : void 0;
 					if (autoVacuum !== 0 && autoVacuum !== 2) {
 						options.onStage?.("source-integrity", "start", sourceBytes);
-						assertSqliteIntegrity(source, options.sourcePath, options.integrity);
+						const { staleFts } = assertSqliteIntegrity(source, options.sourcePath, options.integrity);
 						options.onStage?.("source-integrity", "done", sourceBytes);
-						recordSourceIntegrity?.();
+						if (!staleFts) recordSourceIntegrity?.();
 					}
 					options.validate?.(source, options.sourcePath);
-					if (!privateSourcePath) {
-						options.onStage?.("online-copy", "start", sourceBytes);
-						await backupNodeSqliteDatabase(source, stagedPath, options.onProgress);
-						if (options.onStage) options.onStage("online-copy", "done", (await asyncFs.stat(stagedPath)).size);
-					}
 				} finally {
 					source.exec("ROLLBACK;");
 				}
@@ -94869,14 +95058,6 @@ async function verifyAndPublishSqliteSnapshot(options, privateSourcePath, record
 		}
 	} catch (error) {
 		throw new Error(`SQLite database cannot be snapshotted safely: ${options.sourcePath}. ${formatErrorMessage$1(error)}`, { cause: error });
-	} finally {
-		if (!privateSourcePath) {
-			retireSqliteDatabaseAdmissionForPath(stagedPath);
-			await asyncFs.rm(stagingDir, {
-				force: true,
-				recursive: true
-			}).catch(() => void 0);
-		}
 	}
 }
 var SqliteReplacementOutcomeUnknownError;
@@ -94886,8 +95067,6 @@ var init_sqlite_snapshot = __esmMin((() => {
 	init_errors$7();
 	init_node_sqlite$1();
 	init_path_existence();
-	init_sqlite_backup();
-	init_sqlite_database_admission();
 	init_sqlite_integrity();
 	init_sqlite_lifecycle_errors();
 	init_sqlite_maintenance_integrity();
@@ -95329,11 +95508,17 @@ function metadata(stat) {
 		ctimeNs: stat.ctimeNs.toString()
 	};
 }
-function packageStatUnchanged(left, right) {
-	return left.ino !== 0n && left.dev === right.dev && left.ino === right.ino && left.mode === right.mode && left.uid === right.uid && left.gid === right.gid && left.nlink === right.nlink && left.size === right.size && left.mtimeNs === right.mtimeNs && left.ctimeNs === right.ctimeNs;
+function packageTreeStatMismatchError(relative, stat, current = stat, confirmed) {
+	const entry = JSON.stringify(relative || ".");
+	if (stat.ino === 0n) return new PackageIntegrityMismatchError(`Package rollback original inode unavailable; entry=${entry}; ino=0`, ["Package rollback original inode unavailable"]);
+	const { fields, changes } = packageStatChanges(stat, current);
+	return new PackageIntegrityMismatchError(`Package rollback tree changed during verification; entry=${entry}; changes=${changes}${confirmed ? `; ${confirmed} changed` : ""}`, [`Package rollback stat changed: fields=${fields.join(",")}`]);
 }
-/** Read-only, bounded observations. These do not exclude writers or seal an inode. */
-function createPackageIntegrityReader(timeoutMs = UPDATE_RUNNER_TIMEOUT_MS) {
+/**
+* Read-only, bounded observations. These do not exclude writers or seal an inode.
+* Accepted metadata-only drift is reported to `warnings` when the caller passes it.
+*/
+function createPackageIntegrityReader(timeoutMs = UPDATE_RUNNER_TIMEOUT_MS, { warnings } = {}) {
 	const now = () => performance.now();
 	const startedAtMonotonicMs = now();
 	const budget = Number.isFinite(timeoutMs) ? Math.max(1, timeoutMs) : UPDATE_RUNNER_TIMEOUT_MS;
@@ -95370,8 +95555,9 @@ function createPackageIntegrityReader(timeoutMs = UPDATE_RUNNER_TIMEOUT_MS) {
 		if (!stat.isFile()) throw new Error("Package rollback verification byte limit exceeded");
 		if (stat.size > BigInt(remainingBytes)) throw new PackageIntegrityLimitError("byte");
 		const handle = await read(() => asyncFs.open(file, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK), (late) => late.close());
+		const stable = (current) => packageStatUnchanged(stat, current) || packageStatMetadataOnlyDrift(stat, current);
 		try {
-			if (!packageStatUnchanged(stat, await read(() => handle.stat({ bigint: true })))) throw new Error("Package rollback file changed before reading");
+			if (!stable(await read(() => handle.stat({ bigint: true })))) throw new Error("Package rollback file changed before reading");
 			const hash = createHash("sha256");
 			const buffer = Buffer.allocUnsafe(65536);
 			const size = Number(stat.size);
@@ -95382,7 +95568,7 @@ function createPackageIntegrityReader(timeoutMs = UPDATE_RUNNER_TIMEOUT_MS) {
 				position += bytesRead;
 				hash.update(buffer.subarray(0, bytesRead));
 			}
-			if (!packageStatUnchanged(stat, await read(() => handle.stat({ bigint: true })))) throw new Error("Package rollback file changed while reading");
+			if (!stable(await read(() => handle.stat({ bigint: true })))) throw new Error("Package rollback file changed while reading");
 			return {
 				digest: hash.digest("hex"),
 				bytes: position
@@ -95404,6 +95590,7 @@ function createPackageIntegrityReader(timeoutMs = UPDATE_RUNNER_TIMEOUT_MS) {
 		const observed = [];
 		const permissive = /* @__PURE__ */ new Map();
 		const entriesObserved = /* @__PURE__ */ new Map();
+		const directoryChildren = /* @__PURE__ */ new Map();
 		let bytes = 0;
 		let remainingEntries = 499999;
 		let device;
@@ -95530,6 +95717,7 @@ function createPackageIntegrityReader(timeoutMs = UPDATE_RUNNER_TIMEOUT_MS) {
 				return;
 			} else if (stat.isDirectory()) {
 				const children = await entries(file, remainingEntries);
+				directoryChildren.set(relative, children);
 				remainingEntries -= children.length;
 				for (const child of children) await visit(path.join(file, child), relative ? `${relative}/${child}` : child);
 			} else throw new Error("Package rollback contains a non-file entry");
@@ -95550,12 +95738,22 @@ function createPackageIntegrityReader(timeoutMs = UPDATE_RUNNER_TIMEOUT_MS) {
 			}
 			const version = await read(() => readPackageVersion(root, { maxBytes: MAX_MANIFEST_BYTES }));
 			if (!version) throw new Error("Package rollback version is unavailable");
-			for (let start = 0; start < observed.length; start += 32) {
-				const failure = (await Promise.allSettled(observed.slice(start, start + 32).map(async ({ file, stat }) => {
-					if (!packageStatUnchanged(stat, await read(() => asyncFs.lstat(file, { bigint: true })))) throw new Error("Package rollback tree changed during verification");
-				}))).find((result) => result.status === "rejected");
-				if (failure) throw failure.reason;
+			const drifted = await sweepPackageTreeObservations(observed, {
+				acceptMetadataDrift: !legacy,
+				relative: (file) => path.relative(root, file).split(path.sep).join("/"),
+				lstat: (file) => read(() => asyncFs.lstat(file, { bigint: true })),
+				refuse: packageTreeStatMismatchError,
+				recorded: (relative) => entriesObserved.get(relative)?.fields,
+				hash: async (file, stat) => (await hashFile(file, stat, Number(stat.size))).digest,
+				readlink: (file) => read(() => asyncFs.readlink(file)),
+				children: (relative) => directoryChildren.get(relative) ?? [],
+				entries: (directory) => entries(directory)
+			});
+			for (const { current } of drifted) {
+				const repair = permissive.get(identity$1(current));
+				if (repair) repair.stat = current;
 			}
+			if (drifted.length) warnings?.push(formatPackageMetadataDriftWarning(drifted));
 			if (legacy) for (const { file, stat } of observed) {
 				const relative = path.relative(root, file).split(path.sep).join("/");
 				const fields = entriesObserved.get(relative).fields;
@@ -96395,7 +96593,18 @@ function tableHasColumn(db, tableName, columnName) {
 	return readTableColumns$1(db, tableName).has(columnName);
 }
 function readTableColumns$1(db, tableName) {
-	if (isPostgresSqlConnection(db)) return new Set(getPostgresPhysicalFacts(db)?.catalog.flatMap((fact) => fact.table === tableName && fact.kind === "column" && fact.value && typeof fact.value === "object" && "name" in fact.value && typeof fact.value.name === "string" ? [fact.value.name] : []) ?? []);
+	if (isPostgresSqlConnection(db)) {
+		const facts = getPostgresPhysicalFacts(db);
+		if (!facts) {
+			const rows = db.prepare(`SELECT a.attname AS name FROM pg_catalog.pg_attribute a
+        JOIN pg_catalog.pg_class c ON c.oid = a.attrelid
+        WHERE c.relnamespace = current_schema()::regnamespace AND c.relname = ?
+          AND a.attnum > 0 AND NOT a.attisdropped
+        ORDER BY a.attnum`).all(tableName);
+			return new Set(rows.map((row) => String(row.name)));
+		}
+		return new Set(facts.catalog.flatMap((fact) => fact.table === tableName && fact.kind === "column" && fact.value && typeof fact.value === "object" && "name" in fact.value && typeof fact.value.name === "string" ? [fact.value.name] : []));
+	}
 	const schema = getAdmittedSqliteSchemaFacts(db);
 	const sql = schema?.tableSql.get(tableName);
 	if (schema && !sql && ![...schema.tables, ...schema.views].some((name) => name.toLowerCase() === tableName.toLowerCase())) return /* @__PURE__ */ new Set();
@@ -96429,7 +96638,14 @@ function classifySqliteTableReadError(db, tableName, columnNames, error) {
 }
 function tablePrimaryKeyColumns(db, tableName) {
 	if (isPostgresSqlConnection(db)) {
-		const value = getPostgresPhysicalFacts(db)?.catalog.find((fact) => fact.table === tableName && fact.kind === "primaryKey")?.value;
+		const facts = getPostgresPhysicalFacts(db);
+		if (!facts) return db.prepare(`SELECT a.attname AS name FROM pg_catalog.pg_index i
+        JOIN pg_catalog.pg_class c ON c.oid = i.indrelid
+        CROSS JOIN LATERAL unnest(i.indkey) WITH ORDINALITY AS k(attnum, position)
+        JOIN pg_catalog.pg_attribute a ON a.attrelid = c.oid AND a.attnum = k.attnum
+        WHERE c.relnamespace = current_schema()::regnamespace AND c.relname = ? AND i.indisprimary
+        ORDER BY k.position`).all(tableName).map((row) => String(row.name));
+		const value = facts.catalog.find((fact) => fact.table === tableName && fact.kind === "primaryKey")?.value;
 		return Array.isArray(value) ? value.filter((column) => typeof column === "string") : [];
 	}
 	const sql = getAdmittedSqliteSchemaFacts(db)?.tableSql.get(tableName);
@@ -96447,7 +96663,12 @@ function tablePrimaryKeyColumns(db, tableName) {
 	return db.prepare(`PRAGMA table_info(${tableName})`).all().filter((row) => Number(row.pk ?? 0) > 0 && typeof row.name === "string").toSorted((left, right) => Number(left.pk ?? 0) - Number(right.pk ?? 0)).map((row) => row.name);
 }
 function tableExists(db, tableName) {
-	if (isPostgresSqlConnection(db)) return getPostgresPhysicalFacts(db)?.catalog.some((fact) => fact.table === tableName && fact.kind === "table") ?? false;
+	if (isPostgresSqlConnection(db)) {
+		const facts = getPostgresPhysicalFacts(db);
+		if (facts) return facts.catalog.some((fact) => fact.table === tableName && fact.kind === "table");
+		return db.prepare(`SELECT 1 AS present FROM pg_catalog.pg_class
+      WHERE relnamespace = current_schema()::regnamespace AND relname = ? AND relkind IN ('r', 'p')`).get(tableName)?.present === 1;
+	}
 	const schema = getAdmittedSqliteSchemaFacts(db);
 	if (schema) return schema.tables.has(tableName);
 	return executeWithCachedStatement(db, "SELECT 1 AS ok FROM sqlite_master WHERE type = 'table' AND name = ?", [tableName], (statement) => statement.get(tableName))?.ok === 1;
@@ -97174,18 +97395,13 @@ function createManagedHandoffBootIdentityReader(serviceManagerEnv) {
 		].includes(process.platform)) {
 			const freebsd = process.platform === "freebsd";
 			const windows = process.platform === "win32";
-			const result = spawnSync(windows ? "powershell.exe" : freebsd ? "/sbin/sysctl" : "/usr/sbin/sysctl", windows ? [
-				"-NoProfile",
-				"-NonInteractive",
-				"-Command",
-				"(Get-CimInstance -ClassName Win32_OperatingSystem).LastBootUpTime.ToUniversalTime().ToString('o')"
-			] : freebsd ? ["-b", "kern.boot_id"] : ["-n", "kern.bootsessionuuid"], {
+			const result = spawnSync(windows ? "powershell.exe" : freebsd ? "/sbin/sysctl" : "/usr/sbin/sysctl", windows ? windowsBootIdentityArgs : freebsd ? ["-b", "kern.boot_id"] : ["-n", "kern.bootsessionuuid"], {
 				env: serviceManagerEnv,
 				...freebsd ? { maxBuffer: 16 } : {
 					encoding: "utf8",
 					windowsHide: true
 				},
-				timeout: windows ? 5e3 : 1e3,
+				timeout: windows ? windowsBootIdentityTimeoutMs : 1e3,
 				killSignal: "SIGKILL",
 				stdio: [
 					"ignore",
@@ -97204,8 +97420,16 @@ function createManagedHandoffBootIdentityReader(serviceManagerEnv) {
 		return parsed.data;
 	};
 }
+var windowsBootIdentityArgs, windowsBootIdentityTimeoutMs;
 var init_update_managed_service_handoff_boot = __esmMin((() => {
 	init_update_managed_service_handoff_schema();
+	windowsBootIdentityArgs = [
+		"-NoProfile",
+		"-NonInteractive",
+		"-Command",
+		"(Get-CimInstance -ClassName Win32_OperatingSystem).LastBootUpTime.ToUniversalTime().ToString('o')"
+	];
+	windowsBootIdentityTimeoutMs = 5e3;
 }));
 // src/process/command-reservation-census.ts
 function readLinuxProcessBirths() {
@@ -97496,9 +97720,17 @@ var init_gateway_lock_process = __esmMin((() => {
 	init_windows_port_pids();
 }));
 // src/state/openclaw-agent-db-lease-provenance.ts
+function bootFingerprint(identity, namespace) {
+	return [
+		hostname(),
+		identity,
+		namespace,
+		VERSION
+	].join("\0");
+}
 function readAgentDatabaseLeaseProvenance(pathname) {
 	try {
-		if (boot === void 0) {
+		if (boot === void 0 && !windowsBootProbe) {
 			boot = null;
 			if ([
 				"linux",
@@ -97507,12 +97739,7 @@ function readAgentDatabaseLeaseProvenance(pathname) {
 			].includes(process.platform)) {
 				const currentBoot = createManagedHandoffBootIdentityReader(process.env)();
 				const namespace = currentBoot.platform === "linux" ? fs.readlinkSync("/proc/self/ns/pid") : currentBoot.platform;
-				boot = [
-					hostname(),
-					currentBoot.identity,
-					namespace,
-					VERSION
-				].join("\0");
+				boot = bootFingerprint(currentBoot.identity, namespace);
 			}
 		}
 		if (!boot) return null;
@@ -97522,7 +97749,7 @@ function readAgentDatabaseLeaseProvenance(pathname) {
 		return null;
 	}
 }
-var boot;
+var boot, windowsBootProbe;
 var init_openclaw_agent_db_lease_provenance = __esmMin((() => {
 	init_update_managed_service_handoff_boot();
 	init_version$1();
@@ -104294,6 +104521,8 @@ var init_child_memory = __esmMin((() => {
 	init_global_singleton();
 	Buffer.from("\nVmRSS:");
 	Buffer.from("\nVmSwap:");
+	Buffer.from("\nPss:");
+	Buffer.from("\nSwapPss:");
 	nodeVersion = parseNodeReleaseVersion(process.versions.node);
 	!process.versions.bun && nodeVersion && (nodeVersion.major === 24 && nodeVersion.minor >= 19 || nodeVersion.major === 26 && nodeVersion.minor >= 4 && nodeVersion.minor);
 	promisify(readFile);
@@ -104855,33 +105084,27 @@ function readGatewayLockProcessNamespace() {
 		return null;
 	}
 }
+function isLegacyGatewayLeaseLock(holder) {
+	return process.platform === "linux" && holder.processNamespace === void 0 && holder.role === "gateway" && typeof holder.ownerId === "string" && holder.ownerId.length > 0 && typeof holder.createdAt === "string";
+}
+function readLockHeartbeat(lockPath) {
+	try {
+		return fs.statSync(lockPath).mtimeMs;
+	} catch {
+		return;
+	}
+}
+function isForeignLinuxNamespace(owner, current) {
+	return owner?.platform === "linux" && current?.platform === "linux" && (owner.host !== current.host || owner.pidNsInode !== current.pidNsInode);
+}
 /** Diagnostic facts never grant ownership; callers still classify the recorded holder. */
 function describeGatewayLockHolder(holder, lockPath, localState) {
 	const namespace = GatewayProcessNamespaceSchema.safeParse(holder.processNamespace).data;
-	let heartbeatAt = holder.heartbeatAt;
-	if (lockPath) try {
-		heartbeatAt = fs.statSync(lockPath).mtimeMs;
-	} catch {}
+	const heartbeatAt = (lockPath ? readLockHeartbeat(lockPath) : void 0) ?? holder.heartbeatAt;
 	const ageMs = heartbeatAt === void 0 ? void 0 : Date.now() - heartbeatAt;
 	const location = `${namespace?.host ?? holder.host ?? "unknown host"}${namespace?.platform === "linux" ? `/pid-ns ${namespace.pidNsInode}` : ""}`;
-	const action = localState === "live" ? `The holder ${holder.pid} is alive on this host, stop it first` : localState === "unknown" ? "Stop the holder before retrying; if it has already stopped, run `openclaw gateway recover-lock` to inspect and explicitly recover the unchanged owner" : "Run this command inside the Gateway container or with a shared PID namespace; if the holder has stopped, run `openclaw gateway recover-lock` to inspect and explicitly recover the unchanged owner";
+	const action = localState === "live" ? `The holder ${holder.pid} is alive on this host, stop it first` : localState === "unknown" ? "Stop the holder before retrying" : "Run this command inside the Gateway container or with a shared PID namespace";
 	return `holder ${holder.pid ?? "unknown"} at ${location}, last renewed ${ageMs === void 0 ? "at an unknown time" : `${Math.max(0, Math.floor(ageMs / 1e3))} s ago`}. ${action}.`;
-}
-/**
-* File-lock recovery also covers pre-namespace (before 2026.10.1) records from supported
-* upgrades on hosts whose PIDs are kernel-global. Linux PID namespaces keep them unknown.
-*/
-function classifyGatewayLockProcessNamespace(holder, lockPath) {
-	if ((process.platform === "win32" || process.platform === "darwin") && holder && holder.processNamespace === void 0 && lockPath) {
-		try {
-			if (Date.now() - fs.statSync(lockPath).mtimeMs > 9e4 && isLockOwnerDefinitelyStale({ payload: {
-				pid: holder.pid,
-				starttime: holder.startTime
-			} })) return "dead";
-		} catch {}
-		return "unknown";
-	}
-	return classifyGatewayOwnerProcessNamespace(holder?.processNamespace, { machineIdentity: holder?.machineIdentity });
 }
 /** File locks and SQLite leases require comparable evidence of process death. */
 function classifyGatewayOwnerProcessNamespace(value, options = {}) {
@@ -104890,6 +105113,11 @@ function classifyGatewayOwnerProcessNamespace(value, options = {}) {
 	const current = readGatewayLockProcessNamespace();
 	if (!current) return "unknown";
 	if (owner.platform !== current.platform) return "unknown";
+	if (options.readGatewayHeartbeat && isForeignLinuxNamespace(owner, current)) {
+		if (owner.host === current.host && /^[a-f0-9]{12}$/u.test(current.host) && isContainerEnvironment()) return "dead";
+		const heartbeatAt = options.readGatewayHeartbeat();
+		if (heartbeatAt !== void 0 && Date.now() - heartbeatAt > 9e4) return "dead";
+	}
 	if (owner.platform === "darwin" && options.machineIdentity !== void 0) {
 		const machine = MachineIdentitySchema.safeParse(options.machineIdentity).data;
 		const currentMachine = readProcessMachineIdentity();
@@ -104912,8 +105140,8 @@ var GATEWAY_OWNER_HEARTBEAT_MS, uuidBoot, windowsBoot, freebsdBoot, host, Machin
 var init_gateway_lock_payload = __esmMin((() => {
 	init_zod();
 	init_zod_parse();
+	init_container_environment();
 	init_current_machine_identity();
-	init_stale_lock_file();
 	init_update_managed_service_handoff_boot();
 	init_update_managed_service_handoff_schema();
 	GATEWAY_OWNER_HEARTBEAT_MS = 15e3;
@@ -104938,8 +105166,16 @@ var init_gateway_lock_payload = __esmMin((() => {
 	]);
 	GatewayLockNamespaceError = class extends Error {
 		constructor(holder, lockPath) {
-			super(`cannot verify Gateway ownership from this process${lockPath ? ` at ${lockPath}` : ""}; heartbeat age does not prove that the holder stopped. ${describeGatewayLockHolder(holder, lockPath)}`);
+			const legacyLock = process.platform === "linux" && holder.processNamespace === void 0;
+			super(`cannot verify Gateway ownership from this process${lockPath ? ` at ${lockPath}` : ""}. ${legacyLock ? `Legacy holder ${holder.pid ?? "unknown"} has no PID namespace evidence. It may already have stopped. Independently verify that no Gateway using this state is running on this host or in any sharing container. With a current OpenClaw CLI using the same state and profile, run \`openclaw gateway recover-lock --json\`, then \`openclaw gateway recover-lock --confirm <confirmation> --json\` with the returned confirmation. Retry Doctor afterward.` : describeGatewayLockHolder(holder, lockPath)}`);
 			this.name = "GatewayLockNamespaceError";
+			this.legacyLock = legacyLock;
+			this.legacyLease = isLegacyGatewayLeaseLock(holder) || legacyLock && typeof holder.expiresAt === "number";
+			const owner = GatewayProcessNamespaceSchema.safeParse(holder.processNamespace).data;
+			if (isForeignLinuxNamespace(owner, readGatewayLockProcessNamespace())) {
+				const heartbeatAt = lockPath ? readLockHeartbeat(lockPath) : holder.heartbeatAt;
+				if (heartbeatAt !== void 0) this.heartbeatAgeMs = Math.max(0, Date.now() - heartbeatAt);
+			}
 		}
 	};
 	LockPayloadSchema = object({
@@ -105383,6 +105619,52 @@ var init_gateway_state_owner_lifecycle = __esmMin((() => {
 	readOwnerPaths = resolveGlobalSingleton(Symbol.for("openclaw.gatewayStateReadOwnerPaths"), () => /* @__PURE__ */ new Map());
 	owners$1 = resolveGlobalSingleton(Symbol.for("openclaw.gatewayStateOwners"), () => /* @__PURE__ */ new Map());
 }));
+// src/infra/gateway-lock-recovery-namespace.ts
+/**
+* File-lock recovery also covers pre-namespace (before 2026.10.1) records from supported
+* upgrades on hosts whose PIDs are kernel-global. Linux legacy Gateways use their DB lease.
+*/
+function classifyGatewayLockProcessNamespace(holder, lockPath, databasePath) {
+	if (holder && databasePath && isLegacyGatewayLeaseLock(holder)) {
+		const now = Date.now();
+		const createdAt = Date.parse(holder.createdAt);
+		if (!Number.isFinite(createdAt) || now - createdAt <= 3e5) return "unknown";
+		try {
+			const db = openNodeSqliteDatabase(resolveReadOnlyShmSqliteFileUri(databasePath), { readOnly: true });
+			try {
+				const stateDb = getNodeSqliteKysely(db);
+				const { rows } = executeSqliteQuerySync(db, { compile: () => sql`SELECT expires_at AS expiresAt
+              FROM ${sql`state_leases NOT INDEXED`}
+              WHERE scope = ${"gateway-owner"} AND owner = ${holder.ownerId}`.compile(stateDb) });
+				return rows.every((row) => typeof row.expiresAt === "number" && row.expiresAt <= now) ? "dead" : "unknown";
+			} finally {
+				db.close();
+			}
+		} catch {
+			return "unknown";
+		}
+	}
+	if ((process.platform === "win32" || process.platform === "darwin") && holder && holder.processNamespace === void 0 && lockPath) {
+		try {
+			if (Date.now() - fs.statSync(lockPath).mtimeMs > 9e4 && isLockOwnerDefinitelyStale({ payload: {
+				pid: holder.pid,
+				starttime: holder.startTime
+			} })) return "dead";
+		} catch {}
+		return "unknown";
+	}
+	return classifyGatewayOwnerProcessNamespace(holder?.processNamespace, {
+		machineIdentity: holder?.machineIdentity,
+		readGatewayHeartbeat: lockPath ? () => readLockHeartbeat(lockPath) : void 0
+	});
+}
+var init_gateway_lock_recovery_namespace = __esmMin((() => {
+	init_dist();
+	init_gateway_lock_payload();
+	init_kysely_sync();
+	init_node_sqlite$1();
+	init_stale_lock_file();
+}));
 // src/infra/gateway-state-owner-record.ts
 function comparableStateOwnerStaleReason(payload, namespace) {
 	return namespace === "dead" ? "owner-process-exited" : namespace === "same" ? inspectStaleLockOwner({ payload: {
@@ -105390,11 +105672,11 @@ function comparableStateOwnerStaleReason(payload, namespace) {
 		starttime: payload.startTime
 	} })?.reason : void 0;
 }
-/** Reclamation requires proof that the recorded owner stopped. */
-function isGatewayStateOwnerDefinitelyStale(value, lockPath) {
+/** Reclamation uses native identity for local owners and heartbeat expiry across namespaces. */
+function isGatewayStateOwnerDefinitelyStale(value, lockPath, databasePath) {
 	const payload = isRecord$2(value) ? value : null;
 	if (!payload) return false;
-	const namespace = classifyGatewayLockProcessNamespace(payload, lockPath);
+	const namespace = classifyGatewayLockProcessNamespace(payload, lockPath, databasePath);
 	if (namespace === "unknown") throw new GatewayLockNamespaceError(payload, lockPath);
 	return comparableStateOwnerStaleReason(payload, namespace) !== void 0;
 }
@@ -105414,7 +105696,7 @@ function assertPersistedStateDatabaseAccessAllowed(params) {
 	const owner = parseGatewayLockPayload(raw);
 	if (!owner) throw new StateDatabaseAdmissionPendingError(databasePath, unavailable);
 	if (!Number.isSafeInteger(owner.pid) || owner.pid <= 0) throw new StateDatabaseAccessError(unavailable);
-	const namespace = classifyGatewayLockProcessNamespace(owner, ownerPath);
+	const namespace = classifyGatewayLockProcessNamespace(owner, ownerPath, databasePath);
 	const staleReason = comparableStateOwnerStaleReason(owner, namespace);
 	if (staleReason) {
 		if (inspection && staleReason === "owner-process-exited") inspection.deadOwner = {
@@ -105464,7 +105746,7 @@ function assertGatewayRestorationPriority(databasePath, restorationPath, payload
 		throw error;
 	}
 	const reservation = parseGatewayLockPayload(raw);
-	if (isGatewayStateOwnerDefinitelyStale(reservation, restorationPath) || reservation?.pid === payload.pid) return;
+	if (isGatewayStateOwnerDefinitelyStale(reservation) || reservation?.pid === payload.pid) return;
 	if (payload.pid === process.pid && isForegroundGatewayRunArgv(process.argv) && classifyOpenClawArgv(process.argv, { command: "gateway" }).kind === "openclaw") return;
 	throw new StateDatabaseAdmissionPendingError(databasePath, `Gateway restoration has priority for OpenClaw state at ${databasePath}; retry when it finishes.`);
 }
@@ -105476,11 +105758,11 @@ function acquireGatewayStateOwnerFile(databasePath, pathname, payload, busyTimeo
 	const observed = { holder: null };
 	const stale = ({ payload: value }) => {
 		observed.holder = LockPayloadSchema.safeParse(value).data ?? null;
-		return isGatewayStateOwnerDefinitelyStale(observed.holder, pathname);
+		return isGatewayStateOwnerDefinitelyStale(observed.holder, pathname, databasePath);
 	};
 	if (busyTimeoutMs > 0) try {
 		const previous = observed.holder = parseGatewayLockPayload(fs.readFileSync(pathname, "utf8"));
-		if (previous && !isGatewayStateOwnerDefinitelyStale(previous, pathname) && (previous.pid === process.pid || (previous.role ?? "gateway") === "gateway" && isPidAlive(previous.pid))) throw new GatewayStateOwnerContentionError(databasePath);
+		if (previous && !isGatewayStateOwnerDefinitelyStale(previous, pathname, databasePath) && (previous.pid === process.pid || (previous.role ?? "gateway") === "gateway" && isPidAlive(previous.pid))) throw new GatewayStateOwnerContentionError(databasePath);
 	} catch (error) {
 		if (extractErrorCode(error) !== "ENOENT") throw error;
 	}
@@ -105533,6 +105815,7 @@ var init_gateway_state_owner_record = __esmMin((() => {
 	init_current_machine_identity();
 	init_file_lock_manager();
 	init_gateway_lock_payload();
+	init_gateway_lock_recovery_namespace();
 	init_gateway_process_argv();
 	init_gateway_state_owner_directory();
 	init_gateway_state_owner_errors();
@@ -106109,6 +106392,14 @@ var init_openclaw_quarantine_store = __esmMin((() => {
 		}
 	};
 }));
+// src/process/supervisor/cleanup-budget.ts
+function getProcessCleanupBudget() {
+	return cleanupBudget.getStore();
+}
+var cleanupBudget;
+var init_cleanup_budget = __esmMin((() => {
+	cleanupBudget = new AsyncLocalStorage();
+}));
 // src/state/openclaw-state-db-borrow.ts
 /** The canonical cache supplies identity and custody; this owner manages its native references. */
 function createStateDatabaseRetainer(state, operations) {
@@ -106149,13 +106440,14 @@ function createStateDatabaseRetainer(state, operations) {
 			let unregister;
 			const finish = (retirement) => {
 				owner.references.delete(retained);
-				if (retirement?.isCurrent()) retirement.retire();
+				if (owner.releaseJoin) owner.releaseJoin.resolve();
+				else if (retirement?.isCurrent()) retirement.retire();
 				else owner.retiring = false;
 				owner.retirement = void 0;
 				owner.asyncRetirement = void 0;
 				unregister?.();
 				unregister = void 0;
-				operations.touch(database);
+				if (!owner.releaseJoin) operations.touch(database);
 			};
 			const run = () => {
 				if (pending) return pending;
@@ -106173,6 +106465,8 @@ function createStateDatabaseRetainer(state, operations) {
 				}).catch((error) => {
 					owner.references.add(retained);
 					operations.retainFailed(database);
+					owner.releaseJoin?.reject(error);
+					owner.releaseJoin = void 0;
 					throw error;
 				});
 				pending.catch(() => {});
@@ -106200,6 +106494,10 @@ function createStateDatabaseRetainer(state, operations) {
 			}
 			released = true;
 			owner.references.delete(reference);
+			if (owner.releaseJoin) {
+				if (owner.references.size === 0) owner.releaseJoin.resolve();
+				return;
+			}
 			if (owner.retirement && !owner.retirement.isCurrent()) {
 				owner.retirement = void 0;
 				owner.asyncRetirement = void 0;
@@ -106230,6 +106528,10 @@ function createStateDatabaseRetainer(state, operations) {
 			release,
 			async releaseAsync() {
 				if (owner.cleanupComplete) return;
+				if (owner.releaseJoin) {
+					release();
+					return;
+				}
 				if ((requestedRetirement?.isCurrent() && !owner.retirement?.ordinary ? requestedRetirement : owner.retirement)?.isCurrent()) owner.asyncRetirement ??= createAsyncStateDatabaseRetirement();
 				release();
 				await owner.asyncRetirement?.close();
@@ -106281,10 +106583,23 @@ function createStateDatabaseRetainer(state, operations) {
 		}
 	};
 }
+/** Admission stops immediately; only the admitted references may release native custody. */
+async function joinStateDatabaseBorrowersReleased(owner, pathname) {
+	if (!owner || owner.cleanupComplete) return;
+	owner.retiring = true;
+	if (owner.references.size === 0) return;
+	if (!owner.releaseJoin) {
+		owner.releaseJoin = createDeferredCore();
+		getProcessCleanupBudget()?.warn(`Waiting for ${owner.references.size} active native borrower(s) before retiring OpenClaw state database: ${pathname}`);
+	}
+	await owner.releaseJoin.promise;
+}
 function assertStateDatabaseBorrowersReleased(owner, pathname) {
-	if (owner?.references.size) throw new Error(`OpenClaw state database still has active native borrowers: ${pathname}`);
+	if (owner?.references.size) throw new Error(`OpenClaw state database still has active native borrowers (${owner.references.size}): ${pathname}`);
 }
 var init_openclaw_state_db_borrow = __esmMin((() => {
+	init_cleanup_budget();
+	init_deferred$1();
 	init_openclaw_state_db_async_lifecycle();
 	init_openclaw_state_db_paths();
 }));
@@ -108298,11 +108613,11 @@ function createSqliteWorkerLifecycle({ explicitSqliteCloseReleasesNativeResource
 		const shareWorkers = explicitSqliteCloseReleasesNativeResources;
 		const pool = [...slots].filter((slot) => slot.carrierClass === options.carrierClass);
 		const maxWorkers = options.carrierClass && options.carrierClass !== "agent" ? 1 : limits.maxWorkers;
-		const available = pool.filter((slot) => !slot.failed && !slot.retiring && slot.runtimeGeneration === options.runtimeGeneration);
+		const available = pool.filter((slot) => !slot.custody.retired && slot.runtimeGeneration === options.runtimeGeneration);
 		const borrowedGenerationSlot = shareWorkers && options.runtimeGeneration !== void 0 && available.length === 0 && pool.length >= maxWorkers && !pool.some((slot) => slot.borrowedGenerationSlot);
 		if (!borrowedGenerationSlot && (shareWorkers ? pool.length >= maxWorkers : slots.size >= limits.maxStores)) {
 			if (!available.length || !shareWorkers) {
-				const retiring = (shareWorkers ? pool : [...slots]).filter((slot) => Boolean(slot.failed || slot.retiring));
+				const retiring = (shareWorkers ? pool : [...slots]).filter((slot) => slot.custody.retired);
 				if (retiring.length > 0) {
 					await racePromiseWithAbortSignal(Promise.race(retiring.map(({ exit }) => exit)), options.signal, (signal) => signal.reason);
 					return acquireSlot(options, limits, createReplyOwner);
@@ -108323,7 +108638,7 @@ function createSqliteWorkerLifecycle({ explicitSqliteCloseReleasesNativeResource
 				options.signal?.throwIfAborted();
 				options.assertCurrent?.();
 				options.signal?.throwIfAborted();
-				if (selected.failed || selected.retiring || selected.exited) return acquireSlot(options, limits, createReplyOwner);
+				if (selected.custody.retired) return acquireSlot(options, limits, createReplyOwner);
 			} else selected = idle.reduce((left, right) => left.actors.size <= right.actors.size ? left : right);
 			selected.pendingOpens += 1;
 			return selected;
@@ -108382,6 +108697,7 @@ function createSqliteWorkerLifecycle({ explicitSqliteCloseReleasesNativeResource
 			for (const actor of slot.actors) {
 				actor.backendClosed = true;
 				actor.markNativeStopped();
+				if (actor.cleanupState === "pending" && !actor.closing) forget(actor);
 			}
 			slots.delete(slot);
 			exited.resolve();
@@ -108501,12 +108817,11 @@ function createSqliteWorkerLifecycle({ explicitSqliteCloseReleasesNativeResource
 				if (!explicitSqliteCloseReleasesNativeResources || actor.slot.failed || !actor.slot.pendingOpens && [...actor.slot.actors].every((entry) => entry.backendClosed)) await retire(actor.slot);
 			} catch (error) {
 				errors.push(error);
-			} finally {
-				forget(actor);
 			}
 			throwSqliteLifecycleErrors(errors, "SQLite worker actor cleanup failed");
 		})().finally(() => {
 			actor.closing = void 0;
+			if (!actor.slot.custody.retired || actor.slot.exited) forget(actor);
 		});
 		return actor.closing;
 	}
@@ -108521,14 +108836,8 @@ function createSqliteWorkerLifecycle({ explicitSqliteCloseReleasesNativeResource
 	function retire(slot) {
 		slot.custody.retire();
 		slot.retiring ??= (async () => {
-			const errors = [];
-			if (!slot.exited) try {
-				await slot.worker.terminate();
-			} catch (error) {
-				errors.push(error);
-			}
+			if (!slot.exited) await slot.worker.terminate();
 			await slot.exit;
-			throwSqliteLifecycleErrors(errors, "SQLite worker retirement cleanup failed");
 		})().finally(() => {
 			slot.retiring = void 0;
 		});
@@ -108546,7 +108855,13 @@ function createSqliteWorkerLifecycle({ explicitSqliteCloseReleasesNativeResource
 		rejectActorAdmission,
 		retireActor,
 		closeActor,
-		retire
+		async retireFailedSlot(slot) {
+			try {
+				await retire(slot);
+			} finally {
+				await slot.exit;
+			}
+		}
 	};
 }
 var init_sqlite_worker_broker_lifecycle = __esmMin((() => {
@@ -109142,7 +109457,7 @@ var init_sqlite_worker_broker = __esmMin((() => {
 				openOutcome,
 				completed,
 				waiters: this.waiters.get(slot),
-				retire: () => this.lifecycle.retire(slot),
+				retire: () => this.lifecycle.retireFailedSlot(slot),
 				finish: (job, failure, value, settlement) => this.finish(slot, job, failure, value, settlement)
 			});
 		}
@@ -110334,6 +110649,7 @@ var openclaw_state_db_cache_exports = /* @__PURE__ */ __exportAll({
 	closeOpenClawStateDatabaseWorkersByPathAsync: () => closeOpenClawStateDatabaseWorkersByPathAsync,
 	getOpenClawStateDatabaseTerminalFailureAsync: () => getOpenClawStateDatabaseTerminalFailureAsync,
 	isOpenClawStateDatabaseOpen: () => isOpenClawStateDatabaseOpen,
+	joinOpenClawStateDatabaseBorrowers: () => joinOpenClawStateDatabaseBorrowers,
 	openClawStateDatabaseCache: () => openClawStateDatabaseCache,
 	prepareOpenClawStateCachedRead: () => prepareOpenClawStateCachedRead,
 	prepareOpenClawStateDatabaseRemoval: () => prepareOpenClawStateDatabaseRemoval,
@@ -110344,6 +110660,7 @@ var openclaw_state_db_cache_exports = /* @__PURE__ */ __exportAll({
 	registerOpenClawStateDatabaseLifecycleListener: () => registerOpenClawStateDatabaseLifecycleListener,
 	registerOpenClawStatePathAsyncResource: () => registerOpenClawStatePathAsyncResource,
 	registerOpenClawStatePathCacheInvalidation: () => registerOpenClawStatePathCacheInvalidation,
+	releaseOpenClawStateDatabaseCustody: () => releaseOpenClawStateDatabaseCustody,
 	requireOpenClawStateDatabaseIdentity: () => requireOpenClawStateDatabaseIdentity,
 	retainOpenClawStateDatabase: () => retainOpenClawStateDatabase,
 	retainOpenClawStateDatabaseForIdle: () => retainOpenClawStateDatabaseForIdle,
@@ -110663,6 +110980,15 @@ async function closeOpenClawStateDatabaseAsync(options) {
 		await stopOpenClawStateDatabaseMaintenance();
 		return retireOpenClawStateDatabaseHandles(void 0, options);
 	});
+}
+/** The Gateway stop owner joins admitted native reads before mandatory custody retirement. */
+async function joinOpenClawStateDatabaseBorrowers() {
+	await Promise.all(stateDatabaseHandlesAt().map((database) => joinStateDatabaseBorrowersReleased(borrowers.get(database.db), database.path)));
+}
+/** Join native consumers and identity descriptors before transferring store custody. */
+async function releaseOpenClawStateDatabaseCustody() {
+	await closeOpenClawStateDatabaseAsync();
+	retireSqliteDatabaseDescriptorCustody();
 }
 function isOpenClawStateDatabaseOpen(pathname) {
 	if (pathname !== void 0) return cachedDatabases.get(resolveDatabasePath({ path: pathname }))?.db.isOpen === true;
@@ -111592,6 +111918,11 @@ var init_openclaw_state_db_schema_v40_worker_provision_source = __esmMin((() => 
 	};
 }));
 // src/state/openclaw-state-db-schema-version.ts
+function requireStatePostgresPhysicalFacts(database) {
+	const facts = getPostgresPhysicalFacts(database);
+	if (!facts) throw new PostgresSchemaAdmissionUnavailableError("Missing PostgreSQL physical schema admission");
+	return facts;
+}
 /** Content and its marker commit together, even while older readers retain their version floor. */
 function readStateSchemaContentVersion(db, published, readRow = readStateSchemaContentVersionRow, physicalUserVersion) {
 	if (isPostgresSqlConnection(db)) {
@@ -111626,7 +111957,7 @@ function parseStateSchemaContentVersion(valueJson) {
 /** Refuse newer headers before catalog inspection, then share one physical schema capture. */
 function admitStateSchemaFacts(database, pathname, context = "runtime") {
 	if (isPostgresSqlConnection(database)) {
-		if (!getPostgresPhysicalFacts(database)) throw new PostgresSchemaAdmissionUnavailableError("Missing PostgreSQL physical schema admission");
+		requireStatePostgresPhysicalFacts(database);
 		return;
 	}
 	try {
@@ -133377,7 +133708,8 @@ function ensureStatePostgresFragment(db, table) {
 		if (statePostgresRuntime.expectedCatalog.some((fact) => fact.kind === "table" && fact.table === table) && facts.catalog.some((fact) => fact.kind === "table" && fact.table === table)) return;
 		throw new Error(`No PostgreSQL state fragment owns ${table}`);
 	}
-	if (fragment.tables.filter((name) => facts.version >= 35 || !WORKSPACE_CAS_TABLES.some((migrationTable) => migrationTable === name)).every((name) => facts.catalog.some((fact) => fact.kind === "table" && fact.table === name))) return;
+	const fragmentTables = fragment.tables.filter((name) => facts.version >= 35 || !WORKSPACE_CAS_TABLES.some((migrationTable) => migrationTable === name));
+	if (fragmentTables.every((name) => facts.catalog.some((fact) => fact.kind === "table" && fact.table === name))) return;
 	for (const id of fragment.dependencies) {
 		const dependency = statePostgresRuntime.fragments.find((item) => item.id === id);
 		if (!dependency) throw new Error(`Unknown state fragment dependency ${id}`);
@@ -133387,7 +133719,25 @@ function ensureStatePostgresFragment(db, table) {
 		commit: () => publishSqliteDatabaseSchemaChange(db),
 		invalidate: () => publishSqliteDatabaseSchemaChange(db)
 	})) throw new Error("PostgreSQL state fragments require the owner's transaction");
+	const present = db.prepare(`SELECT 1 AS present FROM pg_catalog.pg_class
+    WHERE relnamespace = ?::regnamespace AND relname IN (${fragmentTables.map(() => "?").join(", ")})
+    LIMIT 1`).get(facts.namespace, ...fragmentTables);
+	const schema = getAdmittedPostgresSchema(db);
+	if (!schema) throw new PostgresSchemaAdmissionUnavailableError(`Missing PostgreSQL state admission. ${recovery}`);
 	invalidateLocalSqliteSchemaAdmissions(db);
+	if (present) {
+		admitPostgresPhysicalFacts({
+			db,
+			namespace: facts.namespace,
+			storeId: facts.storeId,
+			store: facts.store,
+			version: facts.version,
+			schema,
+			preserveSchemaSeal: true
+		});
+		admitStatePostgres(db, false);
+		return;
+	}
 	const repositorySql = facts.version < 38 ? withLegacyRepositoryDiskAuthority(fragment.sql) : fragment.sql;
 	const templateSql = facts.version < 36 ? withLegacyTemplateStateSchema(repositorySql) : repositorySql;
 	const fragmentSql = facts.version < 35 ? withLegacyLocalWorkspaceCas(templateSql) : templateSql;
@@ -133463,6 +133813,7 @@ var init_openclaw_state_db_engine = __esmMin((() => {
 	init_physical_facts();
 	init_postgres_catalog();
 	init_postgres_index_ordering();
+	init_postgres_schema();
 	init_sql_connection();
 	init_sqlite_database_admission();
 	init_sqlite_lifecycle_errors();
@@ -133572,11 +133923,12 @@ function parseStateLeaseProcessOwner(payloadJson) {
 		...owner.processNamespace === void 0 ? {} : { processNamespace: GatewayProcessNamespaceSchema.safeParse(owner.processNamespace).data ?? null }
 	};
 }
-function readStateLeaseProcessOwnerStatus(owner, _heartbeatAt) {
+function readStateLeaseProcessOwnerStatus(owner, gatewayHeartbeatAt) {
 	if (!owner) return "unknown";
 	const namespace = classifyGatewayOwnerProcessNamespace(owner.processNamespace, {
 		ownerHost: owner.host,
-		machineIdentity: owner.machineIdentity
+		machineIdentity: owner.machineIdentity,
+		readGatewayHeartbeat: gatewayHeartbeatAt === void 0 ? void 0 : () => gatewayHeartbeatAt
 	});
 	if (namespace !== "same") return namespace;
 	return readSameNamespaceProcessOwnerStatus(owner);
@@ -133598,7 +133950,7 @@ var init_state_lease_process_owner = __esmMin((() => {
 	init_update_managed_service_handoff_schema();
 }));
 // src/infra/sqlite-live-owner.ts
-function hasVerifiedLiveSqliteOwner(databasePath) {
+function hasVerifiedLiveSqliteOwner(databasePath, options) {
 	if (readOwnerPaths.get(path.resolve(databasePath))?.accepting) return true;
 	const ownerPath = resolveGatewayStateOwnerPath(databasePath);
 	let owner;
@@ -133608,6 +133960,7 @@ function hasVerifiedLiveSqliteOwner(databasePath) {
 		return false;
 	}
 	if (!owner || owner.role && owner.role !== "gateway" && owner.role !== "agent-embedded") return false;
+	if (classifyGatewayLockProcessNamespace(owner, ownerPath) === "dead") return false;
 	const ownerStatus = readStateLeaseProcessOwnerStatus({
 		pid: owner.pid,
 		host: owner.processNamespace?.host ?? hostname(),
@@ -133615,11 +133968,12 @@ function hasVerifiedLiveSqliteOwner(databasePath) {
 		processNamespace: owner.processNamespace,
 		machineIdentity: owner.machineIdentity
 	});
-	if (ownerStatus === "unknown") throw new GatewayLockNamespaceError(owner, ownerPath);
+	if (ownerStatus === "unknown" && options?.unknownOwner !== "return-false") throw new GatewayLockNamespaceError(owner, ownerPath);
 	return ownerStatus === "live";
 }
 var init_sqlite_live_owner = __esmMin((() => {
 	init_gateway_lock_payload();
+	init_gateway_lock_recovery_namespace();
 	init_gateway_state_owner_lifecycle();
 	init_gateway_state_owner();
 	init_state_lease_process_owner();
@@ -134058,7 +134412,8 @@ function decodeGatewayOwnerLease(row, port) {
 		...typeof payload.listeningAt === "number" ? { listeningAt: payload.listeningAt } : {},
 		...typeof payload.stateDatabaseProvenance === "string" ? { stateDatabaseProvenance: payload.stateDatabaseProvenance } : {},
 		state: readStateLeaseProcessOwnerStatus(processOwner, row.heartbeatAt ?? row.createdAt),
-		expired: row.expiresAt === null || row.expiresAt <= Date.now()
+		expired: row.expiresAt === null || row.expiresAt <= Date.now(),
+		...processOwner.processNamespace === void 0 ? { expiresAt: row.expiresAt } : {}
 	};
 }
 var gatewayOwnerKey;
@@ -138028,7 +138383,8 @@ function readRuntimes() {
 }
 function readPool(state, admitted, awaitedOnly) {
 	if (state.sealed && !admitted || state.closing) throw new WorkerTaskError("Shared-state readers are closing", "unavailable");
-	const retained = !awaitedOnly || state.pool !== void 0 || getDatabaseProcessRole() === "gateway";
+	const role = getDatabaseProcessRole();
+	const retained = role !== "cli-oneshot" && (!awaitedOnly || state.pool !== void 0 || role === "gateway");
 	const key = retained ? "pool" : "awaitedPool";
 	if (!state[key]) state[key] = createStateReadPool(state.workerUrl, retained ? state.nativeSource : void 0);
 	return {
@@ -138154,6 +138510,7 @@ var init_openclaw_state_read_worker = __esmMin((() => {
 					if (pendingTasks >= 128 - 2 * maxWorkers) throw new WorkerTaskError("worker task capacity reached (shared-state interactive reserve)", "overloaded");
 				}
 				const retireAfterRead = !pool.retained && !context.maintenanceScope && readCommand.type !== "admit";
+				const releaseInPlace = retireAfterRead && getDatabaseProcessRole() === "cli-oneshot";
 				const waitForAdmission = isStartupConfigStateRead();
 				const prepareDispatch = async () => {
 					const physicalLocation = resolveSqliteDatabaseFilePath(location);
@@ -138219,7 +138576,7 @@ var init_openclaw_state_read_worker = __esmMin((() => {
 						let outcome;
 						try {
 							const reply = await task.result;
-							cleanup.retire = retireAfterRead || Boolean(reply.nativeCleanupFailure);
+							cleanup.retire = retireAfterRead && !releaseInPlace || Boolean(reply.nativeCleanupFailure);
 							outcome = decodeOpenClawStateReadReply(reply);
 						} catch (error) {
 							outcome = { error };
@@ -138227,6 +138584,10 @@ var init_openclaw_state_read_worker = __esmMin((() => {
 						releaseAdmission?.();
 						releaseAdmission = void 0;
 						cleanup.retire ||= "error" in outcome;
+						if (retireAfterRead && !("error" in outcome)) {
+							await this.closeTask(task);
+							if (!cleanup.retire) await closeReadResources(pool.pool);
+						}
 						return outcome;
 					})()
 				};
@@ -138608,12 +138969,7 @@ function requiresArtifactPreservingSnapshot(pathname) {
 	if (isStatePostgres() || isLiveStateRead()) return false;
 	const maintenance = getOpenClawDatabaseMaintenanceScope();
 	if (maintenance && hasAdmittedMaintenanceLiveAuthorityReads(maintenance, pathname)) return false;
-	let required = isArtifactPreservingStateRead("shared", pathname) && !isUpdateRehearsalPrivateDatabase(pathname, process.env) && !disposableStateReads.getStore()?.some((scope) => scope.active && scope.path === pathname);
-	try {
-		required &&= !hasVerifiedLiveSqliteOwner(pathname);
-	} catch (error) {
-		if (!(error instanceof GatewayLockNamespaceError)) throw error;
-	}
+	const required = isArtifactPreservingStateRead("shared", pathname) && !isUpdateRehearsalPrivateDatabase(pathname, process.env) && !disposableStateReads.getStore()?.some((scope) => scope.active && scope.path === pathname) && !hasVerifiedLiveSqliteOwner(pathname, { unknownOwner: "return-false" });
 	if (required) assertStateFileSnapshotAllowed();
 	return required;
 }
@@ -138791,7 +139147,6 @@ var REUSE_IMAGE, disposableStateReads, stateSnapshotReads, synchronousReadSnapsh
 var init_openclaw_state_db_readonly = __esmMin((() => {
 	init_promise_like();
 	init_admission_scope();
-	init_gateway_lock_payload();
 	init_sqlite_lifecycle_errors();
 	init_sqlite_live_owner();
 	init_sqlite_readonly_location_cleanup();
@@ -139953,8 +140308,10 @@ async function openClientCredentialCustodyAsync(...args) {
 	return step.value;
 }
 function* openClientCredentialCustodySteps(env, options = {}, execute) {
-	const createIfMissing = (options.createIfMissing ?? false) && !options.readOnly;
+	const readOnly = options.readOnly === true || options.inspect === true;
+	const createIfMissing = (options.createIfMissing ?? false) && !readOnly;
 	const pathname = resolveClientCredentialStorePath(env);
+	const inspect = options.inspect === true && !fs.existsSync(`${pathname}-journal`);
 	const directory = path.dirname(pathname);
 	const custodyKey = resolveDatabasePathKey(pathname);
 	if (retainedPaths.has(custodyKey)) throw new ClientCredentialBusyError();
@@ -139985,7 +140342,10 @@ function* openClientCredentialCustodySteps(env, options = {}, execute) {
 		if (process.getuid && stat.uid !== BigInt(process.getuid()) || process.platform !== "win32" && (stat.mode & 63n) !== 0n) throw new Error("Client credential store owner is unsafe.");
 		const identity = `${stat.dev}:${stat.ino}:${readDatabaseIdentityBirthtime(stat)}`;
 		assertPrivateAcl(pathname);
-		db = openNodeSqliteDatabase(resolveExistingSqliteFileUri(pathname), { timeout: options.timeoutMs ?? 5e3 });
+		db = inspect ? openNodeSqliteDatabase(resolveReadOnlyShmSqliteFileUri(pathname), {
+			readOnly: true,
+			timeout: options.timeoutMs ?? 5e3
+		}) : openNodeSqliteDatabase(resolveExistingSqliteFileUri(pathname), { timeout: options.timeoutMs ?? 5e3 });
 		const database = db;
 		if (db.prepare("PRAGMA journal_mode").get()?.journal_mode !== "delete") throw new Error("Client credentials require DELETE journal mode for exclusive owner custody.");
 		physicalClose = () => {
@@ -140001,7 +140361,8 @@ function* openClientCredentialCustodySteps(env, options = {}, execute) {
 		};
 		const transaction = (operation) => {
 			if (closed) throw new Error("Client credential custody is closed.");
-			if (options.readOnly) return runSqliteImmediateTransactionSync(database, operation);
+			if (inspect) return runSqliteDeferredTransactionSync(database, operation);
+			if (readOnly) return runSqliteImmediateTransactionSync(database, operation);
 			return runUpdateSqliteMigration(database, pathname, () => runSqliteImmediateTransactionSync(database, operation), { retainExclusive: true });
 		};
 		const cached = admittedFiles.get(custodyKey);
@@ -140012,7 +140373,7 @@ function* openClientCredentialCustodySteps(env, options = {}, execute) {
 			path: pathname,
 			created,
 			admit: () => transaction(() => {
-				database.exec("PRAGMA locking_mode=EXCLUSIVE");
+				if (!inspect) database.exec("PRAGMA locking_mode=EXCLUSIVE");
 				if (options.migration || cached?.identity !== identity || cached.version !== 1) {
 					const version = readSqliteUserVersion(database);
 					if (version === 0 && !database.prepare("SELECT 1 FROM sqlite_schema WHERE name NOT LIKE 'sqlite_%'").get()) {
@@ -140031,7 +140392,7 @@ function* openClientCredentialCustodySteps(env, options = {}, execute) {
 					const admission = readClientCredentialAdmission(database);
 					const receipt = admitClientCredentialStore(database, env, {
 						initialize: initialized,
-						readOnly: options.readOnly ?? false,
+						readOnly,
 						stored: admission.stored
 					});
 					needsMetadataUpgrade = receipt.sharedFile !== null && receipt.source === null;
@@ -140057,7 +140418,7 @@ function* openClientCredentialCustodySteps(env, options = {}, execute) {
 			transaction,
 			run(operation, beforeCommit) {
 				if (closed) throw new Error("Client credential custody is closed.");
-				if (options.readOnly && isClientCredentialMutation(operation)) throw new Error("Client credential custody is read-only.");
+				if (readOnly && isClientCredentialMutation(operation)) throw new Error("Client credential custody is read-only.");
 				const run = () => {
 					const result = performClientCredentialOperation(database, operation, resolveStateDir(env));
 					beforeCommit?.();
@@ -149624,27 +149985,29 @@ function runOpenClawStateWriteTransaction(operation, options = {}, transactionOp
 	const execute = (remaining) => {
 		const acquired = database ?? openOpenClawStateDatabaseWithBusyTimeout(options, 5e3, "report", remaining);
 		database = acquired;
+		const write = () => runManagedStateTransaction(acquired.db, () => {
+			if (isPostgresSqlConnection(acquired.db)) admitStateSchemaFacts(acquired.db, acquired.path);
+			assertStateDatabaseSchemaAdmission(acquired);
+			if (!options.database) getOpenClawStateDatabaseIfOpen(options);
+			assertOpenClawStateWriteAllowed({
+				database: acquired.db,
+				databasePath: acquired.path,
+				env: options.env ?? process.env,
+				schemaReady: openClawStateDatabaseCache.isOpenClawStateDatabaseSchemaReady(acquired)
+			});
+			observeOpenClawDatabaseMaintenanceResource(acquired.db);
+			if (options.database) openClawStateDatabaseCache.touchStateDatabase(acquired);
+			callbackEntered = true;
+			return operation(acquired);
+		}, {
+			databaseLabel: acquired.path,
+			...transactionOptions,
+			...remaining ? { busyTimeoutMs: remaining() } : {},
+			operationLabel: transactionOptions.operationLabel ?? captureSqliteReaderOwner()?.operation ?? "state.write"
+		});
 		return {
 			database: acquired,
-			value: runManagedStateTransaction(acquired.db, () => {
-				assertStateDatabaseSchemaAdmission(acquired);
-				if (!options.database) getOpenClawStateDatabaseIfOpen(options);
-				assertOpenClawStateWriteAllowed({
-					database: acquired.db,
-					databasePath: acquired.path,
-					env: options.env ?? process.env,
-					schemaReady: openClawStateDatabaseCache.isOpenClawStateDatabaseSchemaReady(acquired)
-				});
-				observeOpenClawDatabaseMaintenanceResource(acquired.db);
-				if (options.database) openClawStateDatabaseCache.touchStateDatabase(acquired);
-				callbackEntered = true;
-				return operation(acquired);
-			}, {
-				databaseLabel: acquired.path,
-				...transactionOptions,
-				...remaining ? { busyTimeoutMs: remaining() } : {},
-				operationLabel: transactionOptions.operationLabel ?? captureSqliteReaderOwner()?.operation ?? "state.write"
-			})
+			value: isPostgresSqlConnection(acquired.db) ? withPostgresSchemaAdmissionRetry(acquired.db, write, () => !callbackEntered) : write()
 		};
 	};
 	try {
@@ -149722,6 +150085,7 @@ var init_openclaw_state_db = __esmMin((() => {
 	init_openclaw_state_db_paths();
 	init_openclaw_state_ownership_preflight();
 	init_openclaw_state_ownership();
+	init_openclaw_state_postgres_admission();
 	init_openclaw_state_schema_publication();
 	init_openclaw_state_db_schema_discovery();
 	deferredStateDatabases = /* @__PURE__ */ new WeakSet();
@@ -151680,10 +152044,12 @@ function updateRunDriverKey(driver) {
 	return `${driver.host}\n${driver.pid}\n${driver.startIdentity}`;
 }
 /** Correlation alone cannot let another process continue a live update. */
-function inspectCurrentUpdateRunContinuation(record, inheritedRunId) {
+function inspectCurrentUpdateRunContinuation(record, inheritedRunId, legacyCreatedAtMs) {
 	if (record.runId !== inheritedRunId?.trim() || hasUnrecordedUpdateRunDriver(record)) return "not-continuation";
+	const drivers = recordedUpdateRunDrivers(record);
+	if (legacyCreatedAtMs !== void 0) return record.status === "running" && record.createdAtMs === legacyCreatedAtMs && !drivers.length ? "continuation" : "not-continuation";
 	let ownsDriver = false;
-	for (const driver of recordedUpdateRunDrivers(record)) {
+	for (const driver of drivers) {
 		const liveness = inspectUpdateRunDriver(driver);
 		if (liveness === "dead") continue;
 		if (liveness !== "alive") return "not-continuation";
@@ -151717,10 +152083,10 @@ function formatUpdateRunOwnership(record) {
 	const unrecorded = hasUnrecordedUpdateRunDriver(record) ? "; unrecorded adopter: PID and host not recorded, liveness: not observed" : "";
 	return `Update ${record.runId} remains recorded as running (${record.phase}); ${owners}${unrecorded}; started ${new Date(record.createdAtMs).toISOString()} (age ${age(record.createdAtMs)}), last activity ${new Date(activity).toISOString()} (age ${age(activity)}). Repair could not verify that the recorded update work stopped; it did not assume the update resumed. Check each named host or supervisor: this host cannot safely determine liveness when a driver is shown as "not observed". If a driver is active, wait for it or stop it through its owning host or supervisor. If this is the same machine after a rename, restore its recorded hostname before retrying \`openclaw update repair\`; otherwise contact support.`;
 }
-function inspectUpdateRepairDriverAdmission(runs, inheritedRunId) {
+function inspectUpdateRepairDriverAdmission(runs, inheritedRunId, legacyCreatedAtMs) {
 	let continuation;
 	for (const run of runs) {
-		const check = inspectCurrentUpdateRunContinuation(run, inheritedRunId);
+		const check = inspectCurrentUpdateRunContinuation(run, inheritedRunId, legacyCreatedAtMs);
 		if (check === "continuation") continuation = run;
 		else if (!inspectUpdateRunDriverAbandonment(run, { explicit: true })) return {
 			kind: "conflict",
@@ -152792,7 +153158,7 @@ var official_external_channel_catalog_default = { entries: [
 	},
 	{
 		"name": "@openclaw/buzz",
-		"version": "2026.11.10",
+		"version": "2026.11.13",
 		"description": "Connect OpenClaw agents to Buzz rooms",
 		"source": "official",
 		"kind": "channel",
@@ -152851,7 +153217,7 @@ var official_external_channel_catalog_default = { entries: [
 	},
 	{
 		"name": "@openclaw/clickclack",
-		"version": "2026.11.10",
+		"version": "2026.11.13",
 		"description": "OpenClaw ClickClack channel plugin",
 		"source": "official",
 		"kind": "channel",
@@ -152968,7 +153334,7 @@ var official_external_channel_catalog_default = { entries: [
 	},
 	{
 		"name": "@openclaw/discord",
-		"version": "2026.11.10",
+		"version": "2026.11.13",
 		"description": "OpenClaw Discord channel plugin for channels, DMs, commands, and app events.",
 		"source": "official",
 		"kind": "channel",
@@ -153026,7 +153392,7 @@ var official_external_channel_catalog_default = { entries: [
 	},
 	{
 		"name": "@openclaw/feishu",
-		"version": "2026.11.10",
+		"version": "2026.11.13",
 		"description": "OpenClaw Feishu/Lark channel plugin for chats and workplace tools (community maintained by @m1heng).",
 		"source": "official",
 		"kind": "channel",
@@ -153079,7 +153445,7 @@ var official_external_channel_catalog_default = { entries: [
 	},
 	{
 		"name": "@openclaw/googlechat",
-		"version": "2026.11.10",
+		"version": "2026.11.13",
 		"description": "OpenClaw Google Chat channel plugin for spaces and direct messages.",
 		"source": "official",
 		"kind": "channel",
@@ -153178,7 +153544,7 @@ var official_external_channel_catalog_default = { entries: [
 	},
 	{
 		"name": "@openclaw/imessage",
-		"version": "2026.11.10",
+		"version": "2026.11.13",
 		"description": "OpenClaw iMessage channel plugin using imsg on a signed-in Mac",
 		"source": "official",
 		"kind": "channel",
@@ -153245,7 +153611,7 @@ var official_external_channel_catalog_default = { entries: [
 	},
 	{
 		"name": "@openclaw/irc",
-		"version": "2026.11.10",
+		"version": "2026.11.13",
 		"description": "OpenClaw IRC channel plugin",
 		"source": "official",
 		"kind": "channel",
@@ -153349,7 +153715,7 @@ var official_external_channel_catalog_default = { entries: [
 	},
 	{
 		"name": "@openclaw/line",
-		"version": "2026.11.10",
+		"version": "2026.11.13",
 		"description": "OpenClaw LINE channel plugin for LINE Bot API chats.",
 		"source": "official",
 		"kind": "channel",
@@ -153439,7 +153805,7 @@ var official_external_channel_catalog_default = { entries: [
 	},
 	{
 		"name": "@openclaw/matrix",
-		"version": "2026.11.10",
+		"version": "2026.11.13",
 		"description": "OpenClaw Matrix channel plugin for rooms and direct messages.",
 		"source": "official",
 		"kind": "channel",
@@ -153575,7 +153941,7 @@ var official_external_channel_catalog_default = { entries: [
 	},
 	{
 		"name": "@openclaw/mattermost",
-		"version": "2026.11.10",
+		"version": "2026.11.13",
 		"description": "OpenClaw Mattermost channel plugin",
 		"source": "official",
 		"kind": "channel",
@@ -153638,7 +154004,7 @@ var official_external_channel_catalog_default = { entries: [
 	},
 	{
 		"name": "@openclaw/msteams",
-		"version": "2026.11.10",
+		"version": "2026.11.13",
 		"description": "OpenClaw Microsoft Teams channel plugin for bot conversations.",
 		"source": "official",
 		"kind": "channel",
@@ -153730,7 +154096,7 @@ var official_external_channel_catalog_default = { entries: [
 	},
 	{
 		"name": "@openclaw/nextcloud-talk",
-		"version": "2026.11.10",
+		"version": "2026.11.13",
 		"description": "OpenClaw Nextcloud Talk channel plugin for conversations.",
 		"source": "official",
 		"kind": "channel",
@@ -153833,7 +154199,7 @@ var official_external_channel_catalog_default = { entries: [
 	},
 	{
 		"name": "@openclaw/nostr",
-		"version": "2026.11.10",
+		"version": "2026.11.13",
 		"description": "OpenClaw Nostr channel plugin for NIP-04 encrypted direct messages.",
 		"source": "official",
 		"kind": "channel",
@@ -154050,7 +154416,7 @@ var official_external_channel_catalog_default = { entries: [
 	},
 	{
 		"name": "@openclaw/raft",
-		"version": "2026.11.10",
+		"version": "2026.11.13",
 		"description": "OpenClaw Raft channel plugin for Raft CLI wake bridges.",
 		"source": "official",
 		"kind": "channel",
@@ -154087,7 +154453,7 @@ var official_external_channel_catalog_default = { entries: [
 	},
 	{
 		"name": "@openclaw/signal",
-		"version": "2026.11.10",
+		"version": "2026.11.13",
 		"description": "OpenClaw Signal channel plugin",
 		"source": "official",
 		"kind": "channel",
@@ -154166,7 +154532,7 @@ var official_external_channel_catalog_default = { entries: [
 	},
 	{
 		"name": "@openclaw/slack",
-		"version": "2026.11.10",
+		"version": "2026.11.13",
 		"description": "OpenClaw Slack channel plugin for channels, DMs, commands, and app events.",
 		"source": "official",
 		"kind": "channel",
@@ -154282,7 +154648,7 @@ var official_external_channel_catalog_default = { entries: [
 	},
 	{
 		"name": "@openclaw/sms",
-		"version": "2026.11.10",
+		"version": "2026.11.13",
 		"description": "OpenClaw SMS/MMS channel plugin for Twilio messages.",
 		"source": "official",
 		"kind": "channel",
@@ -154402,7 +154768,7 @@ var official_external_channel_catalog_default = { entries: [
 	},
 	{
 		"name": "@openclaw/synology-chat",
-		"version": "2026.11.10",
+		"version": "2026.11.13",
 		"description": "Synology Chat channel plugin for OpenClaw channels and direct messages.",
 		"source": "official",
 		"kind": "channel",
@@ -154473,7 +154839,7 @@ var official_external_channel_catalog_default = { entries: [
 	},
 	{
 		"name": "@openclaw/tlon",
-		"version": "2026.11.10",
+		"version": "2026.11.13",
 		"description": "OpenClaw Tlon/Urbit channel plugin for chat workflows.",
 		"source": "official",
 		"kind": "channel",
@@ -154566,7 +154932,7 @@ var official_external_channel_catalog_default = { entries: [
 	},
 	{
 		"name": "@openclaw/twitch",
-		"version": "2026.11.10",
+		"version": "2026.11.13",
 		"description": "OpenClaw Twitch channel plugin for chat and moderation workflows.",
 		"source": "official",
 		"kind": "channel",
@@ -154632,7 +154998,7 @@ var official_external_channel_catalog_default = { entries: [
 	},
 	{
 		"name": "@openclaw/whatsapp",
-		"version": "2026.11.10",
+		"version": "2026.11.13",
 		"description": "OpenClaw WhatsApp channel plugin for WhatsApp Web chats.",
 		"source": "official",
 		"kind": "channel",
@@ -154724,7 +155090,7 @@ var official_external_channel_catalog_default = { entries: [
 	},
 	{
 		"name": "@openclaw/zalo",
-		"version": "2026.11.10",
+		"version": "2026.11.13",
 		"description": "OpenClaw Zalo channel plugin for bot and webhook chats.",
 		"source": "official",
 		"kind": "channel",
@@ -154780,7 +155146,7 @@ var official_external_channel_catalog_default = { entries: [
 	},
 	{
 		"name": "@openclaw/zalouser",
-		"version": "2026.11.10",
+		"version": "2026.11.13",
 		"description": "OpenClaw Zalo Personal Account plugin via native zca-js integration.",
 		"source": "official",
 		"kind": "channel",
@@ -158209,6 +158575,7 @@ var init_runtime_session_changes = __esmMin((() => {
 var init_runtime_snapshot_value_fact = __esmMin((() => {
 	init_resolution_facts();
 	init_runtime_config_snapshot_match();
+	init_runtime_session_changes();
 }));
 // src/config/runtime-snapshot.ts
 var init_runtime_snapshot = __esmMin((() => {
@@ -159120,6 +159487,7 @@ function createExistingOpenClawStateWriter({ env, pathname, original }, contract
 			const busyTimeoutMs = currentOptions.busyTimeoutMs ?? contract.busyTimeoutMs ?? 5e3;
 			setSqliteBusyTimeout(db, busyTimeoutMs);
 			admitStateSchemaFacts(db, pathname);
+			if (!contract.recoverTaskDeliveryOrphans && contract.integrityCheck === void 0) assertStateDatabaseIntegrityOnce(db, pathname);
 			const write = () => runManagedStateTransaction(db, () => {
 				assertSameFile();
 				assertOpenClawStateWriteAllowed({
@@ -159195,16 +159563,18 @@ function createExistingPostgresStateWriter(pathname, contract, assertSameFile) {
 				path: options.path,
 				env
 			}) !== pathname) throw new Error("Existing-state writer cannot change its database path.");
-			return withEngineStoreAdmission(() => runManagedStateTransaction(db, () => {
+			let callbackEntered = false;
+			return withEngineStoreAdmission(() => withPostgresSchemaAdmissionRetry(db, () => runManagedStateTransaction(db, () => {
 				assertSameFile();
 				assertOpenClawStateWriteAllowed({
 					database: db,
 					databasePath: pathname,
 					env
 				});
-				const catalog = getPostgresPhysicalFacts(db).catalog;
+				const catalog = requireStatePostgresPhysicalFacts(db).catalog;
 				for (const table of tables) if (contract.initializeAdditiveSchema) ensureStatePostgresFragment(db, table);
 				else if (!catalog.some((fact) => fact.kind === "table" && fact.table === table)) throw new Error(`Existing PostgreSQL state schema is missing ${table}`);
+				callbackEntered = true;
 				const value = operation({
 					db,
 					path: pathname,
@@ -159216,7 +159586,7 @@ function createExistingPostgresStateWriter(pathname, contract, assertSameFile) {
 				databaseLabel: pathname,
 				operationLabel: contract.operationLabel,
 				beginLockFailureReporting: contract.beginLockFailureReporting
-			}));
+			}), () => !callbackEntered));
 		},
 		assertSettled() {
 			assertSameFile();
@@ -159231,7 +159601,6 @@ function createExistingPostgresStateWriter(pathname, contract, assertSameFile) {
 }
 var init_openclaw_state_db_existing_write = __esmMin((() => {
 	init_admission_scope();
-	init_physical_facts();
 	init_kysely_sync_cache_state();
 	init_sqlite_busy_timeout();
 	init_sqlite_integrity();
@@ -159256,6 +159625,7 @@ var init_openclaw_state_db_existing_write = __esmMin((() => {
 	init_openclaw_state_db_transaction();
 	init_openclaw_state_db_paths();
 	init_openclaw_state_ownership();
+	init_openclaw_state_postgres_admission();
 }));
 // src/config/zod-schema.installs.ts
 var InstallSourceSchema, InstallRecordShape, SourceSnapshotDigestSchema, SourceSnapshotDigestRecordShape, SourceSnapshotDigestsSchema, StrictPluginInstallRecordSchema;
@@ -160520,7 +160890,11 @@ var init_update_preflight_details = __esmMin((() => {
 		"service-definition-changed": "The Gateway service definition changed after admission. Retry openclaw update against its current configuration.",
 		"service-mutation-refused": "Gateway service management is unavailable for this supervisor or installation identity. Run openclaw gateway status --deep and retry through the service owner's update workflow.",
 		"service-process-changed": "The Gateway process changed during maintenance drain. Run openclaw gateway status --deep to inspect its current service, then retry openclaw update.",
-		"task-ownership-unverified": "Scheduled Task ownership could not be verified. Inspect the task's autostart state through its service owner, then retry openclaw update."
+		"task-ownership-unverified": "Scheduled Task ownership could not be verified. Inspect the task's autostart state through its service owner, then retry openclaw update.",
+		"backup-sqlite-probe-timeout": "Checking backup files for SQLite headers timed out (ETIMEDOUT) before the update. Preserve a verified backup and follow the manual package-manager update: https://docs.openclaw.ai/install/updating/update-methods#alternative-manual-npm-pnpm-or-bun",
+		"backup-sqlite-probe-failed": "Backup files could not be checked for SQLite headers before the update. Check read access to the state directory and close programs using it, then retry.",
+		"plugin-migration-obligations-changed": "Plugin migration obligations changed while Doctor was repairing; retained inputs stay protected. Run openclaw doctor --fix after the other repair finishes.",
+		"update-executor-owned": "Another update executor owns this installation. Run openclaw update status; if no update is running, run openclaw update repair."
 	};
 }));
 // src/infra/sqlite-snapshot-diagnostics.ts
@@ -160945,6 +161319,7 @@ var init_restart_health_types = __esmMin((() => {
 	GATEWAY_RESTART_WAIT_OUTCOMES = [
 		"healthy",
 		"auth-rejected",
+		"connected-no-operator-scope",
 		"channel-errors",
 		"version-mismatch",
 		"build-id-mismatch",
@@ -161547,6 +161922,16 @@ var init_doctor_progress = __esmMin((() => {
 	new Set(CORE_PHASES.map(formatDoctorProgressPhase));
 	RETIREMENT_WIDENING = /^Retirement-only Doctor widened: (?:config\.(?:model-retirement(?:\.(?:pending-changes|change-notes|warning-notes(?:\.codex-routes)?|auth-findings|model-replacements|model-repair-warnings))?|config-repair|config-missing|config-invalid|legacy-write-blocked|heartbeat-deferred|preflight-unsettled|preflight-config-changed|state-migration-unsettled|cron-selection-unresolved|heartbeat-migration|billing-migration|repair-warning|mutable-allowlist-warning|plugin-warning|billing-warning|plugin-inventory-changed|channel-work|provider-renames|blocked-models|phone-cleanup|session-plan-unbound|session-plan-refused|preparation)|agent-admission|startup-findings|startup-warnings|doctor:(?:write-config-migrations|auth-profile-migration|session-transcripts|codex-session-routes|write-config|final-config-validation)(?:\.failed)?)$/u;
 }));
+// src/infra/update-run-omission.ts
+function getUpdateRunOmittedStepCount(steps) {
+	const marker = steps.find((step) => step.step === UPDATE_RUN_TRUNCATED_STEP);
+	const count = Number(marker?.detail);
+	return Number.isSafeInteger(count) && count > 0 ? count : 0;
+}
+var UPDATE_RUN_TRUNCATED_STEP;
+var init_update_run_omission = __esmMin((() => {
+	UPDATE_RUN_TRUNCATED_STEP = "history:truncated";
+}));
 // src/infra/update-run-owed-step.ts
 function isUpdateOwedStepRow(step) {
 	return step.startsWith(OWED_STEP_PREFIX);
@@ -161608,52 +161993,86 @@ function mapJsonText(value, transform, key) {
 	return value;
 }
 function compactConfigWriteRefusal(value) {
-	if (!isRecord$2(value) || !Array.isArray(value.keys) || !value.keys.some((key) => typeof key === "string" && key.length > 0)) return;
-	return mapJsonText(value, (text, key) => key === "keys" ? truncateUtf16Safe(text, Math.floor(text.length / 2)) : text);
+	if (!value?.keys.some((key) => key.length > 0)) return;
+	return {
+		...value,
+		keys: value.keys.map((key) => truncateUtf16Safe(key, Math.floor(key.length / 2)))
+	};
 }
 function isRetainedStep(item) {
-	return isRecord$2(item) && typeof item.step === "string" && (item.termination === "signal" || item.step.startsWith("finalize:") || RETAINED_STEP_NAMES.some((name) => name === item.step) || item.step.startsWith("diagnostic:") && typeof item.detail === "string" && parseDoctorRetirementWideningLine(item.detail) !== void 0);
+	return item.termination === "signal" || item.step === "history:truncated" || item.step.startsWith("finalize:") || RETAINED_STEP_NAMES.some((name) => name === item.step) || item.step.startsWith("diagnostic:") && typeof item.detail === "string" && parseDoctorRetirementWideningLine(item.detail) !== void 0;
 }
-/** The summary counts warning rows and reports failed ones, so plain steps yield first. */
-function findDisposableStep(steps) {
-	const stepName = (item) => isRecord$2(item) && typeof item.step === "string" ? item.step : void 0;
-	const failed = (item) => stepName(item) !== void 0 && isRecord$2(item) && item.status === "failed";
-	const warning = (item) => stepName(item)?.startsWith("warning:") === true;
-	for (const tier of [
-		(item) => !warning(item) && !failed(item),
-		warning,
-		() => true
-	]) {
-		const index = steps.findIndex((item) => !isRetainedStep(item) && tier(item));
-		if (index >= 0) return index;
+function isActionableStep(item) {
+	return item.status === "failed" || item.step.startsWith("warning:") || isUpdateOwedStepRow(item.step) || item.step === "reconcile:settle";
+}
+/** Informational rows yield first. Failed steps outlast ordinary warnings. */
+function findEvictableStep(steps, allowActionable = false) {
+	const disposable = steps.findIndex((step) => !isRetainedStep(step) && !isActionableStep(step));
+	if (disposable >= 0 || !allowActionable) return disposable;
+	const warning = steps.findIndex((step) => !isRetainedStep(step) && step.status !== "failed");
+	return warning >= 0 ? warning : steps.findIndex((step) => !isRetainedStep(step));
+}
+function omitUpdateRunStep(steps, index) {
+	steps.splice(index, 1);
+	const count = getUpdateRunOmittedStepCount(steps);
+	const markerIndex = steps.findIndex(({ step }) => step === UPDATE_RUN_TRUNCATED_STEP);
+	const marker = {
+		step: UPDATE_RUN_TRUNCATED_STEP,
+		status: "completed",
+		detail: String(count + 1)
+	};
+	if (markerIndex >= 0) steps[markerIndex] = marker;
+	else steps.push(marker);
+}
+function compactStepDetail(item) {
+	if (item.step === "history:truncated" || isUpdateOwedStepRow(item.step) || item.termination === "signal" || item.step === "task-delivery-recovery" || item.step === "diagnostic:database snapshot" || item.step === "diagnostic:database migration writes" || item.step === "diagnostic:database rollback" || item.step === "finalize:data-at-risk" || item.step.startsWith("finalize:doctor-lint:") || typeof item.detail === "string" && parseDoctorRetirementWideningLine(item.detail)) return item;
+	return {
+		...item,
+		...isActionableStep(item) ? {} : {
+			detail: void 0,
+			failureFacts: void 0
+		},
+		configWriteRefusal: compactConfigWriteRefusal(item.configWriteRefusal)
+	};
+}
+function boundedStepsJson(input) {
+	let steps = [...input];
+	let json = JSON.stringify(steps);
+	while (Buffer.byteLength(json) > JSON_BYTES) {
+		const disposable = findEvictableStep(steps);
+		if (disposable >= 0) omitUpdateRunStep(steps, disposable);
+		else {
+			const compacted = steps.map(compactStepDetail);
+			const compactedJson = JSON.stringify(compacted);
+			if (compactedJson !== json) {
+				steps = compacted;
+				json = compactedJson;
+				continue;
+			}
+			const outputIndex = steps.findLastIndex((entry) => Boolean(entry.stderrTail));
+			if (outputIndex >= 0) {
+				const entry = steps[outputIndex];
+				const stderr = entry.stderrTail;
+				steps[outputIndex] = {
+					...entry,
+					stderrTail: truncateUtf16Safe(stderr, Math.floor(stderr.length / 2))
+				};
+			} else {
+				const overflow = findEvictableStep(steps, true);
+				if (overflow < 0) throw new Error("Update run retained step metadata exceeds its byte limit");
+				omitUpdateRunStep(steps, overflow);
+			}
+		}
+		json = JSON.stringify(steps);
 	}
-	return -1;
+	return json;
 }
-/** Phase history, notice custody, and restoration proof survive diagnostic eviction. */
 function boundedJson(input, maxBytes = JSON_BYTES, preservedTextFields) {
 	let value = input;
 	let json = JSON.stringify(value);
 	while (Buffer.byteLength(json) > maxBytes) {
-		if (Array.isArray(value)) {
-			const disposable = findDisposableStep(value);
-			if (disposable >= 0) value = value.toSpliced(disposable, 1);
-			else {
-				const compacted = value.map((item) => isRecord$2(item) && item.termination !== "signal" && item.step !== "task-delivery-recovery" && item.step !== "diagnostic:database snapshot" && item.step !== "diagnostic:database migration writes" && item.step !== "warning:database migration writes" && item.step !== "warning:post-plugin doctor" && item.step !== "warning:post-stop-checks" && item.step !== "warning:reconcile:driver-lost-after-verification" && item.step !== "diagnostic:database rollback" && item.step !== "finalize:data-at-risk" && !(typeof item.detail === "string" && parseDoctorRetirementWideningLine(item.detail)) && !(typeof item.step === "string" && (item.step.startsWith("finalize:doctor-lint:") || isUpdateOwedStepRow(item.step))) ? {
-					...item,
-					detail: void 0,
-					failureFacts: void 0,
-					configWriteRefusal: compactConfigWriteRefusal(item.configWriteRefusal)
-				} : item);
-				if (JSON.stringify(compacted) === json) {
-					const item = value.findLast((entry) => isRecord$2(entry) && typeof entry.stderrTail === "string" && entry.stderrTail.length > 0);
-					if (!item) throw new Error("Update run retained step metadata exceeds its byte limit");
-					value = value.with(value.indexOf(item), {
-						...item,
-						stderrTail: truncateUtf16Safe(item.stderrTail, Math.floor(item.stderrTail.length / 2))
-					});
-				} else value = compacted;
-			}
-		} else if (isRecord$2(value)) {
+		if (Array.isArray(value)) value = value.slice(1);
+		else if (isRecord$2(value)) {
 			const object = value;
 			const arrayField = Object.keys(object).toSorted().find((field) => Array.isArray(object[field]) && object[field].length > 0);
 			const array = arrayField ? object[arrayField] : void 0;
@@ -161797,7 +162216,7 @@ function encodeRun(input, options) {
 		target_json: boundedJson(record.target),
 		before_json: boundedJson(record.before),
 		after_json: boundedJson(record.after),
-		steps_json: boundedJson(record.steps),
+		steps_json: boundedStepsJson(record.steps),
 		verification_json: boundedJson(record.verification),
 		repair_json: boundedJson(record.repair),
 		confirmed_at_ms: record.confirmedAtMs,
@@ -161817,6 +162236,7 @@ var init_update_run_codec = __esmMin((() => {
 	init_home_dir();
 	init_update_failure_facts();
 	init_update_run_limits();
+	init_update_run_omission();
 	init_update_run_owed_step();
 	init_update_run_record();
 	init_update_run_schema();
@@ -161855,6 +162275,7 @@ var init_update_run_codec = __esmMin((() => {
 		"managed-service-install",
 		"managed-service-restart",
 		"managed-service update handoff",
+		"warning:managed-service-reconciliation",
 		"service-stop",
 		"service-start",
 		"service-running",
@@ -161891,6 +162312,7 @@ function upsertStep(record, input) {
 		...input,
 		step: updateRunStepKey(input.step)
 	};
+	if (step.step === "history:truncated") return;
 	const index = record.steps.findIndex((existing) => existing.step === step.step);
 	if (index >= 0) record.steps[index] = {
 		...record.steps[index],
@@ -161898,13 +162320,15 @@ function upsertStep(record, input) {
 	};
 	else record.steps.push(step);
 	while (record.steps.length > 128) {
-		const disposable = findDisposableStep(record.steps);
+		const disposable = findEvictableStep(record.steps, true);
 		if (disposable < 0) throw new Error("Update run retained steps exceed the step limit");
-		record.steps.splice(disposable, 1);
+		omitUpdateRunStep(record.steps, disposable);
 	}
 }
 var init_update_run_step_upsert = __esmMin((() => {
 	init_update_run_codec();
+	init_update_run_limits();
+	init_update_run_omission();
 	init_update_run_step_key();
 }));
 // src/infra/update-run-gateway-stop.ts
@@ -165380,7 +165804,15 @@ async function runOwnedUpdateCommand(phase, commandArgv, timeoutMs, cwd = params
     clearInterval(leaseWatch);
     clearTimeout(admissionDeadline);
     if (params.action !== "triage" && !bindManagedUpdateLeaseToProcess(process.pid, runnerIdentity)) {
-      throw new Error("managed update command lease binding was lost");
+      // A killed updater can leave the candidate worker it bound still holding this run's
+      // child lease. Join that worker within the recovery budget, then reclaim the claim.
+      const deadline = Date.now() + params.recoveryTimeoutMs;
+      while (phase === "update" && hasManagedUpdateLease() && leaseStore.hasUnsettledChildren(managedUpdateLease) &&
+        Date.now() < deadline && !terminationRequested) await sleep(250);
+      if (phase !== "update" || !bindManagedUpdateLeaseToProcess(process.pid, runnerIdentity)) {
+        throw new Error("managed update command lease binding was lost");
+      }
+      appendLog("managed update command child lease settled after the updater exited");
     }
     if (exit.error) throw exit.error;
     appendLog(
@@ -165734,10 +166166,13 @@ async function withUpdateCommandExecutor(runId, operation, options) {
 						try {
 							activation.assertCurrent();
 							if (!active) throw new UpdateCommandRecoveryPendingError("Update executor admission is closed.");
-							acquired = requireUpdateCommandAcquisition(store.acquire(key, randomUUID(), { kind: "update" }), () => {
+							const result = store.acquire(key, randomUUID(), { kind: "update" });
+							if (result.kind !== "acquired") {
 								const retained = admissionStore.read(key);
-								return retained.kind === "current" && retained.lease.version === 4 ? `Another update executor owns this installation. It retains cancelled update custody (owner ${retained.lease.owner}, lease version 4, last activity ${new Date(retained.lease.updatedAt).toISOString()}). If that update has exited, run ${formatCliCommand("openclaw update repair")} to settle it.` : `Another update executor owns this installation. If no update is running, retry ${formatCliCommand("openclaw update repair")} in a moment; it settles once the interrupted update's processes are gone.`;
-							});
+								const message = retained.kind === "current" && retained.lease.version === 4 ? `Another update executor owns this installation. It retains cancelled update custody (owner ${retained.lease.owner}, lease version 4, last activity ${new Date(retained.lease.updatedAt).toISOString()}). If that update has exited, run ${formatCliCommand("openclaw update repair")} to settle it.` : `Another update executor owns this installation. If no update is running, retry ${formatCliCommand("openclaw update repair")} in a moment; it settles once the interrupted update's processes are gone.`;
+								throw Object.assign(new UpdateCommandRecoveryPendingError(message), { code: "update-executor-owned" });
+							}
+							acquired = result;
 						} finally {
 							legacyFence.release();
 						}

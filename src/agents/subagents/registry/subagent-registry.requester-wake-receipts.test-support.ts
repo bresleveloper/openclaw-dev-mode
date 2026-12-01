@@ -373,6 +373,11 @@ export function registerRequesterWakeReceiptBoundaryTests({
         loadSubagentRegistryFromSqlite().get(beta.runId)?.requesterSettleWake,
       ).not.toHaveProperty("requesterRunId");
     }
+    if (!rejectRequesterWake) {
+      // Beta’s held delivery must outlive the five-minute grace period before the
+      // yielded batch can dispatch. Move wall time without running unrelated retries.
+      vi.setSystemTime(Date.now() + 5 * 60_000);
+    }
     await settleTurn(requesterTurnRunId, [alpha, beta]);
     if (stableReceipt) {
       // Replace the writer after handoff failure but before its lifecycle effect.
@@ -489,12 +494,7 @@ export function registerRequesterWakeReceiptBoundaryTests({
       expect(wakeMessage).toContain(modelRouteChange);
       // Yielded batches must retain the same outcome/blocked boundary as
       // individual completions, not downgrade failed checks to a final update.
-      expect(wakeMessage).toContain(
-        "Reviews, failed checks, and other in-scope fixable blockers require continued work",
-      );
-      expect(wakeMessage).toContain(
-        "report a blocker only when progress needs new user authority or an unavailable external decision",
-      );
+      expect(wakeMessage).toContain("Continue the original assignment, including fixable findings");
       expect(wakeMessage).toContain(
         "Keep this runtime-authored model-route change notice internal on this shared surface.",
       );
@@ -532,11 +532,11 @@ export function registerRequesterWakeReceiptBoundaryTests({
         expect(
           events
             .map((event) => JSON.parse(event.eventJson))
-            .filter((event) => event.customType === "run-failed-before-reply"),
+            .filter((event) => event.customType === "subagent-completion"),
         ).toEqual([
           expect.objectContaining({
             content: expect.stringContaining(
-              "The child result couldn't be delivered to this conversation.",
+              "couldn't be added to this conversation automatically.",
             ),
             display: true,
             details: expect.objectContaining({

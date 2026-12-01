@@ -1,5 +1,5 @@
-import { $A as canBypassConfigWritePolicy, CA as ChannelConfigAdapter, Nf as clearAccountFieldsFromConfigSection, Nv as buildAccountScopedDmSecurityPolicy, QA as authorizeConfigWrite, Sj as ChannelSecurityDmPolicy, ej as formatConfigWriteDeniedMessage, nj as ConfigWriteScopeLike, rj as ConfigWriteTargetLike, tj as ConfigWriteAuthorizationResultLike } from "../config-contracts-hzlacViZ.js";
-import { nt as ChannelAccountKeyPolicy, r as OpenClawConfig } from "../types.openclaw-D8uW-XQA.js";
+import { $A as authorizeConfigWrite, Cj as ChannelSecurityDmPolicy, Pf as clearAccountFieldsFromConfigSection, Pv as buildAccountScopedDmSecurityPolicy, ej as canBypassConfigWritePolicy, ij as ConfigWriteTargetLike, nj as ConfigWriteAuthorizationResultLike, rj as ConfigWriteScopeLike, tj as formatConfigWriteDeniedMessage, wA as ChannelConfigAdapter } from "../config-contracts-BcsHtjyP.js";
+import { nt as ChannelAccountKeyPolicy, r as OpenClawConfig } from "../types.openclaw-A0y1x1SF.js";
 type ChannelDmAllowFromMode = "topOnly" | "topOrNested" | "nestedOnly";
 type ChannelDmPolicy = "pairing" | "allowlist" | "open" | "disabled";
 type ChannelDmAccess = {

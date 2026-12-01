@@ -1,0 +1,1 @@
+import "./config-contracts-BcsHtjyP.js";

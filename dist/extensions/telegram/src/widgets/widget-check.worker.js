@@ -1,4 +1,4 @@
-import{n as serveWorkerTasks}from"../../../../worker-task-server-BDP9evHw.mjs";import"../../../../worker-task-server-Dml1JEyi.mjs";import{i as QuickJS,n as JSException,r as MAX_STACK_SIZE}from"../../../../dist-CkfuJRiT.mjs";
+import{n as serveWorkerTasks}from"../../../../worker-task-server-BeWxX5OH.mjs";import"../../../../worker-task-server-CcyILWmd.mjs";import{i as QuickJS,n as JSException,r as MAX_STACK_SIZE}from"../../../../dist-CkfuJRiT.mjs";
 //!extensions/telegram/src/widgets/widget-check-shim-dom.ts
 const TELEGRAM_WIDGET_CHECK_SHIM_DOM=String.raw`// ---------- nodes ----------
 var VOID = new Set("area base br col embed hr img input link meta source track wbr".split(" "));

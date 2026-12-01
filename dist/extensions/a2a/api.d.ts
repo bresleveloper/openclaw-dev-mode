@@ -1,8 +1,8 @@
-import { iA as ChannelPlugin } from "../../config-contracts-hzlacViZ.js";
+import { aA as ChannelPlugin } from "../../config-contracts-BcsHtjyP.js";
 import { t as DEFAULT_ACCOUNT_ID } from "../../account-id-Dn0dJeta.js";
-import { r as OpenClawConfig } from "../../types.openclaw-D8uW-XQA.js";
+import { r as OpenClawConfig } from "../../types.openclaw-A0y1x1SF.js";
 import "../../zod-schema.implicit-mentions-C4-S3AOR.js";
-import { n as setA2aChannelRuntime, t as getA2aChannelRuntime } from "../../runtime-BgNOJqdU.js";
+import { n as setA2aChannelRuntime, t as getA2aChannelRuntime } from "../../runtime-DBxtNEZp.js";
 import { z } from "zod";
 declare const a2aPeerConfigSchema: z.ZodObject<{
   token: z.ZodString;

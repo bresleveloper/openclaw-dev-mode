@@ -63,6 +63,7 @@ import { installMessageToolTerminalHook } from "./message-tool-terminal.js";
 import {
   type InitialUserTurnReplayPreparation,
   prepareInitialPersistedUserTurnCohort,
+  persistCompactedCurrentUserTurnReplay,
   prepareForeignPendingUserTurns,
   preparePersistedCurrentUserTurn,
   reconcilePrePersistedCurrentUserTurn,
@@ -284,6 +285,11 @@ export async function prepareEmbeddedAttemptSessionBoundary(
         // A recovery resumes its admitted history, including accepted steering.
         // Its newer user tail is not an orphan to replace with the original input.
         if (attempt.replayCurrentTranscript) {
+          await persistCompactedCurrentUserTurnReplay({
+            activeSession,
+            sessionManager,
+            currentUserTurnMessage,
+          });
           return undefined;
         }
         // An adopted current user needs no orphan repair. Replay still refreshes at core entry.
@@ -589,8 +595,11 @@ export async function prepareEmbeddedAttemptSessionManager(
     allowSyntheticToolResults: transcriptPolicy.allowSyntheticToolResults,
     missingToolResultText: isOpenAIResponsesApi ? "aborted" : undefined,
     trigger: attempt.trigger,
+    // An in-place replay resends its persisted turn without a write to suppress; arming
+    // the one-shot mode would drop the next real user instead, such as steering.
     suppressNextUserMessagePersistence:
-      prepareInitialUserTurnReplay !== undefined || attempt.suppressNextUserMessagePersistence,
+      !attempt.replayCurrentTranscript &&
+      (prepareInitialUserTurnReplay !== undefined || attempt.suppressNextUserMessagePersistence),
     suppressTranscriptOnlyAssistantPersistence: attempt.suppressTranscriptOnlyAssistantPersistence,
     assistantErrorTranscript: attempt.assistantErrorTranscript,
     skipBeforeMessageWriteHooks: attempt.operation === "settled-tool-finalization",

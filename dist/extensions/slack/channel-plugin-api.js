@@ -1,1 +1,1 @@
-export { t as slackPlugin } from "./.setup/channel-DbcKs2sx.mjs";
+export { t as slackPlugin } from "./.setup/channel-XhbUPAGr.mjs";

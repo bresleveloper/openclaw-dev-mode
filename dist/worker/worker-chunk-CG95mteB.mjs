@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Du4wjDfF.mjs";var CronRunReceiptRevisionError,t=e((()=>{CronRunReceiptRevisionError=class extends Error{constructor(e,t=`cron run configuration changed`,n=`revision-changed`){super(t),this.receiptId=e,this.reason=n,this.name=`CronRunReceiptRevisionError`}}}));export{t as n,CronRunReceiptRevisionError as t};

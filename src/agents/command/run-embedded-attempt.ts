@@ -9,6 +9,7 @@ import {
   buildAgentHookContextChannelFields,
   buildAgentHookContextIdentityFields,
 } from "../../plugins/hook-agent-context.js";
+import { isCompletionReportInputProvenance } from "../../sessions/input-provenance.js";
 import {
   MODEL_SELECTION_LOCKED_MESSAGE,
   ModelSelectionLockedError,
@@ -62,7 +63,7 @@ import {
 } from "./attempt-callbacks.js";
 import { persistAgentSession } from "./attempt-execution.shared.js";
 import { createCommandCompactionAccounting } from "./compaction-accounting.js";
-import { createAgentCommandLifecycle } from "./lifecycle.js";
+import { createAgentCommandLifecycle, resolveAgentRunFailureNotice } from "./lifecycle.js";
 import { withCommandThinkingClamp } from "./model-selection.js";
 import type { RunEmbeddedAgentAttemptParams } from "./run-embedded-attempt.types.js";
 import { loadAttemptExecutionRuntime, type AgentAttemptResult } from "./runtime-loaders.js";
@@ -566,8 +567,11 @@ export async function runEmbeddedAgentAttempt(params: RunEmbeddedAgentAttemptPar
     } catch (caught) {
       let err = caught;
       if (
-        err instanceof PreparedModelRuntimeInitialRunAdmissionError &&
-        candidateAttempts === 1 &&
+        !executionStarted &&
+        !(err instanceof LiveSessionModelSwitchError) &&
+        !(err instanceof AggregateError) &&
+        ((err instanceof PreparedModelRuntimeInitialRunAdmissionError && candidateAttempts === 1) ||
+          isCompletionReportInputProvenance(params.opts.inputProvenance)) &&
         params.opts.deliver === true &&
         !params.suppressVisibleSessionEffects
       ) {
@@ -576,7 +580,8 @@ export async function runEmbeddedAgentAttempt(params: RunEmbeddedAgentAttemptPar
           deferredLifecycle.signal.throwIfAborted();
           // Keep the execution failed, but give normal finalization custody of its
           // visible failure notice and receipt before the recovery claim is retired.
-          attemptLifecycleState.lifecycleError = err.message;
+          const message = err instanceof Error ? err.message : "Agent run failed";
+          attemptLifecycleState.lifecycleError = message;
           result = {
             payloads: [
               buildTerminalAgentRunFailureReplyPayload({
@@ -594,7 +599,7 @@ export async function runEmbeddedAgentAttempt(params: RunEmbeddedAgentAttemptPar
             result,
             outcome: buildAgentRunTerminalOutcomeFromLifecycleEvent({
               phase: "error",
-              data: { ...result.meta, error: err.message },
+              data: { ...result.meta, error: message },
             }),
             behavior: {
               kind: "command-rpc",
@@ -664,13 +669,10 @@ export async function runEmbeddedAgentAttempt(params: RunEmbeddedAgentAttemptPar
         );
         continue;
       }
-      const errorLifecycleFields = resolveAgentRunErrorLifecycleFields(
-        err,
-        params.opts.abortSignal,
-      );
       lifecycle.emitBasicError(err instanceof Error ? err : new Error("Agent run failed"), {
-        ...errorLifecycleFields,
+        ...resolveAgentRunErrorLifecycleFields(err, params.opts.abortSignal),
         ...(!executionStarted ? { executionStarted: false, providerStarted: false } : {}),
+        ...resolveAgentRunFailureNotice(err, cfg),
       });
       await fallbackTrajectoryRecorder?.flush();
       await deferredLifecycle.complete();

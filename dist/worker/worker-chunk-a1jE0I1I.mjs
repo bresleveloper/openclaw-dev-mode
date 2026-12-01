@@ -1,0 +1,1 @@
+import{i as e,r as t}from"./worker-chunk-BlSiDlyJ.mjs";e();export{t as getUpdateCheckResult};

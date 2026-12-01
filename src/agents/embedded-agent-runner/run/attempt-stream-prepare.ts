@@ -1,6 +1,5 @@
 import { normalizeOptionalString } from "@openclaw/normalization-core/string-coerce";
 import { MessageInjectionClosedError } from "../../../auto-reply/reply/message-injection-authority.js";
-import { SILENT_REPLY_TOKEN } from "../../../auto-reply/tokens.js";
 import { captureAgentRunLifecycleGeneration } from "../../../infra/agent-events.js";
 import {
   getAgentRunContext,
@@ -58,6 +57,7 @@ import type {
 import { createSubscribedToolSearchExecutor } from "./attempt-tool-search-executor.js";
 import {
   createEmbeddedAttemptDeferredLifecycleOwner,
+  publishEmbeddedAttemptDeferredLifecycleOwner,
   type EmbeddedAttemptDeferredLifecycleOwner,
 } from "./deferred-lifecycle-owner.js";
 import {
@@ -89,21 +89,19 @@ function prepareStream(
     | undefined;
   let activeQueueAdmissions = 0;
   const isSteeringAdmissionOpen = () => {
-    const state = input.getRunState();
-    return (
-      admission.accepting &&
-      !state.aborted &&
-      !state.yieldDetected &&
-      !input.runAbortController.signal.aborted
-    );
+    const { aborted, yieldDetected } = input.getRunState();
+    const { signal } = input.runAbortController;
+    return admission.accepting && !aborted && !yieldDetected && !signal.aborted;
   };
-  const shouldRunBeforeAgentFinalize =
-    attempt.operation !== "settled-tool-finalization" &&
-    hookRunner?.hasHooks("before_agent_finalize");
+  const canRevise = attempt.operation !== "settled-tool-finalization";
+  const shouldRunBeforeAgentFinalize = canRevise && hookRunner?.hasHooks("before_agent_finalize");
+  const settlingChildren =
+    attempt.inputProvenance?.kind === "inter_session" &&
+    attempt.inputProvenance.sourceTool === "subagent_settle";
   const completionCheck =
-    attempt.operation !== "settled-tool-finalization" &&
-    !attempt.silentExpected &&
-    resolveReplyExpectation(attempt) !== "optional"
+    canRevise &&
+    (settlingChildren ||
+      (!attempt.silentExpected && resolveReplyExpectation(attempt) !== "optional"))
       ? attempt.completionCheck
       : undefined;
   const onBeforeTerminalDelivery: Parameters<
@@ -271,8 +269,13 @@ function prepareStream(
               }
             }
             const currentState = input.getRunState();
+            const userToolWork =
+              (attempt.currentInboundEventKind === "user_request" ||
+                attempt.inputProvenance?.kind === "external_user") &&
+              event.messages.some((message) => message.role === "toolResult");
             if (
-              !completionCheck?.unfinishedPlan ||
+              !completionCheck ||
+              (!completionCheck.unfinishedPlan && !settlingChildren && !userToolWork) ||
               completionCheck.checked ||
               lastAssistant?.stopReason !== "stop" ||
               resolveProviderRefusal(lastAssistant) ||
@@ -298,7 +301,8 @@ function prepareStream(
               {
                 customType: "openclaw.plan-completion-check",
                 display: false,
-                content: `This run’s latest successfully saved plan still has unfinished steps. Before ending, check whether those steps remain required and authorized under the latest user instructions. Continue feasible work from the current transcript; do not repeat completed actions, and reconcile uncertain effects before retrying. If work is complete, reconcile the plan. If user input, approval, an external dependency, or an explicit pause prevents further work, report that concrete limitation; if your previous reply already reported it, end with only ${SILENT_REPLY_TOKEN}. Do not invent completion or new authority.`,
+                content:
+                  "Continue unfinished work from the current results. If nothing can advance, don’t repeat the status.",
               },
               { deliverAs: "followUp" },
             );
@@ -694,21 +698,10 @@ function prepareStream(
         validateAgentRunDelegatedAuthority(registration.delegatedAuthority) &&
         isCurrentRegistration(),
       trajectoryRecorder: input.trajectoryRecorder ?? null,
-      clearActiveRun: () => {
-        try {
-          unsubscribe();
-        } finally {
-          clearActiveRun();
-        }
-      },
+      unsubscribe,
+      clearActiveRun,
     });
-    try {
-      attempt.onDeferredLifecycleOwner(deferredLifecycleOwner);
-    } catch (error) {
-      // Release ownership synchronously; the cleanup scope tracks the diagnostic flush.
-      void deferredLifecycleOwner.discard();
-      throw error;
-    }
+    publishEmbeddedAttemptDeferredLifecycleOwner(attempt, deferredLifecycleOwner);
   }
 
   return {

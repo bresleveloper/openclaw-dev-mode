@@ -1,0 +1,1 @@
+import{t as e}from"./code-mode-node.worker-subsystem-Wh8L7xiI.mjs";const t=e(`worker/idle-gc`);function reportSlowIdleWorkerGc(e){t.warn(`slow idle worker garbage collection`,e)}export{reportSlowIdleWorkerGc};

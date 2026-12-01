@@ -1,0 +1,3 @@
+import"./utils-Dlk0IYAa.mjs";import{D as withTimeout}from"./fs-safe-Bxzu1j4h.mjs";import{n as monotonicNow}from"./monotonic-time-DjtFTu2s.mjs";import"./fetch-timeout-ByCuX83h.mjs";import"./tool-result-text-budget-Bp_-qbdu.mjs";import"./tool-result-limits-lcVBcKWC.mjs";
+//!src/plugin-sdk/text-utility-runtime.ts
+async function runChannelProbe(e,t,n){const r=Date.now();const i=monotonicNow();const elapsedMs=()=>monotonicNow()-i;const finish=e=>({...e,elapsedMs:e.elapsedMs??elapsedMs()});try{return finish(await withTimeout(t({startedAt:r,elapsedMs}),e??0))}catch(e){if(!n)throw e;return finish(n(e))}}export{runChannelProbe as t};

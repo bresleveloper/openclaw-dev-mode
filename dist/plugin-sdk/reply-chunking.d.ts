@@ -1,2 +1,2 @@
-import { GA as chunkMarkdownTextWithMode, HA as ChunkMode, JA as resolveChunkMode, KA as chunkText, UA as chunkByParagraph, Vy as ReplyPayload, YA as resolveTextChunkLimit, qA as chunkTextWithMode } from "../config-contracts-hzlacViZ.js";
+import { Hy as ReplyPayload, JA as chunkTextWithMode, KA as chunkMarkdownTextWithMode, UA as ChunkMode, WA as chunkByParagraph, XA as resolveTextChunkLimit, YA as resolveChunkMode, qA as chunkText } from "../config-contracts-BcsHtjyP.js";
 export { type ChunkMode, type ReplyPayload, chunkByParagraph, chunkMarkdownTextWithMode, chunkText, chunkTextWithMode, resolveChunkMode, resolveTextChunkLimit };

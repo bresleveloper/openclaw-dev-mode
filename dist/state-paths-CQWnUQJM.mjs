@@ -1,0 +1,3 @@
+import{r as resolveStateDir}from"./state-dir-BwIClCab.mjs";import"./paths-D_FOvGon.mjs";import{r as resolveActivePluginInstallRoots,t as hasActivePluginInstallRoots}from"./install-root-context-CqAZmMOW.mjs";
+//!src/plugin-sdk/state-paths.ts
+function resolveManagedResourceStateDir(){return hasActivePluginInstallRoots()?resolveActivePluginInstallRoots().stateDir:resolveStateDir()}export{resolveManagedResourceStateDir as t};

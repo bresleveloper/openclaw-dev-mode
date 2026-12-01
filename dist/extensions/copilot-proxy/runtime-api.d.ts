@@ -1,2 +1,2 @@
-import { Gt as OpenClawPluginApi, aS as ProviderAuthResult, nS as ProviderAuthContext, vb as definePluginEntry } from "../../config-contracts-hzlacViZ.js";
+import { Kt as OpenClawPluginApi, oS as ProviderAuthResult, rS as ProviderAuthContext, yb as definePluginEntry } from "../../config-contracts-BcsHtjyP.js";
 export { type OpenClawPluginApi, type ProviderAuthContext, type ProviderAuthResult, definePluginEntry };

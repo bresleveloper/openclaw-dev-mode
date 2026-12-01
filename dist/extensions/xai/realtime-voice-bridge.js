@@ -1,1 +1,1 @@
-import{t as XaiRealtimeVoiceBridge}from"../../realtime-voice-bridge-BZdbEhKa.mjs";export{XaiRealtimeVoiceBridge};
+import{t as XaiRealtimeVoiceBridge}from"../../realtime-voice-bridge-BSyHYPZV.mjs";export{XaiRealtimeVoiceBridge};

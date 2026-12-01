@@ -1,1 +1,1 @@
-import{t as prepareFoundryRuntimeAuth}from"../../runtime-B9JJ2Qfm.mjs";export{prepareFoundryRuntimeAuth};
+import{t as prepareFoundryRuntimeAuth}from"../../runtime-DFoULif0.mjs";export{prepareFoundryRuntimeAuth};

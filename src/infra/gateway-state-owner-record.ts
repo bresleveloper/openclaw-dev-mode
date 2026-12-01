@@ -12,7 +12,6 @@ import { resolveOpenClawStateDirForDatabasePath } from "../state/openclaw-state-
 import { readProcessMachineIdentity } from "./current-machine-identity.js";
 import { acquireFileLockSync } from "./file-lock-manager.js";
 import {
-  classifyGatewayLockProcessNamespace,
   describeGatewayLockHolder,
   LockPayloadSchema,
   GatewayLockNamespaceError,
@@ -20,6 +19,7 @@ import {
   readGatewayLockProcessNamespace,
   type LockPayload,
 } from "./gateway-lock-payload.js";
+import { classifyGatewayLockProcessNamespace } from "./gateway-lock-recovery-namespace.js";
 import { classifyOpenClawArgv } from "./gateway-process-argv.js";
 import {
   ensureOwnerDirectory,
@@ -53,14 +53,18 @@ function comparableStateOwnerStaleReason(
       : undefined;
 }
 
-/** Reclamation requires proof that the recorded owner stopped. */
-export function isGatewayStateOwnerDefinitelyStale(value: unknown, lockPath: string): boolean {
+/** Reclamation uses native identity for local owners and heartbeat expiry across namespaces. */
+export function isGatewayStateOwnerDefinitelyStale(
+  value: unknown,
+  lockPath?: string,
+  databasePath?: string,
+): boolean {
   const payload = isRecord(value) ? value : null;
   if (!payload) {
     // Exclusive creation precedes publication; an incomplete record still owns its lock.
     return false;
   }
-  const namespace = classifyGatewayLockProcessNamespace(payload, lockPath);
+  const namespace = classifyGatewayLockProcessNamespace(payload, lockPath, databasePath);
   if (namespace === "unknown") {
     throw new GatewayLockNamespaceError(payload, lockPath);
   }
@@ -111,7 +115,7 @@ export function assertPersistedStateDatabaseAccessAllowed(params: {
   }
   // Ordinary SQLite access does not reclaim the owner or borrow schema custody.
   // Unknown namespaces retain maintenance contention without probing a local PID.
-  const namespace = classifyGatewayLockProcessNamespace(owner, ownerPath);
+  const namespace = classifyGatewayLockProcessNamespace(owner, ownerPath, databasePath);
   const staleReason = comparableStateOwnerStaleReason(owner, namespace);
   if (staleReason) {
     if (inspection && staleReason === "owner-process-exited") {
@@ -172,8 +176,9 @@ export function reserveGatewayStateRestoration(
   assertOwnerCurrent();
   const lockPath = `${resolveStateOwnerIdentity(databasePath).ownerPath}.gateway-restoration`;
   const payload = defaultPayload(databasePath);
+  // Reservations do not renew their mtime; only actual owner locks carry a heartbeat.
   const stale = ({ payload: previous }: { payload: unknown }) =>
-    isGatewayStateOwnerDefinitelyStale(previous, lockPath);
+    isGatewayStateOwnerDefinitelyStale(previous);
   const lock = acquireFileLockSync(lockPath, {
     lockPath,
     timeoutMs: 0,
@@ -219,10 +224,7 @@ function assertGatewayRestorationPriority(
     throw error;
   }
   const reservation = parseGatewayLockPayload(raw);
-  if (
-    isGatewayStateOwnerDefinitelyStale(reservation, restorationPath) ||
-    reservation?.pid === payload.pid
-  ) {
+  if (isGatewayStateOwnerDefinitelyStale(reservation) || reservation?.pid === payload.pid) {
     return;
   }
   // Gateway bootstrap may need schema admission before acquiring its process root.
@@ -253,7 +255,7 @@ export function acquireGatewayStateOwnerFile(
   const observed: { holder: LockPayload | null } = { holder: null };
   const stale = ({ payload: value }: { payload: unknown }) => {
     observed.holder = LockPayloadSchema.safeParse(value).data ?? null;
-    return isGatewayStateOwnerDefinitelyStale(observed.holder, pathname);
+    return isGatewayStateOwnerDefinitelyStale(observed.holder, pathname, databasePath);
   };
   if (busyTimeoutMs > 0) {
     try {
@@ -262,7 +264,7 @@ export function acquireGatewayStateOwnerFile(
       ));
       if (
         previous &&
-        !isGatewayStateOwnerDefinitelyStale(previous, pathname) &&
+        !isGatewayStateOwnerDefinitelyStale(previous, pathname, databasePath) &&
         (previous.pid === process.pid ||
           ((previous.role ?? "gateway") === "gateway" && isPidAlive(previous.pid)))
       ) {

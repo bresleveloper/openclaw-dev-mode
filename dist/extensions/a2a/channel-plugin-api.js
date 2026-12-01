@@ -1,1 +1,1 @@
-import{t as a2aChannelPlugin}from"../../channel-pGbEDJIi.mjs";export{a2aChannelPlugin};
+import{t as a2aChannelPlugin}from"../../channel-CFy_Pjfc.mjs";export{a2aChannelPlugin};

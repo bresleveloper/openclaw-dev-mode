@@ -1,0 +1,1 @@
+import{i as flushPendingSessionsChangedEvents,n as emitSessionTitleChanged,r as emitSessionsChanged,t as attachSessionChangeEventLifetime}from"./session-change-event-Cp3B6JMm.mjs";export{attachSessionChangeEventLifetime,emitSessionTitleChanged,emitSessionsChanged,flushPendingSessionsChangedEvents};

@@ -1,11 +1,13 @@
-import { r as OpenClawConfig } from "../types.openclaw-D8uW-XQA.js";
-import "../types-ACDCRjU-.js";
-import { f as OperatorScope, o as GatewayRequestFunction, t as DatabasePortRecoveryIntent } from "../database-port-recovery-0AsyALgu.js";
+import { r as OpenClawConfig } from "../types.openclaw-A0y1x1SF.js";
+import "../types-BlIxQ8NP.js";
+import { f as OperatorScope, o as GatewayRequestFunction, t as DatabasePortRecoveryIntent } from "../database-port-recovery-HRHgsixA.js";
 type LocalMutationScope = {
   env: NodeJS.ProcessEnv;
   config: OpenClawConfig;
   signal: AbortSignal;
   assertCurrent: () => void;
+  /** This invocation or its enclosing command still holds offline custody for this target. */
+  localGatewayAbsent?: true;
 };
 /**
  * One request to the selected Gateway owner, on its own guarded connection. For methods
@@ -45,5 +47,7 @@ export declare function runWithLocalStateOwner<T>(params: {
   }) => Promise<T>);
   assertTargetCurrent?: () => void;
   runLocal: (scope: LocalMutationScope) => Promise<T>;
+  /** Interrupts the wait for detached work before databases close (Ctrl-C). */
+  signal?: AbortSignal;
 }): Promise<T>;
 export {};

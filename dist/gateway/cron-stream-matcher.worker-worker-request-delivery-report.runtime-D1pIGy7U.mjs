@@ -1,0 +1,1 @@
+import{t as e}from"./cron-stream-matcher.worker-subsystem-C_dsAZTB.mjs";const t=e(`worker/delivery`);function reportSlowWorkerDelivery(e){t.warn(`slow SQLite worker delivery`,e)}export{reportSlowWorkerDelivery};

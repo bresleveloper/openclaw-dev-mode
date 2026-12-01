@@ -35,7 +35,7 @@ function truncateCodexCatalogPreview(value, sanitize) {
 	return Buffer.from(preview, "utf8").toString("utf8");
 }
 // extensions/codex/package.json
-var version = "2026.11.10";
+var version = "2026.11.13";
 // extensions/codex/src/build-state.ts
 /**
 * Duplicate module copies share one immutable published version's state.

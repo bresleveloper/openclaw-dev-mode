@@ -474,6 +474,7 @@ export async function executePluginOwnedProcess(params: {
         signal,
         assertCurrent,
         cwd: run.cwd ?? run.workspaceDir,
+        backendId: params.context.backendResolved.id,
         onInputSubmitted: params.mcpCapture?.onInputSubmitted,
       }),
     },
@@ -568,7 +569,8 @@ export async function executePluginOwnedProcess(params: {
         env: params.env,
         prompt: params.prompt,
         ...(params.promptContext ? { promptContext: params.promptContext } : {}),
-        ...(isHostGeneratedInputProvenance(params.context.params.inputProvenance)
+        ...(params.context.params.promptOrigin === "host" ||
+        isHostGeneratedInputProvenance(params.context.params.inputProvenance)
           ? { promptOrigin: "host" as const }
           : {}),
         modelId: params.context.normalizedModel,

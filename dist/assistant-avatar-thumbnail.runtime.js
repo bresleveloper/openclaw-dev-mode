@@ -1,1 +1,1 @@
-export * from "./assistant-avatar-thumbnail.runtime-DJM6HmN3.mjs";
+export * from "./assistant-avatar-thumbnail.runtime-DRC2IJ_8.mjs";

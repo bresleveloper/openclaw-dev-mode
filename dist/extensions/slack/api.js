@@ -3,7 +3,7 @@ import { t as inspectSlackAccount } from "./.setup/account-inspect-DgQgj0wk.mjs"
 import { a as parseSlackTarget, i as normalizeSlackMessagingTarget, o as resolveSlackChannelId, r as looksLikeSlackTargetId } from "./.setup/target-parsing-DwYAP3ts.mjs";
 import "./.setup/targets-eeOxA_b_.mjs";
 import { Gt as normalizeSlackSlug, Jt as resolveSlackUserAllowed, Kt as resolveSlackAllowListMatch, Ut as allowListMatches, Wt as normalizeSlackAllowOwnerEntry, at as parseSlackBlocksInput, f as resolveSlackGroupRequireMention, it as SLACK_MAX_BLOCKS, on as resolveSlackAutoThreadId, ot as validateSlackBlocksArray, p as resolveSlackGroupToolPolicy, t as probeSlack } from "./.setup/probe-BHqvMbno.mjs";
-import { n as buildSlackThreadingToolContext, t as slackPlugin } from "./.setup/channel-DbcKs2sx.mjs";
+import { n as buildSlackThreadingToolContext, t as slackPlugin } from "./.setup/channel-XhbUPAGr.mjs";
 import { n as extractSlackToolSend, r as listSlackMessageActions } from "./.setup/message-tool-api-B38BpEaE.mjs";
 import { l as buildSlackInteractiveBlocks, u as buildSlackPresentationBlocks } from "./.setup/reply-blocks-CFy-O-2B.mjs";
 import { b as resolveSlackWebClientOptions, c as createSlackWriteClient, g as SLACK_WRITE_RETRY_OPTIONS, h as SLACK_DEFAULT_RETRY_OPTIONS, o as createSlackTokenCacheKey, s as createSlackWebClient, u as getSlackWriteClient, x as resolveSlackWriteClientOptions } from "./.setup/cursor-pages-jVn3Vkfi.mjs";

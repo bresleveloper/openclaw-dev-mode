@@ -1,0 +1,3 @@
+import"./message-patterns-CUldVmpX.mjs";import{n as classifyFailoverSignalCore,t as classifyFailoverReasonCore}from"./classify-core-KI68j5a2.mjs";import"./classification-rules-ByYfvIQF.mjs";import{r as classifyProviderPluginError}from"./context-overflow-DuhbCwfx.mjs";
+//!src/agents/failover/classify.ts
+function classifyFailoverSignal(e,t){return classifyFailoverSignalCore(e,e=>classifyProviderPluginError({...e,providerPlugin:t?.providerPlugin}))}function classifyFailoverReason(e,t){return classifyFailoverReasonCore(e,t,e=>classifyProviderPluginError({...e,providerPlugin:t?.providerPlugin}))}export{classifyFailoverSignal as n,classifyFailoverReason as t};

@@ -1,0 +1,1 @@
+import{a as resolveOutboundMediaMaxBytes,i as resolveGeneratedMediaMaxBytes,n as resolveChannelAccountMediaMaxMb,o as resolveStagedInputMaxBytes,r as resolveGeneratedImageDownloadMaxBytes,t as WEBCHAT_LOCAL_MEDIA_MAX_BYTES}from"./configured-max-bytes-Bzw637Q0.mjs";export{resolveGeneratedMediaMaxBytes};

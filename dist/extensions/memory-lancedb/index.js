@@ -1,6 +1,6 @@
 import { i as memoryConfigSchema, r as MEMORY_CATEGORIES, s as vectorDimsForModel } from "./.setup/config-C3bRv7Yn.mjs";
 import { i as isMemoryRecallTimeoutError, n as buildMemoryRecallUnavailableResult, r as createEmbeddings, t as MemoryRecallEmbeddingError } from "./.setup/embeddings-CA5O6Qvd.mjs";
-import { t as MemoryDB } from "./.setup/lancedb-store-8hxZOQdc.mjs";
+import { t as MemoryDB } from "./.setup/lancedb-store-CrpwAKRb.mjs";
 import { r as sanitizeForMemoryCapture, t as dropMediaNoteLines } from "./.setup/memory-capture-sanitization-B9y1Kc2i.mjs";
 import { a as findCleanDuplicateMemory, c as looksLikePromptInjection, d as projectMemorySearchResult, f as shouldCapture, i as extractUserTextContent, l as normalizeRecallQuery, n as cleanMemorySearchResults, o as formatRecalledMemoryForModel, r as detectCategory, s as formatRelevantMemoriesContext, t as captureFingerprint, u as prepareAutoCaptureMessages } from "./.setup/memory-policy-CuH1eGcw.mjs";
 import { t as registerMemoryCli } from "./.setup/memory-cli-ChbK3-Xe.mjs";

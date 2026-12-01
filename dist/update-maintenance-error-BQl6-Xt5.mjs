@@ -1,0 +1,3 @@
+import{t as formatCliCommand}from"./command-format-D7KhNLP0.mjs";import"./gateway-state-owner-D_klysuh.mjs";import{t as GatewayStateOwnerContentionError}from"./gateway-state-owner-errors-Cke3Bshm.mjs";import{t as DoctorSqliteMaintenanceLockUnavailableError}from"./doctor-sqlite-maintenance-lock-De_t-lkq.mjs";
+//!src/cli/update-cli/update-maintenance-error.ts
+function updateMaintenanceError(e){const t=`Stop the Gateway first (${formatCliCommand(`openclaw gateway stop --force`)}), then retry.`;return e instanceof GatewayStateOwnerContentionError||e instanceof DoctorSqliteMaintenanceLockUnavailableError?new Error(t,{cause:e}):e}export{updateMaintenanceError as t};

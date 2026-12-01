@@ -1,2 +1,2 @@
-import { i as prepareSkillCommandsForWorkspace, n as listSkillCommandsForWorkspace, r as prepareSkillCommandsForAgents, t as listSkillCommandsForAgents } from "../chat-commands-DCbKtL8Z.js";
+import { i as prepareSkillCommandsForWorkspace, n as listSkillCommandsForWorkspace, r as prepareSkillCommandsForAgents, t as listSkillCommandsForAgents } from "../chat-commands-BS4yHTBz.js";
 export { listSkillCommandsForAgents, listSkillCommandsForWorkspace, prepareSkillCommandsForAgents, prepareSkillCommandsForWorkspace };

@@ -38,7 +38,6 @@ import {
   resolveCompactionRecoverySummary,
 } from "./mock-openai-compaction-summaries.js";
 import {
-  type ResponsesInputItem,
   type StreamEvent,
   type MockOpenAiRequestKind,
   type MockCompactionSummaryFaultMode,
@@ -98,7 +97,7 @@ import {
   QA_SUBAGENT_TERMINAL_METADATA_SENTINEL,
   QA_NATIVE_STOP_DELAY_PROMPT_RE,
   QA_NATIVE_STOP_DELAY_MS,
-  QA_IMAGE_GENERATION_PROMPT_RE,
+  QA_IMAGE_GENERATION_PROMPT_RE as imageRe,
   QA_REASONING_ONLY_RETRY_NEEDLE,
   QA_EMPTY_RESPONSE_RETRY_NEEDLE,
   QA_SETTLED_TOOL_TERMINAL_CONTINUATION_NEEDLE,
@@ -172,7 +171,6 @@ import {
   extractUserTurnTexts,
   extractInstructionsText,
   extractAllRequestTexts,
-  classifyMockOpenAiRequest,
   buildWhatsAppPendingHistoryReply,
   buildWhatsAppBroadcastReply,
   buildWhatsAppGroupDispatchReply,
@@ -180,6 +178,7 @@ import {
   countImageInputs,
   parseToolOutputJson,
 } from "./mock-openai-input.js";
+import { classifyMockOpenAiRequest } from "./mock-openai-request-kind.js";
 import { createMockOpenAiRequestLog } from "./mock-openai-request-log.js";
 import { writeMockOpenAiResponsesHttp } from "./mock-openai-responses-http.js";
 import { attachQaMockResponsesWebSocketServer } from "./mock-openai-responses-websocket.js";
@@ -195,7 +194,7 @@ import {
   encodeCodeModeTarget,
   resolveCodeModeExecSurface,
   canCallScenarioTool,
-  readProgressCommand,
+  planPendingCommandProgress,
   readScenarioToolCompletion,
   resolveCurrentToolDeclarationSurface,
   readRestartCheckpointProgress,
@@ -428,29 +427,6 @@ async function buildResponsesPayload(
   } = readScenarioToolCompletion(toolDeclarationBody, input, allInputText);
   const buildToolCallEventsWithArgs = (name: string, args: Record<string, unknown>) =>
     buildScenarioToolCallEvents(toolDeclarationBody, name, args);
-  const pendingCommandProgress = (
-    progressInput: ResponsesInputItem[],
-    command: string,
-    expectedOutcome: "success" | "failure" | "either" = "success",
-  ) => {
-    const progress = readProgressCommand(progressInput, command);
-    if (progress.error) {
-      return buildAssistantEvents(progress.error);
-    }
-    if (progress.sessionId) {
-      return buildToolCallEventsWithArgs("process", {
-        action: "poll",
-        sessionId: progress.sessionId,
-        timeout: 30_000,
-      });
-    }
-    if (expectedOutcome === "failure" && !progress.failed) {
-      return buildAssistantEvents("BUG-TOOL-DID-NOT-FAIL");
-    }
-    return progress.failed && expectedOutcome === "success"
-      ? buildAssistantEvents("BUG-TOOL-FAILED")
-      : null;
-  };
   const hasCompactionRetryDurableContext = allInputText.includes(
     QA_COMPACTION_RETRY_DURABLE_MARKER,
   );
@@ -476,6 +452,21 @@ async function buildResponsesPayload(
           ? QA_COMPACTION_RETRY_HISTORICAL_SUMMARY
           : resolveCompactionRecoverySummary(allInputText),
     );
+  }
+  if (
+    prompt ===
+    "Continue unfinished work from the current results. If nothing can advance, don’t repeat the status."
+  ) {
+    const assignment = extractUserTurnTexts(input).at(-2) ?? "";
+    if (
+      imageRe.test(assignment) ||
+      QA_FAILED_TOOL_TERMINAL_RECOVERY_PROMPT_RE.test(assignment) ||
+      /\b(?:QA_TELEMETRY_PROBE\.md|OTEL-PLUGIN-USAGE-OK)\b/u.test(assignment)
+    ) {
+      // These fixtures finished their scripted work before the hidden check.
+      // Don't replay the tool or replace the original answer with a generic response.
+      return buildAssistantEvents("NO_REPLY");
+    }
   }
   if (
     QA_COMPACTION_RETRY_PROMPT_RE.test(allInputText) ||
@@ -1203,7 +1194,8 @@ async function buildResponsesPayload(
   }
   if (slackProgressDirectives) {
     if (hasToolOutput(slackProgressInput)) {
-      const pending = pendingCommandProgress(
+      const pending = planPendingCommandProgress(
+        toolDeclarationBody,
         slackProgressInput,
         slackProgressDirectives.execCommand,
       );
@@ -1242,7 +1234,8 @@ async function buildResponsesPayload(
       );
     }
     if (command) {
-      const pending = pendingCommandProgress(
+      const pending = planPendingCommandProgress(
+        toolDeclarationBody,
         progressInput,
         command,
         /command fails/iu.test(scenarioFamilyPrompt)
@@ -1342,7 +1335,7 @@ async function buildResponsesPayload(
     return buildAssistantEvents(divergentFinal || marker);
   }
   const groupMessageToolTurn = planGroupMessageToolTurn({
-    allInputText,
+    userTexts: allUserTexts,
     body,
     marker: exactMarkerDirective ?? exactReplyDirective,
     hasCompletedToolOutput,
@@ -1681,7 +1674,7 @@ async function buildResponsesPayload(
     return buildAssistantEvents(imageCompletionReply);
   }
   if (
-    QA_IMAGE_GENERATION_PROMPT_RE.test(allInputText) &&
+    extractLatestScenarioFamilyPrompt([...allUserTexts.slice(0, -1), currentPrompt], imageRe) &&
     !hasCompletedToolOutput &&
     canCallScenarioTool(toolDeclarationBody, "image_generate")
   ) {
@@ -1990,22 +1983,22 @@ export async function startQaMockOpenAiServer(params?: QaMockOpenAiServerOptions
             : shouldFail
               ? buildAssistantEvents("")
               : buildAssistantEvents("ANTHROPIC-THINKING-ERROR-RECOVERED-OK");
-      } else if (uxStream) {
-        events = uxStream.events;
       } else {
-        events = await buildResponsesPayload(body, scenarioState, {
-          subagentTurn,
-          waitForTerminalRequesterSettled: terminalRequesterSettleGate.waitUntilSettled,
-          requestKind,
-          compactionSummaryFaultMode,
-        });
+        events =
+          (requestKind === "fixture-completion-check"
+            ? buildAssistantEvents("NO_REPLY")
+            : uxStream?.events) ??
+          (await buildResponsesPayload(body, scenarioState, {
+            subagentTurn,
+            waitForTerminalRequesterSettled: terminalRequesterSettleGate.waitUntilSettled,
+            requestKind,
+            compactionSummaryFaultMode,
+          }));
       }
     } finally {
       inflightRequests.delete(inflightRequestId);
     }
-    if (request.route === "anthropic-messages") {
-      events = adaptAnthropicToolCallIds(events);
-    }
+    events = request.route === "anthropic-messages" ? adaptAnthropicToolCallIds(events) : events;
     const plannedTool = extractScenarioPlannedTool(events);
     const terminalRequesterCase =
       subagentTurn?.kind === "kickoff" ? subagentTurn.caseName : undefined;

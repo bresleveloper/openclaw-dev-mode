@@ -1,6 +1,6 @@
-import { yA as ChannelAllowlistAdapter } from "../config-contracts-hzlacViZ.js";
-import { r as OpenClawConfig } from "../types.openclaw-D8uW-XQA.js";
-import { m as ChannelId } from "../manifest-registry-CNNq5Vj2.js";
+import { bA as ChannelAllowlistAdapter } from "../config-contracts-BcsHtjyP.js";
+import { r as OpenClawConfig } from "../types.openclaw-A0y1x1SF.js";
+import { m as ChannelId } from "../manifest-registry-DEOm-7AJ.js";
 type AllowlistConfigPaths = {
   readPaths: string[][];
   writePath: string[];

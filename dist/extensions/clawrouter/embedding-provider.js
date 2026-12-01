@@ -1,1 +1,1 @@
-import{t as clawrouterEmbeddingProvider}from"../../embedding-provider-Dieo6_sF.mjs";export{clawrouterEmbeddingProvider};
+import{t as clawrouterEmbeddingProvider}from"../../embedding-provider-CimBlvuw.mjs";export{clawrouterEmbeddingProvider};

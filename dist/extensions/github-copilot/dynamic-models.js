@@ -1,1 +1,1 @@
-import{t as createGithubCopilotDynamicModelHooks}from"../../dynamic-models-DRVZYJ7Q.mjs";export{createGithubCopilotDynamicModelHooks};
+import{t as createGithubCopilotDynamicModelHooks}from"../../dynamic-models-C6LOT9b7.mjs";export{createGithubCopilotDynamicModelHooks};

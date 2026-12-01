@@ -1,0 +1,1 @@
+import{n as uninstallManagedPlugin,r as uninstallPluginWithPolicy,t as preparePluginUninstall}from"./management-uninstall-DcX0d_Ci.mjs";export{preparePluginUninstall,uninstallPluginWithPolicy};

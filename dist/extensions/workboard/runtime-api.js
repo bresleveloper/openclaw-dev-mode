@@ -1,1 +1,1 @@
-import{a as WorkboardStore,t as registerWorkboardGatewayMethods}from"../../runtime-api-qL1qQnXw.mjs";export{WorkboardStore,registerWorkboardGatewayMethods};
+import{a as WorkboardStore,t as registerWorkboardGatewayMethods}from"../../runtime-api-Dhw5sHVW.mjs";export{WorkboardStore,registerWorkboardGatewayMethods};

@@ -1,1 +1,1 @@
-import{t as buildHuggingfaceProvider}from"../../provider-catalog-DKTINoWR.mjs";export{buildHuggingfaceProvider};
+import{t as buildHuggingfaceProvider}from"../../provider-catalog-BPrFZ5hU.mjs";export{buildHuggingfaceProvider};

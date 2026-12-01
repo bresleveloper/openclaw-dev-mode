@@ -22,6 +22,7 @@ import {
   type ToolResultPromptProjectionState,
 } from "./session-prompt-state.js";
 import { dropThinkingBlocks } from "./thinking.js";
+import { boundFramedToolResultText } from "./tool-result-frame-bound.js";
 import {
   getToolResultProjectionBaseKey,
   getToolResultProjectionKeys,
@@ -47,6 +48,7 @@ export {
   DEFAULT_MAX_LIVE_TOOL_RESULT_CHARS,
   resolveLiveToolResultMaxChars,
 } from "../tool-result-limits.js";
+
 const PROMPT_TOOL_RESULT_AGGREGATE_CAP_MULTIPLIER = 4;
 const AGGREGATE_TOOL_RESULT_CONTEXT_SHARE = 0.5;
 const CACHE_TTL_IMAGE_CHARS = 8_000;
@@ -362,7 +364,7 @@ function hasImportantTail(text: string): boolean {
   );
 }
 
-/** Truncates text while preserving an important diagnostic tail when present. */
+/** Long results retain a diagnostic tail even when it contains no known marker. */
 export function truncateToolResultText(
   text: string,
   maxChars: number,
@@ -373,6 +375,15 @@ export function truncateToolResultText(
   const minKeepChars = resolveEffectiveMinKeepChars(maxChars, options, suffixFactory);
   if (text.length <= maxChars && estimateToolResultTextChars(text, budgetOptions) <= maxChars) {
     return text;
+  }
+  const framed = boundFramedToolResultText(
+    [text],
+    maxChars,
+    suffixFactory,
+    options.minimumRawWeight,
+  );
+  if (framed) {
+    return framed[0] ?? "";
   }
   const initialKeptText = sliceToolResultTextToBudget(text, maxChars, budgetOptions);
   const defaultSuffix = suffixFactory(Math.max(1, text.length - initialKeptText.length));
@@ -389,7 +400,7 @@ export function truncateToolResultText(
       suffixFactory,
       minimumRawWeight: options.minimumRawWeight,
     });
-  if (hasImportantTail(text) && budget > minKeepChars * 2) {
+  if ((maxChars >= 4_000 || hasImportantTail(text)) && budget > minKeepChars * 2) {
     const tailBudget = Math.min(Math.floor(budget * 0.3), 4_000);
     const headBudget =
       budget - tailBudget - estimateToolResultTextChars(MIDDLE_OMISSION_MARKER, budgetOptions);
@@ -478,6 +489,25 @@ export function truncateToolResultMessage(
     return msg;
   }
   const suffixFactory = options.suffix ?? truncationNotice.forMessage(msg);
+  const framed = boundFramedToolResultText(
+    content.filter(isToolResultTextBlock).map((block) => block.text),
+    maxChars,
+    suffixFactory,
+    options.minimumRawWeight,
+  );
+  if (framed) {
+    let index = 0;
+    return {
+      ...msg,
+      content: content.map((block) => {
+        if (!isToolResultTextBlock(block)) {
+          return block;
+        }
+        const text = framed[index++] ?? "";
+        return { ...block, text, ...(typeof block.content === "string" ? { content: text } : {}) };
+      }),
+    } as AgentMessage; // SAFETY: All original result block shapes are retained.
+  }
   const minKeepChars = resolveEffectiveMinKeepChars(maxChars, options, suffixFactory);
 
   // A caller's raw-text safety floor changes cost, not which semantic blocks

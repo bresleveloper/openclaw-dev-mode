@@ -1,6 +1,6 @@
-import { r as OpenClawConfig } from "../types.openclaw-D8uW-XQA.js";
+import { r as OpenClawConfig } from "../types.openclaw-A0y1x1SF.js";
 import { a as coerceSecretRef, c as normalizeSecretInputString, l as resolveSecretInputString, m as isSecretRef, n as SecretInputStringResolution, o as hasConfiguredSecretInput, r as SecretInputStringResolutionMode, s as normalizeResolvedSecretInputString, u as SecretInput } from "../types.secrets-D_jefub3.js";
-import { n as PluginManifestRegistry } from "../manifest-registry-CNNq5Vj2.js";
+import { n as PluginManifestRegistry } from "../manifest-registry-DEOm-7AJ.js";
 type SecretInputUnresolvedReasonStyle = "generic" | "detailed";
 type ConfiguredSecretInputSource = "config" | "secretRef" | "fallback";
 type ConfiguredSecretInputParams = {

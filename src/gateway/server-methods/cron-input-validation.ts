@@ -6,10 +6,16 @@ import {
 } from "@openclaw/normalization-core/record-coerce";
 import { normalizeOptionalString } from "@openclaw/normalization-core/string-coerce";
 import { resolveAgentDir, tryResolveAmbientOwnerAgentId } from "../../agents/agent-scope.js";
-import type { AuthProfileAuthorization } from "../../agents/auth-profiles/authorization-contract.js";
+import {
+  AuthProfileAuthorizationError,
+  type AuthProfileAuthorization,
+} from "../../agents/auth-profiles/authorization-contract.js";
+import { captureAuthProfileAuthorization } from "../../agents/auth-profiles/authorization.js";
 import { resolveCliRuntimeExecutionProvider } from "../../agents/model-runtime-aliases.js";
 import { captureScheduledOperatorSource } from "../../agents/operator-run-recovery-source.js";
+import { resolveSessionModelRef } from "../../agents/session-model-ref.js";
 import { resolveSimpleCompletionSelectionForAgent } from "../../agents/simple-completion-selection.js";
+import { resolveCanonicalMainSessionKey } from "../../config/sessions/main-session-key.js";
 import { attributeDelegatedSessionCreator } from "../../config/sessions/session-entry-provenance.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
 import type { OpenClawConfig } from "../../config/types.openclaw.js";
@@ -107,6 +113,7 @@ async function loadCronRuntimeSessionEntry(params: {
 async function captureCronInferenceForCaller(
   params: Parameters<typeof captureCronInferenceBinding>[0],
   caller: InferenceCaller,
+  creatorProfileId?: string,
 ) {
   let selection: UserModelAccountSelection | undefined;
   let authority: AuthProfileAuthorization | undefined;
@@ -118,7 +125,7 @@ async function captureCronInferenceForCaller(
     authorizeProfile: async (profileId, inherited) => {
       // Trusted creator selections already carry their owner's permission. New
       // personal selections require the same live human authority as chat.
-      if (isUserModelAuthProfileId(profileId) && !inherited) {
+      if (isUserModelAuthProfileId(profileId) && !(inherited && profileId === creatorProfileId)) {
         selection = await preparePersonalModelAccountSelection(caller, profileId);
         return selection.assertCurrent;
       }
@@ -318,6 +325,76 @@ export async function assertCronDoesNotTargetAgentHarness(
   throw new Error(AGENT_HARNESS_SESSION_KEY_RESERVED_MESSAGE);
 }
 
+/** Capture the account for a scheduled prompt at the definition mutation boundary. */
+export async function captureCronPromptInference(
+  job: CronJobCreate,
+  cfg: OpenClawConfig,
+  caller: InferenceCaller,
+  context: {
+    creatingSession?: SessionEntry;
+    editingScope?: Pick<CronCallerScope, "sessionKey" | "agentId">;
+    loaded?: { key: string; entry?: SessionEntry };
+    creatorAgentId?: string;
+  },
+) {
+  if (job.payload.kind !== "agentTurn") {
+    return undefined;
+  }
+  const main = job.sessionTarget === "main";
+  const agentId = resolveCronJobEffectiveAgentId(
+    main ? { agentId: job.agentId } : { ...job, agentId: job.agentId ?? context.creatorAgentId },
+    tryResolveAmbientOwnerAgentId(cfg),
+  );
+  const executionKey = main
+    ? resolveCanonicalMainSessionKey({
+        agentId,
+        mainKey: cfg.session?.mainKey,
+        sessionScope: cfg.session?.scope,
+      })
+    : resolveCronSessionTargetSessionKey(job.sessionTarget);
+  const executionEntry = executionKey
+    ? (await loadGatewaySessionEntryReadOnlyInWorker({ cfg, key: executionKey, agentId }))?.entry
+    : undefined;
+  if (main && executionEntry?.modelSelectionLocked) {
+    return undefined;
+  }
+  const accountSession = main ? executionEntry : context.creatingSession;
+  const editingScope = context.editingScope;
+  const authorizingSession =
+    accountSession?.authProfileOverride && editingScope?.sessionKey
+      ? (
+          await loadGatewaySessionEntryReadOnlyInWorker({
+            cfg,
+            key: editingScope.sessionKey,
+            agentId: editingScope.agentId,
+          })
+        )?.entry
+      : context.creatingSession;
+  const hookKey = executionKey ?? "";
+  return await captureCronInferenceForCaller(
+    {
+      cfg,
+      agentId,
+      model: job.payload.model,
+      isGmailHook:
+        (job.payload.externalContentSource ??
+          resolveHookExternalContentSource(parseAgentSessionKey(hookKey)?.rest ?? hookKey)) ===
+        "gmail",
+      sessionEntry: accountSession,
+      executionSessionEntry: executionEntry,
+      runtimeSessionEntry: await loadCronRuntimeSessionEntry({
+        cfg,
+        job,
+        agentId,
+        executionEntry,
+        loaded: context.loaded,
+      }),
+    },
+    caller,
+    authorizingSession?.authProfileOverride,
+  );
+}
+
 export async function captureCronCreatorSession(
   job: CronJobCreate & Partial<Pick<CronStoredJob, "operatorSource" | "streamOperatorSource">>,
   callerScope: CronCallerScope | undefined,
@@ -360,44 +437,14 @@ export async function captureCronCreatorSession(
         callerScope.agentId,
       )
     : legacyActor;
-  const executionSessionKey = resolveCronSessionTargetSessionKey(job.sessionTarget) ?? "";
-  const executionSession =
-    !hasRuntimeAuthority && job.payload.kind === "agentTurn" && executionSessionKey
-      ? await loadGatewaySessionEntryReadOnlyInWorker({ cfg, key: executionSessionKey, agentId })
-      : undefined;
-  const runtimeSessionEntry =
-    !hasRuntimeAuthority && job.payload.kind === "agentTurn"
-      ? await loadCronRuntimeSessionEntry({
-          cfg,
-          job,
-          agentId,
-          executionEntry: executionSession?.entry,
-          loaded: sessionKey ? { key: sessionKey, entry: loaded?.entry } : undefined,
-        })
-      : undefined;
-  const inference =
-    // A creator runtime grant owns its own inference identity. Never bind an ambient host profile.
-    !hasRuntimeAuthority && job.payload.kind === "agentTurn" && job.sessionTarget !== "main"
-      ? await captureCronInferenceForCaller(
-          {
-            cfg,
-            agentId: resolveCronJobEffectiveAgentId(
-              { ...job, agentId },
-              tryResolveAmbientOwnerAgentId(cfg),
-            ),
-            model: job.payload.model,
-            isGmailHook:
-              (job.payload.externalContentSource ??
-                resolveHookExternalContentSource(
-                  parseAgentSessionKey(executionSessionKey)?.rest ?? executionSessionKey,
-                )) === "gmail",
-            sessionEntry: callerScope ? creatorSession : undefined,
-            executionSessionEntry: executionSession?.entry,
-            runtimeSessionEntry,
-          },
-          caller,
-        )
-      : undefined;
+  // A creator runtime grant owns its own inference identity. Never bind an ambient host profile.
+  const inference = !hasRuntimeAuthority
+    ? await captureCronPromptInference(job, cfg, caller, {
+        creatingSession: callerScope ? creatorSession : undefined,
+        loaded: sessionKey ? { key: sessionKey, entry: loaded?.entry } : undefined,
+        creatorAgentId: agentId,
+      })
+    : undefined;
   const directControlUi =
     caller.client?.internal?.authenticatedControlUi === true &&
     !caller.client.internal.syntheticClient &&
@@ -496,14 +543,21 @@ export async function captureCronCreatorSession(
   }
 }
 
-/** Only an explicitly selected account changes an existing job’s inference ownership. */
+/** Account edits replace ownership; a plain-model edit can release a deleted account onto a key. */
 export async function captureCronUpdatedInferenceBinding(
   nextJob: CronStoredJob,
   patch: CronJobPatch,
   cfg: OpenClawConfig,
   caller: InferenceCaller,
 ) {
-  if (nextJob.runtimeAuthority !== undefined || nextJob.payload.kind !== "agentTurn") {
+  const systemEventAccountEdit =
+    nextJob.payload.kind === "systemEvent" &&
+    patch.payload?.kind === "agentTurn" &&
+    typeof patch.payload.model === "string";
+  if (
+    nextJob.runtimeAuthority !== undefined ||
+    (nextJob.payload.kind !== "agentTurn" && !systemEventAccountEdit)
+  ) {
     return undefined;
   }
   const model = patch.payload && "model" in patch.payload ? patch.payload.model : undefined;
@@ -513,8 +567,35 @@ export async function captureCronUpdatedInferenceBinding(
   const selection = model
     ? resolveSimpleCompletionSelectionForAgent({ cfg, agentId, modelRef: model })
     : null;
-  // Native capture validates the actual execution route before authorizing a clear;
-  // other empty captures must never release an existing stored account.
+  let recoverMissingAccount = false;
+  if (
+    model &&
+    selection &&
+    !selection.profileId &&
+    nextJob.inferenceBinding &&
+    !isUserModelAuthProfileId(nextJob.inferenceBinding.profileId) &&
+    patch.agentId === undefined
+  ) {
+    try {
+      const authority = await captureAuthProfileAuthorization({
+        profileId: nextJob.inferenceBinding.profileId,
+        cfg,
+        agentDir: resolveAgentDir(cfg, agentId),
+        assertCurrent() {},
+      });
+      authority.dispose();
+    } catch (error) {
+      if (
+        !(error instanceof AuthProfileAuthorizationError) ||
+        error.code !== "MCP_AUTHORIZATION_RETIRED"
+      ) {
+        throw error;
+      }
+      recoverMissingAccount = true;
+    }
+  }
+  // Capture validates the execution route before authorizing a clear; an empty
+  // capture alone must never release an existing stored account.
   const cliExecution = selection
     ? resolveCliRuntimeExecutionProvider({
         cfg,
@@ -524,7 +605,10 @@ export async function captureCronUpdatedInferenceBinding(
         authProfileId: selection.profileId,
       })
     : undefined;
-  if (!model || !selection?.profileId) {
+  if (!model || !selection || (!selection.profileId && !recoverMissingAccount)) {
+    if (systemEventAccountEdit) {
+      throw new TypeError("Select a stored account for the main session’s current model.");
+    }
     if (patch.agentId !== undefined && nextJob.inferenceBinding) {
       // A move may keep the account only when the new agent sees the same credential owner.
       const authority = await acquireCronInferenceAuthorization({
@@ -541,20 +625,63 @@ export async function captureCronUpdatedInferenceBinding(
     return undefined;
   }
   // An account edit keeps the runtime the job records; otherwise it resolves the way create does.
-  const recordedRuntime = nextJob.inferenceBinding?.runtime;
-  const executionKey = resolveCronSessionTargetSessionKey(nextJob.sessionTarget);
+  const recordedRuntime =
+    recoverMissingAccount && selection.provider !== nextJob.inferenceBinding?.provider
+      ? undefined
+      : nextJob.inferenceBinding?.runtime;
+  const executionKey = systemEventAccountEdit
+    ? "main"
+    : resolveCronSessionTargetSessionKey(nextJob.sessionTarget);
+  const executionEntry = executionKey
+    ? (await loadGatewaySessionEntryReadOnlyInWorker({ cfg, key: executionKey, agentId }))?.entry
+    : undefined;
+  if (systemEventAccountEdit) {
+    const sessionModel = resolveSessionModelRef(cfg, executionEntry, agentId);
+    if (
+      executionEntry?.modelSelectionLocked ||
+      sessionModel?.provider !== selection.provider ||
+      sessionModel.model !== selection.modelId
+    ) {
+      throw new TypeError(
+        "A system event uses its main session’s model. Select an account for that model, not a different model or runtime.",
+      );
+    }
+  }
   const runtimeSessionEntry = await loadCronRuntimeSessionEntry({
     cfg,
     job: nextJob,
     agentId,
-    executionEntry: executionKey
-      ? (await loadGatewaySessionEntryReadOnlyInWorker({ cfg, key: executionKey, agentId }))?.entry
-      : undefined,
+    executionEntry,
   });
   const inference = await captureCronInferenceForCaller(
-    { cfg, agentId, model, runtimeSessionEntry, recordedRuntime },
+    {
+      cfg,
+      agentId,
+      model,
+      runtimeSessionEntry,
+      recordedRuntime,
+      recoverConfiguredKeyFrom: recoverMissingAccount
+        ? nextJob.inferenceBinding?.profileId
+        : undefined,
+    },
     caller,
   );
+  if (recoverMissingAccount) {
+    if (inference.inferenceBinding === null) {
+      return inference;
+    }
+    inference.disposeInferenceAuthorization();
+    throw new Error(
+      "Recover this automation with a model using a key in the environment or provider config, or select a stored account explicitly with model@profile.",
+    );
+  }
+  if (
+    systemEventAccountEdit &&
+    (!inference.inferenceBinding || inference.inferenceBinding.profileId !== selection.profileId)
+  ) {
+    inference.disposeInferenceAuthorization();
+    throw new TypeError("The selected stored account is unavailable for this system event.");
+  }
   if (inference.inferenceBinding === undefined) {
     if (cliExecution && !nextJob.inferenceBinding) {
       return undefined;

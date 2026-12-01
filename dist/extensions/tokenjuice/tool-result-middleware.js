@@ -2,10 +2,16 @@ import { createTokenjuiceOpenClawEmbeddedExtension } from "./runtime-api.js";
 import process from "node:process";
 import { isRecord } from "openclaw/plugin-sdk/string-coerce-runtime";
 // extensions/tokenjuice/tool-result-middleware.ts
+const shellToolNames = /* @__PURE__ */ new Set([
+	"exec",
+	"bash",
+	"gateway_exec",
+	"node_exec"
+]);
 const retainedRuleScopes = /* @__PURE__ */ new Set();
-function normalizeDetails(event, current) {
-	if (event.toolName !== "exec" && event.toolName !== "bash" || typeof event.args.command !== "string" || !event.args.command) return current.details;
-	const metadata = isRecord(current.details) ? { ...current.details } : {};
+function normalizeDetails(event, details) {
+	if (event.toolName !== "exec" && event.toolName !== "bash") return details;
+	const metadata = { ...details };
 	delete metadata.aggregated;
 	if (typeof metadata.status === "string" && metadata.status.trim()) return metadata;
 	const rawExitCode = metadata.exitCode;
@@ -15,25 +21,40 @@ function normalizeDetails(event, current) {
 	metadata.exitCode = exitCode;
 	return metadata;
 }
-function createTokenjuiceAgentToolResultMiddleware() {
+function createTokenjuiceAgentToolResultMiddleware(logger) {
 	let handler;
+	let warned = false;
 	createTokenjuiceOpenClawEmbeddedExtension()({ on(event, registeredHandler) {
 		if (event === "tool_result") handler = registeredHandler;
 	} });
 	return async (event) => {
-		const current = event.result;
-		const workdir = event.args.workdir;
-		const details = normalizeDetails(event, current);
-		const detailsCwd = isRecord(details) ? details.cwd : void 0;
+		const { args, result: current, toolName } = event;
+		if (!handler || !shellToolNames.has(toolName) || "code" in args || typeof args.command !== "string" || !args.command.trim()) return;
+		const originalDetails = isRecord(current.details) ? current.details : void 0;
+		if (originalDetails?.timedOut === true || originalDetails?.noOutputTimedOut === true || typeof originalDetails?.fullOutputPath === "string") return;
+		const details = normalizeDetails(event, originalDetails);
+		if (details?.status !== "completed" && details?.status !== "failed") return;
+		const { workdir } = args;
+		const detailsCwd = details.cwd;
 		const cwd = typeof workdir === "string" && workdir.trim() ? workdir : typeof detailsCwd === "string" && detailsCwd.trim() ? detailsCwd : event.cwd?.trim() ? event.cwd : process.cwd();
 		try {
-			const next = await handler?.({
-				toolName: event.toolName,
-				input: event.args,
-				content: current.content,
-				details,
-				isError: event.isError
-			}, { cwd });
+			let next;
+			try {
+				next = await handler({
+					toolName,
+					input: args,
+					content: current.content,
+					details,
+					isError: event.isError
+				}, { cwd });
+			} finally {
+				retainedRuleScopes.add(cwd);
+				if (retainedRuleScopes.size >= 128) {
+					const { clearRuleCache } = await import("tokenjuice");
+					clearRuleCache();
+					retainedRuleScopes.clear();
+				}
+			}
 			if (!next) return;
 			const nextDetails = next.details ?? details;
 			return { result: Object.assign({}, current, {
@@ -43,13 +64,12 @@ function createTokenjuiceAgentToolResultMiddleware() {
 					aggregated: next.content.filter((block) => block.type === "text").map((block) => block.text).join("\n")
 				} : nextDetails
 			}) };
-		} finally {
-			retainedRuleScopes.add(cwd);
-			if (retainedRuleScopes.size >= 128) {
-				const { clearRuleCache } = await import("tokenjuice");
-				clearRuleCache();
-				retainedRuleScopes.clear();
+		} catch {
+			if (!warned) {
+				warned = true;
+				logger.warn("Tokenjuice could not compact shell output; keeping the original result.");
 			}
+			return;
 		}
 	};
 }

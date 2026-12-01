@@ -1,4 +1,4 @@
-import { Dj as ChannelToolSend } from "../config-contracts-hzlacViZ.js";
+import { Oj as ChannelToolSend } from "../config-contracts-BcsHtjyP.js";
 /** Extract the canonical send target fields from tool arguments when the action matches. */
 export declare function extractToolSend(
 /** Raw model tool arguments supplied to a channel action. */

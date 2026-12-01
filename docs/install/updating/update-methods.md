@@ -14,6 +14,12 @@ Install-type switching, the source-server reference script, the installer, and m
 
 Installer-driven switches verify the replacement before the working owner is retired. Source wrappers are published atomically; same-path npm shim transitions use an identity-checked backup that is restored on failure, so a failed candidate leaves the previous command runnable. Before retiring an old source wrapper, the updater rechecks its identity and contents and confirms that it still owns the update. The `openclaw update` command prints its final success result only after post-core convergence and requested restart health checks succeed.
 
+On Linux and macOS, when `openclaw update --channel stable` or
+`openclaw update --channel beta` switches a Git checkout to an empty npm destination,
+the update also moves its managed Gateway to the npm package if it can verify
+and rewrite the service definition. A switch with `--no-restart` leaves the
+service definition alone.
+
 Candidate validation failures leave the old Gateway serving. After activation,
 package recovery can restore the retained previous package only when the shared
 and affected pre-existing per-agent database schema versions are unchanged and
@@ -72,6 +78,8 @@ preserves the build timestamps, so ordinary CLI commands keep using that
 validated runtime without regenerating it after the move.
 Candidate installs and nested build commands use a private pnpm virtual store,
 so preparing an update cannot prune dependencies used by the serving Gateway.
+The target's `pnpm-workspace.yaml` pins pnpm's project virtual store, so a
+user-level `virtualStoreType: global` setting does not stop the candidate build.
 The candidate's temporary workspace settings are restored before checking for
 source changes; the live checkout's workspace settings are preserved.
 Candidate commands keep the qualified Node first among Node providers on `PATH`,
@@ -116,8 +124,7 @@ Before manually rebuilding a source checkout, stop every Gateway serving its
 `dist` files. Build entry points inspect discoverable managed Gateways, including
 sibling profiles, and refuse when a live service shares that output. On systemd,
 this includes processes remaining in the service cgroup after its main PID exits.
-Use an external terminal, outside the running Gateway's agent session. Follow the
-reported service/profile stop commands, rebuild, then start those same services.
+Follow the reported service/profile stop commands, rebuild, then start those same services.
 For the default profile, run these commands from the source checkout:
 
 ```bash
@@ -145,7 +152,7 @@ By default, source-runner `gateway stop` and `gateway restart` use the existing
 built CLI so recovery does not rebuild first. To apply source changes, use the
 stop, build, and start sequence above.
 `openclaw update` can apply an available update, but `skipped` / `already-current`
-does not rebuild stale `dist`; use the external stop, rebuild, and start sequence
+does not rebuild stale `dist`; use the stop, rebuild, and start sequence
 for that case.
 
 A separate candidate checkout with independent output can build while the installed Gateway

@@ -1,2 +1,2 @@
-import { n as createLazyChannelApprovalNativeRuntimeAdapter, r as createLazyChannelApprovalNativeRuntimeAdapterAsync, t as CHANNEL_APPROVAL_NATIVE_RUNTIME_CONTEXT_CAPABILITY } from "../approval-handler-adapter-runtime-B9fsaTv8.js";
+import { n as createLazyChannelApprovalNativeRuntimeAdapter, r as createLazyChannelApprovalNativeRuntimeAdapterAsync, t as CHANNEL_APPROVAL_NATIVE_RUNTIME_CONTEXT_CAPABILITY } from "../approval-handler-adapter-runtime-v7jiBm6T.js";
 export { CHANNEL_APPROVAL_NATIVE_RUNTIME_CONTEXT_CAPABILITY, createLazyChannelApprovalNativeRuntimeAdapter, createLazyChannelApprovalNativeRuntimeAdapterAsync };

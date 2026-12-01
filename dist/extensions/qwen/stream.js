@@ -1,4 +1,4 @@
-import { H as isQwenTokenPlanGlmModelId, K as supportsQwenTokenPlanGlmMaxThinking, R as isQwen38ModelId, U as isQwenTokenPlanKimiModelId, V as isQwenTokenPlanDeepSeekV4ModelId, W as isQwenTokenPlanThinkingOnlyModelId, k as QWEN_TOKEN_PLAN_PROVIDER_ID } from "./.setup/models-BHyvoc6Y.mjs";
+import { G as isQwenTokenPlanThinkingOnlyModelId, H as isQwenTokenPlanDeepSeekV4ModelId, R as isQwen38ModelId, U as isQwenTokenPlanGlmModelId, W as isQwenTokenPlanKimiModelId, k as QWEN_TOKEN_PLAN_PROVIDER_ID, q as supportsQwenTokenPlanGlmMaxThinking, z as isQwen4MaxModelId } from "./.setup/models-BaAqbScO.mjs";
 import { asOptionalObjectRecord, asOptionalRecord } from "openclaw/plugin-sdk/string-coerce-runtime";
 import { streamSimple } from "openclaw/plugin-sdk/llm";
 import { normalizeProviderId, resolveProviderEndpoint } from "openclaw/plugin-sdk/provider-model-shared";
@@ -38,7 +38,14 @@ function resolveQwenStreamProviderId(ctx) {
 	return endpoint.hostname === new URL("https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1").hostname || endpoint.hostname === new URL("https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1").hostname ? QWEN_TOKEN_PLAN_PROVIDER_ID : "qwen";
 }
 function resolveQwenThinkingContract(providerId, modelId) {
-	if (isQwen38ModelId(modelId)) return { family: "qwen-3.8" };
+	if (isQwen38ModelId(modelId)) return {
+		family: "qwen",
+		modelGeneration: "3.8"
+	};
+	if (isQwen4MaxModelId(modelId)) return {
+		family: "qwen",
+		modelGeneration: "4"
+	};
 	if (!isQwenTokenPlanProviderId(providerId)) return;
 	if (isQwenTokenPlanDeepSeekV4ModelId(modelId)) return { family: "deepseek-v4" };
 	if (isQwenTokenPlanKimiModelId(modelId)) return { family: "kimi" };
@@ -47,13 +54,15 @@ function resolveQwenThinkingContract(providerId, modelId) {
 		supportsMax: supportsQwenTokenPlanGlmMaxThinking(modelId)
 	};
 }
-function patchQwen38Payload(payload, thinkingLevel, enableThinking) {
+function patchQwenEffortPayload(payload, thinkingLevel, enableThinking, modelGeneration) {
 	delete payload.thinking;
 	if (!enableThinking || payload.thinking_budget !== void 0) {
 		delete payload.reasoning_effort;
 		return;
 	}
-	payload.reasoning_effort = thinkingLevel === "minimal" || thinkingLevel === "low" ? "low" : thinkingLevel === "medium" ? "medium" : "xhigh";
+	if (thinkingLevel === "minimal" || thinkingLevel === "low") payload.reasoning_effort = "low";
+	else if (modelGeneration === "3.8") payload.reasoning_effort = thinkingLevel === "medium" ? "medium" : "xhigh";
+	else payload.reasoning_effort = thinkingLevel === "xhigh" || thinkingLevel === "max" ? "xhigh" : "high";
 }
 function patchTokenPlanDeepSeekV4Payload(payload, thinkingLevel, enableThinking) {
 	delete payload.thinking;
@@ -106,7 +115,7 @@ function createQwenThinkingPayloadPatch(thinkingLevel, thinkingFormat, forceThin
 			setQwenChatTemplateThinking(payloadObj, enableThinking);
 			delete payloadObj.enable_thinking;
 		} else payloadObj.enable_thinking = enableThinking;
-		if (isQwen38ModelId(model.id) && effectiveThinkingFormat === void 0) patchQwen38Payload(payloadObj, effectiveThinkingLevel, enableThinking);
+		if ((isQwen38ModelId(model.id) || isQwen4MaxModelId(model.id)) && effectiveThinkingFormat === void 0) patchQwenEffortPayload(payloadObj, effectiveThinkingLevel, enableThinking, isQwen4MaxModelId(model.id) ? "4" : "3.8");
 		else if (tokenPlanContract?.family === "deepseek-v4") patchTokenPlanDeepSeekV4Payload(payloadObj, effectiveThinkingLevel, enableThinking);
 		else if (tokenPlanContract?.family === "kimi") patchTokenPlanKimiPayload(payloadObj, false);
 		else if (tokenPlanContract?.family === "glm") patchTokenPlanGlmPayload(payloadObj, effectiveThinkingLevel, enableThinking, tokenPlanContract.supportsMax);
@@ -127,7 +136,7 @@ function wrapQwenProviderStream(ctx) {
 	const explicitLegacyThinkingFormat = normalizeProviderId(ctx.provider) === "bailian-token-plan" && thinkingFormat !== void 0;
 	if (explicitLegacyThinkingFormat && thinkingFormat !== "qwen-chat-template") return ctx.streamFn;
 	const tokenPlanContract = explicitLegacyThinkingFormat ? void 0 : resolveQwenThinkingContract(streamProviderId, ctx.modelId);
-	const useWireConstraints = (isQwenTokenPlanProviderId(streamProviderId) || tokenPlanContract?.family === "qwen-3.8") && !explicitLegacyThinkingFormat && thinkingFormat === void 0;
+	const useWireConstraints = (isQwenTokenPlanProviderId(streamProviderId) || tokenPlanContract?.family === "qwen") && !explicitLegacyThinkingFormat && thinkingFormat === void 0;
 	const forceThinking = useWireConstraints && isQwenTokenPlanThinkingOnlyModelId(ctx.modelId);
 	if (useWireConstraints) {
 		const underlying = ctx.streamFn ?? streamSimple;
@@ -149,7 +158,7 @@ function wrapQwenProviderStream(ctx) {
 						const hasPayloadThinking = typeof payload.enable_thinking === "boolean";
 						let enableThinking = forceThinking || (hasPayloadThinking ? payload.enable_thinking !== false : requestedEnableThinking);
 						const rawThinkingLevel = typeof payload.reasoning_effort === "string" ? payload.reasoning_effort : hasPayloadThinking ? void 0 : requestedThinkingLevel;
-						if (!forceThinking && (rawThinkingLevel === "off" || tokenPlanContract?.family === "qwen-3.8" && rawThinkingLevel === "none")) enableThinking = false;
+						if (!forceThinking && (rawThinkingLevel === "off" || tokenPlanContract?.family === "qwen" && rawThinkingLevel === "none")) enableThinking = false;
 						payload.enable_thinking = enableThinking;
 						if (enableThinking) {
 							const toolChoice = payload.tool_choice;
@@ -162,7 +171,7 @@ function wrapQwenProviderStream(ctx) {
 								} else payload.tool_choice = "auto";
 							}
 						}
-						if (tokenPlanContract?.family === "qwen-3.8") patchQwen38Payload(payload, normalizeQwenThinkingLevel(rawThinkingLevel), enableThinking);
+						if (tokenPlanContract?.family === "qwen") patchQwenEffortPayload(payload, normalizeQwenThinkingLevel(rawThinkingLevel), enableThinking, tokenPlanContract.modelGeneration);
 						else if (tokenPlanContract?.family === "deepseek-v4") patchTokenPlanDeepSeekV4Payload(payload, rawThinkingLevel === "xhigh" || rawThinkingLevel === "max" ? "max" : "high", enableThinking);
 						else if (tokenPlanContract?.family === "kimi") patchTokenPlanKimiPayload(payload, enableThinking);
 						else if (tokenPlanContract?.family === "glm") {

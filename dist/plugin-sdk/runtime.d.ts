@@ -1,4 +1,4 @@
-import { r as OpenClawConfig } from "../types.openclaw-D8uW-XQA.js";
+import { r as OpenClawConfig } from "../types.openclaw-A0y1x1SF.js";
 import { i as defaultRuntime, n as RuntimeEnv, r as createNonExitingRuntime, t as OutputRuntimeEnv } from "../runtime-C7vMCRi6.js";
 import { t as PluginServiceSchedulerV1 } from "../service-scheduler.types-CvTX8qsX.js";
 import { n as registerUnhandledRejectionHandler, r as waitForAbortSignal, t as registerUncaughtExceptionHandler } from "../unhandled-rejections-D3oSvOwT.js";
@@ -27,6 +27,8 @@ export declare function resolveCommandSecretRefsViaGateway(params: CommandSecret
   allowLocalExecSecretRefs?: boolean;
   scrubUnresolvedSecretRefs?: boolean;
   gatewaySecretResolveTimeoutMs?: number;
+  /** Supplied only while the caller retains newly acquired offline state custody. */
+  localGatewayAbsent?: true;
 }): Promise<ResolveCommandSecretsResult>;
 /** All registered channel secret targets, regardless of current config. */
 export declare function getChannelsCommandSecretTargetIds(): Set<string>;

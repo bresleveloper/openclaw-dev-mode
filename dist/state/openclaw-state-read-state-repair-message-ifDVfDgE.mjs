@@ -1,0 +1,1 @@
+import"./openclaw-state-read-sqlite-database-admission-Ck6VG7rE.mjs";import"./openclaw-state-read-sqlite-integrity-6ijoQyXy.mjs";function formatDoctorStateRepairFailure(e,t){return`Doctor cannot repair this state: ${e}. ${t}`}export{formatDoctorStateRepairFailure as t};

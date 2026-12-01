@@ -1,0 +1,3 @@
+import{n as getLoadedChannelPlugin}from"./registry-DZCfNX4b.mjs";import"./plugins-CnenGlLt.mjs";
+//!src/channels/thread-addressing.ts
+function getLoadedChannelThreadingAdapter(e){if(!e)return;return getLoadedChannelPlugin(e)?.threading}function resolveChannelThreadAddressing(e){return getLoadedChannelThreadingAdapter(e)?.threadAddressing??`address`}export{resolveChannelThreadAddressing as n,getLoadedChannelThreadingAdapter as t};

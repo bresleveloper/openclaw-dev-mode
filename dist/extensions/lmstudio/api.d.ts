@@ -1,10 +1,10 @@
-import { Hx as ProviderPrepareDynamicModelContext, Qx as ProviderRuntimeModel, _A as WizardPrompter, aS as ProviderAuthResult, cS as SecretInputMode, iS as ProviderAuthMethodNonInteractiveContext, ix as ProviderCatalogResult, rx as ProviderCatalogContext, tS as ProviderAppGuidedSetupContext } from "../../config-contracts-hzlacViZ.js";
-import { p as ModelProviderDeclarationConfig, r as OpenClawConfig } from "../../types.openclaw-D8uW-XQA.js";
-import "../../provider-auth-QzauSf-u.js";
-import "../../provider-model-shared-OQQj5XdR.js";
-import { C as LMSTUDIO_DEFAULT_MODEL_ID, D as LMSTUDIO_MODEL_PLACEHOLDER, E as LMSTUDIO_LOCAL_API_KEY_PLACEHOLDER, O as LMSTUDIO_PROVIDER_ID, S as LMSTUDIO_DEFAULT_LOAD_CONTEXT_LENGTH, T as LMSTUDIO_DOCKER_HOST_INFERENCE_BASE_URL, _ as resolveLoadedContextWindow, a as resolveLmstudioRuntimeApiKey, b as LMSTUDIO_DEFAULT_EMBEDDING_MODEL, c as buildLmstudioModelName, d as normalizeLmstudioConfiguredCatalogEntries, f as normalizeLmstudioProviderConfig, g as resolveLmstudioServerBase, h as resolveLmstudioReasoningCompat, i as resolveLmstudioRequestContext, k as LMSTUDIO_PROVIDER_LABEL, l as mapLmstudioWireEntry, m as resolveLmstudioReasoningCapability, n as resolveLmstudioConfiguredApiKey, o as LmstudioModelBase, p as resolveLmstudioInferenceBase, r as resolveLmstudioProviderHeaders, s as LmstudioModelWire, t as buildLmstudioAuthHeaders, u as mapLmstudioWireModelsToConfig, v as LMSTUDIO_DEFAULT_API_KEY_ENV_VAR, w as LMSTUDIO_DOCKER_HOST_BASE_URL, x as LMSTUDIO_DEFAULT_INFERENCE_BASE_URL, y as LMSTUDIO_DEFAULT_BASE_URL } from "../../runtime-DlEKNbPE.js";
-import "../../setup-Bk0qGrve.js";
-import "../../provider-catalog-shared-B0h2-zRI.js";
+import { $x as ProviderRuntimeModel, Ux as ProviderPrepareDynamicModelContext, aS as ProviderAuthMethodNonInteractiveContext, ax as ProviderCatalogResult, ix as ProviderCatalogContext, lS as SecretInputMode, nS as ProviderAppGuidedSetupContext, oS as ProviderAuthResult, vA as WizardPrompter } from "../../config-contracts-BcsHtjyP.js";
+import { p as ModelProviderDeclarationConfig, r as OpenClawConfig } from "../../types.openclaw-A0y1x1SF.js";
+import "../../provider-auth-IeaEhWKK.js";
+import "../../provider-model-shared-DetBoEKq.js";
+import { C as LMSTUDIO_DEFAULT_MODEL_ID, D as LMSTUDIO_MODEL_PLACEHOLDER, E as LMSTUDIO_LOCAL_API_KEY_PLACEHOLDER, O as LMSTUDIO_PROVIDER_ID, S as LMSTUDIO_DEFAULT_LOAD_CONTEXT_LENGTH, T as LMSTUDIO_DOCKER_HOST_INFERENCE_BASE_URL, _ as resolveLoadedContextWindow, a as resolveLmstudioRuntimeApiKey, b as LMSTUDIO_DEFAULT_EMBEDDING_MODEL, c as buildLmstudioModelName, d as normalizeLmstudioConfiguredCatalogEntries, f as normalizeLmstudioProviderConfig, g as resolveLmstudioServerBase, h as resolveLmstudioReasoningCompat, i as resolveLmstudioRequestContext, k as LMSTUDIO_PROVIDER_LABEL, l as mapLmstudioWireEntry, m as resolveLmstudioReasoningCapability, n as resolveLmstudioConfiguredApiKey, o as LmstudioModelBase, p as resolveLmstudioInferenceBase, r as resolveLmstudioProviderHeaders, s as LmstudioModelWire, t as buildLmstudioAuthHeaders, u as mapLmstudioWireModelsToConfig, v as LMSTUDIO_DEFAULT_API_KEY_ENV_VAR, w as LMSTUDIO_DOCKER_HOST_BASE_URL, x as LMSTUDIO_DEFAULT_INFERENCE_BASE_URL, y as LMSTUDIO_DEFAULT_BASE_URL } from "../../runtime-e-EeI6H6.js";
+import "../../setup-CiV47BS7.js";
+import "../../provider-catalog-shared-CwytjDQ0.js";
 type ProviderPromptText = (params: {
   message: string;
   initialValue?: string;

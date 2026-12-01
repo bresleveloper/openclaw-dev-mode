@@ -1,1 +1,1 @@
-import{t as createChannelDmPolicy}from"../channel-dm-policy-KuRbtqTo.mjs";export{createChannelDmPolicy};
+import{t as createChannelDmPolicy}from"../channel-dm-policy-CoIpuA-M.mjs";export{createChannelDmPolicy};

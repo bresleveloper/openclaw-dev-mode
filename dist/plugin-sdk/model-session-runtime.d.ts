@@ -1,10 +1,10 @@
-import { Bn as resolveSessionModelRef, ZS as prepareAuthProfileProvider, dE as AgentModelPrimaryWriteTarget, n as SessionEntry, pk as PluginMetadataSnapshot, t as InternalSessionEntry, ul as ModelVisibilityPolicy } from "../config-contracts-hzlacViZ.js";
-import { r as OpenClawConfig } from "../types.openclaw-D8uW-XQA.js";
-import "../types-ACDCRjU-.js";
-import { r as ThinkLevel } from "../thinking.shared-CbDUpGH9.js";
-import "../provider-request-config.types-BDimJcpZ.js";
-import { C as ModelCatalogEntry } from "../provider-context-BvC7EnIY.js";
-import "../model-visibility-policy-WSpkRJ6C.js";
+import { QS as prepareAuthProfileProvider, Vn as resolveSessionModelRef, dl as ModelVisibilityPolicy, fE as AgentModelPrimaryWriteTarget, mk as PluginMetadataSnapshot, n as SessionEntry, t as InternalSessionEntry } from "../config-contracts-BcsHtjyP.js";
+import { r as OpenClawConfig } from "../types.openclaw-A0y1x1SF.js";
+import "../types-BlIxQ8NP.js";
+import { r as ThinkLevel } from "../thinking.shared-P39tMoqY.js";
+import "../provider-request-config.types-Bt5P_fT4.js";
+import { C as ModelCatalogEntry } from "../provider-context-CpgCkjY9.js";
+import "../model-visibility-policy-rkbjGJGu.js";
 type StickyModelSelectionDispatchOutcome = "requested" | "skipped-immutable";
 type SessionModelSelectionRequest = {
   provider: string;

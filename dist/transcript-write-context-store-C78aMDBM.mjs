@@ -1,0 +1,3 @@
+import{t as AsyncContext}from"./async-context-D4i8WbBE.mjs";import{l as runWithCliHistoryWriter}from"./cli-history-boundary-B6Fvj0rp.mjs";
+//!src/config/sessions/transcript-write-context-store.ts
+const ownedTranscriptWriteContext=new AsyncContext(Symbol(`ownedTranscriptWriteContext`));function runWithoutOwnedSessionTranscriptWrites(e){return ownedTranscriptWriteContext.exit(()=>runWithCliHistoryWriter(void 0,e))}export{runWithoutOwnedSessionTranscriptWrites as n,ownedTranscriptWriteContext as t};

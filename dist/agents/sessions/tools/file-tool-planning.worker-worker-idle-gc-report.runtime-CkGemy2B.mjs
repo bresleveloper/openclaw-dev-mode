@@ -1,0 +1,1 @@
+import{t as e}from"./file-tool-planning.worker-subsystem-BAEdyYae.mjs";const t=e(`worker/idle-gc`);function reportSlowIdleWorkerGc(e){t.warn(`slow idle worker garbage collection`,e)}export{reportSlowIdleWorkerGc};

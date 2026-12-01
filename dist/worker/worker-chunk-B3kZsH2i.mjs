@@ -1,0 +1,1 @@
+import"./worker-chunk-BqBCCBHS.mjs";import{a as e,o as t}from"./worker-chunk-CDBjofMT.mjs";t();export{e as dispatchInboundMessageWithRoutedChannelDispatcher};

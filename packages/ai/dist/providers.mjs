@@ -1,6 +1,6 @@
 import { t as AssistantMessageEventStream } from "./event-stream-Bf6cK7-d.mjs";
 import { n as projectProviderError } from "./provider-error-B7aKA_dg.mjs";
-import { n as clampOpenAIPromptCacheKey, t as OPENAI_PROMPT_CACHE_KEY_MAX_LENGTH } from "./openai-prompt-cache-yyba8hsU.mjs";
+import { n as clampOpenAIPromptCacheKey, t as OPENAI_PROMPT_CACHE_KEY_MAX_LENGTH } from "./openai-prompt-cache-BesxggA_.mjs";
 import { t as createZeroUsage } from "./usage-B8ggJtuG.mjs";
 // packages/ai/src/providers/register-builtins.ts
 /** Source id used for built-in API provider registrations. */
@@ -47,39 +47,39 @@ function createLazyRegistration(api, importModule, select) {
 	};
 }
 const registerBuiltIns = [
-	createLazyRegistration("anthropic-messages", () => import("./anthropic-pBzNhj6S.mjs").then((n) => n.t), (module) => ({
+	createLazyRegistration("anthropic-messages", () => import("./anthropic-C8YaO3pU.mjs").then((n) => n.t), (module) => ({
 		stream: module.streamAnthropic,
 		streamSimple: module.streamSimpleAnthropic
 	})),
-	createLazyRegistration("openai-completions", () => import("./openai-completions-B0SMwjOj.mjs").then((n) => n.t), (module) => ({
+	createLazyRegistration("openai-completions", () => import("./openai-completions-rJDC-6z3.mjs").then((n) => n.t), (module) => ({
 		stream: module.streamOpenAICompletions,
 		streamSimple: module.streamSimpleOpenAICompletions
 	})),
-	createLazyRegistration("mistral-conversations", () => import("./mistral-CF8d4m1z.mjs").then((n) => n.t), (module) => ({
+	createLazyRegistration("mistral-conversations", () => import("./mistral-CnedygCb.mjs").then((n) => n.t), (module) => ({
 		stream: module.streamMistral,
 		streamSimple: module.streamSimpleMistral
 	})),
-	createLazyRegistration("openai-responses", () => import("./openai-responses-lo4PILMq.mjs").then((n) => n.t), (module) => ({
+	createLazyRegistration("openai-responses", () => import("./openai-responses-CT0cMmbw.mjs").then((n) => n.t), (module) => ({
 		stream: module.streamOpenAIResponses,
 		streamSimple: module.streamSimpleOpenAIResponses
 	})),
-	createLazyRegistration("azure-openai-responses", () => import("./azure-openai-responses-Dahai0RK.mjs"), (module) => ({
+	createLazyRegistration("azure-openai-responses", () => import("./azure-openai-responses-B4jz2B3o.mjs"), (module) => ({
 		stream: module.streamAzureOpenAIResponses,
 		streamSimple: module.streamSimpleAzureOpenAIResponses
 	})),
-	createLazyRegistration("openai-chatgpt-responses", () => import("./openai-chatgpt-responses-B9KvR9HC.mjs"), (module) => ({
+	createLazyRegistration("openai-chatgpt-responses", () => import("./openai-chatgpt-responses-B4TZx6kx.mjs"), (module) => ({
 		stream: module.streamOpenAICodexResponses,
 		streamSimple: module.streamSimpleOpenAICodexResponses
 	})),
-	createLazyRegistration("google-generative-ai", () => import("./google-BFQ1Y6_5.mjs"), (module) => ({
+	createLazyRegistration("google-generative-ai", () => import("./google-CKk45eau.mjs"), (module) => ({
 		stream: module.streamGoogle,
 		streamSimple: module.streamSimpleGoogle
 	})),
-	createLazyRegistration("google-interactions", () => import("./google-interactions-ff-dj4mm.mjs"), (module) => ({
+	createLazyRegistration("google-interactions", () => import("./google-interactions-CF_tdKl4.mjs"), (module) => ({
 		stream: module.streamGoogleInteractions,
 		streamSimple: module.streamSimpleGoogleInteractions
 	})),
-	createLazyRegistration("google-vertex", () => import("./google-vertex-CHyDNvy-.mjs"), (module) => ({
+	createLazyRegistration("google-vertex", () => import("./google-vertex-BCW4E9Ax.mjs"), (module) => ({
 		stream: module.streamGoogleVertex,
 		streamSimple: module.streamSimpleGoogleVertex
 	}))

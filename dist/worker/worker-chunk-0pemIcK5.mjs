@@ -1,0 +1,6 @@
+import{n as e}from"./worker-chunk-Du4wjDfF.mjs";import{t}from"./worker-chunk-CF5xMarW.mjs";import{B as n,V as r}from"./worker-chunk-D1sNHSN_.mjs";import{b as i,y as a}from"./worker-chunk--ltHwjaO.mjs";import{f as o,p as s}from"./worker-chunk-AT4Emchj.mjs";function stripUserEnvelopeForDisplay(e){let n=r(s(e));if(/\[message_id:/i.test(n)){let e=n.replace(/\r\n/g,`
+`),r=e.split(`
+`),a=0,o,s=r.filter(n=>{let r=n.search(/\[message_id:/i),s=r>=0&&c.test(n)&&!i(a+r,o??=t(e));return a+=n.length+1,!s});s.length!==r.length&&(n=s.join(`
+`))}let a=n.match(l);if(!a)return n;let o=n.slice(a[0].length);return o.endsWith(u)?o.slice(0,-49):o}var c,l,u,d=e((()=>{n(),a(),o(),c=/^\s*\[message_id:\s*[^\]]+\]\s*$/i,l=/^\[Subagent Context\] You are running as a subagent \(depth \d+\/\d+\)\. Complete the current \[Subagent Task\]; inherited conversation is background context, not your assignment\.\n\n(?:\[Subagent Context\] This subagent session is persistent and remains available for thread follow-up messages\.\n\n)?\[Subagent Task\]\n\n/u,u=`
+
+Begin. Execute the assigned task to completion.`}));export{stripUserEnvelopeForDisplay as n,d as t};

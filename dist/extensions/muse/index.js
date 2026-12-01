@@ -1,4 +1,4 @@
-import { t as createMuseAgentHarness } from "./.setup/harness-BUD4-NcB.mjs";
+import { t as createMuseAgentHarness } from "./.setup/harness-DodlEXJT.mjs";
 import { definePluginEntry } from "openclaw/plugin-sdk/plugin-entry";
 import { isRecord } from "openclaw/plugin-sdk/string-coerce-runtime";
 // extensions/muse/index.ts

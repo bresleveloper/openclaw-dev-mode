@@ -1,1 +1,1 @@
-import{n as recordChannelActivity}from"../channel-activity-t3O1Na9W.mjs";import"../channel-activity-runtime-CAISgiXf.mjs";export{recordChannelActivity};
+import{n as recordChannelActivity}from"../channel-activity-t3O1Na9W.mjs";                                                 export{recordChannelActivity};

@@ -1,1 +1,1 @@
-import{t as buildMicrosoftFoundryProvider}from"../../provider-CJM_2X8k.mjs";export{buildMicrosoftFoundryProvider};
+import{t as buildMicrosoftFoundryProvider}from"../../provider-4zT-SoK3.mjs";export{buildMicrosoftFoundryProvider};

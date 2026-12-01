@@ -155,7 +155,6 @@
               "text"
             ],
             "contextWindow": 1048576,
-            "maxTokens": 1048576,
             "compat": {
               "supportsTools": true,
               "supportsUsageInStreaming": true,
@@ -169,7 +168,6 @@
               "text"
             ],
             "contextWindow": 1048576,
-            "maxTokens": 1048576,
             "compat": {
               "supportsTools": true,
               "supportsUsageInStreaming": true

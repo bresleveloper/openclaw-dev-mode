@@ -1,0 +1,1 @@
+import{t as e}from"./logger-file.worker-subsystem-C27ZK4yK.mjs";function logAppContainerTokenProbeFailure(t){e(`process`).debug(`AppContainer token probe failed; allowing spawn`,{error:String(t)})}export{logAppContainerTokenProbeFailure};

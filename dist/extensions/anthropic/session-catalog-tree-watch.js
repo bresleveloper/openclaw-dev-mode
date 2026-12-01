@@ -1,1 +1,1 @@
-import{t as createDirtyDirectoryWatch}from"../../session-catalog-tree-watch-Bb8yCkSb.mjs";export{createDirtyDirectoryWatch};
+import{t as createDirtyDirectoryWatch}from"../../session-catalog-tree-watch-DJ66pQ2O.mjs";export{createDirtyDirectoryWatch};

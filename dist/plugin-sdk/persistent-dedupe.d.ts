@@ -1,4 +1,4 @@
-import "../config-contracts-hzlacViZ.js";
+import "../config-contracts-BcsHtjyP.js";
 /** Retry and stale-recovery policy for acquiring a filesystem lock. */
 type FileLockOptions = {
   /** Retry policy used while waiting for another process or logical holder to release. */

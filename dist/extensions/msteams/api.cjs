@@ -1,5 +1,5 @@
 Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
-const require_channel = require("./.setup/channel-BFWe4zic.cjs");
+const require_channel = require("./.setup/channel-ChXMphhM.cjs");
 const require_channel_setup = require("./.setup/channel.setup-PrElmCN5.cjs");
 exports.createMSTeamsSetupWizardBase = require_channel_setup.createMSTeamsSetupWizardBase;
 exports.msteamsPlugin = require_channel.msteamsPlugin;

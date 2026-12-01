@@ -1,7 +1,7 @@
-import "../../config-contracts-hzlacViZ.js";
-import { r as OpenClawConfig } from "../../types.openclaw-D8uW-XQA.js";
-import "../../gateway-runtime-D_zQvTfF.js";
-import { i as GatewayRpcOpts } from "../../gateway-rpc-DXTfd5fR.js";
+import "../../config-contracts-BcsHtjyP.js";
+import { r as OpenClawConfig } from "../../types.openclaw-A0y1x1SF.js";
+import "../../gateway-runtime-DDdJDE_Z.js";
+import { i as GatewayRpcOpts } from "../../gateway-rpc-DXn8az76.js";
 import { Command } from "commander";
 type CanvasHostConfig = {
   enabled?: boolean;

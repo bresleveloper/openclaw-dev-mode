@@ -1,39 +1,39 @@
 import { registerCodexCliMetadata } from "./cli-metadata.js";
 import { p as readCodexPluginConfig } from "./.setup/config-parsing-BugaRTEy.mjs";
-import { h as setManagedCodexPluginRoot } from "./.setup/managed-binary-ARII6CR1.mjs";
-import { n as createCodexAppServerNativeCompaction, t as createCodexAppServerAgentHarness } from "./.setup/harness-ChTbw0jP.mjs";
+import { h as setManagedCodexPluginRoot } from "./.setup/managed-binary-DwD4d_yp.mjs";
+import { n as createCodexAppServerNativeCompaction, t as createCodexAppServerAgentHarness } from "./.setup/harness-CZMl2iHf.mjs";
 import { A as CODEX_CATALOG_HOST_RESPONSE_TIMEOUT_MS, C as readGatewayParams, E as requireOnlyKeys, I as CODEX_INTERACTIVE_THREAD_SOURCE_KINDS, S as readControlCursor, _ as normalizeLimit, a as CODEX_LOCAL_SESSION_HOST_ID, b as parseTranscriptPage, f as catalogError, g as isInteractiveThreadSource, i as CODEX_CATALOG_TRANSCRIPT_READ_COMMAND, j as CODEX_CATALOG_MAX_ROWS, k as unwrapNodeInvokePayload, n as CODEX_APP_SERVER_THREADS_LIST_COMMAND, o as CatalogParamsError, r as CODEX_APP_SERVER_THREAD_TURNS_LIST_COMMAND, s as MAX_CURSOR_LENGTH, t as CODEX_APP_SERVER_THREADS_CAPABILITY, u as NODE_INVOKE_TIMEOUT_MS, w as readPageParams, x as readBoundedOptionalString, y as parseJsonParams } from "./.setup/session-catalog-parsing-BS06j5dj.mjs";
 import { r as isJsonObject } from "./.setup/protocol-NX-eGZn-.mjs";
 import { f as readCurrentCodexAppServerBinding, g as readCurrentNativePendingAssignments, h as readCurrentCodexNativeSubagentSubmissions, m as readCurrentCodexAppServerBindings, n as assertCodexBindingMayBeReplaced, o as prepareCodexNativeSubagentBindingGuard, p as readCurrentCodexAppServerBindingAsync, s as prepareCurrentCodexAppServerBindingRead, v as sessionBindingIdentity } from "./.setup/session-binding-record-BiLa2g9Y.mjs";
-import { n as defineCodexBuildState } from "./.setup/build-state-heW11Zft.mjs";
+import { n as defineCodexBuildState } from "./.setup/build-state-DG5yLq6U.mjs";
 import { r as resolveCodexWorkerAppServerCommand } from "./.setup/node-app-server-command-L0wPsY9S.mjs";
 import { buildCodexMediaUnderstandingProvider } from "./media-understanding-provider.js";
 import codexProviderDiscovery from "./provider-discovery.js";
 import { n as createCodexAuthProfileSelection } from "./.setup/auth-profile-selection-Z1V3YnNJ.mjs";
 import { C as resolveCodexAppServerLocalHomeDir, S as resolveCodexAppServerHomeDir, c as assertCodexAppServerConnectionSecurity, r as createCodexAppServerConfig, t as codexAppServerStartOptionsKey, w as resolveCodexAppServerUserHomeDir } from "./.setup/config-options-ZyoXdPOW.mjs";
-import { C as hasActiveSharedCodexAppServerWork, F as createCodexDesktopGenerationService, M as retireSharedCodexAppServerClientsBeforeDesktopGeneration, S as getSharedCodexAppServerClientState, g as codexCatalogHomeIdFromCanonicalPath, l as codexCatalogResidentHomeKey, m as readCodexSessionMeta, s as resolveCodexAppServerFallbackApiKeyCacheKey } from "./.setup/auth-cache-key-DS0mnvrR.mjs";
+import { C as hasActiveSharedCodexAppServerWork, F as createCodexDesktopGenerationService, M as retireSharedCodexAppServerClientsBeforeDesktopGeneration, S as getSharedCodexAppServerClientState, g as codexCatalogHomeIdFromCanonicalPath, l as codexCatalogResidentHomeKey, m as readCodexSessionMeta, s as resolveCodexAppServerFallbackApiKeyCacheKey } from "./.setup/auth-cache-key-D-MgcqzK.mjs";
 import { i as CODEX_APP_SERVER_BINDING_NAMESPACE, r as CODEX_APP_SERVER_BINDING_MAX_ENTRIES } from "./.setup/session-binding-meta-BczSY5Qt.mjs";
 import { i as withTimeout$1 } from "./.setup/timeout-5P9AqqoE.mjs";
-import { c as createCodexAppServerProcessReaperService } from "./.setup/transport-stdio-CRWvp1Xm.mjs";
+import { c as createCodexAppServerProcessReaperService } from "./.setup/transport-stdio-DlhKnopi.mjs";
 import { n as codexNativeProfileRecoveryService } from "./.setup/auth-profile-health-C-RDFJxy.mjs";
 import { n as withCodexConversationThreadActivity } from "./.setup/thread-ownership-queue-DB4PT1q1.mjs";
 import { a as canMutateCodexHost, r as CODEX_NATIVE_EXECUTION_AUTH_ERROR } from "./.setup/command-authorization-CAriXjNs.mjs";
-import { o as formatCodexDisplayText } from "./.setup/command-formatters-CtPkCOdK.mjs";
+import { o as formatCodexDisplayText } from "./.setup/command-formatters-DE3iBB5l.mjs";
 import { a as readCodexConversationBindingDataRecord, i as readCodexConversationBindingData, o as resolveCodexDefaultWorkspaceDir } from "./.setup/conversation-binding-data-DY8euqHX.mjs";
-import { t as buildCodexMigrationProvider } from "./.setup/provider-Bn7SeMbj.mjs";
+import { t as buildCodexMigrationProvider } from "./.setup/provider-CXbY-Dc8.mjs";
 import { _ as isCodexThreadReadMissingError, d as CodexAppServerRpcError, p as CodexCatalogResponseTooLargeError } from "./.setup/attempt-timeouts-m7WOwoeF.mjs";
 import { t as CODEX_CONTROL_METHODS } from "./.setup/capabilities-C1G_nNP7.mjs";
 import { n as filterCodexMarketplacePlugins, t as discoverCodexMarketplacePlugins } from "./.setup/plugin-marketplace-discovery-BeDQuz1r.mjs";
 import { t as assertCodexArchiveDescendantsUnowned } from "./.setup/thread-archive-guard-D76dWQQQ.mjs";
-import { a as createCodexCliSessionNodeInvokePolicies, c as resolveCodexCliSessionForBindingOnNode, i as createCodexCliSessionNodeHostCommands, l as resumeCodexCliSessionOnNode, s as listCodexCliSessionsOnNode } from "./.setup/node-cli-sessions-_EXpZyPD.mjs";
+import { a as createCodexCliSessionNodeInvokePolicies, c as resolveCodexCliSessionForBindingOnNode, i as createCodexCliSessionNodeHostCommands, l as resumeCodexCliSessionOnNode, s as listCodexCliSessionsOnNode } from "./.setup/node-cli-sessions-DHX6QJH_.mjs";
 import { a as CodexCatalogLoadingError, n as currentCodexCatalogListRequest, o as CODEX_CATALOG_STATE_NAMESPACE, r as withCodexCatalogListRequest, t as CodexCatalogListRequest } from "./.setup/session-catalog-list-request-DZMPdVf5.mjs";
 import { t as lookupNodeCodexCatalogRecord } from "./.setup/session-catalog-node-lookup-hujFY4S0.mjs";
 import { r as codexUpstreamContinueResult } from "./.setup/session-upstream-marker-B7xSMlQS.mjs";
-import { t as buildCodexAppServerConnectionFingerprint } from "./.setup/plugin-app-cache-key-C1YmeiUB.mjs";
-import { p as remainingCodexRequestTime } from "./.setup/session-catalog-native-projection-BLwj5FZe.mjs";
-import { a as setCodexCatalogConnectionHomeResolver } from "./.setup/binding-connection-eKWFq0if.mjs";
+import { t as buildCodexAppServerConnectionFingerprint } from "./.setup/plugin-app-cache-key-BgXTuAzt.mjs";
+import { p as remainingCodexRequestTime } from "./.setup/session-catalog-native-projection-ChJZsdD7.mjs";
+import { a as setCodexCatalogConnectionHomeResolver } from "./.setup/binding-connection-CWCO887h.mjs";
 import { n as findCodexAppServerSpawnError } from "./.setup/spawn-error-DnFx1wgz.mjs";
-import { r as requestCodexAppServerJson } from "./.setup/request-DaqFEDj8.mjs";
+import { r as requestCodexAppServerJson } from "./.setup/request-C6SRZxd4.mjs";
 import { t as createCodexWebSearchProviderBase } from "./.setup/web-search-provider.shared-CICsH-KY.mjs";
 import { createLazyRuntimeModule } from "openclaw/plugin-sdk/lazy-runtime";
 import { resolveEffectiveEnableState, resolveLivePluginConfigObject, resolvePluginConfigObject } from "openclaw/plugin-sdk/plugin-config-runtime";
@@ -67,9 +67,9 @@ import { canonicalPathFromExistingAncestor } from "openclaw/plugin-sdk/file-acce
 // extensions/codex/src/app-server/connection-health.ts
 const loadConfigRuntime$1 = createLazyRuntimeModule(() => import("./.setup/config-runtime-DUl8J_Uu.mjs").then((n) => n.t));
 const loadConfigParsing$1 = createLazyRuntimeModule(() => import("./.setup/config-parsing-BugaRTEy.mjs").then((n) => n.l));
-const loadSharedClient$1 = createLazyRuntimeModule(() => import("./.setup/shared-client-DhJ31S_8.mjs").then((n) => n.g));
+const loadSharedClient$1 = createLazyRuntimeModule(() => import("./.setup/shared-client-1R8AxP23.mjs").then((n) => n.g));
 const loadRuntimeEnv = createLazyRuntimeModule(() => import("openclaw/plugin-sdk/runtime-env"));
-const loadClient = createLazyRuntimeModule(() => import("./.setup/client-C7W0Bk1P.mjs").then((n) => n.n));
+const loadClient = createLazyRuntimeModule(() => import("./.setup/client-C6N-Mpma.mjs").then((n) => n.n));
 const INITIAL_RECONNECT_DELAY_MS = 1e3;
 const MAX_RECONNECT_DELAY_MS = 3e4;
 function createCodexAppServerConnectionHealthService(options) {
@@ -283,7 +283,7 @@ function createLazyCodexAppServerBindingStore(state, managedThreadState) {
 	};
 }
 // extensions/codex/src/commands.ts
-const loadCommandDispatch = createLazyRuntimeModule(() => import("./.setup/command-dispatch-RyDuPUkO.mjs"));
+const loadCommandDispatch = createLazyRuntimeModule(() => import("./.setup/command-dispatch-CGx0SFQs.mjs"));
 function createCodexCommand(options) {
 	return {
 		name: "codex",
@@ -318,8 +318,8 @@ function createCodexCommand(options) {
 // extensions/codex/src/conversation-binding-hooks.ts
 const loadSandboxGuard = createLazyRuntimeModule(() => import("./.setup/sandbox-guard-Wor0ENTv.mjs").then((n) => n.a));
 const loadBindingInspection = createLazyRuntimeModule(() => import("openclaw/plugin-sdk/conversation-binding-inspection-runtime"));
-const loadConversationBinding = createLazyRuntimeModule(() => import("./.setup/conversation-binding-CXYiqopA.mjs"));
-const loadThreadOwnership$1 = createLazyRuntimeModule(() => import("./.setup/thread-ownership-CO0Yx4QG.mjs").then((n) => n.o));
+const loadConversationBinding = createLazyRuntimeModule(() => import("./.setup/conversation-binding-CtGzo4e0.mjs"));
+const loadThreadOwnership$1 = createLazyRuntimeModule(() => import("./.setup/thread-ownership-DSh52H8D.mjs").then((n) => n.o));
 const getNodeConversationState = defineCodexBuildState("openclaw.codex.conversationBinding", () => ({ queue: new KeyedAsyncQueue() }));
 async function prepareCurrentPublicBinding(binding, prepare) {
 	const prepared = await prepare([{
@@ -433,8 +433,8 @@ async function handleCodexConversationBindingResolved(event, options) {
 }
 // extensions/codex/src/native-plugin-tool.ts
 /** Owner-scoped, read-only discovery of plugins already known to Codex. */
-const loadBindingConnection$1 = createLazyRuntimeModule(() => import("./.setup/binding-connection-eKWFq0if.mjs").then((n) => n.n));
-const loadCommandRpc$2 = createLazyRuntimeModule(() => import("./.setup/command-rpc-CkZdyqjU.mjs"));
+const loadBindingConnection$1 = createLazyRuntimeModule(() => import("./.setup/binding-connection-CWCO887h.mjs").then((n) => n.n));
+const loadCommandRpc$2 = createLazyRuntimeModule(() => import("./.setup/command-rpc-Dc4T7Q_t.mjs"));
 const CodexPluginsParamsSchema = Type.Object({
 	query: Type.Optional(Type.String({ maxLength: 100 })),
 	marketplace: Type.Optional(Type.String({ pattern: "^[A-Za-z0-9_-]+$" })),
@@ -533,12 +533,12 @@ function projectAvailablePlugin(plugin) {
 * Owner-only access to native Codex threads stored in the user's Codex home.
 */
 const loadSessionBindingRuntime = createLazyRuntimeModule(() => import("openclaw/plugin-sdk/session-binding-runtime"));
-const loadCommandRpc$1 = createLazyRuntimeModule(() => import("./.setup/command-rpc-CkZdyqjU.mjs"));
+const loadCommandRpc$1 = createLazyRuntimeModule(() => import("./.setup/command-rpc-Dc4T7Q_t.mjs"));
 const loadModelSessionRuntime = createLazyRuntimeModule(() => import("openclaw/plugin-sdk/model-session-runtime"));
-const loadBindingConnection = createLazyRuntimeModule(() => import("./.setup/binding-connection-eKWFq0if.mjs").then((n) => n.n));
+const loadBindingConnection = createLazyRuntimeModule(() => import("./.setup/binding-connection-CWCO887h.mjs").then((n) => n.n));
 const loadConfigRuntime = createLazyRuntimeModule(() => import("./.setup/config-runtime-DUl8J_Uu.mjs").then((n) => n.t));
-const loadThreadOwnership = createLazyRuntimeModule(() => import("./.setup/thread-ownership-CO0Yx4QG.mjs").then((n) => n.o));
-const loadAttemptClientCleanup = createLazyRuntimeModule(() => import("./.setup/attempt-client-cleanup-B9YyH0aT.mjs").then((n) => n.a));
+const loadThreadOwnership = createLazyRuntimeModule(() => import("./.setup/thread-ownership-DSh52H8D.mjs").then((n) => n.o));
+const loadAttemptClientCleanup = createLazyRuntimeModule(() => import("./.setup/attempt-client-cleanup-CovFvUuz.mjs").then((n) => n.a));
 function threadActionSchema(action, properties) {
 	return Type.Object({
 		action: Type.Literal(action),
@@ -894,7 +894,7 @@ function createCodexThreadsTool(options) {
 }
 // extensions/codex/src/node-exec-server.ts
 /** Declares the explicitly approved, lazily loaded node-backed Codex exec-server. */
-const loadNodeExecServerRuntime = createLazyRuntimeModule(() => import("./.setup/node-exec-server.runtime-DvKVI7T0.mjs").then((n) => n.t));
+const loadNodeExecServerRuntime = createLazyRuntimeModule(() => import("./.setup/node-exec-server.runtime-JcKnJqio.mjs").then((n) => n.t));
 const CODEX_NODE_EXEC_SERVER_COMMAND = "codex.exec-server.stdio.v1";
 const CODEX_NODE_EXEC_SERVER_CAPABILITY = "codex.exec-server";
 function parseCodexNodePlacementWorkspace(value) {
@@ -1056,7 +1056,7 @@ function createCodexNodeAppServerCommand() {
 		isAvailable: ({ env }) => fs.existsSync(path.join(resolveStateDir(env), "codex-runtime", "version")),
 		prepare: async ({ env }) => {
 			if (!fs.existsSync(path.join(resolveStateDir(env), "codex-runtime", "version"))) return;
-			const { readWorkerCodexRuntime } = await import("./.setup/node-app-server.runtime-Bwpo5mnY.mjs");
+			const { readWorkerCodexRuntime } = await import("./.setup/node-app-server.runtime-BytUVvCe.mjs");
 			await readWorkerCodexRuntime(command);
 		},
 		hasActiveWork: () => activeProcesses.size > 0,
@@ -1070,7 +1070,7 @@ function createCodexNodeAppServerCommand() {
 			const signal = context.signal ? AbortSignal.any([io.signal, context.signal]) : io.signal;
 			signal.throwIfAborted();
 			const assertExecAuthorized = context.prepareExecAuthorization("session-full");
-			const { runCodexNodeAppServer } = await import("./.setup/node-app-server.runtime-Bwpo5mnY.mjs");
+			const { runCodexNodeAppServer } = await import("./.setup/node-app-server.runtime-BytUVvCe.mjs");
 			signal.throwIfAborted();
 			assertExecAuthorized();
 			const workspace = await context.acquireManagedWorkspaceAsync(request.workspace);
@@ -1725,7 +1725,7 @@ const loadSessionCatalog = createLazyRuntimeModule(async () => {
 	return { sessionCatalogAdoptedSourceKey };
 });
 const loadNodeAdoption = createLazyRuntimeModule(() => import("./.setup/session-catalog-node-adoption-C0UitAfk.mjs"));
-const loadNodeContinue$2 = createLazyRuntimeModule(() => import("./.setup/session-catalog-node-continue-2N0_72ZC.mjs"));
+const loadNodeContinue$2 = createLazyRuntimeModule(() => import("./.setup/session-catalog-node-continue-pjcmURbF.mjs"));
 async function boundedHost(pending) {
 	return await raceWithTimeout(pending, 250, () => void 0);
 }
@@ -2140,7 +2140,7 @@ async function runCatalogListInline(operation) {
 }
 // extensions/codex/src/session-catalog-listing.ts
 const loadCatalogTranscript = createLazyRuntimeModule(() => import("./.setup/session-catalog-transcript-DsOk_THN.mjs"));
-const loadNodeContinue$1 = createLazyRuntimeModule(() => import("./.setup/session-catalog-node-continue-2N0_72ZC.mjs"));
+const loadNodeContinue$1 = createLazyRuntimeModule(() => import("./.setup/session-catalog-node-continue-pjcmURbF.mjs"));
 function createCodexSessionCatalogNodeHostCommands(controlFactory, bindingStore) {
 	const bindRequest = async (paramsJSON) => {
 		const parsed = parseJsonParams(paramsJSON);
@@ -2435,7 +2435,7 @@ function createChecker(params) {
 	};
 }
 // extensions/codex/src/session-catalog-eligibility.ts
-const loadNativeProjection = createLazyRuntimeModule(() => import("./.setup/session-catalog-native-projection-BLwj5FZe.mjs").then((n) => n.i));
+const loadNativeProjection = createLazyRuntimeModule(() => import("./.setup/session-catalog-native-projection-ChJZsdD7.mjs").then((n) => n.i));
 const loadCatalogLimits = createLazyRuntimeModule(() => import("./.setup/session-catalog-parsing-BS06j5dj.mjs").then((n) => n.F));
 /** Exact identity and native membership are independent of resident retention. */
 async function requireEligibleCodexThread(params) {
@@ -2739,11 +2739,11 @@ var CodexCatalogSourceBackoff = class {
 	}
 };
 // extensions/codex/src/session-catalog-control.ts
-const loadCatalogIndex = createLazyRuntimeModule(() => import("./.setup/session-catalog-index-Cfgesc9C.mjs"));
-const loadCatalogProjection = createLazyRuntimeModule(() => import("./.setup/session-catalog-projection-DshAq_Ai.mjs"));
-const loadCommandRpc = createLazyRuntimeModule(() => import("./.setup/command-rpc-CkZdyqjU.mjs"));
-const loadSharedClient = createLazyRuntimeModule(() => import("./.setup/shared-client-DhJ31S_8.mjs").then((n) => n.g));
-const loadRequest = createLazyRuntimeModule(() => import("./.setup/request-DaqFEDj8.mjs").then((n) => n.i));
+const loadCatalogIndex = createLazyRuntimeModule(() => import("./.setup/session-catalog-index-Bdk1ANZS.mjs"));
+const loadCatalogProjection = createLazyRuntimeModule(() => import("./.setup/session-catalog-projection-Cq-i2x0u.mjs"));
+const loadCommandRpc = createLazyRuntimeModule(() => import("./.setup/command-rpc-Dc4T7Q_t.mjs"));
+const loadSharedClient = createLazyRuntimeModule(() => import("./.setup/shared-client-1R8AxP23.mjs").then((n) => n.g));
+const loadRequest = createLazyRuntimeModule(() => import("./.setup/request-C6SRZxd4.mjs").then((n) => n.i));
 function createCodexCatalogRequestSnapshot(requestTimeoutMs, request, index, beginList, catalogRead = false) {
 	const read = (method, params, timeoutMs, observation) => {
 		const scope = catalogRead ? void 0 : currentCodexCatalogListRequest();
@@ -3125,7 +3125,7 @@ function createCodexSessionCatalogControl(params) {
 	};
 }
 // extensions/codex/src/session-catalog.ts
-const loadNodeContinue = createLazyRuntimeModule(() => import("./.setup/session-catalog-node-continue-2N0_72ZC.mjs"));
+const loadNodeContinue = createLazyRuntimeModule(() => import("./.setup/session-catalog-node-continue-pjcmURbF.mjs"));
 const loadCatalogAdoption = createLazyRuntimeModule(() => import("./.setup/session-catalog-adoption-fIfEp5Oi.mjs"));
 const loadCatalogArchive = createLazyRuntimeModule(() => import("./.setup/session-catalog-archive-DOzBfb8l.mjs"));
 /** Allows read-only catalog and transcript commands on supported paired-node platforms. */
@@ -4132,7 +4132,7 @@ function createCodexSupervisionTools(options) {
 	];
 }
 // extensions/codex/src/web-search-provider.ts
-const loadCodexWebSearchRuntime = createLazyRuntimeModule(() => import("./.setup/web-search-provider.runtime-DXZYz7fG.mjs"));
+const loadCodexWebSearchRuntime = createLazyRuntimeModule(() => import("./.setup/web-search-provider.runtime-DiWB72Hh.mjs"));
 const loadConfigParsing = createLazyRuntimeModule(() => import("./.setup/config-parsing-BugaRTEy.mjs").then((n) => n.l));
 const CodexWebSearchSchema = {
 	type: "object",
@@ -4161,11 +4161,11 @@ function createCodexWebSearchProvider(options = {}) {
 	};
 }
 // extensions/codex/index.ts
-const loadAccountUsage = createLazyRuntimeModule(() => import("./.setup/account-usage-runtime-BPpPro4F.mjs"));
+const loadAccountUsage = createLazyRuntimeModule(() => import("./.setup/account-usage-runtime-Z32xlsMw.mjs"));
 const loadPluginState = createLazyRuntimeModule(() => import("openclaw/plugin-sdk/plugin-state-runtime"));
 const loadConfigMutation = createLazyRuntimeModule(() => import("openclaw/plugin-sdk/config-mutation"));
 const loadSessionBinding = createLazyRuntimeModule(() => import("./.setup/session-binding-_y0fotvm.mjs").then((n) => n.a));
-const loadSessionRetirement = createLazyRuntimeModule(() => import("./.setup/session-retirement-C-uD5wgy.mjs"));
+const loadSessionRetirement = createLazyRuntimeModule(() => import("./.setup/session-retirement-pcCi6Ikt.mjs"));
 const ENDED_SESSION_REASONS = /* @__PURE__ */ new Set([
 	"new",
 	"reset",

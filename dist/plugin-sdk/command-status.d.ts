@@ -1,4 +1,4 @@
-import { r as OpenClawConfig } from "../types.openclaw-D8uW-XQA.js";
+import { r as OpenClawConfig } from "../types.openclaw-A0y1x1SF.js";
 import { n as SkillCommandSpec } from "../types-BLzNI-JA.js";
 /** Builds the compact slash-command help text shown by `/help`. */
 export declare function buildHelpMessage(cfg?: OpenClawConfig): string;

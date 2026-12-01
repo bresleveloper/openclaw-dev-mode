@@ -1,0 +1,3 @@
+import{createHash,randomBytes}from"node:crypto";
+//!src/plugin-sdk/oauth-utils.ts
+function toFormUrlEncoded(e){return Object.entries(e).map(([e,t])=>`${encodeURIComponent(e)}=${encodeURIComponent(t)}`).join(`&`)}function generatePkceVerifierChallenge(){const e=randomBytes(32).toString(`base64url`);return{verifier:e,challenge:createHash(`sha256`).update(e).digest(`base64url`)}}function generateHexPkceVerifierChallenge(){const e=randomBytes(32).toString(`hex`);return{verifier:e,challenge:createHash(`sha256`).update(e).digest(`base64url`)}}export{generatePkceVerifierChallenge as n,toFormUrlEncoded as r,generateHexPkceVerifierChallenge as t};

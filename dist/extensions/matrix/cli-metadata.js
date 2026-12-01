@@ -1,1 +1,1 @@
-export { t as default, n as registerMatrixCliMetadata } from "./.setup/cli-metadata-FwlOHfdX.mjs";
+export { t as default, n as registerMatrixCliMetadata } from "./.setup/cli-metadata-BPPZL1cZ.mjs";

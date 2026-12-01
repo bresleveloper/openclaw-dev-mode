@@ -1,6 +1,6 @@
 import { c as SqliteWorkerOperations, l as SqliteWorkerStore, t as SqliteWorkerStoreOptions } from "../sqlite-worker-broker.types-nFn1HEVb.js";
 import { r as DatabaseEngineInput, t as DatabaseEngineFamily } from "../types-C6Nim0qi.js";
-import { t as resolveDatabaseEngineInput } from "../config-CNKL2K9m.js";
+import { t as resolveDatabaseEngineInput } from "../config-BcE4fPL9.js";
 /** Each store consumes its boot-selected family without resolving configuration again. */
 export declare function getDatabaseEngineInput(family: DatabaseEngineFamily): DatabaseEngineInput;
 type EngineStoreOptions = SqliteWorkerStoreOptions & {

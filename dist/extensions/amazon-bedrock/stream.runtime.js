@@ -39,7 +39,10 @@ const streamBedrock = (model, context, options = {}) => {
 				id: model.id
 			},
 			content: [],
-			usage: createEmptyTransportUsage(),
+			usage: {
+				...createEmptyTransportUsage(),
+				contextUsage: { state: "unavailable" }
+			},
 			stopReason: "stop"
 		});
 		const blocks = output.content;
@@ -586,7 +589,7 @@ function convertMessages(context, model, cachePoint, includeToolBlocks) {
 				}
 				const toolResults = group.map((resultMessage) => createBedrockToolResult(resultMessage));
 				const attachedImages = [];
-				const userContent = model.id.includes("openai.gpt-5.6-sol") ? toolResults.map((block) => {
+				const userContent = !isAnthropicClaudeModel(model) ? toolResults.map((block) => {
 					const images = [];
 					const content = (block.toolResult.content ?? []).filter((part) => {
 						if (part.image) {

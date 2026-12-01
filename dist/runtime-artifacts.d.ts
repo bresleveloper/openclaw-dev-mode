@@ -1,6 +1,6 @@
-import { Ht as PluginRegistry, Ln as NodeBootstrapArtifactOptions } from "./config-contracts-hzlacViZ.js";
-import { r as OpenClawConfig } from "./types.openclaw-D8uW-XQA.js";
-import { t as PluginManifestRecord } from "./manifest-registry-CNNq5Vj2.js";
+import { Rn as NodeBootstrapArtifactOptions, Ut as PluginRegistry } from "./config-contracts-BcsHtjyP.js";
+import { r as OpenClawConfig } from "./types.openclaw-A0y1x1SF.js";
+import { t as PluginManifestRecord } from "./manifest-registry-DEOm-7AJ.js";
 import { n as WorkerAdmissionHandshake } from "./index-DSy-_0fC.js";
 import { d as WorkerExecutionMode } from "./environments-DuGZujQU.js";
 type TransferArtifact = {

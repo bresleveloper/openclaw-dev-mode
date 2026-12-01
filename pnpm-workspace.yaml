@@ -38,6 +38,9 @@ minimumReleaseAgeExclude:
 
 # Isolated installs let pnpm reuse whole-package APFS clones instead of relinking every file.
 nodeLinker: isolated
+# The build requires dependencies physically inside the checkout, and updates build
+# the target tree under the host's user pnpm config, which may set a global store.
+virtualStoreType: project
 # Private inodes keep sibling installs from changing compiler input ctimes.
 packageImportMethod: clone-or-copy
 # GWTs share node_modules; script commands must not reconcile that shared install.
@@ -45,6 +48,8 @@ verifyDepsBeforeRun: false
 blockExoticSubdeps: true
 
 overrides:
+  # Azure Identity already resolves MSAL 7.1.2; move only the Teams credential edge.
+  "@microsoft/teams.apps@2.1.1>@azure/msal-node": 7.1.2
   # Memory LanceDB supplies vectors; WhatsApp prepares thumbnails with Rastermill.
   "@lancedb/lancedb>@huggingface/transformers": "-"
   "baileys>sharp": "-"
@@ -77,6 +82,8 @@ overrides:
   file-type: 22.3.0
   form-data: 4.0.6
   ip-address: 10.7.5
+  # Keep mail authentication on the corrected address parser; mailparser is already newer.
+  "mailauth@7.3.1>nodemailer": 10.1.4
   minimatch: 10.2.6
   path-to-regexp: 8.4.2
   proxy-addr: 2.0.8
@@ -129,6 +136,7 @@ packageExtensions:
         optional: true
 
 patchedDependencies:
+  "@discord/embedded-app-sdk@2.5.0": patches/@discord__embedded-app-sdk@2.5.0.patch
   "apache-arrow@21.2.0": patches/apache-arrow@21.2.0.patch
   "@shinyoshiaki/binary-data@0.6.1": patches/@shinyoshiaki__binary-data@0.6.1.patch
   "@openclaw/crabline@0.2.0": patches/@openclaw__crabline@0.2.0.patch

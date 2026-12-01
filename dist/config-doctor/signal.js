@@ -1,4 +1,4 @@
-import{C as isRecord,h as normalizeLowercaseStringOrEmpty,v as normalizeOptionalString}from"./global-singleton-CTnqrmaI.js";import{f as DEFAULT_ACCOUNT_ID,l as resolveAccountKey,p as normalizeAccountId,s as defineChannelAliasMigration}from"./runtime-doctor-migrations-D8alsOFs.js";import"./account-resolution-DTg58uXv.js";import"./string-coerce-runtime-DtNToPzY.js";import path from"node:path";import{isIP}from"node:net";import{pathToFileURL}from"node:url";
+import{C as isRecord,h as normalizeLowercaseStringOrEmpty,v as normalizeOptionalString}from"./global-singleton-CTnqrmaI.js";import{f as DEFAULT_ACCOUNT_ID,l as resolveAccountKey,p as normalizeAccountId,s as defineChannelAliasMigration}from"./runtime-doctor-migrations-D8alsOFs.js";import"./account-resolution-CI_Jf-zG.js";import"./string-coerce-runtime-DtNToPzY.js";import path from"node:path";import{isIP}from"node:net";import{pathToFileURL}from"node:url";
 //!extensions/signal/src/account-selection.ts
 function resolveSignalAccountKey(e,t){return resolveAccountKey(e,normalizeAccountId(t),void 0,void 0,{channelId:`signal`})}
 //!extensions/signal/src/account-key-repair.ts

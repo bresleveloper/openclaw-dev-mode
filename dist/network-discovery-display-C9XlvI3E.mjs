@@ -1,0 +1,3 @@
+import{n as pickPrimaryTailnetIPv4}from"./tailnet-Cz93E_XQ.mjs";import{m as pickPrimaryLanIPv4}from"./net-Bu4cO5Pq.mjs";
+//!src/infra/network-discovery-display.ts
+function pickBestEffortPrimaryLanIPv4(){try{return pickPrimaryLanIPv4()}catch{return}}function pickBestEffortPrimaryTailnetIPv4(){try{return pickPrimaryTailnetIPv4()}catch{return}}export{pickBestEffortPrimaryTailnetIPv4 as n,pickBestEffortPrimaryLanIPv4 as t};

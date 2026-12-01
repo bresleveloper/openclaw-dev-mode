@@ -19,7 +19,6 @@ import {
 import type { ProxyHandle } from "../infra/net/proxy/proxy-lifecycle.js";
 import type { PluginCliLoadSession } from "../plugins/cli-registry-loader.js";
 import { getPluginCache } from "../plugins/plugin-cache.js";
-import { withDeferredDebugProxyCapture } from "../proxy-capture/runtime-deferral.js";
 import { resolveCliArgvInvocation } from "./argv-invocation.js";
 import {
   normalizeGeneratedHelpCommandArgv,
@@ -35,6 +34,7 @@ import {
 import { resolveCliStartupPolicy as resolveCliStartupPolicyForArgv } from "./command-startup-policy.js";
 import { maybeRunCliInContainer, parseCliContainerArgs } from "./container-target.js";
 import { tryRunGatewayServiceUpdateCapabilityProbe } from "./daemon-cli/update-capability.js";
+import { withCliFailureContext } from "./failure-context.js";
 import { shouldStartLocalOnboarding } from "./fresh-install-config.js";
 import { tryRunWindowsGatewayTaskSupervisor } from "./gateway-cli/task-supervisor.js";
 import {
@@ -75,8 +75,10 @@ import {
   TUI_REQUIRES_TTY,
 } from "./run-main-policy.js";
 import {
-  bootstrapCliProxyCaptureAndDispatcher,
+  bootstrapCliProxyBeforeDispatch,
   ensureCliEnvProxyDispatcher,
+  initializeCliProxyCapture,
+  withCliCaptureDeferral,
 } from "./run-main-proxy.js";
 import { tryRunUpdateAdmissionBeforeStartup } from "./run-main-update-admission.js";
 import type {
@@ -112,13 +114,10 @@ function requireInteractiveTty(message: string): boolean {
   return false;
 }
 
-async function tryRunGatewayRunFastPath(
+async function runGatewayRunFastPath(
   argv: string[],
   startupTrace: ReturnType<typeof createGatewayDispatchStartupTrace>,
-): Promise<boolean> {
-  if (!isGatewayRunFastPathArgv(argv)) {
-    return false;
-  }
+): Promise<void> {
   const [
     { Command },
     { addGatewayRunCommand, bootstrapGatewayRun },
@@ -178,7 +177,6 @@ async function tryRunGatewayRunFastPath(
     }
     process.exitCode = error.exitCode;
   }
-  return true;
 }
 
 async function resolveBareRootLaunchTarget(): Promise<BareRootLaunchTarget> {
@@ -618,7 +616,7 @@ export async function runCli(
     return;
   }
   const builtInMachineOutput = resolveBuiltInMachineOutput(originalInvocation);
-  const invoke = () =>
+  const invoke = (resumeCapture?: () => void) =>
     withConsoleLogsRoutedToStderrForJson(
       originalArgv,
       () => {
@@ -634,6 +632,7 @@ export async function runCli(
                     runtimeRecoveryEnv,
                     builtInMachineOutput,
                     harnessCleanup,
+                    resumeCapture,
                     serviceInstallation,
                     onGatewayResourcesSettled: (outcome) => {
                       gatewayCleanup = outcome;
@@ -681,11 +680,7 @@ export async function runCli(
         retainRoutingUntilProcessExit: options.retainConsoleRoutingUntilProcessExit,
       },
     );
-  const invocation = resolveCliArgvInvocation(rewriteUpdateFlagArgv(originalArgv));
-  return !invocation.hasHelpOrVersion &&
-    ["update", "doctor", "proxy"].includes(invocation.primary ?? "")
-    ? await withDeferredDebugProxyCapture(invoke)
-    : await invoke();
+  return withCliFailureContext(() => withCliCaptureDeferral(originalArgv, invoke));
 }
 
 async function withSnapshotReuseForMaintenance<T>(
@@ -705,6 +700,7 @@ async function runCliWithPreparedOutputMode(
     additionalStartupTrace?: ReturnType<typeof createGatewayDispatchStartupTrace>;
     builtInMachineOutput: boolean;
     harnessCleanup?: CliHarnessCleanup;
+    resumeCapture?: () => void;
     onGatewayResourcesSettled: (outcome: "drained" | "retained") => void;
     runtimeRecoveryEnv: NodeJS.ProcessEnv;
     serviceInstallation: GatewayServiceInstallationContext;
@@ -1039,6 +1035,10 @@ async function runCliWithPreparedOutputMode(
     if (!isHelpOrVersionInvocation && isGatewayRunInvocation) {
       const { installGatewayRunRuntimeHooks } = await import("./gateway-cli/runtime-hooks.js");
       uninstallGatewayRunRuntimeHooks = installGatewayRunRuntimeHooks({
+        startDebugProxyCapture: async () => {
+          options.resumeCapture?.();
+          await initializeCliProxyCapture(startupTrace);
+        },
         onProcessResourcesSettled: options.onGatewayResourcesSettled,
         releaseManagedProxy: stopStartedProxy,
         refreshManagedProxy: replaceStartedProxy,
@@ -1156,9 +1156,10 @@ async function runCliWithPreparedOutputMode(
       !isHelpOrVersionInvocation && shouldStartProxyForCli(normalizedArgv);
     const bootstrapProxyBeforeFastPath =
       shouldUseCliEnvProxy && shouldBootstrapCliProxyBeforeFastPath();
+    const gatewayFastPath = isGatewayRunFastPathArgv(normalizedArgv);
     // Gateway execution can return before full CLI bootstrap, so install the
     // shared process policy before the fast path can start asynchronous work.
-    if (isGatewayRunFastPathArgv(normalizedArgv)) {
+    if (gatewayFastPath) {
       const { installUnhandledRejectionHandler } = await startupTrace.measure(
         "unhandled-rejection-handler-import",
         () => import("../infra/unhandled-rejections.js"),
@@ -1167,21 +1168,19 @@ async function runCliWithPreparedOutputMode(
       unhandledRejectionHandlerInstalled = true;
     }
     if (
-      !bootstrapProxyBeforeFastPath &&
-      (await tryRunGatewayRunFastPath(normalizedArgv, startupTrace))
+      !isHelpOrVersionInvocation &&
+      !isDatabaseInvocation &&
+      (!gatewayFastPath || bootstrapProxyBeforeFastPath)
     ) {
-      return;
+      await bootstrapCliProxyBeforeDispatch(
+        startupTrace,
+        isGatewayRunInvocation,
+        shouldUseCliEnvProxy,
+      );
     }
 
-    if (!isHelpOrVersionInvocation && !isDatabaseInvocation) {
-      await bootstrapCliProxyCaptureAndDispatcher(startupTrace, shouldUseCliEnvProxy);
-    }
-
-    if (
-      bootstrapProxyBeforeFastPath &&
-      (await tryRunGatewayRunFastPath(normalizedArgv, startupTrace))
-    ) {
-      return;
+    if (gatewayFastPath) {
+      return await runGatewayRunFastPath(normalizedArgv, startupTrace);
     }
 
     if (!isHelpOrVersionInvocation) {
@@ -1211,7 +1210,7 @@ async function runCliWithPreparedOutputMode(
     try {
       const [
         { buildProgram },
-        { handleCliUncaughtException },
+        { installCliUncaughtExceptionHandler },
         { installUnhandledRejectionHandler },
       ] = await startupTrace.measure("core-imports", () =>
         Promise.all([
@@ -1229,9 +1228,7 @@ async function runCliWithPreparedOutputMode(
         installUnhandledRejectionHandler();
       }
 
-      process.on("uncaughtException", (error) => {
-        handleCliUncaughtException(error, normalizedArgv);
-      });
+      installCliUncaughtExceptionHandler(normalizedArgv);
 
       const invocation = resolveCliArgvInvocation(parseArgv);
       // Register the primary command (builtin or subcli) so help and command parsing

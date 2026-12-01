@@ -500,7 +500,8 @@ function assertConfigSurvived() {
     const baseline = process.env.OPENCLAW_UPGRADE_SURVIVOR_ASSERT_STAGE === "baseline";
     const mode = process.env.OPENCLAW_FROZEN_UPGRADE_SURVIVOR_SKILL_LIBRARY_MODE ?? "current";
     assert(mode === "current" || mode === "preserve", "Unknown skill library migration contract");
-    const preserve = baseline || mode === "preserve";
+    const alreadySplit = coverage.baselineSkillLibraryToolSplit === true;
+    const preserve = baseline || alreadySplit || mode === "preserve";
     assert(
       JSON.stringify(config.tools?.allow) ===
         JSON.stringify(
@@ -509,10 +510,9 @@ function assertConfigSurvived() {
       "Pre-split skill_workshop allowlist did not keep covering skill_library exactly once",
     );
     assert(
-      baseline ||
-        (mode === "preserve"
-          ? config.meta?.migrations?.skillLibraryToolSplit === undefined
-          : config.meta?.migrations?.skillLibraryToolSplit === true),
+      (baseline && coverage.baselineSkillLibraryToolSplit === undefined) ||
+        config.meta?.migrations?.skillLibraryToolSplit ===
+          (alreadySplit || (!baseline && mode === "current") ? true : undefined),
       "Skill library split migration marker was not recorded",
     );
   }
@@ -1886,9 +1886,27 @@ function assertSuccessfulUpdateJson([file, expectedVersion, observationRoot]) {
   }
 }
 
+// Published releases print the command result; newer candidates print the lifecycle record.
+// Drop the command-result branch once no tested release prints it. Returns true for a record.
+function requireCompletedUpdate(result) {
+  if (result?.phase === undefined) {
+    assert(result?.status === "ok", `update did not report ok: ${String(result?.status)}`);
+    return false;
+  }
+  assert(
+    result.phase === "finished" && result.status === "succeeded" && result.runId,
+    `update did not finish successfully: ${String(result.phase)}/${String(result.status)}`,
+  );
+  assert(
+    result.steps?.every((step) => step.status === "completed" || step.status === "skipped"),
+    "successful update contained an unfinished step",
+  );
+  return true;
+}
+
 function assertSuccessfulUpdateResult(result, expectedVersion) {
   const plugins = result?.postUpdate?.plugins;
-  assert(result?.status === "ok", `update did not report ok: ${String(result?.status)}`);
+  const lifecycle = requireCompletedUpdate(result);
   if (["projects-doctor", "projects-startup-migration"].includes(getScenario())) {
     assertStrict.equal(
       result.before?.version,
@@ -1918,6 +1936,9 @@ function assertSuccessfulUpdateResult(result, expectedVersion) {
     result?.after?.version === expectedVersion,
     `successful update version changed: ${String(result?.after?.version)}`,
   );
+  if (lifecycle) {
+    return;
+  }
   assert(
     Array.isArray(result?.steps) &&
       result.steps.every(

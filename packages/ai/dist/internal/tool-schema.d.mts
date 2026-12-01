@@ -1,5 +1,5 @@
-import { h as OpenAIToolProjection } from "../provider-options-BOGPCBFr.mjs";
-import { a as prepareAnthropicInputSchema } from "../anthropic-tool-projection-u94eGqZM.mjs";
+import { h as OpenAIToolProjection } from "../provider-options-B-_Fynnu.mjs";
+import { a as prepareAnthropicInputSchema } from "../anthropic-tool-projection-BYyexK4c.mjs";
 import { TSchema } from "typebox";
 /**
  * Narrow structural view of the host's model compat config. packages/ai must stay

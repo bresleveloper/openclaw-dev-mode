@@ -1,1 +1,1 @@
-import{t as migrateAgentsApiBinding}from"../../agentsapi-binding-migration-CtMUddhO.mjs";export{migrateAgentsApiBinding};
+import{t as migrateAgentsApiBinding}from"../../agentsapi-binding-migration-DVPjtHrK.mjs";export{migrateAgentsApiBinding};

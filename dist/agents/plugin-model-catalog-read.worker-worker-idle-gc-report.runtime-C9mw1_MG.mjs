@@ -1,0 +1,1 @@
+import{t as e}from"./plugin-model-catalog-read.worker-subsystem-B3hXRQ4A.mjs";const t=e(`worker/idle-gc`);function reportSlowIdleWorkerGc(e){t.warn(`slow idle worker garbage collection`,e)}export{reportSlowIdleWorkerGc};

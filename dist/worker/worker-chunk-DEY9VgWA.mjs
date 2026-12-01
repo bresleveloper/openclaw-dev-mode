@@ -1,1 +1,0 @@
-import{i as e,n as t,t as n}from"./worker-chunk-Cs1Ybpxo.mjs";t();export{n as collectStaleSubagentAllowlistWarnings,e as scanStaleSubagentAllowlistReferences};
