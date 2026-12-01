@@ -1,0 +1,1 @@
+import{i as retireSandboxDependencyTemplate,n as resolveSandboxDependencyTemplateIdentity,r as retireSandboxDependencyBuilder,t as prepareSandboxDependencyTemplate}from"./dependency-template-CMy6Eq7b.mjs";export{prepareSandboxDependencyTemplate,resolveSandboxDependencyTemplateIdentity,retireSandboxDependencyBuilder,retireSandboxDependencyTemplate};

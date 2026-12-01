@@ -1,0 +1,1 @@
+import{t as ensureCliPluginRegistryLoaded}from"./plugin-registry-loader-CXH2ZPk3.mjs";export{ensureCliPluginRegistryLoaded};

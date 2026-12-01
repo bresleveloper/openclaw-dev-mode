@@ -1,0 +1,3 @@
+import{i as loadOpenClawPlugins}from"./loader-runtime-load-CseGQ2XU.mjs";import"./active-runtime-registry-DL5SACys.mjs";
+//!src/plugins/loader.ts
+function loadPluginRegistryHandle(e={}){return loadOpenClawPlugins({...e,activate:false})}async function loadOpenClawPluginCliRegistry(e={}){return loadOpenClawPlugins({...e,mode:`cli-metadata`,activate:false})}export{loadPluginRegistryHandle as n,loadOpenClawPluginCliRegistry as t};

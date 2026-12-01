@@ -1,1 +1,1 @@
-import{n as listRuntimeVideoGenerationProviders,t as generateVideo}from"../runtime-DaJ3jK6p.mjs";export{generateVideo,listRuntimeVideoGenerationProviders};
+import{n as listRuntimeVideoGenerationProviders,t as generateVideo}from"../runtime-D8OKAmNw.mjs";export{generateVideo,listRuntimeVideoGenerationProviders};

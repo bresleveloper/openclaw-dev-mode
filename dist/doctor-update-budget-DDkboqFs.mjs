@@ -1,1 +1,0 @@
-import{n as resolveDoctorUpdateBudget,t as admitDoctorUpdateInspection}from"./doctor-update-budget-Bxz2ZoqP.mjs";export{resolveDoctorUpdateBudget};

@@ -1,0 +1,1 @@
+import{n as registerSubCliByName,r as registerSubCliCommands,t as getSubCliCompletionGroups}from"./register.subclis-qenKbWbJ.mjs";export{registerSubCliByName};

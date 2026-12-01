@@ -1,0 +1,3 @@
+import{i as getCurrentPluginMetadataSnapshot}from"./current-plugin-metadata-snapshot-CJh9nWEo.mjs";import{i as buildModelAliasIndex}from"./model-selection-shared-g-K6mhmX.mjs";import{n as resolveDefaultModelForAgent}from"./model-selection-config-BXN6ZvU4.mjs";import"./model-selection-DLg8R7xs.mjs";
+//!src/auto-reply/reply/directive-handling.defaults.ts
+function resolveDefaultModel(e){const t=getCurrentPluginMetadataSnapshot({config:e.cfg,allowWorkspaceScopedSnapshot:true});const n={cfg:e.cfg,agentId:e.agentId,manifestPlugins:t};const{provider:r,model:i}=resolveDefaultModelForAgent(n);return{defaultProvider:r,defaultModel:i,aliasIndex:buildModelAliasIndex({...n,defaultProvider:r})}}export{resolveDefaultModel as t};

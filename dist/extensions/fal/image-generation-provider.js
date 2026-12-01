@@ -1,1 +1,1 @@
-import{t as buildFalImageGenerationProvider}from"../../image-generation-provider-Crgz7BKS.mjs";export{buildFalImageGenerationProvider};
+import{t as buildFalImageGenerationProvider}from"../../image-generation-provider-HsrHELDZ.mjs";export{buildFalImageGenerationProvider};

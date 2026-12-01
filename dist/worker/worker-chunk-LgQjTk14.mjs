@@ -1,0 +1,1 @@
+import{n as e,t}from"./worker-chunk-B3idqZej.mjs";t();export{e as requestMcpAppToolApproval};

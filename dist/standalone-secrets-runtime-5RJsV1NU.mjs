@@ -1,0 +1,3 @@
+import{s as readConfigFileSnapshot}from"./io.runtime-DOSARIMx.mjs";import{a as getActiveSecretsRuntimeConfigSnapshot}from"./runtime-state-BYyRHWY8.mjs";import"./config-DPd-WNzF.mjs";
+//!src/system-agent/standalone-secrets-runtime.ts
+async function activateStandaloneSetupSecrets(){if(getActiveSecretsRuntimeConfigSnapshot()?.configRefsPrepared)return;const e=await readConfigFileSnapshot();if(!e.exists||!e.valid)return;const t=await import(`./runtime-nKWcFmDS.mjs`);let n;try{n=await t.prepareSecretsRuntimeSnapshot({config:e.runtimeConfig??e.config,allowUnavailableSecretOwners:true})}catch{return}t.activateSecretsRuntimeSnapshotWithSource(n,e.sourceConfig)}export{activateStandaloneSetupSecrets};

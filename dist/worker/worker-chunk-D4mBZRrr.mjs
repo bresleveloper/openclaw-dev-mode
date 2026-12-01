@@ -1,1 +1,0 @@
-import{c as e,n as t}from"./worker-chunk-IMorYEyO.mjs";t();export{e as runProviderStaticCatalog};

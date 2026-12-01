@@ -1,3 +1,0 @@
-import{t as runWithLocalStateOwner}from"./local-state-owner-DoJLlFWs.mjs";import"./cli-state-owner-Ds4W-G79.mjs";import{t as renderMemorySearch}from"./cli-search-output-CzgbHTts.mjs";
-//!extensions/memory-core/src/cli-search-owner.runtime.ts
-async function runMemorySearchWithOwner(e,t,n){const r=await runWithLocalStateOwner({method:`memory.search.owner`,params:{query:e,...t.agent!==void 0?{agentId:t.agent}:{},...t.maxResults!==void 0?{maxResults:t.maxResults}:{},...t.minScore!==void 0?{minScore:t.minScore}:{}},target:`memory search`,databaseEngine:`configured`,runLocal:async()=>{const{runMemorySearch:r}=await import(`./cli.runtime-BfZiGw8S.mjs`);await r(e,t,n)}});if(r)renderMemorySearch(r,t.json)}export{runMemorySearchWithOwner};

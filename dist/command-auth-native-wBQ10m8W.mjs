@@ -1,0 +1,3 @@
+import{o as normalizeLowercaseStringOrEmpty}from"./string-coerce-CpTFcSwY.mjs";import"./command-auth-CCzMsjar.mjs";import"./thinking-runtime-BV4qhPxC.mjs";import"./stored-model-overrides-MlRRFtKv.mjs";import"./fast-mode-Bole1OXq.mjs";import"./commands-registry-DXrPiV5C.mjs";import"./command-detection-CPCpFsQq.mjs";import"./command-specs-BZR8pmgV.mjs";import"./chat-commands-CxU4i3d2.mjs";
+//!src/channels/native-command-session-targets.ts
+function resolveNativeCommandSessionTargets(e){const t=e.boundSessionKey??`agent:${e.agentId}:${e.sessionPrefix}:${e.userId}`;return{sessionKey:e.sessionKeyCase===`lowercase`?normalizeLowercaseStringOrEmpty(t):t,commandTargetSessionKey:e.boundSessionKey??e.targetSessionKey}}export{resolveNativeCommandSessionTargets as t};

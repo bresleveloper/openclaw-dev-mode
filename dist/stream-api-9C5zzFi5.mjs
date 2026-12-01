@@ -1,3 +1,0 @@
-import"./stream-compat-Ba9Mr5PO.mjs";import"./stream-ndjson-SYIgTdDx.mjs";
-//!extensions/ollama/src/stream-api.ts
-const{OLLAMA_NATIVE_BASE_URL,resolveOllamaBaseUrlForRun,buildOllamaChatRequest,buildAssistantMessage,createOllamaStreamFn,createConfiguredOllamaStreamFn}=await import(`./stream.runtime-Dr-slYgI.mjs`);export{createOllamaStreamFn as a,createConfiguredOllamaStreamFn as i,buildAssistantMessage as n,resolveOllamaBaseUrlForRun as o,buildOllamaChatRequest as r,OLLAMA_NATIVE_BASE_URL as t};

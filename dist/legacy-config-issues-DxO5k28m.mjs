@@ -1,1 +1,0 @@
-import{n as findDoctorLegacyConfigIssues,t as addDoctorLegacyIssues}from"./legacy-config-issues-CSHeQAk-.mjs";export{addDoctorLegacyIssues,findDoctorLegacyConfigIssues};

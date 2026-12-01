@@ -1,1 +1,0 @@
-import{n as discoverOpenAICompatibleSelfHostedProvider,t as discoverOpenAICompatibleLocalModels}from"./provider-self-hosted-discovery-PKv-0_2J.mjs";export{discoverOpenAICompatibleLocalModels,discoverOpenAICompatibleSelfHostedProvider};

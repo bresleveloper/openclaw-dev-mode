@@ -1,0 +1,3 @@
+import{r as createLazyRuntimeModule}from"./lazy-runtime-Ds6M7vp4.mjs";
+//!extensions/browser/src/browser/extension-relay.runtime.ts
+const getGatewayExtensionRelayModule=createLazyRuntimeModule(()=>import(`./gateway-relay-route-Bn8pP0nW.mjs`));const getExtensionRelayModule=createLazyRuntimeModule(()=>import(`./relay-lifecycle-CfCQVjEa.mjs`));export{getGatewayExtensionRelayModule as n,getExtensionRelayModule as t};

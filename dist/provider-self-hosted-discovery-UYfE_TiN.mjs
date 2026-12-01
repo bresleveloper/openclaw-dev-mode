@@ -1,0 +1,1 @@
+import{n as discoverOpenAICompatibleSelfHostedProvider,t as discoverOpenAICompatibleLocalModels}from"./provider-self-hosted-discovery-a_elQHg5.mjs";export{discoverOpenAICompatibleLocalModels,discoverOpenAICompatibleSelfHostedProvider};

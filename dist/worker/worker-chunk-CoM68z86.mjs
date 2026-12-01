@@ -1,0 +1,3 @@
+import{n as e}from"./worker-chunk-Du4wjDfF.mjs";import{i as t,r as n,t as r}from"./worker-chunk-C-Shw8oS.mjs";import{a as i,n as a}from"./worker-chunk-DmVz-0eP.mjs";import{n as o}from"./worker-chunk-D5AR3vdn.mjs";async function handleSubagentsListAction(e){let{params:n,readContext:i}=e,o=r({context:i.list,sessionEntries:await t(n.cfg,i.list),taskMaxChars:110}),formatRows=e=>e.length?e.map(e=>e.line).join(`
+`):`(none)`;return a([`active subagents:`,`-----`,formatRows(o.active),``,`recent subagents (last 30m):`,`-----`,formatRows(o.recent)].join(`
+`))}e((()=>{n(),i(),o()}))();export{handleSubagentsListAction};

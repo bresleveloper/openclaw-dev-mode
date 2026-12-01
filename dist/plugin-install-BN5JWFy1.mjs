@@ -1,0 +1,1 @@
+import{n as loadChannelSetupPluginRegistrySnapshotForChannel,t as ensureChannelSetupPluginInstalled}from"./plugin-install-CECr8o-G.mjs";export{ensureChannelSetupPluginInstalled,loadChannelSetupPluginRegistrySnapshotForChannel};

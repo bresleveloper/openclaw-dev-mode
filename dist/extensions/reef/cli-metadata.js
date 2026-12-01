@@ -1,1 +1,1 @@
-import{n as registerReefCliMetadata,t as cli_metadata_default}from"../../cli-metadata-C-QdTvSP.mjs";export{cli_metadata_default as default,registerReefCliMetadata};
+import{n as registerReefCliMetadata,t as cli_metadata_default}from"../../cli-metadata-BUdL59yt.mjs";export{cli_metadata_default as default,registerReefCliMetadata};

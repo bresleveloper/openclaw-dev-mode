@@ -1,1 +1,1 @@
-import{t as buildGoogleGeminiCliProvider}from"../../gemini-cli-provider-CR3c5fAp.mjs";export{buildGoogleGeminiCliProvider};
+import{t as buildGoogleGeminiCliProvider}from"../../gemini-cli-provider-C0218VbD.mjs";export{buildGoogleGeminiCliProvider};

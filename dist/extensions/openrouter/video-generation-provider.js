@@ -1,1 +1,1 @@
-import{t as listOpenRouterVideoModelCatalog}from"../../video-model-catalog-DyJDXD_m.mjs";import{t as buildOpenRouterVideoGenerationProvider}from"../../video-generation-provider-CSRfD67T.mjs";export{buildOpenRouterVideoGenerationProvider,listOpenRouterVideoModelCatalog};
+import{t as listOpenRouterVideoModelCatalog}from"../../video-model-catalog-d8rT_Knf.mjs";import{t as buildOpenRouterVideoGenerationProvider}from"../../video-generation-provider-BNj4Pit6.mjs";export{buildOpenRouterVideoGenerationProvider,listOpenRouterVideoModelCatalog};

@@ -1,0 +1,1 @@
+import{n as repairLegacyConfigForUpdateChannel,t as planLegacyConfigForUpdateChannel}from"./legacy-config-repair-D50pPH5b.mjs";export{planLegacyConfigForUpdateChannel,repairLegacyConfigForUpdateChannel};

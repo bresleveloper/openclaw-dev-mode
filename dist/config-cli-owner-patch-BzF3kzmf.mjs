@@ -1,1 +1,0 @@
-import{n as prepareConfigOwnerChange,t as bindConfigOwner}from"./config-cli-owner-patch-BtMkTvgn.mjs";export{bindConfigOwner,prepareConfigOwnerChange};

@@ -1,1 +1,1 @@
-import{t as resolveCopilotStarterModel}from"../../starter-model-GmcI7oE1.mjs";export{resolveCopilotStarterModel};
+import{t as resolveCopilotStarterModel}from"../../starter-model-BxqNhk65.mjs";export{resolveCopilotStarterModel};

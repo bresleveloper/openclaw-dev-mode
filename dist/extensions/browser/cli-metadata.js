@@ -1,1 +1,1 @@
-import{n as registerBrowserCliMetadata,t as cli_metadata_default}from"../../cli-metadata-A7B-pNV_.mjs";export{cli_metadata_default as default,registerBrowserCliMetadata};
+import{n as registerBrowserCliMetadata,t as cli_metadata_default}from"../../cli-metadata-CaSRWv_5.mjs";export{cli_metadata_default as default,registerBrowserCliMetadata};

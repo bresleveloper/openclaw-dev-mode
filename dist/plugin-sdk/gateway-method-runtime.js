@@ -1,1 +1,1 @@
-import{t as dispatchGatewayMethod}from"../gateway-method-runtime-Dbt8ms66.mjs";export{dispatchGatewayMethod};
+import{t as dispatchGatewayMethod}from"../gateway-method-runtime-BwJG1Cwg.mjs";export{dispatchGatewayMethod};

@@ -1,0 +1,1 @@
+import{t as withSetupProviderAuthMethod}from"./setup-provider-method-Dl3AamLv.mjs";export{withSetupProviderAuthMethod};

@@ -1,1 +1,1 @@
-import{t as collectTelegramSecurityAuditFindings}from"../../security-audit-Biryjgig.mjs";export{collectTelegramSecurityAuditFindings};
+import{t as collectTelegramSecurityAuditFindings}from"../../security-audit-Cpz97gAK.mjs";export{collectTelegramSecurityAuditFindings};

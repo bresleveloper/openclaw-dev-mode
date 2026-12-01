@@ -1,1 +1,1 @@
-import{t as buildOpenAIRealtimeTranscriptionProvider}from"../../realtime-transcription-provider-CWfJXDBM.mjs";export{buildOpenAIRealtimeTranscriptionProvider};
+import{t as buildOpenAIRealtimeTranscriptionProvider}from"../../realtime-transcription-provider-BTcOXzGg.mjs";export{buildOpenAIRealtimeTranscriptionProvider};

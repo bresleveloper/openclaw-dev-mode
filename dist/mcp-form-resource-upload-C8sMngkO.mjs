@@ -1,1 +1,0 @@
-import{t as prepareMcpAppFormUpload}from"./mcp-form-resource-upload-CouH58bu.mjs";export{prepareMcpAppFormUpload};

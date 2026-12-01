@@ -1,1 +1,0 @@
-import{n as e,t}from"./worker-chunk-BTMUpN9N.mjs";t();export{e as loadPluginMetadataRegistrySnapshot};

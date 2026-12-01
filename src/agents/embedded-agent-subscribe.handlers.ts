@@ -26,6 +26,7 @@ import type { EmbeddedAgentSubscribeContext } from "./embedded-agent-subscribe.h
 import { recordEmbeddedToolTrajectoryEvent } from "./embedded-agent-subscribe.trajectory.js";
 import { prepareToolResult } from "./embedded-agent-tool-results.js";
 import { promoteDanglingThinkTags } from "./fork-dangling-think-tags.js"; // openclaw-dev-mode FIX-12
+import { promoteReasoningBeforeReplyPrefix } from "./fork-reply-prefix-boundary.js"; // openclaw-dev-mode FIX-15
 import type { AgentSessionEvent } from "./sessions/index.js";
 
 /** Create the serialized event dispatcher for subscribed embedded-agent sessions. */
@@ -93,6 +94,7 @@ export function createEmbeddedAgentSessionEventHandler(ctx: EmbeddedAgentSubscri
       }
       if (evt.type === "message_end") {
         promoteDanglingThinkTags(evt.message); // openclaw-dev-mode FIX-12, before captureModelEvent
+        promoteReasoningBeforeReplyPrefix(evt.message, ctx.params); // openclaw-dev-mode FIX-15
       }
     }
     // Model facts advance before persistence, independently of queued reply delivery.

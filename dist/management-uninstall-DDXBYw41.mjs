@@ -1,0 +1,1 @@
+import{n as uninstallManagedPlugin,r as uninstallPluginWithPolicy,t as preparePluginUninstall}from"./management-uninstall-C8IbyqgY.mjs";export{preparePluginUninstall,uninstallPluginWithPolicy};

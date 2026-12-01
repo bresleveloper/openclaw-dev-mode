@@ -1,1 +1,0 @@
-import{n as withManagedWorktreeGit,t as usesSourceOnlyWorktreeGit}from"./checkout-policy-BFEg1mZf.mjs";export{usesSourceOnlyWorktreeGit,withManagedWorktreeGit};

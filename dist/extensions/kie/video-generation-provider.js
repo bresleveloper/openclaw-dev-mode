@@ -1,1 +1,1 @@
-import{t as buildKieVideoGenerationProvider}from"../../video-generation-provider-BZKW8B_K.mjs";export{buildKieVideoGenerationProvider};
+import{t as buildKieVideoGenerationProvider}from"../../video-generation-provider-DA_kkOZH.mjs";export{buildKieVideoGenerationProvider};

@@ -1,1 +1,0 @@
-import{i as detectPluginAutoEnableCandidates,n as applyPluginAutoEnableAsync,r as materializePluginAutoEnableCandidates,t as applyPluginAutoEnable}from"./plugin-auto-enable-D-JFe1F1.mjs";export{applyPluginAutoEnable,applyPluginAutoEnableAsync};

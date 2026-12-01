@@ -1,1 +1,1 @@
-import{t as buildClawRouterImageGenerationProvider}from"../../image-generation-provider-iA1oVeQl.mjs";export{buildClawRouterImageGenerationProvider};
+import{t as buildClawRouterImageGenerationProvider}from"../../image-generation-provider-Bea6G_Wc.mjs";export{buildClawRouterImageGenerationProvider};

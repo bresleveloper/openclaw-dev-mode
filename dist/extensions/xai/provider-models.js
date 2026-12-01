@@ -1,1 +1,1 @@
-import{n as resolveXaiForwardCompatModel,t as isModernXaiModel}from"../../provider-models-Dw_cYgpb.mjs";export{isModernXaiModel,resolveXaiForwardCompatModel};
+import{n as resolveXaiForwardCompatModel,t as isModernXaiModel}from"../../provider-models-BYjJgQJr.mjs";export{isModernXaiModel,resolveXaiForwardCompatModel};

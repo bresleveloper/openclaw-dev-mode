@@ -1,1 +1,1 @@
-import{t as buildMinimaxImageGenerationProvider}from"../../image-generation-provider-Ces6gpG6.mjs";export{buildMinimaxImageGenerationProvider};
+import{t as buildMinimaxImageGenerationProvider}from"../../image-generation-provider-rNEyhr3M.mjs";export{buildMinimaxImageGenerationProvider};

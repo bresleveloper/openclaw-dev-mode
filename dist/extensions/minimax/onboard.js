@@ -1,1 +1,1 @@
-import{i as applyMinimaxApiProviderConfigCn,n as applyMinimaxApiConfigCn,r as applyMinimaxApiProviderConfig,t as applyMinimaxApiConfig}from"../../onboard-66ICw4hN.mjs";export{applyMinimaxApiConfig,applyMinimaxApiConfigCn,applyMinimaxApiProviderConfig,applyMinimaxApiProviderConfigCn};
+import{i as applyMinimaxApiProviderConfigCn,n as applyMinimaxApiConfigCn,r as applyMinimaxApiProviderConfig,t as applyMinimaxApiConfig}from"../../onboard-BiKBOVgp.mjs";export{applyMinimaxApiConfig,applyMinimaxApiConfigCn,applyMinimaxApiProviderConfig,applyMinimaxApiProviderConfigCn};

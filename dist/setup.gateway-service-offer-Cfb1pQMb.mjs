@@ -1,0 +1,3 @@
+import{_ as isSystemdUserServiceAvailable}from"./systemd-busctl-query-BreEGSBq.mjs";import{m as resolveDaemonInstallBlockMessage}from"./shared-kF_qscyL.mjs";import{n as resolveGatewayService}from"./service-CSAXF3pX.mjs";import"./systemd-C1qnlLve.mjs";
+//!src/wizard/setup.gateway-service-offer.ts
+async function canOfferGatewayServiceForOnboarding(){if(resolveDaemonInstallBlockMessage(`gateway`)||resolveGatewayService().unsupportedReason)return false;return process.platform!==`linux`||await isSystemdUserServiceAvailable()}export{canOfferGatewayServiceForOnboarding};

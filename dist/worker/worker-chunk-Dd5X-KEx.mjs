@@ -1,0 +1,1 @@
+import{g as e,t}from"./worker-chunk-Ct0MOD5A.mjs";t();export{e as writeDoctorGatewayConfig};

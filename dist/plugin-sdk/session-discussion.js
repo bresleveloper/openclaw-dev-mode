@@ -1,1 +1,1 @@
-import{L as buildControlUiSessionPath}from"../session-key-BPgKfU2m.mjs";import{n as registerSessionDiscussionProvider}from"../session-discussion-registry-cxZXwOk6.mjs";export{buildControlUiSessionPath,registerSessionDiscussionProvider};
+import{L as buildControlUiSessionPath}from"../session-key-BPgKfU2m.mjs";import{n as registerSessionDiscussionProvider}from"../session-discussion-registry-BcPDYjFn.mjs";export{buildControlUiSessionPath,registerSessionDiscussionProvider};

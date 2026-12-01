@@ -1,3 +1,0 @@
-import{t as withSessionTranscriptReadSource}from"./session-transcript-read-source-BL16lzXg.mjs";import{n as readRestoredSessionTranscriptInWorker}from"./session-cold-storage-read-vttvd24s.mjs";
-//!src/config/sessions/session-compaction-prepared.ts
-function readPreparedSessionCompactionInWorker(e,t,n,r){return withSessionTranscriptReadSource(e,async i=>{i.assertCurrent();const a=await readRestoredSessionTranscriptInWorker(i,()=>i.owner.readPreparedCompaction({target:{...i.scope,sessionId:e.sessionId,sessionKey:e.sessionKey},resolvedScope:i.resolved,expectedIdentity:i.expectedIdentity,operation:t,caller:`compaction`},n,{timeoutMs:r}));i.assertCurrent();return a},n)}export{readPreparedSessionCompactionInWorker as t};

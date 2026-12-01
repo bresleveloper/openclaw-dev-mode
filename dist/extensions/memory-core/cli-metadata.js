@@ -1,1 +1,1 @@
-import{n as registerMemoryCoreCli,t as cli_metadata_default}from"../../cli-metadata-C7P3bF0C.mjs";export{cli_metadata_default as default,registerMemoryCoreCli};
+import{n as registerMemoryCoreCli,t as cli_metadata_default}from"../../cli-metadata-DBGudRVI.mjs";export{cli_metadata_default as default,registerMemoryCoreCli};

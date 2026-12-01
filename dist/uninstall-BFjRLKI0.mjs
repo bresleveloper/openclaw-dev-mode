@@ -1,0 +1,1 @@
+import{n as formatUninstallActionLabels,r as planPluginUninstall,t as applyPluginUninstallDirectoryRemoval}from"./uninstall-CRvd_hEf.mjs";import{s as resolveUninstallChannelConfigKeys}from"./uninstall-config-DONPsAyt.mjs";export{formatUninstallActionLabels,resolveUninstallChannelConfigKeys};

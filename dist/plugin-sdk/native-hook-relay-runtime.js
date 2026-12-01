@@ -1,1 +1,1 @@
-import{a as registerOwnedNativeHookRelay,s as buildNativeHookRelayCommandPlan}from"../native-hook-relay-Cr6kLh2P.mjs";export{buildNativeHookRelayCommandPlan,registerOwnedNativeHookRelay as registerNativeHookRelayForBundledRuntime};
+import{a as registerOwnedNativeHookRelay,s as buildNativeHookRelayCommandPlan}from"../native-hook-relay-B16c1HGN.mjs";export{buildNativeHookRelayCommandPlan,registerOwnedNativeHookRelay as registerNativeHookRelayForBundledRuntime};

@@ -1,4 +1,4 @@
-import{l as normalizeOptionalString,o as normalizeLowercaseStringOrEmpty}from"../../string-coerce-CpTFcSwY.mjs";import"../../string-coerce-runtime-BYDH9Quw.mjs";import{n as approveDevicePairing}from"../../device-pairing-approval-CY-aWOPZ.mjs";import"../../api-BhjliFD3.mjs";import{n as formatPendingRequests}from"../../notify-Dtnm3MsB.mjs";
+import{l as normalizeOptionalString,o as normalizeLowercaseStringOrEmpty}from"../../string-coerce-CpTFcSwY.mjs";import"../../string-coerce-runtime-BYDH9Quw.mjs";import{n as approveDevicePairing}from"../../device-pairing-approval-CY-aWOPZ.mjs";import"../../api-DC40UbtF.mjs";import{n as formatPendingRequests}from"../../notify-Dtnm3MsB.mjs";
 //!extensions/device-pair/pair-command-approve.ts
 function buildMultiplePendingApprovalReply(e){return{text:`${formatPendingRequests(e)}\n\nMultiple pending requests found. Approve one explicitly:
 /pair approve <requestId>

@@ -1,0 +1,3 @@
+import{f as generateSummary$1}from"./agent-core-DQ1vnkVl.mjs";import{t as createCompactionRuntime}from"./runtime-D39Hedpg.mjs";import"./runtime-KTl6vON6.mjs";import{o as unwrapCoreResult}from"./agent-session-utils-Bm_jkhJn.mjs";
+//!src/agents/sessions/compaction/compaction.ts
+async function generateSummary(e,t,n,r,i,a,o,s,c,l,u,d){return unwrapCoreResult(await generateSummary$1(e,t,n,r,i,a,o,s,c,l,createCompactionRuntime(u),d))}export{generateSummary as t};

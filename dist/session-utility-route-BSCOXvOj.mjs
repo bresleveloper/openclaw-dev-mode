@@ -1,3 +1,0 @@
-import{b as resolveNativeModelPrimary}from"./agent-scope-config-CG9CFpGX.mjs";import{t as splitTrailingAuthProfile}from"./model-ref-profile-DFGpvDZX.mjs";import"./agent-scope-Dw5XRSEh.mjs";import{r as resolveSessionModelRef}from"./session-model-ref-DawU3onZ.mjs";
-//!src/gateway/session-utility-route.ts
-function resolveSessionUtilityPrimary(e,t,n){const r=resolveSessionModelRef(e,n,t);if(!r)return;let i=n?.authProfileOverride?.trim();if(!i){const n=resolveNativeModelPrimary(e,t);const a=n&&splitTrailingAuthProfile(n).profile;if(a&&resolveSessionModelRef(e,void 0,t)?.provider===r.provider)i=a}return{primaryProvider:r.provider,primaryModelId:r.model,primaryModelRef:r.provider+`/`+r.model+(i?`@`+i:``),preferredProfile:i}}export{resolveSessionUtilityPrimary as t};

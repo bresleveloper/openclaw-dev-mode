@@ -1,3 +1,0 @@
-import{t as splitTrailingAuthProfile}from"./model-ref-profile-DFGpvDZX.mjs";import{t as createDoctorModelRefResolver}from"./model-reference-resolver-qfk0KRMD.mjs";
-//!src/commands/doctor/shared/model-alias-canonicalization.ts
-function createModelAliasCanonicalizer(e,t){const n=createDoctorModelRefResolver(e);const r=new Set(t.map(e=>e.from));return(e,t)=>{const i=splitTrailingAuthProfile(e);const a=n(e,t);if(!a||!r.has(a)||i.model===a)return;return i.profile?a+`@`+i.profile:a}}export{createModelAliasCanonicalizer as t};

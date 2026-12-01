@@ -1,1 +1,0 @@
-import{n as e}from"./worker-chunk-Du4wjDfF.mjs";import{o as t,s as n}from"./worker-chunk-BupWCg5c.mjs";import{l as r,m as i}from"./worker-chunk-DjENb0uT.mjs";function createChannelRegistryLoader(e){return async n=>{let i=(t()?.pluginRegistry??r())?.channels.find(e=>e.plugin.id===n);return i?e(i):void 0}}var a=e((()=>{i(),n()}));export{a as n,createChannelRegistryLoader as t};

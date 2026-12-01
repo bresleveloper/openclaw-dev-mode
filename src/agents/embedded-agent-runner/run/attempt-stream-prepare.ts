@@ -17,6 +17,7 @@ import { emitSessionLifecycleEvent } from "../../../sessions/session-lifecycle-e
 import { prepareAgentRunTerminalReply } from "../../agent-run-terminal-reply.js";
 import { countActiveToolExecutions } from "../../embedded-agent-subscribe.handlers.tools.start.js";
 import { subscribeEmbeddedAgentSession } from "../../embedded-agent-subscribe.js";
+import { forkKeepsCompletionCheck } from "../../fork-completion-nudge.js"; // openclaw-dev-mode FIX-14
 import { cancelPendingAgentQuestionForSession } from "../../harness/gateway-question.js";
 import { runAgentHarnessBeforeAgentFinalizeHook } from "../../harness/lifecycle-hook-helpers.js";
 import { bindAgentHarnessHookMessages } from "../../harness/lifecycle-hook-messages.js";
@@ -274,7 +275,7 @@ function prepareStream(
                 attempt.inputProvenance?.kind === "external_user") &&
               event.messages.some((message) => message.role === "toolResult");
             if (
-              !completionCheck ||
+              !forkKeepsCompletionCheck(completionCheck) || // openclaw-dev-mode FIX-14
               (!completionCheck.unfinishedPlan && !settlingChildren && !userToolWork) ||
               completionCheck.checked ||
               lastAssistant?.stopReason !== "stop" ||

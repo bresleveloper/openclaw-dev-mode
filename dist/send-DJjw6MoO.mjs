@@ -1,1 +1,0 @@
-import{t as sendXDelivery}from"./send-CmX-94cR.mjs";export{sendXDelivery};

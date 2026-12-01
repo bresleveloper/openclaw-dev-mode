@@ -1,1 +1,1 @@
-import{n as createOpencodeGoWrapper,t as createOpencodeGoWireWrapper}from"../../stream-DFnGg2Gi.mjs";export{createOpencodeGoWireWrapper,createOpencodeGoWrapper};
+import{n as createOpencodeGoWrapper,t as createOpencodeGoWireWrapper}from"../../stream-DwpLRAXj.mjs";export{createOpencodeGoWireWrapper,createOpencodeGoWrapper};

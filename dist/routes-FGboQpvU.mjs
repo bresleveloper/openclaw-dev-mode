@@ -1,0 +1,1 @@
+import{t as registerBrowserRoutes}from"./routes-7r58MOYS.mjs";export{registerBrowserRoutes};

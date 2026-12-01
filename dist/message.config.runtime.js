@@ -1,1 +1,1 @@
-export * from "./message.config.runtime-BiJOw6lU.mjs";
+export * from "./message.config.runtime-DjT97VE_.mjs";

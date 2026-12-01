@@ -1,1 +1,0 @@
-import{h as readRuntimeConfig}from"./runtime-snapshot-Bg5K4JNu.mjs";import"./io-B9lzJLUb.mjs";export{readRuntimeConfig as getRuntimeConfig};

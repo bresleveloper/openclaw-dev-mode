@@ -1,1 +1,1 @@
-import{t as buildOpenRouterImageGenerationProvider}from"../../image-generation-provider-Dp12EMdj.mjs";export{buildOpenRouterImageGenerationProvider};
+import{t as buildOpenRouterImageGenerationProvider}from"../../image-generation-provider-DM_OSDV8.mjs";export{buildOpenRouterImageGenerationProvider};

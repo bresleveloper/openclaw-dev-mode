@@ -1,1 +1,0 @@
-import{n as prepareModelCatalogAuthLabels,t as formatModelCatalogAuthLabel}from"./model-catalog-auth-labels-Cftk_dj2.mjs";export{formatModelCatalogAuthLabel};

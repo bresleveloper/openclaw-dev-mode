@@ -1,3 +1,0 @@
-import{r as createLazyRuntimeModule,t as createLazyRuntimeMethod}from"./lazy-runtime-Ds6M7vp4.mjs";import{r as getBoundLegacyPluginSdkResourceHost}from"./legacy-sdk-resource-host-9HMZFK01.mjs";import"./errors-BaJzP_Lf.mjs";import"./registry-Dg88GMl5.mjs";
-//!src/plugin-sdk/acpx.ts
-const dispatch=createLazyRuntimeMethod(createLazyRuntimeModule(()=>import(`./dispatch-acp-sdk-3hfauo6z.mjs`)),e=>e.tryDispatchAcpReplyHookCore);async function tryDispatchAcpReplyHook(e,t){const n=getBoundLegacyPluginSdkResourceHost();return n?n.invokeReplyDispatch(n=>n.tryDispatchAcpReplyHook(e,t)):dispatch(e,t)}export{tryDispatchAcpReplyHook as t};
