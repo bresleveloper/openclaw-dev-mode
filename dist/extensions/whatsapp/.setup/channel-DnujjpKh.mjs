@@ -7,7 +7,7 @@ import { i as getWhatsAppRuntime } from "./runtime-C5kM4SuW.mjs";
 import { c as toWhatsappJid } from "./targets-runtime-DpdOxOHs.mjs";
 import { c as whatsappApprovalAuth, o as lookupInboundMessageMetaForTarget, s as getWhatsAppApprovalApprovers, t as resolveWhatsAppGroupSessionKey } from "./group-session-key-DDHVDSEJ.mjs";
 import { d as readWebAuthExistsForDecision, n as WHATSAPP_AUTH_UNSTABLE_CODE } from "./auth-store-B0BamV65.mjs";
-import { a as loadWhatsAppChannelRuntime, t as createWhatsAppPluginBase } from "./shared-Dud4lX1D.mjs";
+import { a as loadWhatsAppChannelRuntime, t as createWhatsAppPluginBase } from "./shared-SP-yZocR.mjs";
 import { t as whatsappCommandPolicy } from "./command-policy-7FSv55WQ.mjs";
 import { createActionGate } from "openclaw/plugin-sdk/channel-actions";
 import { normalizeOptionalAccountId } from "openclaw/plugin-sdk/account-core";
@@ -312,7 +312,7 @@ function collectWhatsAppStatusIssues(accounts) {
 	});
 }
 // extensions/whatsapp/src/channel.ts
-const loadWhatsAppDirectoryConfig = createLazyRuntimeModule(() => import("./directory-config-DSP6RUqS.mjs").then((n) => n.t));
+const loadWhatsAppDirectoryConfig = createLazyRuntimeModule(() => import("./directory-config-CISnhUsA.mjs").then((n) => n.t));
 const loadWhatsAppChannelReactAction = createLazyRuntimeModule(() => import("./channel-react-action-DNWyCTiD.mjs"));
 function resolveEnabledWhatsAppAgentReactions(cfg, accountId) {
 	if (!cfg.channels?.whatsapp) return;

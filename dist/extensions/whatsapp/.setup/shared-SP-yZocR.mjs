@@ -27,7 +27,7 @@ async function readWhatsAppAccountLinkState(authDir) {
 }
 const loadWhatsAppChannelRuntime = createLazyRuntimeModule(async () => {
 	await loadWhatsAppAuthStore();
-	return await import("./channel.runtime-CqsMfY_p.mjs");
+	return await import("./channel.runtime-PWmjQ6ss.mjs");
 });
 // extensions/whatsapp/src/group-policy.ts
 function resolveScopePath(params) {
@@ -129,7 +129,7 @@ const whatsappResolveDmPolicy = createScopedDmSecurityResolver({
 });
 const whatsappSetupWizardProxy = createDelegatedSetupWizardProxy({
 	channel: WHATSAPP_CHANNEL,
-	loadWizard: async () => (await import("./setup-surface-DHNcqb8z.mjs")).whatsappSetupWizard,
+	loadWizard: async () => (await import("./setup-surface-B7n-1hEv.mjs")).whatsappSetupWizard,
 	status: {
 		configuredLabel: "linked",
 		unconfiguredLabel: "not linked",

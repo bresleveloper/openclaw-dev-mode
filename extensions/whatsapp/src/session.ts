@@ -26,6 +26,7 @@ import {
   writeCredsJsonAtomically,
   writeWebCredsRawAtomically,
 } from "./creds-persistence.js";
+import { attachWhatsAppOfflineDrain } from "./dev-mode/offline-drain.js"; // openclaw-dev-mode FIX-13
 import { renderQrTerminal } from "./qr-terminal.js";
 import { formatError, getStatusCode } from "./session-errors.js";
 import {
@@ -272,6 +273,10 @@ async function createWaSocketInternal(
     }
   }
   socketRef.current = sock;
+  // openclaw-dev-mode FIX-13: drain the offline backlog in batches (dev-mode/offline-drain.ts)
+  if (receiveMode !== "directory") {
+    attachWhatsAppOfflineDrain(sock, sessionLogger);
+  }
   if (pendingSocketAbort) {
     abortSocketAfterCredentialPersistenceFailure(sock, pendingSocketAbort.error);
   }

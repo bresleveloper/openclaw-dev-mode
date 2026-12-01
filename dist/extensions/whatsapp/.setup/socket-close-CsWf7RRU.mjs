@@ -132,6 +132,68 @@ async function acquireWhatsAppStandaloneConnectionOwner(authDir) {
 		waitForLocalOwner: false
 	});
 }
+// extensions/whatsapp/src/dev-mode/offline-drain.ts
+const OFFLINE_BATCH_SIZE = 100;
+const OFFLINE_BATCH_RETRY_MS = 1e4;
+/** A decoded stanza from the offline queue: a node frame whose attrs carry `offline`. */
+function isOfflineStanza(frame) {
+	if (!frame || typeof frame !== "object" || frame instanceof Uint8Array) return false;
+	return frame.attrs?.offline !== void 0;
+}
+/** Asks WhatsApp for further offline batches until the catch-up ends. Never throws. */
+function attachWhatsAppOfflineDrain(sock, logger) {
+	let stanzas = 0;
+	let finished = false;
+	let timer;
+	const stop = () => {
+		finished = true;
+		if (timer) {
+			clearInterval(timer);
+			timer = void 0;
+		}
+	};
+	const requestBatch = (reason) => {
+		if (finished) return;
+		stanzas = 0;
+		logger.info({ reason }, "requesting WhatsApp offline batch");
+		const failed = (err) => {
+			logger.warn({ error: err instanceof Error ? err.message : String(err) }, "WhatsApp offline batch request failed");
+		};
+		try {
+			Promise.resolve(sock.sendNode({
+				tag: "ib",
+				attrs: {},
+				content: [{
+					tag: "offline_batch",
+					attrs: { count: String(OFFLINE_BATCH_SIZE) }
+				}]
+			})).catch(failed);
+		} catch (err) {
+			failed(err);
+		}
+	};
+	try {
+		sock.ws.on("frame", (frame) => {
+			if (finished || !isOfflineStanza(frame)) return;
+			stanzas += 1;
+			if (stanzas >= OFFLINE_BATCH_SIZE) requestBatch(`${OFFLINE_BATCH_SIZE} offline stanzas received`);
+		});
+		sock.ws.on("CB:ib,,offline_preview", () => {
+			if (finished || timer) return;
+			timer = setInterval(() => requestBatch("offline catch-up not finished yet"), OFFLINE_BATCH_RETRY_MS);
+		});
+		sock.ws.on("CB:ib,,offline", () => {
+			logger.info({}, "WhatsApp offline catch-up finished");
+			stop();
+		});
+		sock.ev.on("connection.update", (update) => {
+			if (update?.connection === "close") stop();
+		});
+	} catch (err) {
+		stop();
+		logger.warn({ error: err instanceof Error ? err.message : String(err) }, "WhatsApp offline drain not attached");
+	}
+}
 // extensions/whatsapp/src/socket-timing.ts
 const socketSendMessageQueues = /* @__PURE__ */ new WeakMap();
 const DEFAULT_WHATSAPP_SOCKET_TIMING = {
@@ -376,6 +438,7 @@ async function createWaSocketInternal(printQr, verbose, opts, receiveMode) {
 		"CB:ib,,edge_routing"
 	]) sock.ws.removeAllListeners(event);
 	socketRef.current = sock;
+	if (receiveMode !== "directory") attachWhatsAppOfflineDrain(sock, sessionLogger);
 	if (pendingSocketAbort) abortSocketAfterCredentialPersistenceFailure(sock, pendingSocketAbort.error);
 	sock.ev.on("creds.update", () => enqueueCredsSave(authDir, async () => {
 		const beforeCredentialPersistence = opts.beforeCredentialPersistence;

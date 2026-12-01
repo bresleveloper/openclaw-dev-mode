@@ -23,7 +23,9 @@ saving full log to enjoy my journey with OC ♥
 
 ## CHANGE LOG
 
-- 2026-12-01 - updated to v2026.11.13 (for Baileys fix)
+- 2026-12-01
+  - updated to v2026.11.13 (for Baileys fix)
+  - needed manual drain of messages (hot fix)[https://github.com/WhiskeySockets/Baileys/pull/2926#issuecomment-7307499578]
 - 2026-11-25
   - updated to v2026.11.10
   - FIX-11 `onSystemPromptEnd` plugin hook => a plugin gets the full final system prompt on every request and returns the one actually sent

@@ -2,7 +2,7 @@ import { a as resolveWhatsAppAccount, o as resolveWhatsAppAuthDir } from "./acco
 import { r as resolveDefaultWhatsAppAccountId } from "./account-ids-ENToBTTq.mjs";
 import { r as hasWebCredsSync } from "./creds-files-CQDqePya.mjs";
 import { a as normalizeWhatsAppAllowFromEntries, o as normalizeWhatsAppAllowFromEntry } from "./normalize-target-DouOWumF.mjs";
-import { n as whatsappSetupAdapter } from "./shared-Dud4lX1D.mjs";
+import { n as whatsappSetupAdapter } from "./shared-SP-yZocR.mjs";
 import { formatCliCommand, formatDocsLink } from "openclaw/plugin-sdk/setup-tools";
 import { DEFAULT_ACCOUNT_ID, createSetupTranslator, splitSetupEntries } from "openclaw/plugin-sdk/setup";
 // extensions/whatsapp/src/setup-finalize.ts
@@ -94,7 +94,7 @@ async function finalizeWhatsAppSetup(params) {
 		})) {
 			let persistenceGuardFailure;
 			try {
-				const { loginWeb } = await import("./login-DsD2U_Z1.mjs").then((n) => n.n);
+				const { loginWeb } = await import("./login-CpWpyZ2q.mjs").then((n) => n.n);
 				const beforeCredentialPersistence = params.options?.beforePersistentEffect ? async () => {
 					try {
 						await params.options?.beforePersistentEffect?.();
