@@ -1,0 +1,13 @@
+{
+  "name": "wa-plugin-db",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Records every WhatsApp message into a local SQLite database and saves voice notes, images, videos and files to folders.",
+  "type": "module",
+  "openclaw": {
+    "extensions": ["./index.js"],
+    "install": {
+      "minHostVersion": ">=2026.4.15"
+    }
+  }
+}

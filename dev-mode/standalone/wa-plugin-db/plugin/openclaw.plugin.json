@@ -1,0 +1,35 @@
+{
+  "id": "wa-plugin-db",
+  "name": "WhatsApp Recorder (database and media)",
+  "description": "Records every WhatsApp message into a local SQLite database and saves media files to folders. It never sends messages.",
+  "activation": {
+    "onStartup": true
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "dataDir": {
+        "type": "string",
+        "description": "Folder for the database and media. Default: <OpenClaw state folder>/wa-plugin-db."
+      },
+      "saveMedia": {
+        "type": "boolean",
+        "description": "Download voice notes, images, videos, documents and stickers. Default: true."
+      },
+      "saveStatusMedia": {
+        "type": "boolean",
+        "description": "Also download media from WhatsApp Status updates. Default: false."
+      },
+      "maxMediaMB": {
+        "type": "number",
+        "minimum": 0,
+        "description": "Skip files larger than this many megabytes. 0 means no limit. Default: 0."
+      },
+      "offlineDrain": {
+        "type": "boolean",
+        "description": "Ask WhatsApp for the rest of a large offline backlog when it stalls. Default: true."
+      }
+    }
+  }
+}
