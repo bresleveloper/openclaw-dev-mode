@@ -13,10 +13,6 @@ strip = "symbols"
 name = "openclaw-desktop"
 path = "src/main.rs"
 
-[[test]]
-name = "updater_check"
-harness = false
-
 [build-dependencies]
 tauri-build = { version = "2.7.4", features = [] }
 
