@@ -1,29 +1,28 @@
 # Shared release validation boundaries
 
+Absent an explicit [approved fast-track](../SKILL.md#fast-track-publication-uses-github-approval),
 FRV must conclude **success** with trusted P evaluating pinned Q’s
-[checked-in release-tooling policy](../../../../docs/reference/full-release-validation/evidence.md#release-tooling-waivers).
+[checked-in release-tooling policy](../../../../contributing/reference/full-release-validation/evidence.md#release-tooling-waivers).
 Record the approved release version, child role, and short reason. Include a
 candidate SHA only for candidate-specific approval. Name a job to waive only
 that job, regardless of outcome or whether it ran. Optional `step` narrows the
 grant to that job’s first incomplete or failed step. Omit `jobName` to waive
 all descendants of the role without dispatch, lookup, reuse, or a receipt.
 Record the exception separately from a pass, keeping raw outcomes unchanged.
-See [#204382](https://github.com/openclaw/openclaw/pull/204382): cancellation in
-[Performance 45327586533](https://github.com/openclaw/openclaw/actions/runs/45327586533)
-blocked [FRV 45326913251](https://github.com/openclaw/openclaw/actions/runs/45326913251).
-Before committing a grant, stage the waiver ledger in Q and run
-`node "$REVIEWED_TOOLING/scripts/lib/release-validation-waivers.mjs" --check-staged`
-from that checkout. Require the success message; older tooling can exit silently.
+A cancelled required Performance run can block full release validation.
+Before committing a grant, stage the ledger in Q. From that checkout, run
+`node "$REVIEWED_TOOLING/scripts/lib/release-validation-waivers.mjs" --check-staged`,
+where `REVIEWED_TOOLING` is the absolute path to a reviewed checkout with the current
+waiver checker. Require `Staged release waiver selectors are supported.` Older
+copies can exit silently. Check the approved scope against the observed failure separately.
 For grant-only edits, reuse the policy tests; add cases only for new matching or
 validation behavior. Keep new reasons to one sentence and authorization details
-in the release handoff, not public Q data or published docs ([#199776](https://github.com/openclaw/openclaw/pull/199776)).
+in the release handoff, not public Q data or published docs.
 Commit authorized grants directly to Q’s `scripts/lib/release-validation-waivers.json`;
 no grant PR to `main`, no grant cherry-pick into C. Pin the new Q in a fresh
 request/admission, then reevaluate eligible raw successful/failed receipts under
-its grants. Executable Q changes do not by themselves invalidate authenticated
-child receipts; opt out of reuse when the new harness must run. Historical artifact
-selection has a separate workload compatibility check. Public Q branches are not
-private storage.
+its grants. The ledger-only delta preserves workload identity; executable Q
+changes do not. Public Q branches are not private storage.
 A grant does not change C. All unwaived required lanes must succeed: Windows
 and macOS Node and other normal CI jobs, install smoke, survivor
 lanes, `update-first-hop-compat*`, pack/npm qualification, package integrity,
@@ -97,6 +96,7 @@ never acknowledges SDK API changes, so supply
 `plugin_sdk_api_acknowledgement` whenever the SDK report contains changes.
 Review the diff and acknowledge it yourself; stop for the operator only if a
 change looks harmful. The
-publisher accepts only successful FRV and cannot grant a waiver. Explicit
+publisher accepts successful FRV or an exact human-approved fast-track packet.
+It does not grant ad hoc waivers or relabel failed validation. Explicit
 publisher inputs select publication scope; the candidate helper still validates its explicit
 SDK acknowledgement when needed.

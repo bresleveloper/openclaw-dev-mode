@@ -1,1 +1,1 @@
-export { t as zaloPlugin } from "./.setup/channel-D_1R3bFK.mjs";
+export { t as zaloPlugin } from "./.setup/channel-BvD3-jK0.mjs";

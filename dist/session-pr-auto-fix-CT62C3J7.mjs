@@ -1,0 +1,9 @@
+import{m as withGatewayToolCallerIdentity}from"./gateway-caller-context-CMvnLv4T.mjs";import{t as GitHubPublicationReadUnavailableError}from"./github-publication-json-read-DewFgqtH.mjs";import{createHash}from"node:crypto";
+//!src/shared/session-pr-auto-fix.ts
+const SESSION_PR_AUTO_FIX_TRIGGER=`
+const o = trigger.state.observation;
+if (!o) throw new Error("Auto-fix requires a fresh GitHub observation");
+return o.message ? { fire: true, message: o.message, state: o.state } : { fire: false, state: o.state };
+`.trim();
+//!src/cron/session-pr-auto-fix.ts
+const SHIPPED_TRIGGER_SHA256=`d9d5bb97b815bf3cf58e0b722ade1ecad648947fc182f0b5ebf060baa1ade159`;function isAutoFixScript(e){return e===SESSION_PR_AUTO_FIX_TRIGGER||e!==void 0&&createHash(`sha256`).update(e).digest(`hex`)===SHIPPED_TRIGGER_SHA256}function sessionPrAutoFixTarget(e){if(e.payload.kind!==`agentTurn`||!isAutoFixScript(e.trigger?.script)||!/^session-pr:v1:[a-f0-9]{64}:autoFix$/.test(e.declarationKey??``)||!e.agentId||!e.sessionKey||e.owner?.agentId!==e.agentId||e.owner.sessionKey!==e.sessionKey||e.sessionTarget!==`session:`+e.sessionKey)return;return{agentId:e.agentId,sessionKey:e.sessionKey}}function prAutoFixFailureCode(e,t){return t instanceof GitHubPublicationReadUnavailableError&&sessionPrAutoFixTarget(e.job)?`runtime_unavailable`:`internal_error`}async function observePrAutoFix(e,t,n,r){if(!sessionPrAutoFixTarget(e.job))return{script:e.script,state:e.state};const{readSessionPrAutoFixObservation:i}=await import(`./github-publication-auto-fix-BAHvzG6j.mjs`);const a=await n.wait(withGatewayToolCallerIdentity(t,()=>i({job:e.job,assertCurrent:r})));r();return{script:SESSION_PR_AUTO_FIX_TRIGGER,state:{observation:a}}}export{prAutoFixFailureCode as n,sessionPrAutoFixTarget as r,observePrAutoFix as t};

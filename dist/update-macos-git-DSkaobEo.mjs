@@ -1,0 +1,3 @@
+import{c as resolveExecutablePath}from"./executable-path-rdZWPN9K.mjs";
+//!src/infra/update-macos-git.ts
+async function describeUnavailableMacosSystemGit(e,t){if(process.platform!==`darwin`||resolveExecutablePath(`git`,{cwd:t.cwd,env:t.env,useCache:false})!==`/usr/bin/git`)return null;const n=await e([`/usr/bin/xcode-select`,`--print-path`],t);return n.termination===`exit`&&n.code!==0?`Update refused: /usr/bin/git requires the macOS developer tools. Install the Command Line Tools with xcode-select --install or select an installed Xcode, then retry openclaw update.`:null}export{describeUnavailableMacosSystemGit as t};

@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";var t,GitHubCliUnavailableError,n=e((()=>{t="GitHub CLI (`gh`) is required on the Gateway host. Install it and retry.",GitHubCliUnavailableError=class extends Error{constructor(){super(t),this.name=`GitHubCliUnavailableError`}}}));export{n,GitHubCliUnavailableError as t};

@@ -1,0 +1,1 @@
+import{t as prepareNodeArtifactInWorker}from"./node-bootstrap-artifact-worker-DQuCcYDj.mjs";export{prepareNodeArtifactInWorker};

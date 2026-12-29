@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";import{RQ as t,WQ as n}from"./worker-chunk-IzF82AFkPp5cprhpDjfNoa.mjs";function isLegacyCodexProviderId(e){let t=n(e);return t?r.has(t):!1}var r,i=e((()=>{t(),r=/* @__PURE__ */ new Set([`codex`,`openai-codex`])}));export{isLegacyCodexProviderId as n,i as t};

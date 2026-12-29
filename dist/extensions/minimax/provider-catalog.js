@@ -1,1 +1,1 @@
-import{n as buildMinimaxProvider,r as resolveMinimaxCatalogBaseUrl,t as buildMinimaxModelDiscovery}from"../../provider-catalog-BAkjd0bZ.mjs";export{buildMinimaxModelDiscovery,buildMinimaxProvider,resolveMinimaxCatalogBaseUrl};
+import{n as buildMinimaxProvider,r as resolveMinimaxCatalogBaseUrl,t as buildMinimaxDiscoveryProvider}from"../../provider-catalog-BnE7viFO.mjs";export{buildMinimaxDiscoveryProvider,buildMinimaxProvider,resolveMinimaxCatalogBaseUrl};

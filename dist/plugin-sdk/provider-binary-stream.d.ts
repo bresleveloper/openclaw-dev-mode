@@ -1,4 +1,3 @@
-/** Create a byte-limited stream that owns its source reader and request cleanup. */
 export declare function createBoundedProviderBinaryStream(source: ReadableStream<Uint8Array>, options: {
   maxBytes: number;
   createOverflowError: (params: {

@@ -1,0 +1,15 @@
+import { s as parseExecApprovalData } from "./shared-interactive-l68QJw6G.mjs";
+import { i as parseCustomId } from "./components.base-C5sAPHe4.mjs";
+import { KeyedAsyncQueue } from "openclaw/plugin-sdk/keyed-async-queue";
+// extensions/discord/src/approval-message-updates.ts
+const discordApprovalMessageUpdates = new KeyedAsyncQueue();
+function hasDiscordApprovalControl(message, approval) {
+	if (!message || typeof message !== "object") return false;
+	if ("custom_id" in message && typeof message.custom_id === "string") {
+		const customId = parseCustomId(message.custom_id);
+		const current = customId.key === "execapproval" ? parseExecApprovalData(customId.data) : null;
+		return current?.approvalId === approval.approvalId && current.approvalKind === approval.approvalKind && current.action === approval.action;
+	}
+	return "components" in message && Array.isArray(message.components) && message.components.some((component) => hasDiscordApprovalControl(component, approval));
+}
+export { hasDiscordApprovalControl as n, discordApprovalMessageUpdates as t };

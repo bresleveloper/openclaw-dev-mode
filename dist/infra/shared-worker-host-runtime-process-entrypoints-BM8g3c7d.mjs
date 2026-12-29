@@ -1,0 +1,1 @@
+import{n as e}from"./shared-worker-host-rolldown-runtime-DeXwQ7rC.mjs";import{n as t,t as n}from"./shared-worker-host-runtime-process-manifest-B09PA21x.mjs";var r,i,a=e((()=>{t(),r=`--openclaw-sqlite-readonly-child`,i=n(import.meta.url)}));export{a as n,i as r,r as t};

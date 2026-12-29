@@ -26,6 +26,7 @@ import { subscribePluginNativeLoads } from "./plugin-source-capture-native-loads
 export function createPluginCaptureResourceClient(
   port: MessagePort,
   retainBrokerUntilProcessExit?: () => void,
+  reference?: { ref(): void; unref(): void },
 ) {
   const pending = new Map<
     number,
@@ -56,11 +57,18 @@ export function createPluginCaptureResourceClient(
   port.on("message", receive);
   port.on("close", fail);
   port.on("messageerror", fail);
-  port.unref();
+  const release = (id: number) => {
+    pending.delete(id);
+    if (!pending.size && !unavailable) {
+      reference?.unref();
+    }
+  };
+  reference?.unref();
   const start = (command: PluginCaptureResourceCommand) => {
     if (unavailable) {
       throw unavailable;
     }
+    reference?.ref();
     const id = ++nextId;
     const call: {
       completion: ReturnType<typeof createDeferredCore<PluginCaptureResourceReply>>;
@@ -68,8 +76,12 @@ export function createPluginCaptureResourceClient(
     } = { completion: createDeferredCore() };
     void call.completion.promise.catch(() => {});
     pending.set(id, call);
-    port.ref();
-    port.postMessage({ id, command });
+    try {
+      port.postMessage({ id, command });
+    } catch (error) {
+      release(id);
+      throw error;
+    }
     return { id, call };
   };
   const unwrap = (reply: PluginCaptureResourceReply) => {
@@ -85,10 +97,7 @@ export function createPluginCaptureResourceClient(
       try {
         return unwrap(await call.completion.promise);
       } finally {
-        pending.delete(id);
-        if (!pending.size) {
-          port.unref();
-        }
+        release(id);
       }
     },
     requestSync(command: PluginCaptureResourceCommand) {
@@ -108,16 +117,12 @@ export function createPluginCaptureResourceClient(
         }
         return unwrap(call.reply).root;
       } finally {
-        pending.delete(id);
-        if (!pending.size) {
-          port.unref();
-        }
+        release(id);
       }
     },
   };
 }
 
-/** Independent custody and execution relay share one physical plugin capture owner. */
 export async function createPluginCaptureOwner(
   source: RetainedNativeWorkerSource,
   callbacks?: {
@@ -130,6 +135,7 @@ export async function createPluginCaptureOwner(
   const client = createPluginCaptureResourceClient(
     independent.port,
     independent.retainBrokerUntilProcessExit,
+    independent,
   );
   const roots = new Set<number>();
   let closing = false;
@@ -137,7 +143,10 @@ export async function createPluginCaptureOwner(
   const closeWhenReleased = () => {
     if (closing && !roots.size) {
       loaded();
-      closePromise ??= independent.close();
+      closePromise ??= (async () => {
+        await independent.close();
+        source.scheduleIdleBrokerRetirement();
+      })();
       return closePromise;
     }
     return Promise.resolve();
@@ -204,7 +213,6 @@ export async function createPluginCaptureOwner(
       port1.postMessage(reply);
     };
     port1.on("message", receive);
-    // The execution worker keeps active preparation alive, not this idle relay.
     port1.unref();
     return {
       port: port2,
@@ -238,11 +246,20 @@ export async function createPluginCaptureOwner(
       return root;
     },
     async copyRecovery(captureId: number, input: PluginRecoveryCaptureInput) {
-      const { root, copiedBytes } = await client.request({ type: "recovery", captureId, input });
-      if (!root || copiedBytes === undefined) {
+      const { root, copiedBytes, hashReadBytes, capturedIdentities } = await client.request({
+        type: "recovery",
+        captureId,
+        input,
+      });
+      if (
+        !root ||
+        copiedBytes === undefined ||
+        hashReadBytes === undefined ||
+        !capturedIdentities
+      ) {
         throw new Error("Plugin capture owner returned no recovery source");
       }
-      return { root, copiedBytes };
+      return { root, copiedBytes, hashReadBytes, capturedIdentities };
     },
     releaseSource: (captureId: number) =>
       client.request({ type: "release-source", captureId }).then(() => {}),

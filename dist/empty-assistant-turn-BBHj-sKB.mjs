@@ -1,0 +1,3 @@
+import{s as asFiniteNumber}from"./number-coercion-CHaFvUXC.mjs";import{i as asOptionalObjectRecord}from"./record-coerce-BTbqdJ3-.mjs";
+//!src/agents/embedded-agent-runner/empty-assistant-turn.ts
+function hasZeroTokenUsageSnapshot(e){const t=asOptionalObjectRecord(e);if(!t)return false;const n=[t.input,t.output,t.cacheRead,t.cacheWrite,t.total??t.totalTokens??t.total_tokens].map(asFiniteNumber);return n.includes(0)&&n.every(e=>e===void 0||e===0)}function isZeroUsageEmptyStopAssistantTurn(e){return Boolean(e&&e.stopReason===`stop`&&Array.isArray(e.content)&&e.content.length===0&&hasZeroTokenUsageSnapshot(e.usage))}export{isZeroUsageEmptyStopAssistantTurn as t};

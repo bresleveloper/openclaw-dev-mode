@@ -1,0 +1,3 @@
+import{n as StartupMaintenanceRequiredError}from"./startup-maintenance-required-Cz4Y_ofl.mjs";
+//!src/state/openclaw-agent-db-migration-required.ts
+var OpenClawAgentDatabaseMediaMigrationRequiredError=class extends StartupMaintenanceRequiredError{constructor(e,t){super(`agent-media`,`OpenClaw agent database ${e} uses schema version ${t}; run openclaw doctor --fix to migrate persisted media before using it.`);this.pathname=e;this.schemaVersion=t;this.name=`OpenClawAgentDatabaseMediaMigrationRequiredError`}};export{OpenClawAgentDatabaseMediaMigrationRequiredError as t};

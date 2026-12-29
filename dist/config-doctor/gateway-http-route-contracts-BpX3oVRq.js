@@ -1,0 +1,2 @@
+//!src/gateway/gateway-http-route-contracts.ts
+const GATEWAY_PROBE_ROUTES=/* @__PURE__ */ new Map([[`/health`,`live`],[`/healthz`,`live`],[`/ready`,`ready`],[`/readyz`,`ready`],[`/startup`,`startup`],[`/startupz`,`startup`]]);const MCP_APP_STANDALONE_PATH=`/__openclaw__/mcp-app`;function classifyGatewayProbePath(e){for(const[t,n]of GATEWAY_PROBE_ROUTES){if(e===t)return n;if(e.startsWith(`${t}/`))return`namespace`}return`outside`}export{classifyGatewayProbePath as n,MCP_APP_STANDALONE_PATH as t};

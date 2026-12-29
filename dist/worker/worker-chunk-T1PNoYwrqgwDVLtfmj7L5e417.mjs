@@ -1,0 +1,1 @@
+import{c as e,n as t}from"./worker-chunk-ISDMkELZvhGcfmUQ1TEQnX.mjs";t();export{e as runProviderStaticCatalog};

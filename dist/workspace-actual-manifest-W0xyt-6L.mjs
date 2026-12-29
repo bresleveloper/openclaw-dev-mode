@@ -1,0 +1,1 @@
+import{a as readWorkspaceFileSnapshotWithLimit,i as readWorkspaceFileContentsWithLimit,n as isPortableRootContainedSymlink,o as scanActualWorkspaceManifest,r as readActualWorkspaceManifestImpl,t as WorkspaceInventoryByteLimitError}from"./workspace-actual-manifest-BUkUuPtR.mjs";export{readActualWorkspaceManifestImpl,readWorkspaceFileSnapshotWithLimit};

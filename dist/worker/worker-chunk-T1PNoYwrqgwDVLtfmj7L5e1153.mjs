@@ -1,0 +1,1 @@
+import{n as e,t}from"./worker-chunk-HnQeynxiq9Q9AqaAyRhWcy.mjs";e();export{t as createDoctorOriginalCaptureHook};

@@ -1,1 +1,1 @@
-import{i as textResult,n as jsonResult}from"../tool-results-BkLNMSCi.mjs";                                     export{jsonResult,textResult};
+import{n as jsonResult,o as textResult}from"../tool-results-CCkjsF92.mjs";                                     export{jsonResult,textResult};

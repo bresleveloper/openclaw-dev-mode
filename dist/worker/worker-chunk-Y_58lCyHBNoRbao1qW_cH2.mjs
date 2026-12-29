@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";function stripExtractedFileImageMetadata(e){return{type:`image`,data:e.data,mimeType:e.mimeType}}var t=e((()=>{}));export{stripExtractedFileImageMetadata as n,t};

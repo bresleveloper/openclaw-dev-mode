@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";import{eX as t,mY as n}from"./worker-chunk-IzF82AFkPp5cprhpDjfNoa.mjs";function formatHumanList(e){return e.length===0?``:e.length===1?t(e[0],`values entry at 0`):e.length===2?`${e[0]} or ${e[1]}`:`${e.slice(0,-1).join(`, `)}, or ${e.at(-1)}`}var r=e((()=>{n()}));export{r as n,formatHumanList as t};

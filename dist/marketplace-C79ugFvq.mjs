@@ -1,0 +1,1 @@
+import{n as listMarketplacePlugins,r as resolveMarketplaceInstallShortcut,t as installPluginFromMarketplace}from"./marketplace-GKnwmfS-.mjs";export{installPluginFromMarketplace,listMarketplacePlugins};

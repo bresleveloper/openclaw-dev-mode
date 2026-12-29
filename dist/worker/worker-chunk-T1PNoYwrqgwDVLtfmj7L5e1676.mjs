@@ -1,0 +1,1 @@
+import{i as e,n as t,r as n,t as r}from"./worker-chunk-DiUnfuTB8aaMjdCAQgM2OF.mjs";r();export{t as isWebFetchProviderConfigured,n as listWebFetchProviders,e as resolveWebFetchDefinition};

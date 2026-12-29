@@ -1,0 +1,1 @@
+import{t as isStaticallyChannelConfigured}from"./channel-configured-shared-BIHLMX4s.mjs";export{isStaticallyChannelConfigured};

@@ -1,8 +1,7 @@
-import { Kp as MediaExecutionContext, a as MsgContext, al as DescribeVideoFileParams, cl as RunMediaUnderstandingFileResult, il as DescribeImageFileWithModelParams, ll as TranscribeAudioFileParams, ol as ExtractStructuredWithModelParams, qp as transcribeFirstAudio, rl as DescribeImageFileParams, sl as RunMediaUnderstandingFileParams } from "../config-contracts-BcsHtjyP.js";
-import { gt as StructuredExtractionResult, r as OpenClawConfig } from "../types.openclaw-A0y1x1SF.js";
-import "../types-BlIxQ8NP.js";
+import { _M as MsgContext, ao as MediaExecutionContext, cg as DescribeImageFileParams, dg as ExtractStructuredWithModelParams, fg as RunMediaUnderstandingFileParams, io as MediaRequestOverrides, lg as DescribeImageFileWithModelParams, oo as transcribeFirstAudio, pg as TranscribeAudioFileParams, ro as buildMediaUnderstandingRegistry, ug as DescribeVideoFileParams } from "../config-contracts-BcohV1Cu.js";
+import { Z as RunMediaUnderstandingFileResult, et as StructuredExtractionResult, r as OpenClawConfig } from "../types.openclaw-aZt8pS9q.js";
+import "../types-DL8oiY2y.js";
 export declare function formatAudioTranscriptForAgent(transcript: string): string;
-/** Sends a transcript echo back to the originating deliverable chat. */
 declare function sendTranscriptEcho(params: {
   ctx: MsgContext;
   cfg: OpenClawConfig;
@@ -11,27 +10,27 @@ declare function sendTranscriptEcho(params: {
   logSuccess?: boolean;
   failureLogPrefix?: string;
 }): Promise<void>;
-/** Runs media understanding for one local file or remote URL and returns the first matching output. */
 export declare function runMediaUnderstandingFile(params: RunMediaUnderstandingFileParams, execution?: MediaExecutionContext): Promise<RunMediaUnderstandingFileResult>;
-export declare function describeImageFile(params: DescribeImageFileParams, execution?: MediaExecutionContext): Promise<RunMediaUnderstandingFileResult>;
-/** Describes one image with an explicit provider/model, bypassing configured media model selection. */
+type FileExecutionContext = MediaExecutionContext & {
+  providerRegistry?: ReturnType<typeof buildMediaUnderstandingRegistry>;
+};
+export declare function describeImageFile(params: DescribeImageFileParams & Pick<MediaRequestOverrides, "resolveModelRequest">, execution?: MediaExecutionContext): Promise<RunMediaUnderstandingFileResult>;
 export declare function describeImageFileWithModel(params: DescribeImageFileWithModelParams): Promise<{
-  text: string;
   model?: string;
+  text: string;
 }>;
 export declare function extractStructuredWithModel(params: ExtractStructuredWithModelParams): Promise<StructuredExtractionResult>;
-export declare function describeVideoFile(params: DescribeVideoFileParams, execution?: MediaExecutionContext): Promise<RunMediaUnderstandingFileResult>;
-/** Prepare at setup so a speaker can be admitted synchronously under the current config. */
+export declare function describeVideoFile(params: DescribeVideoFileParams & Pick<MediaRequestOverrides, "resolveModelRequest">, execution?: MediaExecutionContext): Promise<RunMediaUnderstandingFileResult>;
 export declare function createAudioInputBudgetReader(readConfig: () => OpenClawConfig): () => {
   enabled: false;
 } | {
   enabled: true;
   maxBytes: number;
 };
-export declare function transcribeAudioFile(params: TranscribeAudioFileParams, execution?: MediaExecutionContext): Promise<RunMediaUnderstandingFileResult>;
+type AudioFileRequest = TranscribeAudioFileParams & Pick<MediaRequestOverrides, "resolveModelBearerToken" | "resolveModelRequest">;
+export declare function transcribeAudioFile(params: AudioFileRequest, execution?: FileExecutionContext): Promise<RunMediaUnderstandingFileResult>;
 type TranscribeFirstAudio = typeof transcribeFirstAudio;
 type SendTranscriptEcho = typeof sendTranscriptEcho;
-/** Creates shared preflight transcription and deferred-echo behavior for a channel. */
 export declare function createChannelPreflightAudio<TAudio>(params: {
   channel: string;
   isAudio: (value: TAudio) => boolean;

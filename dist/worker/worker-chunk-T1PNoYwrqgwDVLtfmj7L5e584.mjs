@@ -1,0 +1,1 @@
+import{n as e,t}from"./worker-chunk-QbLOQhH_uVoI4wCpGsSOu6.mjs";t();export{e as resolveUpdateInstallRoot};

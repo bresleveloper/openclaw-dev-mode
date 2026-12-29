@@ -3,6 +3,9 @@
   "categories": [
     "voice"
   ],
+  "providerNames": {
+    "deepgram": "Deepgram"
+  },
   "capabilityCatalogEntry": "./capability-catalog.js",
   "activation": {
     "onStartup": false

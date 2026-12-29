@@ -1,0 +1,2 @@
+//!src/media-generation/video-url.ts
+function canShareVideoUrl(e){const t=URL.parse(e);if(!t||![`https:`,`http:`].includes(t.protocol)||t.username||t.password)return false;return!Array.from(t.searchParams.keys()).some(e=>/^(?:key|(?:x[-_](?:goog[-_])?)?api[-_]?key|(?:access|auth)[-_]?token|authorization)$/iu.test(e))}export{canShareVideoUrl as t};

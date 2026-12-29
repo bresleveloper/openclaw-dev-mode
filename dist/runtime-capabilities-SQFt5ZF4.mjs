@@ -1,1 +1,0 @@
-import{n as formatRuntimeCapabilities,r as observeRuntimeProfileCapability,t as collectRuntimeCapabilities}from"./runtime-capabilities-BZLmQGud.mjs";export{collectRuntimeCapabilities,formatRuntimeCapabilities};

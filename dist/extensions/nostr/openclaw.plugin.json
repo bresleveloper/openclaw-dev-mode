@@ -27,13 +27,21 @@
     "properties": {}
   },
   "controlUi": {
-    "entry": "dist/control-ui/c507158653fa473e38e406d13b8ed6b2d12a4ecaac83ccc2017596dcce2aec00/index.js",
+    "entry": "dist/control-ui/299889ff4b5e44c83d15cec094be253d26562d58ff4927aa4deb7ff81591249f/index.js",
     "activation": "settings-only",
     "settingsViews": [
       {
         "section": "channels",
         "panel": "detail",
-        "channelId": "nostr"
+        "channelId": "nostr",
+        "settings": {
+          "plugin.nostr.profile": {
+            "label": "Profile"
+          },
+          "plugin.nostr.profile.*": {
+            "label": "Profile field"
+          }
+        }
       }
     ]
   },

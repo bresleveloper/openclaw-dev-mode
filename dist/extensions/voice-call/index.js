@@ -1,7 +1,7 @@
 import { definePluginEntry } from "./api.js";
 import { VOICE_CALL_CLI_DESCRIPTOR } from "./cli-output-mode.js";
-import { h as CallBriefSchema, l as validateProviderConfig, r as resolveVoiceCallConfig, t as normalizeVoiceCallConfig } from "./.setup/config-CKHQueKF.mjs";
-import { S as TerminalStates, t as createVoiceCallRuntime } from "./.setup/runtime-entry-fLmRzTyD.mjs";
+import { C as resolveCallSessionCreation, E as TerminalStates, t as createVoiceCallRuntime } from "./.setup/runtime-entry-C-EYSG9o.mjs";
+import { g as CallBriefSchema, l as validateProviderConfig, r as resolveVoiceCallConfig, t as normalizeVoiceCallConfig } from "./.setup/config-DvfGfjJq.mjs";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { randomUUID } from "node:crypto";
 import { formatErrorMessage } from "openclaw/plugin-sdk/error-runtime";
@@ -85,7 +85,10 @@ function createVoiceCallCommandService(ensureRuntime) {
 				brief: parsedBrief.data,
 				dtmfSequence: params.dtmfSequence,
 				...params.requesterSessionKey ? { requesterSessionKey: params.requesterSessionKey } : {},
-				...params.agentId ? { agentId: params.agentId } : {}
+				...params.senderIsOwner === false ? { senderIsOwner: false } : {},
+				...params.placingCallId ? { placingCallId: params.placingCallId } : {},
+				...params.agentId ? { agentId: params.agentId } : {},
+				...params.sessionCreation ? { sessionCreation: params.sessionCreation } : {}
 			});
 			requireSuccess(result, "initiate failed");
 			return {
@@ -175,14 +178,27 @@ const VoiceCallBriefToolSchema = Type.Object({
 	successCriteria: Type.Optional(Type.String({ maxLength: 1e3 })),
 	maxDurationSeconds: Type.Optional(Type.Integer({ minimum: 1 }))
 }, { additionalProperties: false });
+const callTarget = Type.String({
+	description: "Call target",
+	pattern: "\\S"
+});
+const legacyIntro = {
+	message: Type.Optional(Type.String({ description: "Optional intro message" })),
+	dtmfSequence: Type.Optional(Type.String({ description: "DTMF digits to play before connect" }))
+};
+const withoutAction = { not: { required: ["action"] } };
+const voiceCallOperationFields = [
+	"sid",
+	"callId",
+	"digits"
+];
 const VoiceCallToolSchema = Type.Union([
 	Type.Object({
 		action: Type.Literal("initiate_call"),
 		brief: Type.Optional(VoiceCallBriefToolSchema),
-		to: Type.Optional(Type.String({ description: "Call target" })),
+		to: Type.Optional(callTarget),
 		message: Type.String({ description: "Verbatim opening; put the ongoing task in brief.task." }),
 		mode: Type.Optional(Type.Union([Type.Literal("notify"), Type.Literal("conversation")])),
-		sessionKey: Type.Optional(Type.String({ description: "OpenClaw session key for the call" })),
 		dtmfSequence: Type.Optional(Type.String({ description: "DTMF digits to play before connect" }))
 	}),
 	Type.Object({
@@ -218,15 +234,28 @@ const VoiceCallToolSchema = Type.Union([
 		callId: Type.String({ description: "Call ID" })
 	}),
 	Type.Object({
-		mode: Type.Optional(Type.Union([Type.Literal("call"), Type.Literal("status")])),
-		to: Type.Optional(Type.String({ description: "Call target" })),
-		sid: Type.Optional(Type.String({ description: "Call SID" })),
-		message: Type.Optional(Type.String({ description: "Optional intro message" })),
-		sessionKey: Type.Optional(Type.String({ description: "OpenClaw session key for the call" })),
-		dtmfSequence: Type.Optional(Type.String({ description: "DTMF digits to play before connect" }))
-	})
+		mode: Type.Literal("call"),
+		to: Type.Optional(callTarget),
+		...legacyIntro
+	}, withoutAction),
+	Type.Object({
+		to: callTarget,
+		...legacyIntro
+	}, { not: { anyOf: [
+		"action",
+		"mode",
+		...voiceCallOperationFields
+	].map((key) => ({ required: [key] })) } }),
+	Type.Object({
+		mode: Type.Literal("status"),
+		sid: Type.String({
+			description: "Call SID",
+			pattern: "\\S"
+		})
+	}, withoutAction)
 ]);
 // extensions/voice-call/index.ts
+const VOICE_CALL_TOOL_ACTIONS = VoiceCallToolSchema.anyOf.flatMap(({ properties }) => "action" in properties ? [properties.action.const] : []).join(", ");
 const VOICE_CALL_WRITE_METHOD_SCOPE = { scope: "operator.write" };
 const VOICE_CALL_READ_METHOD_SCOPE = { scope: "operator.read" };
 const voiceCallConfigSchema = { parse(value) {
@@ -290,6 +319,13 @@ var voice_call_default = definePluginEntry({
 		const continueCoreConfig = api.config;
 		const ensureRuntime = () => (runtimeCoordinator.current ?? runtimeRegistration).ensureRuntime();
 		const commands = createVoiceCallCommandService(ensureRuntime);
+		const resolveCreation = (params) => resolveCallSessionCreation({
+			cfg: api.runtime.config.current({ clone: true }),
+			agentRuntime: api.runtime.agent,
+			agentId: params.agentId ?? normalizeAgentId(config.agentId),
+			client: params.client ?? void 0,
+			requesterSessionKey: params.requesterSessionKey
+		});
 		const registerGatewayCommand = (method, handler, scope) => {
 			api.registerGatewayMethod(method, async (options) => {
 				try {
@@ -300,15 +336,20 @@ var voice_call_default = definePluginEntry({
 				}
 			}, scope);
 		};
-		registerGatewayCommand("voicecall.initiate", async ({ params }) => {
+		registerGatewayCommand("voicecall.initiate", async ({ params, client }) => {
 			const message = normalizeOptionalString(params?.message);
 			if (!message) throw new VoiceCallCommandInputError("message required");
+			const requesterSessionKey = normalizeOptionalString(params?.requesterSessionKey);
 			return await commands.initiate({
 				to: normalizeOptionalString(params?.to),
 				message,
 				mode: params?.mode === "notify" || params?.mode === "conversation" ? params.mode : void 0,
 				sessionKey: normalizeOptionalString(params?.sessionKey),
-				requesterSessionKey: normalizeOptionalString(params?.requesterSessionKey),
+				requesterSessionKey,
+				sessionCreation: await resolveCreation({
+					client,
+					requesterSessionKey
+				}),
 				brief: params?.brief
 			});
 		}, VOICE_CALL_WRITE_METHOD_SCOPE);
@@ -382,13 +423,19 @@ var voice_call_default = definePluginEntry({
 			const pluginOwnerId = normalizeOptionalString(client?.internal?.pluginRuntimeOwnerId);
 			if (requestedAgentId && (!pluginOwnerId || normalizedAgentId !== requestedAgentId.toLowerCase())) throw new VoiceCallCommandInputError("agentId requires a trusted plugin caller and a valid agent id");
 			if (!to) throw new VoiceCallCommandInputError("to required");
+			const requesterSessionKey = normalizeOptionalString(params?.requesterSessionKey);
 			return await commands.initiate({
 				to,
 				message: normalizeOptionalString(params?.message),
 				mode: params?.mode === "notify" || params?.mode === "conversation" ? params.mode : void 0,
 				dtmfSequence: normalizeOptionalString(params?.dtmfSequence),
 				sessionKey: normalizeOptionalString(params?.sessionKey),
-				requesterSessionKey: normalizeOptionalString(params?.requesterSessionKey),
+				requesterSessionKey,
+				sessionCreation: await resolveCreation({
+					client,
+					requesterSessionKey,
+					agentId: normalizedAgentId
+				}),
 				brief: params?.brief,
 				agentId: normalizedAgentId
 			});
@@ -402,7 +449,7 @@ var voice_call_default = definePluginEntry({
 			return {
 				name: "voice_call",
 				label: "Voice Call",
-				description: "Make phone calls and have voice conversations via the voice-call plugin.",
+				description: "Use initiate_call with a message to dial, or get_status with a callId to check a call. Without an action, dialing requires mode 'call' or an explicit to. Legacy status requires mode 'status' and sid.",
 				parameters: VoiceCallToolSchema,
 				async execute(_toolCallId, params, signal) {
 					const rawParams = asNonArrayRecord(params);
@@ -431,52 +478,73 @@ var voice_call_default = definePluginEntry({
 								}
 							};
 						})();
+						const callTurnBinding = asOptionalRecord(toolContext.toolBindings?.voice_call);
+						const placingCallId = callTurnBinding?.kind === "call-turn" ? normalizeOptionalString(callTurnBinding.callId) : void 0;
 						const initiateParams = {
 							to: normalizeOptionalString(rawParams.to),
 							message: normalizeOptionalString(rawParams.message),
 							dtmfSequence: normalizeOptionalString(rawParams.dtmfSequence),
-							sessionKey: normalizeOptionalString(rawParams.sessionKey),
 							agentId,
 							requesterSessionKey,
+							placingCallId,
+							senderIsOwner: toolContext.senderIsOwner,
 							brief: rawParams.brief
 						};
-						if (typeof rawParams.action === "string") switch (rawParams.action) {
-							case "initiate_call":
-								if (!initiateParams.message) throw new VoiceCallCommandInputError("message required");
-								return jsonResult(await commands.initiate({
-									...initiateParams,
-									mode: rawParams.mode === "notify" || rawParams.mode === "conversation" ? rawParams.mode : void 0
-								}));
-							case "steer_call":
-								if (rawParams.mode !== void 0 && rawParams.mode !== "say" && rawParams.mode !== "guidance") throw new VoiceCallCommandInputError("mode must be say or guidance");
-								return jsonResult(await commands.steer({
-									callId: normalizeOptionalString(rawParams.callId),
-									message: initiateParams.message,
-									mode: rawParams.mode,
+						const placeCall = async () => {
+							if (rawParams.to !== void 0 && !initiateParams.to) throw new VoiceCallCommandInputError("to must be a non-empty string");
+							return {
+								...initiateParams,
+								sessionCreation: await resolveCreation({
 									requesterSessionKey,
-									assertCurrent: () => signal?.throwIfAborted()
+									agentId
+								})
+							};
+						};
+						const { mode } = rawParams;
+						if ("action" in rawParams) {
+							if (typeof rawParams.action !== "string") throw new VoiceCallCommandInputError("action must be a string");
+							switch (rawParams.action) {
+								case "initiate_call":
+									if (!initiateParams.message) throw new VoiceCallCommandInputError("message required");
+									if (mode !== void 0 && mode !== "notify" && mode !== "conversation") throw new VoiceCallCommandInputError("mode must be notify or conversation");
+									return jsonResult(await commands.initiate({
+										...await placeCall(),
+										mode
+									}));
+								case "steer_call":
+									if (mode !== void 0 && mode !== "say" && mode !== "guidance") throw new VoiceCallCommandInputError("mode must be say or guidance");
+									return jsonResult(await commands.steer({
+										callId: normalizeOptionalString(rawParams.callId),
+										message: initiateParams.message,
+										mode,
+										requesterSessionKey,
+										assertCurrent: () => signal?.throwIfAborted()
+									}));
+								case "continue_call": return jsonResult(await commands.continueCall(normalizeOptionalString(rawParams.callId), initiateParams.message));
+								case "speak_to_user": return jsonResult(await commands.speak({
+									callId: normalizeOptionalString(rawParams.callId),
+									message: initiateParams.message
 								}));
-							case "continue_call": return jsonResult(await commands.continueCall(normalizeOptionalString(rawParams.callId), initiateParams.message));
-							case "speak_to_user": return jsonResult(await commands.speak({
-								callId: normalizeOptionalString(rawParams.callId),
-								message: initiateParams.message
-							}));
-							case "send_dtmf": return jsonResult(await commands.sendDtmf(normalizeOptionalString(rawParams.callId), normalizeOptionalString(rawParams.digits)));
-							case "end_call":
-								if (!callScope) signal?.throwIfAborted();
-								return jsonResult(await commands.endCall(callScope?.callId ?? normalizeOptionalString(rawParams.callId), callScope?.execution));
-							case "get_status": {
-								const callId = normalizeOptionalString(rawParams.callId);
-								if (!callId) throw new VoiceCallCommandInputError("callId required");
-								return jsonResult(await commands.status(callId));
+								case "send_dtmf": return jsonResult(await commands.sendDtmf(normalizeOptionalString(rawParams.callId), normalizeOptionalString(rawParams.digits)));
+								case "end_call":
+									if (!callScope) signal?.throwIfAborted();
+									return jsonResult(await commands.endCall(callScope?.callId ?? normalizeOptionalString(rawParams.callId), callScope?.execution));
+								case "get_status": {
+									const callId = normalizeOptionalString(rawParams.callId);
+									if (!callId) throw new VoiceCallCommandInputError("callId required");
+									return jsonResult(await commands.status(callId));
+								}
+								default: throw new VoiceCallCommandInputError(`Unknown action: ${JSON.stringify(rawParams.action)}. Valid actions: ${VOICE_CALL_TOOL_ACTIONS}`);
 							}
 						}
-						if ((rawParams.mode ?? "call") === "status") {
+						if (mode === "status") {
 							const sid = normalizeOptionalString(rawParams.sid) ?? "";
 							if (!sid) throw new Error("sid required for status");
 							return jsonResult(await commands.status(sid));
 						}
-						return jsonResult(await commands.initiate(initiateParams, "to required for call"));
+						if (mode !== void 0 && mode !== "call") throw new VoiceCallCommandInputError("Without an action, mode must be call or status");
+						if (mode === void 0 && (!initiateParams.to || voiceCallOperationFields.some((key) => key in rawParams))) throw new VoiceCallCommandInputError(`action required. Valid actions: ${VOICE_CALL_TOOL_ACTIONS}`);
+						return jsonResult(await commands.initiate(await placeCall(), "to required for call"));
 					} catch (err) {
 						return jsonResult({ error: formatErrorMessage(err) });
 					}
@@ -484,7 +552,7 @@ var voice_call_default = definePluginEntry({
 			};
 		});
 		api.registerCli(async ({ program }) => {
-			const { registerVoiceCallCli } = await import("./.setup/cli-SqUfASpd.mjs");
+			const { registerVoiceCallCli } = await import("./.setup/cli-CT58NfW7.mjs");
 			registerVoiceCallCli({
 				program,
 				config,

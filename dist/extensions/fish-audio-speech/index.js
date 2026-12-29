@@ -1,4 +1,4 @@
-import { buildFishAudioSpeechProvider } from "./speech-provider.js";
+import { t as buildFishAudioSpeechProvider } from "./.setup/speech-provider-B9naMBtF.mjs";
 import { definePluginEntry } from "openclaw/plugin-sdk/plugin-entry";
 // extensions/fish-audio-speech/index.ts
 var fish_audio_speech_default = definePluginEntry({

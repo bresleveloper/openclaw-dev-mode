@@ -1,6 +1,5 @@
-import "../config-contracts-BcsHtjyP.js";
-import { r as OpenClawConfig } from "../types.openclaw-A0y1x1SF.js";
-/** Checks env provider selection and allowlists without resolving a credential. */
+import { r as OpenClawConfig } from "../types.openclaw-aZt8pS9q.js";
+import "../config-contracts-BcohV1Cu.js";
 export declare function canResolveEnvSecretRefInReadOnlyPath(params: {
   cfg?: OpenClawConfig;
   provider: string;
@@ -14,7 +13,6 @@ export type ReadOnlyEnvSecretRefResolution = {
 } | {
   status: "blocked";
 };
-/** Resolve one configured secret without letting blocked refs borrow ambient credentials. */
 export declare function resolveReadOnlyEnvSecretRef(params: {
   value: unknown;
   path: string;

@@ -1,1 +1,1 @@
-import{t as OpenAIRealtimeProtocol}from"../../realtime-voice-protocol-CNfVXBHg.mjs";export{OpenAIRealtimeProtocol};
+import{t as OpenAIRealtimeProtocol}from"../../realtime-voice-protocol-Cyjk64zf.mjs";export{OpenAIRealtimeProtocol};

@@ -10,6 +10,9 @@
   "providers": [
     "fireworks"
   ],
+  "providerNames": {
+    "fireworks": "Fireworks"
+  },
   "setup": {
     "providers": [
       {

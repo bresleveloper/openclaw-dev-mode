@@ -1,0 +1,3 @@
+import{createHash}from"node:crypto";
+//!src/sessions/transcript-display-position.ts
+function createTranscriptDisplaySource(e){return createHash(`sha256`).update(JSON.stringify(e)).digest(`base64url`)}function createTranscriptDisplayPositionFromActivity(e,t,n,r,i){const a={source:e,rawSeq:t};if(i!==void 0&&t<=i)a.inherited=true;if(!n)return a;const{afterEntryId:o,scopeId:s,startOrder:c}=n;const l=o===null?null:r(o);if(l===null||l!==void 0&&l<t)a.activity={afterRawSeq:l,scopeId:s,startOrder:c};return a}export{createTranscriptDisplaySource as n,createTranscriptDisplayPositionFromActivity as t};

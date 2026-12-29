@@ -1,0 +1,1 @@
+import{n as e,t}from"./worker-chunk-GNLgVedSz8OVMAUqqfbIon.mjs";e();export{t as EmbeddedTuiBackend};

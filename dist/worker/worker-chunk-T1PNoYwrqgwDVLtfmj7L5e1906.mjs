@@ -1,0 +1,1 @@
+import{n as e,t}from"./worker-chunk-V6sTrZqaQ1UEF6-VGJdcDy.mjs";t();export{e as requestClientCredentialsFromApp};

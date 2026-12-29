@@ -1,0 +1,1 @@
+import{i as detectPluginAutoEnableCandidates,n as applyPluginAutoEnableAsync,r as materializePluginAutoEnableCandidates,t as applyPluginAutoEnable}from"./plugin-auto-enable-O9ns6zs4.mjs";export{applyPluginAutoEnable,applyPluginAutoEnableAsync};

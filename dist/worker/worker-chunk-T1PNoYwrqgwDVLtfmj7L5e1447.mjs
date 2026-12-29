@@ -1,0 +1,1 @@
+import{n as e,t}from"./worker-chunk-f8Bfkg9x94hTlEOCbRhiWR.mjs";t();export{e as suspendHandlers};

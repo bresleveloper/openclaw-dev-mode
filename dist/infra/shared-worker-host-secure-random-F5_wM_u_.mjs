@@ -1,0 +1,1 @@
+import{j as e}from"./shared-worker-host-redact-Dz8YLKzR.mjs";import{randomBytes as t}from"node:crypto";e();function generateSecureFraction(){return t(4).readUInt32BE(0)/4294967296}export{generateSecureFraction as t};

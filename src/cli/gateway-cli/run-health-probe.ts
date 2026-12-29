@@ -1,5 +1,4 @@
-import { isRecord } from "@openclaw/normalization-core/record-coerce";
-import type { OpenClawConfig } from "../../config/config.js";
+import type { OpenClawConfig } from "../../config/types.openclaw.js";
 import { createConfiguredGatewayLocalProbe } from "../../gateway/local-http-probe.js";
 
 const SUPERVISED_GATEWAY_HEALTH_PROBE_TIMEOUT_MS = 1000;
@@ -10,7 +9,14 @@ export function isGatewayHealthzResponse(statusCode: number | undefined, body: s
   }
   try {
     const payload: unknown = JSON.parse(body);
-    return isRecord(payload) && payload.ok === true && payload.status === "live";
+    return (
+      typeof payload === "object" &&
+      payload !== null &&
+      "ok" in payload &&
+      payload.ok === true &&
+      "status" in payload &&
+      payload.status === "live"
+    );
   } catch {
     return false;
   }

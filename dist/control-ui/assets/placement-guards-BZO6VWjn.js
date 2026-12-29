@@ -1,0 +1,2 @@
+import{n as e}from"./rolldown-runtime-BWaJ3C7D.js";var t,n,r;function i(){return(i=e((()=>{t=e=>({expectedSidebarRoot:e.sidebarRoot===!0,expectedSidebarParentKey:e.sidebarParentHidden&&e.updatedAt!=null?{hiddenAt:e.updatedAt}:e.sidebarParentKey??null,expectedCategory:e.category??null}),n=e=>({...t(e),expectedArchived:e.archived===!0}),r=e=>e===`expectedSidebarRoot`||e===`expectedSidebarParentKey`||e===`expectedArchived`||e===`expectedCategory`})))()}export{r as i,n,i as r,t};
+//# sourceMappingURL=placement-guards-BZO6VWjn.js.map

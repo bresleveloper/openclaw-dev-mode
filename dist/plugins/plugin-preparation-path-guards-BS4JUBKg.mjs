@@ -1,0 +1,1 @@
+import e from"node:path";function normalizeWindowsPathPreservingCase(t){let n=e.win32.normalize(t);if(!n.startsWith(`\\\\?\\`))return n;let r=n.slice(4);return r.toUpperCase().startsWith(`UNC\\`)?`\\\\${r.slice(4)}`:r}export{normalizeWindowsPathPreservingCase as t};

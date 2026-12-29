@@ -1,0 +1,2 @@
+import{n as e}from"./rolldown-runtime-BWaJ3C7D.js";import{G as t,J as n,P as r}from"./_5____________________.js";function i(e=`control`){return n(a)?.ref(e)}var a;function o(){return(o=e((()=>{t(),a=r(null)})))()}export{o as n,i as r,a as t};
+//# sourceMappingURL=sidebar-attention-focus-FWH3Xe2H.js.map

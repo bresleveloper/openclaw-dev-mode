@@ -1,6 +1,7 @@
-import { r as OpenClawConfig } from "../types.openclaw-A0y1x1SF.js";
-import { a as coerceSecretRef, c as normalizeSecretInputString, l as resolveSecretInputString, m as isSecretRef, n as SecretInputStringResolution, o as hasConfiguredSecretInput, r as SecretInputStringResolutionMode, s as normalizeResolvedSecretInputString, u as SecretInput } from "../types.secrets-D_jefub3.js";
-import { n as PluginManifestRegistry } from "../manifest-registry-DEOm-7AJ.js";
+import { r as OpenClawConfig } from "../types.openclaw-aZt8pS9q.js";
+import "../manifest-registry-D7N4-sy3.js";
+import { n as PluginManifestRegistry } from "../manifest-registry.types-BNm0oa0q.js";
+import { a as coerceSecretRef, c as normalizeSecretInputString, l as resolveSecretInputString, m as isSecretRef, n as SecretInputStringResolution, o as hasConfiguredSecretInput, r as SecretInputStringResolutionMode, s as normalizeResolvedSecretInputString, u as SecretInput } from "../types.secrets-D0q6cnk5.js";
 type SecretInputUnresolvedReasonStyle = "generic" | "detailed";
 type ConfiguredSecretInputSource = "config" | "secretRef" | "fallback";
 type ConfiguredSecretInputParams = {
@@ -26,15 +27,12 @@ declare function resolveCanonicalConfiguredSecretInputWithFallback(params: Confi
   secretRefConfigured: boolean;
 }>;
 declare function resolveCanonicalRequiredConfiguredSecretRefInputString(params: ConfiguredSecretInputParams): Promise<string | undefined>;
-/** Read a manifest-prepared capability credential. Never resolves a cold reference or environment. */
 export declare function getPreparedPluginSecretInput(pluginId: string, path: string): {
   value?: string;
   revision: number;
 };
-/** Keep the shipped unknown-valued SDK input contract outside canonical config readers. */
 export declare function resolveConfiguredSecretInputString(params: Parameters<typeof resolveCanonicalConfiguredSecretInputString>[0]): ReturnType<typeof resolveCanonicalConfiguredSecretInputString>;
 export declare function resolveConfiguredSecretInputWithFallback(params: Parameters<typeof resolveCanonicalConfiguredSecretInputWithFallback>[0]): ReturnType<typeof resolveCanonicalConfiguredSecretInputWithFallback>;
 export declare function resolveRequiredConfiguredSecretRefInputString(params: Parameters<typeof resolveCanonicalRequiredConfiguredSecretRefInputString>[0]): ReturnType<typeof resolveCanonicalRequiredConfiguredSecretRefInputString>;
-/** Reject use of a manifest-owned plugin capability whose startup secret is unavailable. */
 export declare function assertPluginCapabilitySecretAvailable(ownerId: string): void;
 export { type SecretInput, type SecretInputStringResolution, type SecretInputStringResolutionMode, coerceSecretRef, hasConfiguredSecretInput, isSecretRef, normalizeResolvedSecretInputString, normalizeSecretInputString, resolveSecretInputString };

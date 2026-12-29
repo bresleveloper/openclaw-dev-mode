@@ -1,4 +1,4 @@
-import{b as asNullableRecord}from"./global-singleton-CTnqrmaI.js";import{C as hasLegacyAccountStreamingAliases,c as stripRetiredChannelKeys,s as defineChannelAliasMigration,w as normalizeChannelAccounts}from"./runtime-doctor-migrations-D8alsOFs.js";
+import{r as asNullableRecord}from"./record-coerce-BTbqdJ3-.js";import{a as defineChannelAliasMigration,c as normalizeChannelAccounts,o as stripRetiredChannelKeys,s as hasLegacyAccountStreamingAliases}from"./runtime-doctor-migrations-rRKw3aQh.js";
 //!src/talk/activation-name.ts
 const REALTIME_VOICE_ACTIVATION_NAME_MAX_WORDS=2;function normalizeRealtimeVoiceActivationNamePrefix(e,t=REALTIME_VOICE_ACTIVATION_NAME_MAX_WORDS){const n=Array.from(e.matchAll(/[a-z0-9]+/gi),e=>e[0]);if(n.length===0)return;return n.slice(0,t).join(` `)}function isSupportedRealtimeVoiceActivationName(e,t=REALTIME_VOICE_ACTIVATION_NAME_MAX_WORDS){const n=Array.from(e.matchAll(/[a-z0-9]+/gi)).length;return n>=1&&n<=t}
 //!extensions/discord/src/doctor-contract.ts

@@ -1,0 +1,1 @@
+import{n as e,t}from"./worker-chunk-QaOxadXHO5uIGClBAyU0nU.mjs";e();export{t as createDoctorPrompter};

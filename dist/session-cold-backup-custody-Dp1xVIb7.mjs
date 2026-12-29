@@ -1,0 +1,3 @@
+import{t as createDeferredCore}from"./deferred-QsZCoVH-.mjs";import{o as resolveGlobalSingleton}from"./global-singleton-DolL9xGt.mjs";
+//!src/infra/session-cold-backup-custody.ts
+const custody=resolveGlobalSingleton(Symbol.for(`openclaw.sessionColdBackupCustody`),()=>({backups:0}));async function withSessionColdBackupCustody(e){custody.backups+=1;try{if(custody.unlink)await custody.unlink;return await e()}finally{custody.backups-=1}}async function tryWithSessionColdFileUnlink(e){if(custody.backups>0||custody.unlink)return;const{promise:t,resolve:n}=createDeferredCore();custody.unlink=t;try{return await e()}finally{custody.unlink=void 0;n()}}export{withSessionColdBackupCustody as n,tryWithSessionColdFileUnlink as t};

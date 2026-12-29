@@ -1,0 +1,3 @@
+import{L as union,P as string,_ as discriminatedUnion}from"./schemas-BBh6ri3f.js";import"./types.secrets-CKVQiO2Y.js";import{i as SecretRefSchema,n as sensitive}from"./zod-schema.sensitive-CPN5iuyd.js";
+//!src/plugin-sdk/secret-input-schema.ts
+function buildSecretInputSchema(){return secretInputSchema}const[envRef,fileRef,execRef,storeRef]=SecretRefSchema.options;const secretInputSchema=union([string(),discriminatedUnion(`source`,[envRef,storeRef,fileRef,execRef])]).register(sensitive);export{buildSecretInputSchema as t};

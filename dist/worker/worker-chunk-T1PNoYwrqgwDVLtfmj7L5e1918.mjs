@@ -1,0 +1,1 @@
+import{a as e,i as t,n,o as r,r as i,t as a}from"./worker-chunk-Znt0eiGmIQ0KvidC_UAsBD.mjs";i();export{a as autoMigrateLegacyState,n as detectLegacyStateMigrations,t as planLegacyStateMigrationsReadOnly,e as prepareLegacyStateDatabaseSchema,r as runLegacyStateMigrations};

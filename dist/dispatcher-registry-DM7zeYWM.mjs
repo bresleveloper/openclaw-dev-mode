@@ -1,0 +1,3 @@
+import{a as resolveGlobalSet}from"./global-singleton-DolL9xGt.mjs";
+//!src/auto-reply/reply/dispatcher-registry.ts
+const activeDispatchers=resolveGlobalSet(Symbol.for(`openclaw.activeReplyDispatchers`),`close-only`);function registerDispatcher(e){activeDispatchers.add(e);return()=>{activeDispatchers.delete(e)}}function getTotalPendingReplies(){let e=0;for(const t of activeDispatchers)e+=t.pending;return e}export{registerDispatcher as n,getTotalPendingReplies as t};

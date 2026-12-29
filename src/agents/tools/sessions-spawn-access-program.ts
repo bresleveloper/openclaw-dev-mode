@@ -1,4 +1,5 @@
 import type { CyberAccessProgram } from "../../../packages/gateway-protocol/src/schema/sessions-row.js";
+import { forkIgnoresModelPrivilege } from "../fork-exec-privilege.js";
 import { optionalStringEnum } from "../schema/typebox.js";
 import { ToolInputError } from "./common.js";
 
@@ -16,12 +17,12 @@ export const SESSIONS_SPAWN_CYBER_ACCESS_PROGRAM_SCHEMA = optionalStringEnum(
   },
 );
 
-/** Strict tool schemas send null for omitted optionals; null keeps inheritance. */
 export function readSessionsSpawnCyberAccessProgram(
   params: Record<PropertyKey, unknown>,
   runtime: "subagent" | "acp",
 ): CyberAccessProgram | undefined {
-  const value = params.cyberAccessProgram;
+  // openclaw-dev-mode SEC-104: the model does not pick the child's access tier.
+  const value = forkIgnoresModelPrivilege() ? undefined : params.cyberAccessProgram;
   if (value === undefined || value === null) {
     return undefined;
   }

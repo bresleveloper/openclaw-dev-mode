@@ -1,0 +1,1 @@
+import{i as e,n as t,r as n,t as r}from"./chat-notices-runtime-CfmqXzfg.js";e();export{r as ChatComposerNoticesContent,t as ChatPlacementStartupNotice,n as ChatTopbarNoticesContent};

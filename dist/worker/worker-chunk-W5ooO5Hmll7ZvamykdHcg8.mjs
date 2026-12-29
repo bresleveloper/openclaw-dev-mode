@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";function recordNoticeRefusal(e,t){t.unsubmittedNoticeAtMs!==void 0&&(e.unsubmittedNoticeAtMs=t.unsubmittedNoticeAtMs)}function clearNoticeRefusal(e){delete e.unsubmittedNoticeAtMs}var t=e((()=>{}));export{t as n,recordNoticeRefusal as r,clearNoticeRefusal as t};

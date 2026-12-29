@@ -1,0 +1,1 @@
+import{t as e}from"./runtime-process-manifest-CfCuPybu.mjs";const t=`--openclaw-sqlite-readonly-child`,n=e(import.meta.url);export{n,t};

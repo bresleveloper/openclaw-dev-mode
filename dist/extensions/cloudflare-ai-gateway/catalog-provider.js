@@ -9,10 +9,6 @@ function resolveCloudflareAiGatewayApiKey(cred) {
 	if (keyRef && keyRefId) return keyRef.source === "env" ? keyRefId : resolveNonEnvSecretRefApiKeyMarker(keyRef.source);
 	return normalizeOptionalString(cred.key);
 }
-/**
-* Returns a provider catalog entry when credentials and Gateway metadata are
-* complete enough to construct an Anthropic-compatible base URL.
-*/
 function buildCloudflareAiGatewayCatalogProvider(params) {
 	const apiKey = normalizeOptionalString(params.envApiKey) ?? resolveCloudflareAiGatewayApiKey(params.credential);
 	if (!apiKey) return null;

@@ -1,0 +1,1 @@
+import{r as e}from"./string-coerce-JGudq0OU.mjs";const t=[`true`,`1`,`yes`,`on`],n=[`false`,`0`,`no`,`off`];function asBoolean(e){return typeof e==`boolean`?e:void 0}function parseBooleanValue(r,i={}){let a=asBoolean(r);if(a!==void 0)return a;let o=e(r);if(o){if((i.truthy??t).includes(o))return!0;if((i.falsy??n).includes(o))return!1}}export{parseBooleanValue as t};

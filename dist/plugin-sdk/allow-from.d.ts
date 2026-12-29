@@ -1,6 +1,6 @@
-import { FA as ChannelResolveResult, Rd as isAllowedParsedChatSender, _f as resolveCompiledAllowlistMatch, df as CompiledAllowlist, ff as compileAllowlist, gf as resolveAllowlistMatchSimple, hf as resolveAllowlistMatchByCandidates, lf as AllowlistMatch, mf as resolveAllowlistCandidates, pf as formatAllowlistMatchMeta, uf as AllowlistMatchSource } from "../config-contracts-BcsHtjyP.js";
-import { n as RuntimeEnv } from "../runtime-C7vMCRi6.js";
-import { a as resolveGroupAllowFromSources, n as isSenderIdAllowed, r as mergeDmAllowFromSources, t as firstDefined } from "../allow-from-BbSIDWoC.js";
+import { Cw as resolveCompiledAllowlistMatch, Lj as ChannelResolveResult, Sw as resolveAllowlistMatchSimple, _w as CompiledAllowlist, bw as resolveAllowlistCandidates, gw as AllowlistMatchSource, hw as AllowlistMatch, vw as compileAllowlist, xC as isAllowedParsedChatSender, xw as resolveAllowlistMatchByCandidates, yw as formatAllowlistMatchMeta } from "../config-contracts-BcohV1Cu.js";
+import { n as RuntimeEnv } from "../runtime-Dz_8Ig7-.js";
+import { a as resolveGroupAllowFromSources, n as isSenderIdAllowed, r as mergeDmAllowFromSources, t as firstDefined } from "../allow-from-D9UdDeVI.js";
 type AllowlistUserResolutionLike = {
   input: string;
   resolved: boolean;
@@ -11,7 +11,6 @@ export declare function mergeAllowlist(params: {
   additions: string[];
 }): string[];
 export declare function buildAllowlistResolutionSummary<T extends AllowlistUserResolutionLike>(resolvedUsers: T[], opts?: {
-  /** Return null to omit an entry from the logged mapping (e.g. identity lookups). */
   formatResolved?: (entry: T) => string | null;
   formatUnresolved?: (entry: T) => string;
 }): {
@@ -20,7 +19,6 @@ export declare function buildAllowlistResolutionSummary<T extends AllowlistUserR
   unresolved: string[];
   additions: string[];
 };
-/** Replaces resolvable user entries with canonical ids while preserving unresolved entries and `*`. */
 export declare function canonicalizeAllowlistWithResolvedIds<T extends AllowlistUserResolutionLike>(params: {
   existing?: Array<string | number>;
   resolvedMap: Map<string, T>;
@@ -32,21 +30,14 @@ export declare function patchAllowlistUsersInConfigEntries<T extends AllowlistUs
   strategy?: "merge" | "canonicalize";
   entryKey?: (entry: string) => string;
 }): TEntries;
-/** Collects concrete user lookup targets from one config entry, excluding wildcard policy entries. */
 export declare function addAllowlistUserEntriesFromConfigEntry(target: Set<string>, entry: unknown): void;
 export declare function summarizeMapping(label: string, mapping: string[], unresolved: string[], runtime: RuntimeEnv): void;
-/** Lowercase and optionally strip prefixes from allowlist entries before sender comparisons. */
 export declare function formatAllowFromLowercase(params: {
-  /** Raw allowlist entries from config or channel-specific overrides. */
   allowFrom: Array<string | number>;
-  /** Optional prefix remover for channel aliases such as `tg:` or `zalo:`. */
   stripPrefixRe?: RegExp;
 }): string[];
-/** Normalize allowlist entries through a channel-provided parser or canonicalizer. */
 export declare function formatNormalizedAllowFromEntries(params: {
-  /** Raw allowlist entries from config or channel-specific overrides. */
   allowFrom: Array<string | number>;
-  /** Channel-specific canonicalizer; empty results are omitted. */
   normalizeEntry: (entry: string) => string | undefined | null;
 }): string[];
 type ParsedAllowFromEntry = {
@@ -54,12 +45,10 @@ type ParsedAllowFromEntry = {
 } | {
   error: string;
 };
-/** Parse, validate, and deduplicate setup allow-from entries with wildcard support. */
 export declare function parseAllowFromEntries(raw: string, parseEntry: (entry: string) => ParsedAllowFromEntry): {
   entries: string[];
   error?: string;
 };
-/** Resolve basic setup allow-from entries when a channel token is available. */
 export declare function resolveBasicAllowFromEntries(params: {
   token?: string | null;
   entries: string[];
@@ -76,22 +65,14 @@ export declare function resolveBasicAllowFromEntries(params: {
   resolved: boolean;
   id: string | null;
 }>>;
-/** Check whether a sender id matches a simple normalized allowlist with wildcard support. */
 export declare function isNormalizedSenderAllowed(params: {
-  /** Sender id or handle to compare after string coercion and lowercase normalization. */
   senderId: string | number;
-  /** Raw allowlist entries; `*` allows every sender. */
   allowFrom: Array<string | number>;
-  /** Optional prefix remover applied to allowlist entries before comparison. */
   stripPrefixRe?: RegExp;
 }): boolean;
-/** Serializable allowlist resolution record used by setup/status UI surfaces. */
 export type BasicAllowlistResolutionEntry = ChannelResolveResult;
-/** Map allowlist inputs sequentially so resolver side effects stay ordered and predictable. */
 export declare function mapAllowlistResolutionInputs<T>(params: {
-  /** Ordered allowlist inputs to resolve. */
   inputs: string[];
-  /** Resolver callback invoked once per input in order. */
   mapInput: (input: string) => Promise<T> | T;
 }): Promise<T[]>;
 export { type AllowlistMatch, type AllowlistMatchSource, type AllowlistUserResolutionLike, type CompiledAllowlist, compileAllowlist, firstDefined, formatAllowlistMatchMeta, isAllowedParsedChatSender, isSenderIdAllowed, mergeDmAllowFromSources, resolveAllowlistCandidates, resolveAllowlistMatchByCandidates, resolveAllowlistMatchSimple, resolveCompiledAllowlistMatch, resolveGroupAllowFromSources };

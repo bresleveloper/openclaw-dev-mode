@@ -1,0 +1,1 @@
+function sameSessionTranscriptContextVersion(e,t){return!e||!t?e===t:e.generation===t.generation&&e.rawSeq===t.rawSeq&&e.updatedAt===t.updatedAt}export{sameSessionTranscriptContextVersion as t};

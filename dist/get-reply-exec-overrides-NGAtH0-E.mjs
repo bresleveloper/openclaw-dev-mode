@@ -1,0 +1,2 @@
+//!src/auto-reply/reply/get-reply-exec-overrides.ts
+function resolveReplyExecOverrides(e){const t=e.directives?.execHost??e.sessionEntry?.execHost??e.agentExecDefaults?.host;const n=e.directives?.execSecurity??e.agentExecDefaults?.security;const r=e.directives?.execAsk??e.agentExecDefaults?.ask;const i=e.directives?.execNode??e.sessionEntry?.execNode??e.agentExecDefaults?.node;const a=i&&i===e.sessionEntry?.execNode?e.sessionEntry.execCwd:void 0;if(!t&&!n&&!r&&!i&&!a)return;return{host:t,security:n,ask:r,node:i,...a?{nodeCwd:a}:{}}}export{resolveReplyExecOverrides as t};

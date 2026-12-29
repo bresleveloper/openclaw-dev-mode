@@ -1,5 +1,5 @@
+import { C as normalizeSmsAllowFrom, S as looksLikeSmsPhoneNumber, _ as isSmsAccountConfigured, a as listTwilioIncomingPhoneNumbers, b as resolveSmsAccount, c as resolveTwilioInboundSender, d as respondTwiml, f as retrieveTwilioMessagingService, g as inspectSmsAccount, h as assertSmsCredentialOwnerAvailable, i as buildTwilioInboundMessage, l as resolveTwilioMessageSid, m as verifyTwilioSignature, o as listTwilioMessages, p as sendSmsViaTwilio, r as TWIML_CONTENT_TYPE, s as readTwilioWebhookForm, t as TWILIO_MESSAGE_BODY_MAX_LENGTH, u as resolveTwilioWebhookSignatureUrl, v as listSmsAccountIds, w as normalizeSmsPhoneNumber, x as resolveTwilioStatusCallbackUrl, y as resolveDefaultSmsAccountId } from "./.setup/twilio-B8VOC-PY.mjs";
 import { t as getSmsRuntime } from "./.setup/runtime-A8rnEOmw.mjs";
-import { C as normalizeSmsAllowFrom, S as looksLikeSmsPhoneNumber, _ as isSmsAccountConfigured, a as listTwilioIncomingPhoneNumbers, b as resolveSmsAccount, c as resolveTwilioInboundSender, d as respondTwiml, f as retrieveTwilioMessagingService, g as inspectSmsAccount, h as assertSmsCredentialOwnerAvailable, i as buildTwilioInboundMessage, l as resolveTwilioMessageSid, m as verifyTwilioSignature, o as listTwilioMessages, p as sendSmsViaTwilio, r as TWIML_CONTENT_TYPE, s as readTwilioWebhookForm, t as TWILIO_MESSAGE_BODY_MAX_LENGTH, u as resolveTwilioWebhookSignatureUrl, v as listSmsAccountIds, w as normalizeSmsPhoneNumber, x as resolveTwilioStatusCallbackUrl, y as resolveDefaultSmsAccountId } from "./.setup/twilio-07yIWayE.mjs";
 import { n as collectRuntimeConfigAssignments, r as secretTargetRegistryEntries } from "./.setup/secret-contract-BTxRnkG1.mjs";
 import { DEFAULT_ACCOUNT_ID } from "openclaw/plugin-sdk/account-id";
 import { createHybridChannelConfigAdapter, createScopedDmSecurityResolver } from "openclaw/plugin-sdk/channel-config-helpers";
@@ -307,7 +307,6 @@ function createSmsMessageReceipt(params) {
 				...result.status ? { status: result.status } : {}
 			}
 		})),
-		threadId: params.results[0]?.to,
 		kind: params.kind
 	});
 	if (params.kind === "media") receipt.parts = receipt.parts.map((part, index) => index === 0 ? part : {
@@ -424,7 +423,7 @@ async function prepareSmsMediaAttempt(params) {
 	});
 	let hostedMedia;
 	try {
-		const { prepareHostedSmsMedia } = await import("./.setup/media-ipg05jZM.mjs");
+		const { prepareHostedSmsMedia } = await import("./.setup/media-C6OWjJ-9.mjs");
 		assertSmsCredentialOwnerAvailable(params.account);
 		const prepared = await prepareHostedSmsMedia({
 			account: params.account,
@@ -458,6 +457,7 @@ async function sendPreparedSmsMediaAttempt(params) {
 const CHANNEL_ID$2 = "sms";
 async function dispatchSmsInboundEvent(params) {
 	const from = normalizeSmsPhoneNumber(params.msg.from);
+	const replyable = looksLikeSmsPhoneNumber(from);
 	async function authorizeSmsSender(contextBinding) {
 		const { cfg, account, channelRuntime } = params;
 		const rawBody = params.msg.body;
@@ -480,7 +480,7 @@ async function dispatchSmsInboundEvent(params) {
 				id: from
 			},
 			contextBinding,
-			event: { mayPair: true },
+			event: { mayPair: replyable },
 			dmPolicy: account.dmPolicy,
 			allowFrom: account.allowFrom,
 			command: commandRequested ? {
@@ -523,7 +523,11 @@ async function dispatchSmsInboundEvent(params) {
 		params.log?.warn?.(`SMS sender ${from} is not authorized`);
 		return;
 	}
-	const materialized = params.msg.media.length > 0 || (params.msg.unavailableMediaCount ?? 0) > 0 ? await (await import("./.setup/media-ipg05jZM.mjs")).materializeSmsInboundMedia({
+	if (!replyable) {
+		params.log?.warn?.(`SMS sender ${from} is a sender ID that cannot receive replies; skipped`);
+		return;
+	}
+	const materialized = params.msg.media.length > 0 || (params.msg.unavailableMediaCount ?? 0) > 0 ? await (await import("./.setup/media-C6OWjJ-9.mjs")).materializeSmsInboundMedia({
 		account: params.account,
 		msg: params.msg,
 		mediaRuntime: params.channelRuntime,
@@ -1046,7 +1050,7 @@ async function startSmsGatewayAccount(params) {
 				throwOnFailure: true,
 				log: (msg) => params.log?.info?.(msg),
 				handler: async (req, res) => {
-					const { tryHandleHostedSmsMediaRequest } = await import("./.setup/media-ipg05jZM.mjs");
+					const { tryHandleHostedSmsMediaRequest } = await import("./.setup/media-C6OWjJ-9.mjs");
 					if (await tryHandleHostedSmsMediaRequest(req, res, params.account.accountId)) return true;
 					return await webhookHandler(req, res);
 				}

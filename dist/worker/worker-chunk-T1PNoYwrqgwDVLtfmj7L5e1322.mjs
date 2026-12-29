@@ -1,0 +1,1 @@
+import{n as e,v as t}from"./worker-chunk-N1dHJoHbLEjtB5fZw3nXBO.mjs";e();export{t as writeDoctorGatewayConfig};

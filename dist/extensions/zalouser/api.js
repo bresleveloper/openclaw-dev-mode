@@ -1,17 +1,17 @@
+import { r as parseZalouserOutboundTarget, t as zalouserPlugin } from "./.setup/channel-Ds4_AY9b.mjs";
+import { t as zalouserSetupPlugin } from "./.setup/channel.setup-CSbXam0-.mjs";
+import { l as resolveZalouserAccountSync, n as createZalouserSetupWizardProxy, r as zalouserSetupAdapter } from "./.setup/shared-BqkJKkva.mjs";
+import { n as sendMessageZalouser, t as sendImageZalouser } from "./.setup/send-BNzeZaJ7.mjs";
 import { s as normalizeZalouserCredentialProfile } from "./.setup/session-state-yT2eReQ6.mjs";
-import { l as resolveZalouserAccountSync, n as createZalouserSetupWizardProxy, r as zalouserSetupAdapter } from "./.setup/shared-CM-QZ6_V.mjs";
-import { n as parseZalouserOutboundTarget, t as zalouserPlugin } from "./.setup/channel-B4uMhrLj.mjs";
+import { h as sendZaloLink, i as listZaloFriendsMatching, n as getZaloUserInfo, s as listZaloGroupsMatching, t as checkZaloAuthenticated } from "./.setup/zalo-js-BReI92tS.mjs";
+import { n as zalouserSetupWizard } from "./.setup/setup-surface-BmkYeQsT.mjs";
 import { n as isZalouserMutableGroupEntry, t as collectZalouserSecurityAuditFindings } from "./.setup/security-audit-Cp8xYbha.mjs";
-import { h as sendZaloLink, i as listZaloFriendsMatching, n as getZaloUserInfo, s as listZaloGroupsMatching, t as checkZaloAuthenticated } from "./.setup/zalo-js-CarmVXWA.mjs";
-import { n as zalouserSetupWizard } from "./.setup/setup-surface-DOT4B6O5.mjs";
-import { t as zalouserSetupPlugin } from "./.setup/channel.setup-COrSgXwa.mjs";
-import { n as sendMessageZalouser, t as sendImageZalouser } from "./.setup/send-pZM09l4B.mjs";
 import { formatErrorMessage } from "openclaw/plugin-sdk/error-runtime";
 import { jsonResult } from "openclaw/plugin-sdk/tool-results";
 import { resolveChannelMediaMaxBytes } from "openclaw/plugin-sdk/account-helpers";
+import { isChannelPartialDeliveryError } from "openclaw/plugin-sdk/channel-inbound";
 import { resolveOutboundMediaAccessForConfig } from "openclaw/plugin-sdk/outbound-media";
 import { stringEnum } from "openclaw/plugin-sdk/channel-actions";
-import { isChannelPartialDeliveryError } from "openclaw/plugin-sdk/channel-inbound";
 import { Type } from "typebox";
 // extensions/zalouser/src/tool.ts
 const ACTIONS = [

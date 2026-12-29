@@ -1,18 +1,3 @@
-import { n as resolveManagedLlamaCppProviderConfig, t as MANAGED_LLAMA_CPP_CONFIG_REQUIRED_MESSAGE } from "./.setup/managed-provider-config-XhvrVUR1.mjs";
-// extensions/llama-cpp/provider-policy-api.ts
-function inspectEmbeddingProviderSetup(params) {
-	if (params.provider !== "local") return null;
-	const fixHint = `Run \`openclaw models --agent ${params.agentId} auth login --provider llama-cpp --method local\` in an interactive terminal, then rerun this check.`;
-	try {
-		resolveManagedLlamaCppProviderConfig(params.config);
-	} catch {
-		return {
-			provider: params.provider,
-			reason: MANAGED_LLAMA_CPP_CONFIG_REQUIRED_MESSAGE,
-			requirement: "managed-llama-cpp-setup",
-			fixHint
-		};
-	}
-	return null;
-}
-export { inspectEmbeddingProviderSetup };
+import{n as resolveManagedLlamaCppProviderConfig,t as MANAGED_LLAMA_CPP_CONFIG_REQUIRED_MESSAGE}from"../../managed-provider-config-C-w0PMw5.mjs";
+//!extensions/llama-cpp/provider-policy-api.ts
+function inspectEmbeddingProviderSetup(e){if(e.provider!==`local`)return null;const t=`Run \`openclaw models --agent ${e.agentId} auth login --provider llama-cpp --method local\` in an interactive terminal, then rerun this check.`;try{resolveManagedLlamaCppProviderConfig(e.config)}catch{return{provider:e.provider,reason:MANAGED_LLAMA_CPP_CONFIG_REQUIRED_MESSAGE,requirement:`managed-llama-cpp-setup`,fixHint:t}}return null}export{inspectEmbeddingProviderSetup};

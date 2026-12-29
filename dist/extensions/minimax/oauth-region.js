@@ -1,0 +1,1 @@
+import{n as resolveMiniMaxRefreshRegion,t as getOAuthEndpoints}from"../../oauth-region-DDlBVupR.mjs";export{getOAuthEndpoints,resolveMiniMaxRefreshRegion};

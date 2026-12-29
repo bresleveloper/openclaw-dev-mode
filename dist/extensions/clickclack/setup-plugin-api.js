@@ -1,1 +1,1 @@
-export { t as clickClackSetupPlugin } from "./.setup/setup-plugin-api-Bv07Jgqa.mjs";
+export { t as clickClackSetupPlugin } from "./.setup/setup-plugin-api-BOin1ZjQ.mjs";

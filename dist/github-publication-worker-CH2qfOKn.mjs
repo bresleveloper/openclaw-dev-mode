@@ -1,0 +1,1 @@
+import{n as readGitHubPublicationInWorker,t as createGitHubPublicationWorkerScope}from"./github-publication-worker-BVrj0bRu.mjs";export{readGitHubPublicationInWorker};

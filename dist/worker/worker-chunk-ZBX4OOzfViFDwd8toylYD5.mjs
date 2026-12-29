@@ -1,0 +1,2 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";import{Qc as t,Xc as n,Yc as r,Zc as i}from"./worker-chunk-iDWd1O57GMsk8Yul1jc1DT.mjs";function formatLine(e,n){let a=i();return`${r(a,t.muted,`${e}:`)} ${r(a,t.command,n)}`}function writeFormattedLines(e,t){e.write(`
+`);for(let n of t)e.write(`${formatLine(n.label,n.value)}\n`)}var normalizeWindowsPathSeparators,a=e((()=>{n(),normalizeWindowsPathSeparators=e=>e.replace(/\\/g,`/`)}));export{writeFormattedLines as i,a as n,normalizeWindowsPathSeparators as r,formatLine as t};

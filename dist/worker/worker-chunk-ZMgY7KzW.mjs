@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Du4wjDfF.mjs";import{n as t,r as n}from"./worker-chunk-BN95s6Pg.mjs";function isMissingPathError(e){return t(e,`ENOENT`)||t(e,`ENOTDIR`)||t(e,`not-found`)}function ignoreMissingPath(e){if(!t(e,`ENOENT`))throw e}function init_errno(){return(init_errno=e((()=>{n()})))()}export{init_errno as n,isMissingPathError as r,ignoreMissingPath as t};

@@ -25,6 +25,7 @@ import { resolveUpdateFinalizationTimeoutMs } from "../../infra/update-finalizat
 import { unsafeUpdateRecovery } from "../../infra/update-recovery.js";
 import type { UpdateRunStep } from "../../infra/update-run-record.js";
 import { isUpdateGatewayReadinessPending } from "../../infra/update-run-step.js";
+import type { UpdateStepResult } from "../../infra/update-step-result.js";
 import { createUpdateTimeoutHandoff } from "../../infra/update-timeout-provenance.js";
 import { runUtf8CommandBuffersWithTimeout } from "../../process/exec-runner.js";
 import { runUtf8CommandWithTimeout } from "../../process/exec.js";
@@ -45,7 +46,6 @@ import type {
 import { UpdateCommandRecoveryPendingError } from "./update-command-recovery-error.js";
 import { createUpdateCommandFinalizationFence } from "./update-command-recovery.js";
 import { UpdateCommandFailure } from "./update-command-result.js";
-import { releaseLegacySourceLock } from "./update-command-runtime.js";
 import {
   resolveUpdatedInstallCommandEnv,
   stripGatewayServiceMarkerEnv,
@@ -56,16 +56,14 @@ import {
   recordUpdatePackageCompletion,
 } from "./update-command-terminal.js";
 
-/** Inspect private state copies without reopening migrated state through the previous runtime. */
 export async function inspectActivatedUpdateState(
   params: Pick<
     FinishUpdateParams,
-    "result" | "root" | "schemaVersions" | "packageUpdateNodeRunner"
+    "result" | "root" | "schemaVersions" | "packageUpdateNodeRunner" | "gitRelease"
   > & {
     config: OpenClawConfig;
     env: NodeJS.ProcessEnv;
     candidateSchemaVersions?: OpenClawSchemaVersions;
-    /** Unknown means a candidate may have opened state. */
     candidateOpenedState?: boolean;
     timeoutMs?: number;
   },
@@ -74,6 +72,7 @@ export async function inspectActivatedUpdateState(
   if (!schemaVersions) {
     return undefined;
   }
+  const gitRelease = params.gitRelease === true;
   const agentPaths = new Set(resolveAgentDirOverrideDatabasePaths(env));
   let blocked: FinishUpdateParams["rollbackBlockedReason"];
   try {
@@ -85,7 +84,7 @@ export async function inspectActivatedUpdateState(
       nodeRunner: params.packageUpdateNodeRunner,
       timeoutMs: params.timeoutMs,
       includeRetainedAgentPaths: true,
-      preserveSourceArtifacts: true,
+      preserveSourceArtifacts: !gitRelease,
       onInventory: (files) => addAgentInventoryPaths(agentPaths, files),
     });
     const sharedPath = resolveOpenClawStateSqlitePath(env);
@@ -96,9 +95,7 @@ export async function inspectActivatedUpdateState(
           candidateSchemaVersions,
         })
       : [];
-    if (result.status === "ok" && incomplete.length > 0) {
-      // Doctor can warn without failing. Require applied content so startup
-      // cannot migrate late; deferred publication alone is already ready.
+    if (result.status === "ok" && !gitRelease && incomplete.length > 0) {
       result.status = "error";
       result.reason = `${CLI_NAME} doctor`;
       result.steps.push({
@@ -126,19 +123,7 @@ export async function inspectActivatedUpdateState(
     const recordedRisk =
       result.recovery?.serviceRestartSafe === false && result.recovery.dataAtRisk;
     if (params.candidateOpenedState === false && result.root && !recordedRisk) {
-      // An unreadable store is not evidence of a change by a candidate that never opened it.
-      const cause = formatErrorMessage(error).replace(/s+/g, " ");
-      result.steps.push({
-        name: "state-schema-verification",
-        command: "openclaw update",
-        cwd: result.root,
-        durationMs: 0,
-        exitCode: 0,
-        advisory: {
-          kind: "recoverable-maintenance",
-          message: `State schema check was inconclusive (${cause}). No new-version process had opened state.`,
-        },
-      });
+      result.steps.push(inconclusiveInspectionStep(result.root, error, result.status === "ok"));
       return undefined;
     }
     result.status = "error";
@@ -159,7 +144,26 @@ export async function inspectActivatedUpdateState(
   return blocked;
 }
 
-/** After migration, only candidate code may reopen state or finish the run. */
+function inconclusiveInspectionStep(
+  cwd: string,
+  cause: unknown,
+  continues: boolean,
+): UpdateStepResult {
+  const state = "No data was changed because no new-version process had opened the state.";
+  const outcome = continues ? " The update continues." : "";
+  return {
+    name: "state-schema-verification",
+    command: "openclaw update",
+    cwd,
+    durationMs: 0,
+    exitCode: 0,
+    advisory: {
+      kind: "recoverable-maintenance",
+      message: `State schema check was inconclusive (${formatErrorMessage(cause).replace(/\s+/g, " ")}). ${state}${outcome}`,
+    },
+  };
+}
+
 export async function continueMigratedUpdateInFreshProcess(
   params: FinishUpdateParams,
   bufferedSteps: UpdateRunStep[],
@@ -204,7 +208,6 @@ export async function continueMigratedUpdateInFreshProcess(
           }),
         ),
         OPENCLAW_UPDATE_IN_PROGRESS: "1",
-        // This worker finishes the run, including the deferred post-activation inspections.
         [UPDATE_PARENT_RUNS_POST_ACTIVATION_INSPECTIONS_ENV]: params.shouldRestart
           ? UPDATE_POST_ACTIVATION_INSPECTIONS_REPORT_MODE
           : "0",
@@ -221,8 +224,6 @@ export async function continueMigratedUpdateInFreshProcess(
       const requiresRetainedOwner = run.executorFence
         ? requiresRetainedUpdateCommandOwner(run.executorFence)
         : false;
-      // Compatibility only, never authority. An older installed worker ignores
-      // new JSON fields, so refuse before exposing any continuation input.
       const check = await runUtf8CommandWithTimeout([...workerCommand, "--check"], {
         ...workerOptions,
         timeoutMs: params.updateStepTimeoutMs,
@@ -257,8 +258,6 @@ export async function continueMigratedUpdateInFreshProcess(
       }
     }
     if (windowsRecovery && params.preManagedServiceStop) {
-      // The parent retains its original definition-refresh grant for compensation.
-      // Only the fresh finalizer may restore autostart at activation after migration.
       windowsRecovery.handoff(
         createWindowsTaskAutoStartGuard({
           root: result.root ?? params.root,
@@ -292,13 +291,7 @@ export async function continueMigratedUpdateInFreshProcess(
     const handoff = createUpdateTimeoutHandoff(params.opts.timeout, params.updateStepTimeoutMs);
     assertCurrent();
     const resultPath = path.join(scratchDir, "result.json");
-    const {
-      requesterAuthority,
-      executorFence,
-      sourceArtifactLock: _sourceArtifactLock,
-      deadline: _deadline,
-      ...runIdentity
-    } = run;
+    const { requesterAuthority, executorFence, deadline: _deadline, ...runIdentity } = run;
     const { onResult: _onResult, ...serializableOptions } = params.opts;
     const input: MigratedUpdateFinalizationInput = {
       ...handoff,
@@ -330,8 +323,6 @@ export async function continueMigratedUpdateInFreshProcess(
         ...workerOptions,
         input: JSON.stringify({ ...input, ...(grant ? { executor: grant } : {}) }),
         beforeInput: bindChild,
-        // Only an operator deadline bounds forward finalization. Probes and
-        // cancellation settlement keep their separate finite allowances.
         timeoutMs: run.deadline?.remainingMs() ?? run.activationTimeoutMs,
         maxOutputBytes: 1024 * 1024,
         onOutputChunk(chunk, stream) {
@@ -341,12 +332,9 @@ export async function continueMigratedUpdateInFreshProcess(
           }
         },
       });
-    await releaseLegacySourceLock(root, run.sourceArtifactLock);
     const child = executorFence
       ? await withUpdateCommandExecutorChild(executorFence, root, runChild)
       : await runChild();
-    // Cancellation stops the observer before the runner finishes draining output.
-    // Flush only the retained bytes not already forwarded; stdout stays terminal-owned.
     const pendingStderr = child.stderr.subarray(
       Math.max(0, forwardedStderrBytes - (child.stderrTruncatedBytes ?? 0)),
     );
@@ -354,7 +342,6 @@ export async function continueMigratedUpdateInFreshProcess(
       process.stderr.write(pendingStderr);
     }
     const unconfirmed = "Update finalization did not confirm the admitted run's terminal outcome";
-    // A failed worker may never write its result; report its exit, not the missing file.
     if (child.termination !== "exit" || child.code !== 0 || child.cleanup !== "normal") {
       throw new Error(
         `${unconfirmed}: worker termination=${child.termination}, code=${child.code}, signal=${child.signal}, cleanup=${child.cleanup ?? "unknown"}.`,
@@ -395,8 +382,6 @@ export async function continueMigratedUpdateInFreshProcess(
       response.candidateStartAttempted === false &&
       !isUpdateGatewayReadinessPending(response.result);
     if (restoreDatabases) {
-      // The waiting driver still owns the package transaction and stopped
-      // lifecycle. Its database restoration and rollback publish the final result.
       return { ...finalization, databaseRollbackAvailable: true };
     }
     const preparedFailure = deferMigratedUpdateCommandTerminalResult(
@@ -430,8 +415,6 @@ export async function continueMigratedUpdateInFreshProcess(
     return { ...finalization, preparedFailure };
   } catch (error) {
     if (error instanceof UpdateCommandRecoveryPendingError) {
-      // A refused compatibility/admission check is not delegated completion and
-      // cannot authorize native restoration in the old, migrated runtime.
       throw error;
     }
     try {

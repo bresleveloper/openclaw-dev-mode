@@ -1,0 +1,3 @@
+import{n as resolvePluginWebFetchProvidersAsync}from"./web-fetch-providers.runtime.js";import{n as resolvePluginWebSearchProvidersAsync}from"./web-search-providers.runtime.js";
+//!src/secrets/runtime-web-tools-fallback.runtime.ts
+const runtimeWebToolsFallbackProviders={resolvePluginWebFetchProviders:resolvePluginWebFetchProvidersAsync,resolvePluginWebSearchProviders:resolvePluginWebSearchProvidersAsync};export{runtimeWebToolsFallbackProviders};

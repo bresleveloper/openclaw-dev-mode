@@ -1,0 +1,3 @@
+import{o as resolveGlobalSingleton}from"./global-singleton-DolL9xGt.mjs";import{AsyncLocalStorage}from"node:async_hooks";
+//!src/agents/tool-operation-scope.ts
+const invocation=resolveGlobalSingleton(Symbol.for(`openclaw.toolOperationInvocation`),()=>new AsyncLocalStorage);function isToolOperationAdmitted(e){return invocation.getStore()?.has(e)??true}function withToolOperationCap(e,t){const n=invocation.getStore();return invocation.run(n?new Set([...e].filter(e=>n.has(e))):e,t)}export{withToolOperationCap as n,isToolOperationAdmitted as t};

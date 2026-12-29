@@ -1,0 +1,1 @@
+import{u as e}from"./openclaw-agent-db.paths-CIf5j1ht.mjs";import{o as t}from"./agent-scope-config-DcZiIUVP.mjs";function resolveSessionStoreCompatibilityAgentId(n){let r=n.agents?.defaults?.sessionStore?.agentId?.trim();return r?e(r):t(n)??`main`}export{resolveSessionStoreCompatibilityAgentId as t};

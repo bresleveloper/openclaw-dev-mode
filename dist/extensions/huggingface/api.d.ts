@@ -1,6 +1,6 @@
-import { d as ModelProviderConfig, l as ModelDefinitionConfig } from "../../types.openclaw-A0y1x1SF.js";
-import "../../provider-model-types-Dk7aEOqA.js";
-import { t as ProviderOnboardPresetAppliers } from "../../provider-onboard-aDSuvKAk.js";
+import { r as ModelProviderConfig, t as ModelDefinitionConfig } from "../../types.models-Ddzi36YQ.js";
+import "../../provider-model-types-Bo3qVVDV.js";
+import { t as ProviderOnboardPresetAppliers } from "../../provider-onboard-CXXIDGWl.js";
 export declare const HUGGINGFACE_BASE_URL: string;
 export declare const HUGGINGFACE_MODEL_CATALOG: ModelDefinitionConfig[];
 export declare function discoverHuggingfaceModels(apiKey: string, timeoutMs?: number, options?: {

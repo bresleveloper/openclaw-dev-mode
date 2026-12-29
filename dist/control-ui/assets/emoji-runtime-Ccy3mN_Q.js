@@ -1,0 +1,3 @@
+import{n as e}from"./rolldown-runtime-BWaJ3C7D.js";import{Cl as t,wl as n}from"./control-ui-boot-chat-styles-DUEGNH37.js";import{i as r,r as i,t as a}from"./emoji-shortcodes-qWy2y1_e.js";function o(e,n,i){if(e.trimStart().startsWith(`/`))return!0;let a=e.slice(0,i),o=a.split(`
+`).length-1,c=!1,l;s??=new t().disable([`inline`,`linkify`,`replacements`,`smartquotes`,`text_join`]);for(let e of s.parse(a,{}))if(e.map&&(c=e.map[0]<=o&&e.map[1]>o),c){if([`fence`,`code_block`,`html_block`].includes(e.type))return!0;e.type===`inline`&&e.content&&(l=e.content)}return l===void 0||r(l,i-n)}var s,c;function l(){return(l=e((()=>{n(),i(),c=class extends a{constructor(){super({isLiteralContext:o})}}})))()}export{l as n,c as t};
+//# sourceMappingURL=emoji-runtime-Ccy3mN_Q.js.map

@@ -1,0 +1,1 @@
+import{O as e,l as t}from"./sqlite-readonly-worker-BJMVMmZT.mjs";import{t as n}from"./boundary-path-ClmLmv1e.mjs";function readBackupEngine(n){return t(n,void 0,e(`shared`,n)?`backup-engine-preserving`:`backup-engine`)}function readBackupEngines(e){return Object.fromEntries(e.map(e=>[n(e),readBackupEngine(e)]))}export{readBackupEngines as n,readBackupEngine as t};

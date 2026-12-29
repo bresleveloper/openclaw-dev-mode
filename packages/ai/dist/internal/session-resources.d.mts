@@ -1,11 +1,2 @@
-import { m as getDefaultAiTransportHost } from "../host-Cm3P4dla.mjs";
-/** Runtime transport owner attached to retained provider resources. */
-export type SessionResourceOwner = ReturnType<typeof getDefaultAiTransportHost>;
-/** Cleanup callback for resources tied to an LLM session or all sessions. */
-export type SessionResourceCleanup = (sessionId?: string, owner?: SessionResourceOwner) => void;
-/** Returns a process-local key that keeps retained resources separated by runtime owner. */
-export declare function getSessionResourceOwnerId(owner: SessionResourceOwner): number;
-/** Registers a session-resource cleanup hook and returns an unregister function. */
-export declare function registerSessionResourceCleanup(cleanup: SessionResourceCleanup): () => void;
-/** Runs all registered cleanup hooks, aggregating failures after every hook has run. */
-export declare function cleanupSessionResources(sessionId?: string, owner?: SessionResourceOwner): void;
+import { a as SessionResourceOwner, c as getSessionResourceOwnerId, i as SessionResourceCleanup, l as registerSessionResourceCleanup, n as PROVIDER_STATE_SOURCE, o as claimConversationProviderState, r as ProviderStateScope, s as cleanupSessionResources, t as PROVIDER_STATE_SCOPE } from "../session-resources-DAiEX_Df.mjs";
+export { PROVIDER_STATE_SCOPE, PROVIDER_STATE_SOURCE, ProviderStateScope, SessionResourceCleanup, SessionResourceOwner, claimConversationProviderState, cleanupSessionResources, getSessionResourceOwnerId, registerSessionResourceCleanup };

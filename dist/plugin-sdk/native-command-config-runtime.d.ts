@@ -1,7 +1,8 @@
-import "../config-contracts-BcsHtjyP.js";
-import { Cn as NativeCommandsSetting, r as OpenClawConfig } from "../types.openclaw-A0y1x1SF.js";
-import "../types-BlIxQ8NP.js";
-import { m as ChannelId } from "../manifest-registry-DEOm-7AJ.js";
+import "../config-contracts-BcohV1Cu.js";
+import { at as NativeCommandsSetting } from "../types.gateway-D8S21s0v.js";
+import "../types-DL8oiY2y.js";
+import { r as OpenClawConfig } from "../types.openclaw-aZt8pS9q.js";
+import { g as ChannelId } from "../manifest-registry.types-BNm0oa0q.js";
 type NativeCommandSettingParams = {
   providerId: ChannelId;
   providerSetting?: NativeCommandsSetting;
@@ -12,11 +13,8 @@ type NativeCommandSettingParams = {
   config?: OpenClawConfig;
   autoDefault?: boolean;
 };
-/** Resolves native skill exposure for a provider, with provider config overriding global config. */
 export declare function resolveNativeSkillsEnabled(params: NativeCommandSettingParams): boolean;
-/** Resolves native command exposure for a provider, with provider config overriding global config. */
 export declare function resolveNativeCommandsEnabled(params: NativeCommandSettingParams): boolean;
-/** Returns true only when native commands are explicitly disabled by provider or inherited global config. */
 export declare function isNativeCommandsExplicitlyDisabled(params: {
   providerSetting?: NativeCommandsSetting;
   globalSetting?: NativeCommandsSetting;

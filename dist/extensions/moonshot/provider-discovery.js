@@ -8,7 +8,7 @@ const moonshotProviderDiscovery = {
 	auth: [],
 	staticCatalog: {
 		order: "simple",
-		run: async () => ({ provider: buildMoonshotProvider() })
+		run: async (ctx) => ({ provider: buildMoonshotProvider(ctx.manifestModelDefaults) })
 	}
 };
 export { moonshotProviderDiscovery as default };

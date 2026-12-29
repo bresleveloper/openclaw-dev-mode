@@ -25,6 +25,7 @@ import {
   clearAgentRunContext,
   releaseAgentRunDelegatedAuthority,
 } from "../../infra/agent-run-registry.js";
+import { markDirectChannelUserMessage } from "../../sessions/channel-input-origin.js";
 import { readUserTurnRequesterOrigin } from "../../sessions/user-turn-transcript-admission.js";
 import {
   bindRequesterProfile,
@@ -54,6 +55,7 @@ export function registerPendingRequesterAuthorityCases({
   requireRunReplyAgentCall: () => Parameters<typeof runReplyAgent>[0];
   turn: typeof createPreparedReplyTurn;
 }): void {
+  registerTelegramRequesterAuthorityCases(runPrepared);
   it.each([
     { internal: false, revokeSource: false },
     { internal: false, revokeSource: true },
@@ -69,7 +71,6 @@ export function registerPendingRequesterAuthorityCases({
       });
       bindUnlinkedChannelRequester(params.ctx, () => true);
       await runPrepared(params);
-      // prepareReplyAgentTurn clones this projection before run admission.
       const sourceContext = { ...requireRunReplyAgentCall().followupRun.run };
       const source = new AbortController();
       const prepare = (runId: string) =>
@@ -106,7 +107,6 @@ export function registerPendingRequesterAuthorityCases({
     },
   );
 
-  registerTelegramRequesterAuthorityCases(runPrepared);
   it("retains a linked nonadmin requester as the causal origin of delegated work", async () => {
     const params = turn("Please inspect this", {
       ...createProviderSurface("x"),
@@ -149,9 +149,14 @@ export function registerPendingRequesterAuthorityCases({
           chatType: "direct" as const,
         },
       };
+      if (!isBot) {
+        markDirectChannelUserMessage(params.ctx);
+      }
       await runPrepared(params);
 
       const message = requireRunReplyAgentCall().followupRun.userTurnTranscriptRecorder?.message;
+      expect(message?.provenance?.kind).toBe(isBot ? undefined : "external_user");
+      expect(requireRunReplyAgentCall().followupRun.run.inputProvenance).toBeUndefined();
       expect(message).toMatchObject({
         __openclaw: { senderId: "user-42", senderName: "Ada", senderUsername: "ada" },
       });
@@ -224,7 +229,7 @@ export function registerPendingRequesterAuthorityCases({
       const scope = createCronCreatorAuthorityCapability(
         originalRunId,
         { kind: "external", channel: "discord" },
-        { source: "channel-owner", isCurrent: () => true },
+        { source: "channel-owner" },
       )!;
       const params = baseParams();
       setRuntimeConfigSnapshot(params.cfg);

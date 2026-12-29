@@ -1,9 +1,3 @@
-// Run only on an authorized benchmark host; prepare and measure in separate scopes.
-// Repeated owner proof (Linux or macOS, 48 MiB synthetic payload):
-//   node --import ./scripts/tsx.mjs scripts/perf/managed-git-maintenance-measure.ts --mode prepare --packs 1536 --promisor-packs 1257 --blobs-per-pack 1 --state-dir <new-directory>
-//   node --import ./scripts/tsx.mjs scripts/perf/managed-git-maintenance-measure.ts --mode measure --passes 3 --state-dir <prepared-directory>
-// Each pass starts a fresh maintenance owner, retains its production budgets, and
-// reports elapsed time and monotonic pack counts. The final check reads every blob.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createCipheriv, createHash } from "node:crypto";
@@ -14,6 +8,7 @@ import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
+import { startCollectedHeapSampling } from "../lib/heap-sampling.ts";
 
 const { values } = parseArgs({
   options: {
@@ -30,6 +25,7 @@ const { values } = parseArgs({
     passes: { type: "string", default: "1" },
     "blobs-per-pack": { type: "string", default: "128" },
     "revision-bytes": { type: "string" },
+    "delta-revisions": { type: "boolean" },
     consolidate: { type: "boolean" },
     help: { type: "boolean" },
   },
@@ -80,6 +76,10 @@ promisor packs and 107 tiny fetched packs. For scaled budget-boundary proof, use
 frozen owner modules with PACK_BATCH_BYTES divided by 512 (32 MiB), leaving the
 selection algorithm and other limits intact. Add the 62000-file workspace with
 augment-backlog and keep its new pack before measurement.
+--delta-revisions creates 4-KiB revisions within each pack and packs them with
+native Git offset deltas before measurement. Use --packs 16 --blobs-per-pack 2048
+for 128 MiB of payload. Combine with --hardlinked-packs and augment-backlog for
+shared-pack and production-sized checkout proof; keep the added workspace pack.
 Add --registration-delay-ms 5000 to delay the first real verify-pack command and
 start six concurrent addManagedWorktree calls once verification starts. These use
 deferred checkout to measure registration independently of copying 62000 files.
@@ -145,7 +145,9 @@ assert(
     (revisionBytes === 0 || (revisionBytes >= 8 && !nativeMidx && !backlog)),
   "--revision-bytes must be an integer >=8 for the ordinary owner fixture",
 );
-const blobBytes = nativeMidx || backlog ? 16 : revisionBytes || 32 * 1024;
+assert(!values["delta-revisions"] || (!nativeMidx && !backlog && !revisionBytes));
+const blobBytes =
+  nativeMidx || backlog ? 16 : values["delta-revisions"] ? 4096 : revisionBytes || 32 * 1024;
 const payloadBytes = (backlog ? blobsPerPack + packCount : packCount * blobsPerPack) * blobBytes;
 assert(Number.isSafeInteger(packCount) && packCount >= 16, "--packs must be an integer >=16");
 assert(
@@ -235,7 +237,7 @@ if (values.mode === "prepare-tail") {
   await prepareBacklog();
 } else if (values.mode === "prepare" || values.mode === "prepare-midx") {
   await checkDirty();
-  await fs.mkdir(root); // Refuse existing directories rather than overwrite another fixture.
+  await fs.mkdir(root);
   for (const directory of [repo, process.env.HOME!, process.env.TMPDIR!]) {
     await fs.mkdir(directory, { recursive: true });
   }
@@ -253,21 +255,23 @@ if (values.mode === "prepare-tail") {
     await configureProjectCheckoutMaintenance(repo, { env: process.env });
   }
   const objects: string[] = [];
+  const deltaPacks: string[] = [];
   const sampleStride = Math.max(1, Math.floor((packCount * blobsPerPack) / 4096));
   let parent: string | undefined;
   for (let index = 0; index < packCount; index++) {
     await checkDirty();
     const commands: Buffer[] = [];
     for (let blob = 0; blob < blobsPerPack; blob++) {
-      // Deterministic incompressible data gives paired fixtures identical bytes.
       const nonce = Buffer.alloc(16);
       nonce.writeUInt32LE(revisionBytes ? 0 : index, 0);
-      nonce.writeUInt32LE(blob, 4);
+      nonce.writeUInt32LE(values["delta-revisions"] ? 0 : blob, 4);
       const bytes = nativeMidx
         ? nonce
         : createCipheriv("aes-256-ctr", Buffer.alloc(32), nonce).update(Buffer.alloc(blobBytes));
       if (revisionBytes) {
         bytes.writeBigUInt64LE(BigInt(index));
+      } else if (values["delta-revisions"]) {
+        bytes.writeUInt32LE(blob);
       }
       commands.push(
         Buffer.from(`blob\n${nativeMidx ? "" : `mark :${blob + 1}\n`}data ${blobBytes}\n`),
@@ -294,14 +298,37 @@ if (values.mode === "prepare-tail") {
           "\ndone\n",
       ),
     );
+    const directory = path.join(repo, ".git/objects/pack");
+    const before = values["delta-revisions"] ? new Set(await fs.readdir(directory)) : undefined;
     await git(["fast-import", "--quiet", "--done"], Buffer.concat(commands));
+    if (before) {
+      const imported = (await fs.readdir(directory)).filter((name) => !before.has(name));
+      const input = imported.filter((name) => name.endsWith(".pack"));
+      const hash = await git(
+        [
+          "pack-objects",
+          "--stdin-packs",
+          "--no-reuse-delta",
+          "--delta-base-offset",
+          "--threads=1",
+          path.join(directory, "pack"),
+        ],
+        `${input.join("\n")}\n`,
+      );
+      deltaPacks.push(`pack-${hash}.pack`);
+      for (const name of imported.filter((file) => !file.startsWith(`pack-${hash}.`))) {
+        await fs.rm(path.join(directory, name));
+      }
+    }
     parent = await git(["rev-parse", "HEAD"]);
     objects.push(...(await git(["ls-tree", "-r", "--format=%(objectname)", "HEAD"])).split("\n"));
   }
   assert.equal(await packs(), packCount);
   if (promisorPackCount > 0) {
     const directory = path.join(repo, ".git", "objects", "pack");
-    const names = (await fs.readdir(directory)).filter((name) => name.endsWith(".pack")).toSorted();
+    const names = values["delta-revisions"]
+      ? deltaPacks
+      : (await fs.readdir(directory)).filter((name) => name.endsWith(".pack")).toSorted();
     for (const name of names.slice(0, promisorPackCount)) {
       await fs.writeFile(path.join(directory, name.replace(/\.pack$/, ".promisor")), "");
     }
@@ -364,6 +391,7 @@ if (values.mode === "prepare-tail") {
     hardlinkedPacks: hardlinkedPackCount,
     blobBytes,
     payloadBytes,
+    deltaRevisions: values["delta-revisions"] ?? false,
     ...(revisionBytes ? { revisionBytes } : {}),
     ...(nativeMidx ? { nativeMidx: true, objectCount: packCount * blobsPerPack } : {}),
     objects,
@@ -502,13 +530,11 @@ if (values.mode === "prepare-tail") {
     assert(peakProcessRssKiB > 0, "time did not report peak RSS");
     const savedIndexPath = path.join(root, "saved-multi-pack-index");
     const lookups: Array<{ midx: boolean; elapsedMs: number; objects: number }> = [];
-    // Mix packs deterministically rather than giving ordinary indexes pack-local reads.
     const lookupObjects = fixture.objects
       .map((oid) => ({ oid, order: createHash("sha256").update(oid).digest("hex") }))
       .toSorted((a, b) => a.order.localeCompare(b.order))
       .map(({ oid }) => oid);
     const input = `${lookupObjects.join("\n")}\n`;
-    // Both modes are warmed before the fixed ABBA order; every response is checked.
     const lookup = async (midx: boolean) => {
       const start = performance.now();
       const output = await git(
@@ -579,12 +605,7 @@ if (values.mode === "prepare-tail") {
     }
     const inspector = values.allocations ? new Session() : undefined;
     if (inspector) {
-      inspector.connect();
-      await inspector.post("HeapProfiler.startSampling", {
-        samplingInterval: 32768,
-        includeObjectsCollectedByMajorGC: true,
-        includeObjectsCollectedByMinorGC: true,
-      });
+      await startCollectedHeapSampling(inspector, 32768);
     }
     const started = performance.now();
     const cpuStarted = process.cpuUsage();
@@ -682,6 +703,7 @@ if (values.mode === "prepare-tail") {
     }
   } else {
     await checkDirty();
+    const objectsBefore = await git(["cat-file", "--batch-all-objects", "--batch-check"]);
     await fs.writeFile(trace, "");
     const beforeReads = backlog ? await measureReads("before", fixture.objects) : undefined;
     const timeOutput = path.join(root, "maintenance.time.txt");
@@ -745,6 +767,7 @@ if (values.mode === "prepare-tail") {
       );
       assert.equal(checked, shared.map((oid) => `${oid} blob 16`).join("\n"));
     }
+    assert.equal(await git(["cat-file", "--batch-all-objects", "--batch-check"]), objectsBefore);
     await git(["fsck", "--full", "--no-dangling"]);
     console.log(
       JSON.stringify(
@@ -882,7 +905,6 @@ async function measureRegistrations(
   const requests: Array<Promise<{ branch: string; destination: string; elapsedMs: number }>> = [];
   let maintenance: Promise<{ error?: unknown }> = Promise.resolve({});
   try {
-    // Only the benchmark executable delays Git; the production owner and its queue are unchanged.
     await fs.writeFile(
       path.join(shim, "git"),
       `#!/bin/sh\ncase " $* " in\n*" verify-pack "*)\n  if mkdir ${quote(verifying)} 2>/dev/null; then sleep ${registrationDelayMs / 1000}; fi\n  ;;\nesac\nexec ${quote(realGit)} "$@"\n`,

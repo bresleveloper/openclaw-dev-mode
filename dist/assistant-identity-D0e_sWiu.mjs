@@ -1,0 +1,2 @@
+//!src/agents/cli-runner/assistant-identity.ts
+function cliAssistantItemId(e){return`cli-assistant:${e}`}function cliUsageItemId(e){return`cli-usage:${e}`}function cliNativeReplyKey(e){return`${e.cliSessionId}:${e.externalId}`}function cliInterimAssistantItemId(e,t){return`${cliAssistantItemId(e)}:interim:${cliNativeReplyKey(t)}`}export{cliUsageItemId as i,cliInterimAssistantItemId as n,cliNativeReplyKey as r,cliAssistantItemId as t};

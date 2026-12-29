@@ -1,7 +1,7 @@
-import { t as openclaw_plugin_default } from "./.setup/openclaw.plugin-IIHLKnoD.mjs";
-import { buildKimiCodingProvider, normalizeKimiCodingModelId } from "./provider-catalog.js";
 import { applyKimiCodeConfig } from "./onboard.js";
-import { KIMI_K3_THINKING_EFFORTS, isKimiK3ModelId, resolveThinkingProfile } from "./provider-policy-api.js";
+import { t as openclaw_plugin_default } from "./.setup/openclaw.plugin-CmN7FDHv.mjs";
+import { buildKimiCodingProvider, normalizeKimiCodingModelId } from "./provider-catalog.js";
+import { KIMI_THINKING_EFFORTS, isKimiEffortModelId, resolveThinkingProfile } from "./provider-policy-api.js";
 import { createLazyRuntimeModule, createLazyRuntimeSurface } from "openclaw/plugin-sdk/lazy-runtime";
 import { defineSingleProviderPluginEntry } from "openclaw/plugin-sdk/provider-entry";
 import { findNormalizedProviderKey, normalizeProviderId } from "openclaw/plugin-sdk/provider-model-metadata";
@@ -49,7 +49,7 @@ var kimi_coding_default = defineSingleProviderPluginEntry({
 				if (!apiKey) return null;
 				const explicitProviderKey = findNormalizedProviderKey(ctx.config.models?.providers, PROVIDER_ID);
 				const explicitProvider = explicitProviderKey === void 0 ? void 0 : ctx.config.models?.providers?.[explicitProviderKey];
-				const builtInProvider = buildKimiCodingProvider();
+				const builtInProvider = buildKimiCodingProvider(ctx.manifestModelDefaults);
 				const explicitBaseUrl = normalizeOptionalString(explicitProvider?.baseUrl) ?? "";
 				const explicitHeaders = isRecord(explicitProvider?.headers) ? explicitProvider.headers : void 0;
 				return { provider: {
@@ -72,11 +72,11 @@ var kimi_coding_default = defineSingleProviderPluginEntry({
 		buildReplayPolicy: () => ({ preserveSignatures: false }),
 		normalizeResolvedModel: ({ model }) => {
 			const normalizedId = normalizeKimiCodingModelId(model.id);
-			if (isKimiK3ModelId(normalizedId)) return {
+			if (isKimiEffortModelId(normalizedId)) return {
 				...model,
 				id: normalizedId,
 				thinkingLevelMap: {
-					...KIMI_K3_THINKING_EFFORTS,
+					...KIMI_THINKING_EFFORTS,
 					...model.thinkingLevelMap
 				}
 			};
@@ -87,7 +87,7 @@ var kimi_coding_default = defineSingleProviderPluginEntry({
 		},
 		normalizeModelId: ({ modelId }) => normalizeKimiCodingModelId(modelId),
 		resolveThinkingProfile,
-		wrapSimpleCompletionStreamFn: (ctx) => isKimiK3ModelId(ctx.modelId) ? wrapKimiProviderStream(ctx) : ctx.streamFn,
+		wrapSimpleCompletionStreamFn: (ctx) => isKimiEffortModelId(ctx.modelId) ? wrapKimiProviderStream(ctx) : ctx.streamFn,
 		wrapStreamFn: wrapKimiProviderStream
 	}
 });

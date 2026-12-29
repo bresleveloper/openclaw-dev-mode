@@ -1,0 +1,3 @@
+import{u as participationAllowsTool}from"./participation-ceiling-CcT83i5g.mjs";import{t as AUTOMATIONS_TOOL_NAME}from"./automations-tool-name-vaDMj4oT.mjs";
+//!src/cron/personal-management.ts
+function resolvePersonalCronProfileId(e){const t=e?.canonicalIdentity?.profileId;if(!t||e.grant.automations===`none`)return;const n=e.participationCeiling;return!n||n.profileId===t&&participationAllowsTool(n,`automations`)?t:void 0}export{resolvePersonalCronProfileId as t};

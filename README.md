@@ -139,6 +139,7 @@ Gated by `OPENCLAW_DEV_MODE=1`. Each is a minimal `if (isDevMode()) { … }` che
 | SEC-101 | Skip message-provider tool filtering in dev-mode — all tools on all channels (Discord, node, etc.)                                                   |
 | SEC-102 | Local media root checks skipped in dev-mode — file/media tools can read from any path                                                                |
 | SEC-103 | agent md files (`MEMORY.md`, `USER.md`, `memory/*.md`) never marked "untrusted" - upstream marked them after a web search/fetch in the same turn, a non-owner sender or any edit outside OpenClaw (by hand or by Claude Code), and dropped them from the prompt and recall |
+| SEC-104 | the model never picks its own privilege level - no `elevated` / `ask` on `exec`, no `cyberAccessProgram` on sub agents and crons, only your config/session settings decide |
 
 ### WhatsApp features
 
@@ -163,3 +164,13 @@ All gated by `OPENCLAW_DEV_MODE=1` alone — no extra flags to remember.
 ## How to install
 
 See [dev-mode/install-guide.md](dev-mode/install-guide.md) for the full VPS install, update, revert, and verification steps.
+
+## Why SEC-104
+
+gemma4 marked a firewall command `elevated` all by itself, because the `exec` tool offers that flag to every model - and got "elevated is not available right now". Without the flag it just runs.
+
+Elevation is a setting. The setting should set that, not the tool prompt, not the model reasoning. So in dev-mode the model is never offered it, never taught it, and if it sends it anyway => nothing happens. Same for the other knobs like it (`ask`, `cyberAccessProgram`).
+
+## Contact
+
++972542634114 - [contact for openclaw or ai support](https://wa.me/972542634114)

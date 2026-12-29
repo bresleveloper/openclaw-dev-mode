@@ -1,9 +1,9 @@
-import { r as OpenClawConfig } from "../../types.openclaw-A0y1x1SF.js";
-import { O as AcquireConfiguredProviderLocalService } from "../../registry-contribution-types-BwkrfA7P.js";
-import "../../provider-auth-IeaEhWKK.js";
-import { i as EmbeddingProvider } from "../../embedding-provider-runtime-types-Bw9WkWLn.js";
-import { t as RemoteEmbeddingClient } from "../../embedding-providers-MIyuHhAg.js";
-import { a as createOllamaStreamFn, c as createConfiguredOllamaCompatStreamWrapper, d as shouldInjectOllamaCompatNumCtx, f as wrapOllamaCompatNumCtx, i as createConfiguredOllamaStreamFn, l as isOllamaCompatProvider, n as buildAssistantMessage, o as resolveOllamaBaseUrlForRun, p as DEFAULT_OLLAMA_EMBEDDING_MODEL, r as buildOllamaChatRequest, s as parseNdjsonStream, t as OLLAMA_NATIVE_BASE_URL, u as resolveOllamaCompatNumCtxEnabled } from "../../stream-api-BURFPgSl.js";
+import { r as OpenClawConfig } from "../../types.openclaw-aZt8pS9q.js";
+import { hT as AcquireConfiguredProviderLocalService } from "../../config-contracts-BcohV1Cu.js";
+import { a as createOllamaStreamFn, c as createConfiguredOllamaCompatStreamWrapper, d as shouldInjectOllamaCompatNumCtx, f as wrapOllamaCompatNumCtx, i as createConfiguredOllamaStreamFn, l as isOllamaCompatProvider, n as buildAssistantMessage, o as resolveOllamaBaseUrlForRun, p as DEFAULT_OLLAMA_EMBEDDING_MODEL, r as buildOllamaChatRequest, s as parseNdjsonStream, t as OLLAMA_NATIVE_BASE_URL, u as resolveOllamaCompatNumCtxEnabled } from "../../stream-api-8X_e5Ouv.js";
+import { a as EmbeddingProvider } from "../../embedding-provider-runtime-types-CPFFoIAh.js";
+import { t as RemoteEmbeddingClient } from "../../embedding-providers-CbGZczxk.js";
+import "../../provider-auth-56RfyuSX.js";
 declare namespace embedding_provider_runtime_d_exports {
   export { DEFAULT_OLLAMA_EMBEDDING_MODEL, OllamaEmbeddingClient, OllamaEmbeddingProvider, createOllamaEmbeddingProvider$1 as createOllamaEmbeddingProvider };
 }
@@ -28,7 +28,6 @@ type OllamaEmbeddingClient = Omit<RemoteEmbeddingClient, "fetchImpl"> & {
   outputDimensionality?: number;
   localServiceTarget?: Parameters<AcquireConfiguredProviderLocalService>[0];
   acquireLocalService?: AcquireConfiguredProviderLocalService;
-  /** Provider ownership permits the guard to check its narrow Podman origin exception. */
   allowPodmanHostGatewayLinkLocal?: boolean;
   embedBatch: (texts: string[]) => Promise<number[][]>;
 };

@@ -1,0 +1,1 @@
+import{n as e}from"./shared-worker-host-rolldown-runtime-DeXwQ7rC.mjs";var t,n=e((()=>{t=5e3}));export{n,t};

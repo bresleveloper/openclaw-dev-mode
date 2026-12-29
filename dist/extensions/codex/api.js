@@ -1,11 +1,11 @@
-import { c as parseCodexVersion, f as resolveManagedCodexNativeCommand, g as CODEX_APP_SERVER_VERSION, m as runCodexVersionCommand, t as CODEX_VERSION_TIMEOUT_MS } from "./.setup/managed-binary-DwD4d_yp.mjs";
-import { t as codexNativeProfileRecoveryHealthCheck } from "./.setup/auth-profile-health-C-RDFJxy.mjs";
-import { n as findCodexAppServerSpawnError, t as describeCodexSpawnError } from "./.setup/spawn-error-DnFx1wgz.mjs";
-import { t as resolveCodexDoctorStartOptions } from "./.setup/doctor-start-options-DWkZot6F.mjs";
+import { t as codexNativeProfileRecoveryHealthCheck } from "./.setup/auth-profile-health-CLQa5zN2.mjs";
+import { c as parseCodexVersion, f as resolveManagedCodexNativeCommand, g as CODEX_APP_SERVER_VERSION, m as runCodexVersionCommand, t as CODEX_VERSION_TIMEOUT_MS } from "./.setup/managed-binary-CL4S-PxI.mjs";
+import { n as findCodexAppServerSpawnError, t as describeCodexSpawnError } from "./.setup/spawn-error-DiXQtuU0.mjs";
+import { t as resolveCodexDoctorStartOptions } from "./.setup/doctor-start-options-CHWReLc6.mjs";
 import { createLazyRuntimeModule } from "openclaw/plugin-sdk/lazy-runtime";
 import path from "node:path";
-import { coerceErrorMessage } from "openclaw/plugin-sdk/error-runtime";
 import { fileURLToPath } from "node:url";
+import { coerceErrorMessage } from "openclaw/plugin-sdk/error-runtime";
 // extensions/codex/src/doctor.ts
 const CODEX_MANAGED_APP_SERVER_CHECK_ID = "codex/managed-app-server";
 function managedCodexFindings(params) {
@@ -70,7 +70,7 @@ function createCodexManagedAppServerHealthCheck(pluginRoot) {
 				});
 			}
 			const detectedVersion = parseCodexVersion(output);
-			if (detectedVersion !== "0.172.0") return managedCodexFindings({
+			if (detectedVersion !== "0.180.0") return managedCodexFindings({
 				severity: versionFailureSeverity,
 				message: detectedVersion ? `Managed Codex app-server version mismatch: expected ${CODEX_APP_SERVER_VERSION}, detected ${detectedVersion}.` : `Managed Codex app-server did not report a parseable version; expected ${CODEX_APP_SERVER_VERSION}.`,
 				path: nativeCommand,
@@ -87,7 +87,7 @@ function registerCodexManagedAppServerDoctorChecks$1(host) {
 }
 // extensions/codex/api.ts
 const CODEX_PLUGIN_ROOT = path.dirname(fileURLToPath(import.meta.url));
-const loadWorkspaceWriteSandboxProbe = createLazyRuntimeModule(() => import("./.setup/workspace-write-sandbox-probe-BwFUBeO2.mjs"));
+const loadWorkspaceWriteSandboxProbe = createLazyRuntimeModule(() => import("./.setup/workspace-write-sandbox-probe-BLKLYM0C.mjs"));
 async function probeCodexWorkspaceWriteSandbox(params) {
 	try {
 		const { probeCodexWorkspaceWriteSandbox: probe } = await loadWorkspaceWriteSandboxProbe();
@@ -109,4 +109,4 @@ function registerCodexManagedAppServerDoctorChecks(host) {
 	});
 	if (!host.getHealthCheck(codexNativeProfileRecoveryHealthCheck.id)) host.registerHealthCheck(codexNativeProfileRecoveryHealthCheck);
 }
-export { CODEX_MANAGED_APP_SERVER_CHECK_ID, probeCodexWorkspaceWriteSandbox, registerCodexManagedAppServerDoctorChecks };
+export { CODEX_MANAGED_APP_SERVER_CHECK_ID, probeCodexWorkspaceWriteSandbox, probeCodexWorkspaceWriteSandbox as probeLocalCodexWorkspaceWriteSandbox, registerCodexManagedAppServerDoctorChecks };

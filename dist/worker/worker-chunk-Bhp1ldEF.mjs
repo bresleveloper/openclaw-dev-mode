@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Du4wjDfF.mjs";import{t}from"./worker-chunk-Bv8wZEst.mjs";function compareValidSemver(e,t){let r=(0,n.parse)(e),i=(0,n.parse)(t);return r&&i?r.compare(i):null}var n;function init_semver(){return(init_semver=e((()=>{n=t()})))()}export{init_semver as n,compareValidSemver as t};

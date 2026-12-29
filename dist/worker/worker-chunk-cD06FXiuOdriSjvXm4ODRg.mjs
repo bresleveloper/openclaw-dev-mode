@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";function runtimeWebSecretOwnerId(e,t){return`web-${e}:${t}`}var t=e((()=>{}));export{runtimeWebSecretOwnerId as n,t};

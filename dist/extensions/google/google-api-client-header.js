@@ -1,1 +1,1 @@
-import{t as resolveGoogleApiClientHeaders}from"../../google-api-client-header-DmmmYZC0.mjs";export{resolveGoogleApiClientHeaders};
+import{t as resolveGoogleApiClientHeaders}from"../../google-api-client-header-NuFojC2E.mjs";export{resolveGoogleApiClientHeaders};

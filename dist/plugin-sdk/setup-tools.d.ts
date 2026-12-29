@@ -1,6 +1,6 @@
-import { t as CONFIG_DIR } from "../utils-B6YNl4JK.js";
-import { n as detectBinary, r as formatCliCommand, t as formatDocsLink } from "../links-DFoSOaCI.js";
-import { s as extractArchive } from "../archive-CYdLYJm9.js";
+import { n as detectBinary, r as formatCliCommand, t as formatDocsLink } from "../links-B-oECQ28.js";
+import { s as extractArchive } from "../archive-BPB49886.js";
+import { t as CONFIG_DIR } from "../utils-BlKhr86P.js";
 type BrewResolutionOptions = {
   homeDir?: string;
   /**
@@ -9,6 +9,5 @@ type BrewResolutionOptions = {
    */
   env?: NodeJS.ProcessEnv;
 };
-/** Resolves an executable `brew` path from trusted PATH entries or standard install roots. */
 export declare function resolveBrewExecutable(opts?: BrewResolutionOptions): string | undefined;
 export { CONFIG_DIR, detectBinary, extractArchive, formatCliCommand, formatDocsLink };

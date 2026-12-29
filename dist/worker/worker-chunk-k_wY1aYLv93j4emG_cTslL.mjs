@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";import{r as t,t as n}from"./worker-chunk-migSu_wD5P_FSBuDhVYAEt.mjs";import{r,t as i}from"./worker-chunk-wpW9tBXbfo8hn8QNscHUEK.mjs";var a,o=e((()=>{n(),i(),a={resolvePluginWebFetchProviders:t,resolvePluginWebSearchProviders:r}}));export{a as n,o as t};

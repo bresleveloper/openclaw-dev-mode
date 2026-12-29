@@ -1,0 +1,3 @@
+import path from"node:path";
+//!src/infra/shell-profile.ts
+function appendShellProfilePath(e,t,...n){const r=t.sep===`\\`?e.replaceAll(`/`,t.sep):e;return r+(r.endsWith(t.sep)?``:t.sep)+n.join(t.sep)}function resolveShellConfigRoot(e,t,n,r=path.posix){if(e===`zsh`)return t.ZDOTDIR===void 0?n:t.ZDOTDIR||r.sep;return t.XDG_CONFIG_HOME&&r.isAbsolute(t.XDG_CONFIG_HOME)?t.XDG_CONFIG_HOME:appendShellProfilePath(n,r,`.config`)}export{resolveShellConfigRoot as n,appendShellProfilePath as t};

@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";import{bf as t,kf as n}from"./worker-chunk-YmDQBUhbpV6TJYyn5t1-B3.mjs";function firstRunWelcomeSessionKey(e){return`agent:${e}:${r}`}function isFirstRunWelcomeSessionKey(e){return n(e)===r}var r,i=e((()=>{t(),r=`dashboard:welcome`}));export{i as n,isFirstRunWelcomeSessionKey as r,firstRunWelcomeSessionKey as t};

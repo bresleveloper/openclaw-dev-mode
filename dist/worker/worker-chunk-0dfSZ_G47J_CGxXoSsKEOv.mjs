@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";import{Ci as t,gi as n}from"./worker-chunk-iDWd1O57GMsk8Yul1jc1DT.mjs";function emitAgentRunStatusEvent(e){n({runId:e.runId,stream:`run_status`,data:{phase:e.phase},...e.sessionKey?{sessionKey:e.sessionKey}:{},...e.agentId?{agentId:e.agentId}:{}})}var r=e((()=>{t()}));export{r as n,emitAgentRunStatusEvent as t};

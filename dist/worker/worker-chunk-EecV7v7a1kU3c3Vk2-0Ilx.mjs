@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";import{vgn as t}from"./worker-chunk-GV3TKSpvveh4FI9dIONVKl.mjs";var n,r,i;function init_remote_store_read_worker(){return(init_remote_store_read_worker=e((()=>{t(),n=`modelCatalog.remote.v3`,r=`modelCatalog.remote.v2`,i=`modelCatalog.remote`})))()}export{init_remote_store_read_worker as i,r as n,n as r,i as t};

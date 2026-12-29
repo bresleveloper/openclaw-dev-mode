@@ -1,0 +1,1 @@
+import{t as createMemoryRuntime}from"./runtime-provider-DjjJXnuJ.mjs";export{createMemoryRuntime};

@@ -1,7 +1,7 @@
+import { UPDATE_ACTIVATION_TIMEOUT_REASON } from "../shared/update-outcome.js";
 import { MANAGED_HANDOFF_RUNTIME_ENTRY } from "./update-managed-service-handoff-runtime-assets.js";
 import { MANAGED_HANDOFF_SENTINEL_SOURCE } from "./update-managed-service-handoff-sentinel-source.js";
 
-// Terminal recording runs inside the sealed helper with its captured lifecycle owners.
 export const MANAGED_HANDOFF_RESULT_SOURCE =
   MANAGED_HANDOFF_SENTINEL_SOURCE +
   String.raw`
@@ -197,8 +197,12 @@ function stagedRuntimePath() {
   return path.join(params.cwd, "runtime", ${JSON.stringify(MANAGED_HANDOFF_RUNTIME_ENTRY)});
 }
 
-function shouldRecoverInterruptedUpdater() {
+function shouldRecoverInterruptedUpdater(signal, result) {
   if (!params.runId || params.foregroundOrigin) return false;
+  // A finalizer deadline, like a killed updater, enters verified interrupted recovery.
+  const finalizerTimedOut = !signal && result?.status === "error" &&
+    result.reason === ${JSON.stringify(UPDATE_ACTIVATION_TIMEOUT_REASON)} && !result.recovery?.dataAtRisk;
+  if (!signal && result && !finalizerTimedOut) return false;
   return restorationArmed || readManagedHandoffGatewayStop()?.runId === params.runId;
 }
 

@@ -1,0 +1,1 @@
+export{n as assertSandboxStateOwnerPathCurrent}from"./state-owner-path-CRoMs0dV.mjs";

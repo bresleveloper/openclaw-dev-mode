@@ -73,13 +73,9 @@ async function detectWorkflowFile(candidate, cwd) {
 async function loadEmbeddedToolRuntimeFromPackage() {
 	const { getRuntimeExecutionProfile } = await import("openclaw/plugin-sdk/runtime-profile");
 	const profile = getRuntimeExecutionProfile();
-	const runtime = await import([
-		"@clawdbot",
-		"lobster",
-		"core"
-	].join("/"));
+	const runtime = await import("@clawdbot/lobster/core");
 	if (profile !== "embedded-aot") return runtime;
-	const { compileLobsterSchema } = await import("./.setup/lobster-schema-compiler-T2XZzavY.mjs");
+	const { compileLobsterSchema } = await import("./.setup/lobster-schema-compiler-C2qiEep1.mjs");
 	return {
 		runToolRequest: (params) => runtime.withSchemaCompiler(compileLobsterSchema, () => runtime.runToolRequest(params)),
 		resumeToolRequest: (params) => runtime.withSchemaCompiler(compileLobsterSchema, () => runtime.resumeToolRequest(params))
@@ -87,7 +83,7 @@ async function loadEmbeddedToolRuntimeFromPackage() {
 }
 function createEmbeddedLobsterRunner() {
 	let runtimePromise;
-	return { async run(params) {
+	return { async run(params, signal) {
 		runtimePromise ??= loadEmbeddedToolRuntimeFromPackage();
 		const runtime = await runtimePromise;
 		const controller = new AbortController();
@@ -100,7 +96,7 @@ function createEmbeddedLobsterRunner() {
 				stdin: Readable.from([]),
 				stdout: createLimitedSink(maxStdoutBytes, "stdout"),
 				stderr: createLimitedSink(maxStdoutBytes, "stderr"),
-				signal: controller.signal
+				signal: signal ? AbortSignal.any([signal, controller.signal]) : controller.signal
 			};
 			let envelope;
 			if (params.action === "run") {
@@ -179,7 +175,7 @@ function createLobsterTool() {
 		label: "Lobster Workflow",
 		description: "Run Lobster workflows with resumable approvals and structured input. For needs_input, ask the user the returned prompt, then resume with their answer as responseJson matching responseSchema. For approvals, resume with approve. Use cancel: true to cancel a checkpoint.",
 		parameters: LobsterParameters,
-		async execute(_id, params) {
+		async execute(_id, params, signal) {
 			const action = typeof params.action === "string" ? params.action.trim() : "";
 			if (!action) throw new Error("action required");
 			if (action !== "run" && action !== "resume") throw new Error(`Unknown action: ${action}`);
@@ -199,7 +195,7 @@ function createLobsterTool() {
 				timeoutMs,
 				maxStdoutBytes
 			};
-			const envelope = await runner.run(runnerParams);
+			const envelope = await runner.run(runnerParams, signal);
 			return jsonResult(envelope);
 		}
 	};

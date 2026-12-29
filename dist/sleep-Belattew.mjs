@@ -1,0 +1,3 @@
+import{V as resolveTimerTimeoutMs}from"./number-coercion-CHaFvUXC.mjs";import{d as sleepWithAbort}from"./src-DHg9Gd0e.mjs";import{t as createAbortError}from"./abort-signal-DduHi3M5.mjs";
+//!src/utils/sleep.ts
+function sleep(e,t){const n=resolveTimerTimeoutMs(e,0,0);if(t){if(t.aborted)return Promise.reject(createAbortError(`aborted`,{cause:t.reason??/* @__PURE__ */ new Error(`aborted`)}));return sleepWithAbort(n,t)}return new Promise(e=>{setTimeout(e,n)})}export{sleep as t};

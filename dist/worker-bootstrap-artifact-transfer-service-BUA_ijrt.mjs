@@ -1,0 +1,3 @@
+import{n as createArtifactTransferService}from"./artifact-transfer-service-BNeLHPMW.mjs";import{a as workerBootstrapOperationTimeoutMs}from"./bootstrap-timeouts-DTWxPvhX.mjs";
+//!src/gateway/worker-environments/worker-bootstrap-artifact-transfer-service.ts
+function createWorkerBootstrapArtifactTransferService(){const e=createArtifactTransferService();return{...e,prepare(t){return e.prepare({...t,artifactKey:t.artifact.tarballSha256,ttlMs:workerBootstrapOperationTimeoutMs({tarballBytes:t.transferBytes??t.artifact.tarballBytes}),maxServes:256})}}}export{createWorkerBootstrapArtifactTransferService};

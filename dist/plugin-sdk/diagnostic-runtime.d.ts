@@ -1,24 +1,15 @@
 import { n as createSubsystemLogger } from "../subsystem-wnS6DJyq.js";
-import { A as freezeDiagnosticTraceContext, C as DiagnosticEventMetadata, D as createDiagnosticTraceContext, E as createChildDiagnosticTraceContext, F as parseDiagnosticTraceparent, M as isValidDiagnosticTraceFlags, N as isValidDiagnosticTraceId, O as createDiagnosticTraceContextFromActiveScope, P as normalizeDiagnosticTraceContext, T as DiagnosticTraceContext, _ as onInternalDiagnosticEvent, a as DiagnosticModelCallContent, d as emitDiagnosticEvent, f as emitTrustedDiagnosticEvent, g as onDiagnosticEvent, h as isDiagnosticsEnabled, j as isValidDiagnosticSpanId, k as formatDiagnosticTraceparent, m as hasPendingInternalDiagnosticEvent, n as DiagnosticEventPayload, p as emitTrustedDiagnosticEventWithPrivateData, r as DiagnosticEventPrivateData, u as areDiagnosticsEnabledForProcess, v as resetDiagnosticEventsForTest, w as isInternalDiagnosticEventMetadata, y as waitForDiagnosticEventsDrained } from "../diagnostic-events-DxDWGvfe.js";
-import { t as isDiagnosticFlagEnabled } from "../diagnostic-flags-DHTt2pdq.js";
-/** Per-field policy for diagnostic traces that may include model-visible content. */
+import { t as isDiagnosticFlagEnabled } from "../diagnostic-flags-D1Q5uYis.js";
+import { A as createDiagnosticTraceContextFromActiveScope, D as DiagnosticTraceContext, F as isValidDiagnosticTraceId, I as normalizeDiagnosticTraceContext, L as parseDiagnosticTraceparent, M as freezeDiagnosticTraceContext, N as isValidDiagnosticSpanId, O as createChildDiagnosticTraceContext, P as isValidDiagnosticTraceFlags, T as isInternalDiagnosticEventMetadata, _ as onInternalDiagnosticEvent, a as DiagnosticModelCallContent, d as emitDiagnosticEvent, f as emitTrustedDiagnosticEvent, g as onDiagnosticEvent, h as isDiagnosticsEnabled, j as formatDiagnosticTraceparent, k as createDiagnosticTraceContext, m as hasPendingInternalDiagnosticEvent, n as DiagnosticEventPayload, p as emitTrustedDiagnosticEventWithPrivateData, r as DiagnosticEventPrivateData, u as areDiagnosticsEnabledForProcess, v as resetDiagnosticEventsForTest, w as DiagnosticEventMetadata, y as waitForDiagnosticEventsDrained } from "../diagnostic-events-BdI2TEta.js";
 type DiagnosticModelContentCapturePolicy = {
-  /** Capture chat/message payloads sent to a model. */
   inputMessages: boolean;
-  /** Capture model response messages. */
   outputMessages: boolean;
-  /** Capture tool invocation arguments. */
   toolInputs: boolean;
-  /** Capture tool result payloads. */
   toolOutputs: boolean;
-  /** Capture the system prompt or instruction block. */
   systemPrompt: boolean;
-  /** Capture tool schemas/definitions presented to a model. */
   toolDefinitions: boolean;
-  /** Whether any model-visible prompt/response/schema content is enabled. */
   anyModelContent: boolean;
 };
-/** Resolves model-content diagnostic capture from config, defaulting to no content capture. */
 export declare function resolveDiagnosticModelContentCapturePolicy(config: unknown): DiagnosticModelContentCapturePolicy;
 export declare function normalizeDiagnosticValue(value: string | undefined, fallback?: string): string;
 export declare function normalizeDiagnosticLane(value: string | undefined, fallback?: string): string;

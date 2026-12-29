@@ -10,6 +10,9 @@
   "providers": [
     "nvidia"
   ],
+  "providerNames": {
+    "nvidia": "NVIDIA"
+  },
   "providerEndpoints": [
     {
       "endpointClass": "nvidia-native",

@@ -1,0 +1,2 @@
+//!src/agents/stream-iterator-wrapper.ts
+function createStreamIteratorWrapper(e){return{next(){return e.next(e.iterator)},async return(t){return await e.onReturn?.(e.iterator,t)??await e.iterator.return?.(t)??{done:true,value:void 0}},async throw(t){return await e.onThrow?.(e.iterator,t)??await e.iterator.throw?.(t)??{done:true,value:void 0}},[Symbol.asyncIterator](){return this}}}export{createStreamIteratorWrapper as t};

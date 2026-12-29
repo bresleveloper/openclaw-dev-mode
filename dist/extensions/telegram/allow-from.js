@@ -1,1 +1,1 @@
-import{n as isNumericTelegramUserId,r as normalizeTelegramAllowFromEntry,t as isNumericTelegramSenderUserId}from"../../allow-from-Cl7XrCrw.mjs";export{isNumericTelegramSenderUserId,isNumericTelegramUserId,normalizeTelegramAllowFromEntry};
+import{i as resolveTelegramSenders,n as isNumericTelegramUserId,r as normalizeTelegramAllowFromEntry,t as isNumericTelegramSenderUserId}from"../../allow-from-stcMFd3N.mjs";export{isNumericTelegramSenderUserId,isNumericTelegramUserId,normalizeTelegramAllowFromEntry,resolveTelegramSenders};

@@ -1,22 +1,22 @@
-import { a as resolveWhatsAppAccount, i as listWhatsAppAuthDirs, n as hasAnyWhatsAppAuth, o as resolveWhatsAppAuthDir, r as listEnabledWhatsAppAccounts, s as resolveWhatsAppMediaMaxBytes, t as DEFAULT_WHATSAPP_MEDIA_MAX_MB } from "./.setup/accounts-Czb9k6cU.mjs";
+import { n as WHATSAPP_LEGACY_OUTBOUND_SEND_DEP_KEYS, t as whatsappPlugin } from "./.setup/channel-pCvlfpcC.mjs";
 import { r as resolveDefaultWhatsAppAccountId, t as listAccountIds } from "./.setup/account-ids-ENToBTTq.mjs";
-import { a as normalizeWhatsAppAllowFromEntries, c as normalizeWhatsAppTarget, i as looksLikeWhatsAppTargetId, r as isWhatsAppUserTarget, s as normalizeWhatsAppMessagingTarget, t as isWhatsAppGroupJid } from "./.setup/normalize-target-DouOWumF.mjs";
-import { t as resolveWhatsAppOutboundTarget } from "./.setup/resolve-outbound-target-xYauSux3.mjs";
-import { c as toWhatsappJid, i as markdownToWhatsApp, l as toWhatsappJidWithLid, n as isSelfChatMode, r as jidToE164, s as resolveJidToE164, t as assertWebChannel } from "./.setup/targets-runtime-DpdOxOHs.mjs";
-import { n as WHATSAPP_LEGACY_OUTBOUND_SEND_DEP_KEYS, t as whatsappPlugin } from "./.setup/channel-DnujjpKh.mjs";
-import { M as writeCredsJsonAtomically } from "./.setup/auth-store-B0BamV65.mjs";
-import { i as resolveWhatsAppGroupToolPolicy, r as resolveWhatsAppGroupRequireMention } from "./.setup/shared-SP-yZocR.mjs";
-import { t as whatsappCommandPolicy } from "./.setup/command-policy-7FSv55WQ.mjs";
-import { t as whatsappSetupPlugin } from "./.setup/channel.setup-BjkkBftg.mjs";
+import { t as whatsappSetupPlugin } from "./.setup/channel.setup-6Kp0gvEg.mjs";
+import { a as resolveWhatsAppAccount, i as listWhatsAppAuthDirs, n as hasAnyWhatsAppAuth, o as resolveWhatsAppAuthDir, r as listEnabledWhatsAppAccounts, s as resolveWhatsAppMediaMaxBytes, t as DEFAULT_WHATSAPP_MEDIA_MAX_MB } from "./.setup/accounts-1TxWaTWJ.mjs";
 import { t as DEFAULT_WEB_MEDIA_BYTES } from "./.setup/constants-CDJZJ1cO.mjs";
-import { d as DEFAULT_WHATSAPP_SOCKET_TIMING, f as createWhatsAppSocketOperationTimeoutAdapter, i as waitForWaConnection, r as createWaSocket } from "./.setup/socket-close-CsWf7RRU.mjs";
-import { n as getStatusCode, t as formatError } from "./.setup/session-errors-DrPDsEQy.mjs";
-import { n as listWhatsAppDirectoryGroupsFromConfig, r as listWhatsAppDirectoryPeersFromConfig } from "./.setup/directory-config-CISnhUsA.mjs";
-import { _ as resolveInboundMediaMimetype, c as extractContextInfo, m as findMessageSection, o as describeReplyContext, p as extractText, t as createWebSendApi, u as extractLocationData } from "./.setup/send-api-DOjOQCyB.mjs";
-import path from "node:path";
+import { t as whatsappCommandPolicy } from "./.setup/command-policy-ltVjVK5B.mjs";
+import { n as resolveWhatsAppGroupRequireMention, r as resolveWhatsAppGroupToolPolicy } from "./.setup/shared-B_LrW4GI.mjs";
+import { c as toWhatsappJid, i as markdownToWhatsApp, l as toWhatsappJidWithLid, n as isSelfChatMode, r as jidToE164, s as resolveJidToE164, t as assertWebChannel } from "./.setup/targets-runtime-ojhmFFN1.mjs";
+import { n as listWhatsAppDirectoryGroupsFromConfig, r as listWhatsAppDirectoryPeersFromConfig } from "./.setup/directory-config-BaHfRTxa.mjs";
+import { n as getStatusCode, t as formatError } from "./.setup/session-errors-De3-tpwY.mjs";
+import { t as resolveWhatsAppOutboundTarget } from "./.setup/resolve-outbound-target-I02Gh6vX.mjs";
+import { a as normalizeWhatsAppAllowFromEntries, c as normalizeWhatsAppTarget, i as looksLikeWhatsAppTargetId, r as isWhatsAppUserTarget, s as normalizeWhatsAppMessagingTarget, t as isWhatsAppGroupJid } from "./.setup/normalize-target-BxCHhEuZ.mjs";
+import { _ as resolveInboundMediaMimetype, c as extractContextInfo, m as findMessageSection, o as describeReplyContext, p as extractText, t as createWebSendApi, u as extractLocationData } from "./.setup/send-api-DsQ-eCyo.mjs";
+import { d as DEFAULT_WHATSAPP_SOCKET_TIMING, f as createWhatsAppSocketOperationTimeoutAdapter, i as waitForWaConnection, r as createWaSocket } from "./.setup/socket-close-BtthxH9R.mjs";
+import { w as writeCredsJsonAtomically } from "./.setup/auth-store-D0q3N0tV.mjs";
 import { asBoolean, isRecord, normalizeOptionalString } from "openclaw/plugin-sdk/string-coerce-runtime";
-import { formatLocationText } from "openclaw/plugin-sdk/channel-inbound";
+import path from "node:path";
 import { normalizeE164, resolveUserPath } from "openclaw/plugin-sdk/text-utility-runtime";
+import { formatLocationText } from "openclaw/plugin-sdk/channel-inbound";
 import fs from "node:fs/promises";
 import { initAuthCreds, jidDecode } from "baileys";
 // extensions/whatsapp/src/qa-driver.runtime.ts
@@ -247,7 +247,6 @@ async function toMessageIdResult(pending) {
 	return { messageId };
 }
 // extensions/whatsapp/src/qa-auth.ts
-/** Create synthetic linked state for a local provider fixture, never an operator account. */
 async function createWhatsAppQaAuthState(params) {
 	const jid = jidDecode(params.selfJid);
 	if (jid?.server !== "s.whatsapp.net" || !/^\d+$/u.test(jid.user) || !isWhatsAppUserTarget(params.selfJid)) throw new Error("WhatsApp QA identity must be a native user JID");

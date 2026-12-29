@@ -1,0 +1,2 @@
+//!src/infra/backup-gzip-bytes.ts
+function exclusiveBytes(e){const{buffer:t}=e;return t instanceof ArrayBuffer&&e.byteOffset===0&&e.byteLength===t.byteLength?new Uint8Array(t):new Uint8Array(e)}export{exclusiveBytes as t};

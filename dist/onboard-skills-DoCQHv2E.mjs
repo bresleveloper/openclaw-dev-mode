@@ -1,1 +1,0 @@
-import{t as setupSkills}from"./onboard-skills-Cs2UshsC.mjs";export{setupSkills};

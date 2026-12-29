@@ -1,1 +1,1 @@
-import{t as dispatchGatewayMethod}from"../gateway-method-runtime-BwJG1Cwg.mjs";export{dispatchGatewayMethod};
+import{n as sendToResolvedSession,t as dispatchGatewayMethod}from"../gateway-method-runtime-CL4Qy7t4.mjs";export{dispatchGatewayMethod,sendToResolvedSession};

@@ -1,5 +1,5 @@
-import { J as PluginRuntime } from "../../config-contracts-BcsHtjyP.js";
-import "../../flow-DTAo7hXn.js";
+import { cl as PluginRuntime } from "../../config-contracts-BcohV1Cu.js";
+import "../../flow-1uStqNhy.js";
 declare const { setRuntime: setReefRuntime, tryGetRuntime: getOptionalReefRuntime, getRuntime: getReefRuntime }: {
   setRuntime: (next: PluginRuntime) => void;
   clearRuntime: () => void;

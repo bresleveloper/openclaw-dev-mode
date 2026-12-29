@@ -1,3 +1,3 @@
-import{isRecord}from"openclaw/plugin-sdk/string-coerce-runtime";import{definePluginEntry}from"openclaw/plugin-sdk/plugin-entry";
+import{isRecord}from"../../plugin-sdk/string-coerce-runtime.js";import{definePluginEntry}from"../../plugin-sdk/plugin-entry.js";
 //!extensions/xai/setup-api.ts
 var setup_api_default=definePluginEntry({id:`xai`,name:`xAI Setup`,description:`Lightweight xAI setup hooks`,register(e){e.registerAutoEnableProbe(({config:e})=>{const t=e.plugins?.entries?.xai?.config;if(isRecord(t)&&(isRecord(t.xSearch)||isRecord(t.codeExecution)))return`xai tool configured`;return null})}});export{setup_api_default as default};

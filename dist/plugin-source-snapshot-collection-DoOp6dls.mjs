@@ -1,0 +1,1 @@
+import{t as collectInstalledPluginSourceSnapshots}from"./plugin-source-snapshot-collection-DxvW-pTf.mjs";export{collectInstalledPluginSourceSnapshots};

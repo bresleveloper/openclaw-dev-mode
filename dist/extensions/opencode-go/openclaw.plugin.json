@@ -11,6 +11,9 @@
   "providers": [
     "opencode-go"
   ],
+  "providerNames": {
+    "opencode-go": "OpenCode Go"
+  },
   "providerEndpoints": [
     {
       "endpointClass": "opencode-go-native",

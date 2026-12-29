@@ -2,7 +2,7 @@ import { definePluginEntry } from "openclaw/plugin-sdk/plugin-entry";
 // extensions/codex/cli-metadata.ts
 function registerCodexCliMetadata(api) {
 	api.registerCli(async ({ program }) => {
-		const { registerCodexSessionCli } = await import("./.setup/session-cli-DE-FTkLt.mjs");
+		const { registerCodexSessionCli } = await import("./.setup/session-cli-DYMzHUqk.mjs");
 		registerCodexSessionCli(program);
 	}, { descriptors: [{
 		name: "codex",

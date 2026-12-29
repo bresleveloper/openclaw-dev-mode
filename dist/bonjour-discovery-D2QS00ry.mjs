@@ -1,0 +1,1 @@
+import{n as resolveGatewayDiscoveryEndpoint,t as discoverGatewayBeacons}from"./bonjour-discovery-Ciyxwfm5.mjs";export{discoverGatewayBeacons,resolveGatewayDiscoveryEndpoint};

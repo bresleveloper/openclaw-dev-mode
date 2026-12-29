@@ -1,6 +1,6 @@
 Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
-const require_channel = require("./.setup/channel-ChXMphhM.cjs");
-const require_channel_setup = require("./.setup/channel.setup-PrElmCN5.cjs");
+const require_channel = require("./.setup/channel-DV7lTkeX.cjs");
+const require_channel_setup = require("./.setup/channel.setup-C20xIx-b.cjs");
 exports.createMSTeamsSetupWizardBase = require_channel_setup.createMSTeamsSetupWizardBase;
 exports.msteamsPlugin = require_channel.msteamsPlugin;
 exports.msteamsSetupAdapter = require_channel_setup.msteamsSetupAdapter;

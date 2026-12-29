@@ -1,10 +1,9 @@
-import { QS as prepareAuthProfileProvider, Vn as resolveSessionModelRef, dl as ModelVisibilityPolicy, fE as AgentModelPrimaryWriteTarget, mk as PluginMetadataSnapshot, n as SessionEntry, t as InternalSessionEntry } from "../config-contracts-BcsHtjyP.js";
-import { r as OpenClawConfig } from "../types.openclaw-A0y1x1SF.js";
-import "../types-BlIxQ8NP.js";
-import { r as ThinkLevel } from "../thinking.shared-P39tMoqY.js";
-import "../provider-request-config.types-Bt5P_fT4.js";
-import { C as ModelCatalogEntry } from "../provider-context-CpgCkjY9.js";
-import "../model-visibility-policy-rkbjGJGu.js";
+import { Gn as prepareAuthProfileProvider, PS as AgentModelPrimaryWriteTarget, Ud as resolveSessionModelRef, hg as ModelVisibilityPolicy, kM as PluginMetadataSnapshot, n as SessionEntry, t as InternalSessionEntry } from "../config-contracts-BcohV1Cu.js";
+import { t as ModelCatalogEntry } from "../model-catalog.types-DL88v2Hz.js";
+import { r as OpenClawConfig } from "../types.openclaw-aZt8pS9q.js";
+import { D as ThinkLevel } from "../commands-registry-CK50AXSL.js";
+import "../types-DL8oiY2y.js";
+import "../provider-request-config.types-DvRbrDyG.js";
 type StickyModelSelectionDispatchOutcome = "requested" | "skipped-immutable";
 type SessionModelSelectionRequest = {
   provider: string;
@@ -31,9 +30,9 @@ type ApplySessionModelSelectionParams = {
   sessionStore: Record<string, InternalSessionEntry>;
   allowCreate?: boolean;
   defaultProvider: string;
-  defaultModel: string;
-  currentProvider: string;
-  currentModel: string;
+  defaultModel: string | undefined;
+  currentProvider?: string;
+  currentModel?: string;
   modelPolicy?: Omit<ModelVisibilityPolicy, "catalog">;
   modelCatalog: readonly ModelCatalogEntry[];
   thinkingCatalog?: readonly ModelCatalogEntry[];
@@ -41,7 +40,6 @@ type ApplySessionModelSelectionParams = {
   stickyModelSelectionTarget?: AgentModelPrimaryWriteTarget;
   validateAuthProfileSelection?: () => string | undefined;
   request: SessionModelSelectionRequest;
-  /** Raw directive text used only by the existing session patch hook. */
   patchModel?: string;
   markLiveSwitchPending: true;
 };
@@ -93,25 +91,23 @@ type ChannelModelOverrideParams = {
   directUserIds?: (string | null | undefined)[];
 };
 export declare function resolveChannelModelOverride(params: ChannelModelOverrideParams): ChannelModelOverride | null;
-/** Resolves top-level agent concurrency, flooring finite values and clamping to at least one. */
 export declare function resolveAgentMaxConcurrent(cfg?: OpenClawConfig): number;
-/** Persisted runtime fields used to recover session runtime compatibility. */
 type SessionRuntimeCompatEntry = Pick<SessionEntry, "agentHarnessId" | "agentRuntimeOverride" | "modelSelectionLocked" | "pluginOwnerId">;
-/** Resolves the persisted runtime id, preserving locked transcript ownership. */
 export declare function resolvePersistedSessionRuntimeId(entry?: SessionRuntimeCompatEntry): string | undefined;
 export declare const MODEL_SELECTION_LOCKED_MESSAGE = "Model selection is locked for this session.";
-/** Retains the caller-visible refusal across the database worker boundary. */
 export declare class ModelSelectionLockedError extends Error {
   constructor(message?: string);
 }
-/** User or automatic model/provider override selection for a session entry. */
 type ModelOverrideSelection = {
   provider: string;
   model: string;
   isDefault?: boolean;
+} | {
+  provider?: undefined;
+  model?: undefined;
+  isDefault: true;
 };
 export declare function isModelSelectionLocked(entry: SessionEntry | undefined): boolean;
-/** Applies a model/auth-profile override to a session entry and clears stale runtime fields. */
 export declare function applyModelOverrideToSessionEntry(params: {
   entry: SessionEntry;
   selection: ModelOverrideSelection;
@@ -128,16 +124,20 @@ type SessionAuthProfilePreservationParams = {
   cfg: OpenClawConfig;
   agentDir: string;
   entry: SessionEntry;
-  currentProvider: string;
+  currentProvider?: string;
   provider: string;
   metadataSnapshot?: Pick<PluginMetadataSnapshot, "plugins">;
-  /** Presence records completed preparation, including authoritative credential absence. */
   recordedProvider?: {
     provider: string | undefined;
   };
 };
-/** Applies a user model selection without dropping a compatible pinned auth profile. */
-export declare function applyModelOverrideWithAuthProfileCompatibility(params: Omit<SessionAuthProfilePreservationParams, "provider"> & Omit<Parameters<typeof applyModelOverrideToSessionEntry>[0], "preserveAuthProfileOverride">): {
+export declare function applyModelOverrideWithAuthProfileCompatibility(params: Omit<SessionAuthProfilePreservationParams, "provider"> & Omit<Parameters<typeof applyModelOverrideToSessionEntry>[0], "preserveAuthProfileOverride" | "selection"> & {
+  selection: {
+    provider: string;
+    model: string;
+    isDefault?: boolean;
+  };
+}): {
   updated: boolean;
 };
 export declare const applySessionModelSelection: (params: ApplySessionModelSelectionParams) => Promise<ApplySessionModelSelectionResult>;

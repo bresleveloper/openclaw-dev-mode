@@ -1,14 +1,11 @@
-import { resolveImplicitMantleProvider, resolveMantleBearerToken, resolveMantleRuntimeBearerToken, resolveMantleSonnet5Cost } from "./discovery.js";
-import { createMantleAnthropicStreamFn } from "./mantle-anthropic.runtime.js";
+import { a as resolveMantleBearerToken, i as resolveImplicitMantleProvider, o as resolveMantleRuntimeBearerToken, s as resolveMantleSonnet5Cost } from "./.setup/discovery-CXdJzXqB.mjs";
+import { n as resolveMantleReply, t as createMantleAnthropicStreamFn } from "./.setup/mantle-anthropic.runtime-CIz2uZyn.mjs";
+import { resolveClaudeOpus55ModelIdentity, resolveClaudeOpusSonnet56ModelIdentity, resolveClaudeSonnet55ModelIdentity } from "openclaw/plugin-sdk/claude-model-runtime";
 import { resolvePluginConfigObject } from "openclaw/plugin-sdk/plugin-config-runtime";
 import { definePluginEntry } from "openclaw/plugin-sdk/plugin-entry";
 import { runLiveProviderCatalog } from "openclaw/plugin-sdk/provider-catalog-live-runtime";
 import { modelCostsEqual, resolveClaudeOpus5ModelIdentity, resolveClaudeSonnet5ModelIdentity } from "openclaw/plugin-sdk/provider-model-shared";
 // extensions/amazon-bedrock-mantle/index.ts
-/**
-* Amazon Bedrock Mantle plugin entry. Registers the OpenAI-compatible Mantle
-* provider plus Anthropic stream compatibility hooks.
-*/
 const MANTLE_OPUS_5_COST = {
 	input: 5,
 	output: 25,
@@ -20,7 +17,8 @@ function normalizeMantleResolvedModel(params) {
 		id: params.modelId,
 		params: params.model.params
 	};
-	const cost = resolveClaudeOpus5ModelIdentity(ref) ? MANTLE_OPUS_5_COST : resolveClaudeSonnet5ModelIdentity(ref) ? resolveMantleSonnet5Cost() : void 0;
+	if (resolveClaudeOpusSonnet56ModelIdentity(ref)) return;
+	const cost = resolveClaudeOpus5ModelIdentity(ref) && !resolveClaudeOpus55ModelIdentity(ref) ? MANTLE_OPUS_5_COST : resolveClaudeSonnet5ModelIdentity(ref) && !resolveClaudeSonnet55ModelIdentity(ref) ? resolveMantleSonnet5Cost() : void 0;
 	if (!cost) return;
 	if (modelCostsEqual(params.model.cost, cost)) return;
 	return {
@@ -57,6 +55,7 @@ var amazon_bedrock_mantle_default = definePluginEntry({
 			prepareRuntimeAuthV2: resolveMantleRuntimeBearerToken,
 			normalizeResolvedModel: normalizeMantleResolvedModel,
 			supportsSystemPromptCacheBoundary: true,
+			resolveRequestOutputTokens: (model, options) => resolveMantleReply(model, options).maxTokens,
 			createStreamFn: ({ model }) => model.api === "anthropic-messages" ? createMantleAnthropicStreamFn() : void 0,
 			matchesContextOverflowError: ({ errorMessage }) => /context_length_exceeded|max.*tokens.*exceeded/i.test(errorMessage),
 			classifyFailoverReason: ({ errorMessage }) => {

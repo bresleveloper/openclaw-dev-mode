@@ -1,1 +1,1 @@
-import{t as assertOpenAIRealtimeAudioOnlyOffer}from"../../realtime-sdp-offer-DWUCGF75.mjs";export{assertOpenAIRealtimeAudioOnlyOffer};
+import{n as offersCameraInput,t as assertOpenAIRealtimeMediaOffer}from"../../realtime-sdp-offer-BGdNRNE-.mjs";export{assertOpenAIRealtimeMediaOffer,offersCameraInput};

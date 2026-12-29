@@ -1,0 +1,3 @@
+import{n as getAgentScopedMediaLocalRoots}from"./local-roots-C7Ubi59P.mjs";import path from"node:path";
+//!src/media/session-media-local-roots.ts
+function sessionMediaLocalRoots(e){let t;return()=>{if(!t){const n=e.cfg??{};if(e.sessionOnly)t=getAgentScopedMediaLocalRoots(n,e.agentId,e.sessionWorkspaceDir);else{const r=getAgentScopedMediaLocalRoots(n,e.agentId);const i=path.resolve(e.sessionWorkspaceDir);t=r.includes(i)?r:[...r,i]}}return t}}export{sessionMediaLocalRoots as t};

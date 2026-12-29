@@ -1,1 +1,0 @@
-import{a as testing,i as requireAcpRuntimeBackend,n as isAcpRuntimeBackendHealthy,o as unregisterAcpRuntimeBackend,r as registerAcpRuntimeBackend,t as getAcpRuntimeBackend}from"./registry-Dg88GMl5.mjs";export{getAcpRuntimeBackend};

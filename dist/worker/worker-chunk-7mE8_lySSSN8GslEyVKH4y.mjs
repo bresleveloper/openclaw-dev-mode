@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";import{HPt as t,VPt as n}from"./worker-chunk-GV3TKSpvveh4FI9dIONVKl.mjs";var r;function init_agent_provenance_schema(){return(init_agent_provenance_schema=e((()=>{t(),r=n({table:`agent_provenance`,operationLabel:`agent-provenance.schema.ensure`})})))()}export{init_agent_provenance_schema as n,r as t};

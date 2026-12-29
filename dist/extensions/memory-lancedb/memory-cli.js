@@ -1,1 +1,1 @@
-export { t as registerMemoryCli } from "./.setup/memory-cli-ChbK3-Xe.mjs";
+export { t as registerMemoryCli } from "./.setup/memory-cli-Fwns98J8.mjs";

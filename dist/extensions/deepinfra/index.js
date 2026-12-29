@@ -1,17 +1,20 @@
-import { t as openclaw_plugin_default } from "./.setup/openclaw.plugin-DMCTN2sM.mjs";
 import { deepinfraEmbeddingProviderAdapter } from "./embedding-adapter.js";
 import { buildDeepInfraImageGenerationProvider } from "./image-generation-provider.js";
 import { deepinfraMediaUnderstandingProvider } from "./media-understanding-provider.js";
-import { DEEPINFRA_DEFAULT_MODEL_REF, buildStaticDeepInfraProvider } from "./provider-static-catalog.js";
+import { isAnthropicModel, resolveModelProfileClasses } from "./model-profile-policy.js";
 import { applyDeepInfraConfig } from "./onboard.js";
+import { t as openclaw_plugin_default } from "./.setup/openclaw.plugin-CkQLVT5W.mjs";
 import { buildDeepInfraApiKeyCatalog } from "./provider-catalog.js";
-import { buildDeepInfraSpeechProvider } from "./speech-provider.js";
+import { DEEPINFRA_DEFAULT_MODEL_REF, buildStaticDeepInfraProvider } from "./provider-static-catalog.js";
+import { t as buildDeepInfraSpeechProvider } from "./.setup/speech-provider-CNdXMpVR.mjs";
 import { listDeepInfraImageGenCatalog, listDeepInfraVideoGenCatalog } from "./surface-model-catalogs.js";
 import { buildDeepInfraVideoGenerationProvider } from "./video-generation-provider.js";
 import { defineSingleProviderPluginEntry } from "openclaw/plugin-sdk/provider-entry";
 import { applyModelCompatPatch, buildProviderReplayFamilyHooks } from "openclaw/plugin-sdk/provider-model-shared";
 import { createOpenRouterWrapper, isProxyReasoningUnsupported } from "openclaw/plugin-sdk/provider-stream";
 import { applyAnthropicEphemeralCacheControlMarkers, applyCompletionsAnthropicCacheControl, createPayloadPatchStreamWrapper } from "openclaw/plugin-sdk/provider-stream-shared";
+// extensions/deepinfra/model-profiles/anthropic.generated.ts
+const DEEPINFRA_ANTHROPIC_CACHE_RETENTION = "short";
 // extensions/deepinfra/index.ts
 const PROVIDER_ID = "deepinfra";
 var deepinfra_default = defineSingleProviderPluginEntry({
@@ -34,6 +37,7 @@ var deepinfra_default = defineSingleProviderPluginEntry({
 			staticRun: async () => ({ provider: buildStaticDeepInfraProvider() })
 		},
 		...buildProviderReplayFamilyHooks({ family: "passthrough-gemini" }),
+		resolveModelProfileClasses,
 		normalizeResolvedModel: ({ model }) => model.api === "openai-completions" && model.baseUrl?.trim().replace(/\/+$/u, "") === openclaw_plugin_default.modelCatalog.providers.deepinfra.baseUrl ? applyModelCompatPatch(model, {
 			supportsPromptCacheKey: model.compat?.supportsPromptCacheKey ?? true,
 			supportsLongCacheRetention: model.compat?.supportsLongCacheRetention ?? false
@@ -46,10 +50,11 @@ var deepinfra_default = defineSingleProviderPluginEntry({
 				if (thinkingLevel === "off" && model.api === "openai-completions" && model.id.toLowerCase() === "nvidia/nvidia-nemotron-3.5-super-vl") return createPayloadPatchStreamWrapper(baseStreamFn, ({ payload }) => {
 					payload.reasoning = { enabled: false };
 				})(model, context, options);
-				if (!model.id.toLowerCase().startsWith("anthropic/")) return baseStreamFn(model, context, options);
+				if (!isAnthropicModel(model.id)) return baseStreamFn(model, context, options);
 				const isCompletions = model.api === "openai-completions";
-				const configured = options?.cacheRetention ?? extraParams?.cacheRetention;
-				const cacheRetention = configured === "none" || configured === "long" ? configured : "short";
+				const explicit = options?.cacheRetention ?? extraParams?.cacheRetention;
+				const configured = explicit === void 0 && isCompletions && model.provider === PROVIDER_ID ? options?.cacheRetentionDefault : explicit;
+				const cacheRetention = configured === "none" || configured === "short" || configured === "long" ? configured : DEEPINFRA_ANTHROPIC_CACHE_RETENTION;
 				return createPayloadPatchStreamWrapper(baseStreamFn, ({ payload }) => {
 					if (isCompletions) applyCompletionsAnthropicCacheControl(payload, cacheRetention === "none" ? null : { type: "ephemeral" });
 					else applyAnthropicEphemeralCacheControlMarkers(payload);
@@ -60,7 +65,7 @@ var deepinfra_default = defineSingleProviderPluginEntry({
 			};
 		},
 		isModernModelRef: () => true,
-		isCacheTtlEligible: (ctx) => ctx.modelId.toLowerCase().startsWith("anthropic/")
+		isCacheTtlEligible: (ctx) => isAnthropicModel(ctx.modelId)
 	},
 	register(api) {
 		api.registerImageGenerationProvider(buildDeepInfraImageGenerationProvider());

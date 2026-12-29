@@ -3,6 +3,9 @@
   "categories": [
     "voice"
   ],
+  "providerNames": {
+    "elevenlabs": "ElevenLabs"
+  },
   "capabilityCatalogEntry": "./capability-catalog.js",
   "doctorContract": {
     "configRepair": true

@@ -1,0 +1,2 @@
+//!src/config/sessions/session-transcript-write-scope-match.ts
+function transcriptWriteScopeIsCurrent(e,t,n){return e!==void 0&&e.sessionId===t&&(n.expectedOwner===void 0||e.lifecycleRevision===n.expectedOwner.lifecycleRevision&&e.activeWriterRunId===n.expectedOwner.activeWriterRunId)&&(n.expectedLifecycleRevision===void 0||e.lifecycleRevision===n.expectedLifecycleRevision)&&(n.expectedWriterRunId===void 0||e.activeWriterRunId===n.expectedWriterRunId)}export{transcriptWriteScopeIsCurrent as t};

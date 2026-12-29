@@ -20,7 +20,6 @@ function readVeniceRates(value) {
 		cacheWrite
 	};
 }
-/** Venice's public /models prices are USD per million tokens, for the whole request. */
 function parseVeniceModelPricing(value) {
 	const row = asOptionalRecord(value);
 	const base = readVeniceRates(row);
@@ -46,7 +45,6 @@ function parseVeniceModelPricing(value) {
 		}]
 	};
 }
-/** Public lightweight publisher entrypoint; vendor payload interpretation stays in this plugin. */
 function parseVenicePricingCatalog(payload) {
 	return normalizeModelPricingCatalog(asOptionalRecord(payload)?.data, parseVeniceModelPricing, { readPricing: (model) => model.type === "text" ? asOptionalRecord(model.model_spec)?.pricing : void 0 });
 }

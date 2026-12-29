@@ -1,4 +1,4 @@
-import { n as buildStaticOpencodeZenProviderConfig } from "./.setup/provider-catalog-7CVtc4r7.mjs";
+import { n as buildStaticOpencodeZenProviderConfig } from "./.setup/provider-catalog-B80GglhX.mjs";
 // extensions/opencode/provider-discovery.ts
 const opencodeProviderDiscovery = {
 	id: "opencode",

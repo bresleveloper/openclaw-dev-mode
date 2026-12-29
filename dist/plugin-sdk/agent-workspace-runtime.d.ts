@@ -1,11 +1,11 @@
-import { KE as SandboxFsBridge, Ol as createWorkspaceBootstrapFilePolicy, Zj as UserTurnTranscriptRecorder, bT as PluginHookSkillArtifact, xT as PluginHookSkillChangedEvent } from "../config-contracts-BcsHtjyP.js";
-import { r as OpenClawConfig } from "../types.openclaw-A0y1x1SF.js";
-import { t as SkillLibraryFile } from "../skill-library-BvLRZwrU.js";
-import "../index-DSy-_0fC.js";
-import { n as MediaFact } from "../media-facts-CgEpeeNR.js";
-import { a as SkillInstallSpec, d as Skill, i as SkillEntry, o as SkillResourceSourceReader, u as SkillsInstallPreferences } from "../types-BLzNI-JA.js";
-import { t as MemoryWorkspaceFiles } from "../workspace-files-DmtAM-x_.js";
-import { a as ArchiveLogger } from "../archive-CYdLYJm9.js";
+import { EM as UserTurnTranscriptRecorder, FT as RequirementConfigCheck, IT as Requirements, XM as SandboxFsBridge, nE as PluginHookSkillArtifact, rE as PluginHookSkillChangedEvent, zg as createWorkspaceBootstrapFilePolicy } from "../config-contracts-BcohV1Cu.js";
+import { t as MemoryWorkspaceFiles } from "../workspace-files-XBGSK079.js";
+import { r as OpenClawConfig } from "../types.openclaw-aZt8pS9q.js";
+import { n as MediaFact } from "../media-facts-B8KOBQCQ.js";
+import { a as ArchiveLogger } from "../archive-BPB49886.js";
+import "../index-gmRP04kK.js";
+import { a as SkillInstallSpec, d as Skill, i as SkillEntry, o as SkillResourceSourceReader, u as SkillsInstallPreferences } from "../types-CKUTSQUw.js";
+import { t as SkillLibraryFile } from "../skill-library-zsd_zrOm.js";
 import { Static, Type } from "typebox";
 type ClawHubDownloadResult = {
   archivePath: string;
@@ -55,14 +55,12 @@ type SkillInstallResult = {
   skipReason?: SkillInstallSkipReason;
   warnings?: string[];
 };
-/** File fingerprints captured before a ClawHub update or removal. */
 type ClawHubSkillFileState = {
   slug: string;
   skillFilePath: string;
   skillFileSha256: string;
   fileTreeSha256: string;
 };
-/** Result shape for installing a skill archive into a workspace skills dir. */
 type SkillArchiveInstallResult = {
   ok: true;
   targetDir: string;
@@ -79,17 +77,14 @@ type SkillRootInstallFiles = {
   workspaceDir: string;
   slug: string;
   extractedRoot: string;
+  sourceInputPath?: string;
   mode: "install" | "update";
   timeoutMs?: number;
   logger?: ArchiveLogger;
   rootMarkers?: readonly string[];
-  /** Revalidate the caller at the workspace host's final filesystem publication. */
   beforePersistentApply?: () => void;
-  /** Keep a deferred replacement bound to its current package lifecycle owner. */
   assertOwned?: () => void;
-  /** Undefined skips the native update guard; null means the install was absent. */
   expectedClawHubState?: ClawHubSkillFileState | null;
-  /** Retain the previous directory until the package install settles. */
   deferCommit?: boolean;
 };
 type SkillRootApplyResult = {
@@ -205,6 +200,7 @@ type SkillSourceOrigin = {
   source: "path" | "git";
   spec: string;
   slug: string;
+  name?: string;
   installedAt: number;
   git?: {
     url: string;
@@ -338,7 +334,46 @@ type LocalSkillCardStatus = {
   path: string;
   sizeBytes: number;
 };
-/** Filesystem facts, separate from Gateway policy and execution-host requirements. */
+type SkillInstallOption = {
+  id: string;
+  kind: SkillInstallSpec["kind"];
+  label: string;
+  bins: string[];
+};
+type SkillStatusEntry = {
+  name: string;
+  description: string;
+  source: string;
+  bundled: boolean;
+  filePath: string;
+  baseDir: string;
+  skillKey: string;
+  primaryEnv?: string;
+  emoji?: string;
+  homepage?: string;
+  always: boolean;
+  disabled: boolean;
+  blockedByAllowlist: boolean;
+  blockedByAgentFilter: boolean;
+  eligible: boolean;
+  platformIncompatible: boolean;
+  modelVisible: boolean;
+  userInvocable: boolean;
+  commandVisible: boolean;
+  requirements: Requirements;
+  missing: Requirements;
+  configChecks: RequirementConfigCheck[];
+  install: SkillInstallOption[];
+  clawhub?: ClawHubSkillStatusLink;
+  skillCard?: LocalSkillCardStatus;
+  missingFiles?: {
+    count: number;
+    first: {
+      target: string;
+      line: number;
+    };
+  };
+};
 type WorkspaceSkillStatusFacts = {
   workspaceDir: string;
   managedSkillsDir: string;
@@ -349,6 +384,7 @@ type WorkspaceSkillStatusFacts = {
     skillCard?: LocalSkillCardStatus & {
       content?: string;
     };
+    missingFiles?: SkillStatusEntry["missingFiles"];
   }>;
 };
 type PluginSkillRoot = {
@@ -360,7 +396,6 @@ type ResolvedSkillDiscoveryLimits = {
   maxSkillsLoadedPerSource: number;
   maxSkillFileBytes: number;
 };
-/** Native discovery facts from the workspace host; Gateway retains filtering and policy. */
 type WorkspaceSkillSources = {
   entries: Array<SkillEntry & {
     sourceOrder?: number;
@@ -374,11 +409,9 @@ type WorkspaceSkillSources = {
 };
 type WorkspaceSkillSourceRequest = {
   sourcePlan: WorkspaceSkillSourcePlan;
-  /** Direct bundled lookup, before workspace precedence is applied. */
   bundledSkillName?: string;
   executionWorkspaceDir?: string;
   limits: ResolvedSkillDiscoveryLimits;
-  /** Requirements from Gateway-owned Library selections also run on the workspace host. */
   additionalBins: string[];
   status?: {
     skillCardKey?: string;
@@ -387,16 +420,15 @@ type WorkspaceSkillSourceRequest = {
 type WorkspaceSkillSource = {
   dir: string;
   source: string;
-  /** Prepared diagnostic provenance, preserved when roots cross hosts. */
+  pluginId?: string;
+  otherOwnerDirs?: string[];
   worktree?: boolean;
   tier: "extra" | "bundled" | "workshop" | "managed" | "personal" | "workspace";
   rejectHardlinks?: boolean;
-  /** Original root precedence, retained when discovery is split between hosts. */
   order?: number;
 };
 type WorkspaceSkillSourcePlan = {
   workspaceDir: string;
-  /** Admitted paths; adapters map them along with the source roots. */
   allowSymlinkTargets?: string[];
   roots: WorkspaceSkillSource[];
   pluginSkillsDir?: string;
@@ -416,89 +448,70 @@ type WorkspaceAttachmentTurn = {
   config?: OpenClawConfig;
   media?: MediaFact[];
   timeoutMs: number;
+  requirePreparation?: boolean;
 };
-/** Host-owned workspace files; callers keep their existing allowlists. */
+type AgentWorkspaceMemoryResourceV1 = {
+  version: 1;
+  id: string;
+  hostRoot?: string | null;
+};
 type AgentWorkspaceAccess = {
-  /** Native Memory file operations; indexing and session state remain on Gateway. */
+  memoryResource?: AgentWorkspaceMemoryResourceV1;
   memoryFiles?: MemoryWorkspaceFiles;
-  /** Execute a Gateway-approved dependency recipe on the workspace host. */
   installSkillDependencies?: WorkspaceSkillLifecycle["installSkillDependencies"];
-  /** Read native source tiers and execution-host facts without applying Gateway policy. */
   loadSkills?: (request: WorkspaceSkillSourceRequest) => Promise<WorkspaceSkillSources>;
-  /** Keep the subscription alive until aborted; available certifies verified coverage after loss. */
   watchSkills?: (request: Pick<WorkspaceSkillSourceRequest, "sourcePlan" | "executionWorkspaceDir">, onChange: (event: "change" | "unavailable" | "available") => void, signal: AbortSignal) => Promise<void>;
   skillResources?: SkillResourceSourceReader;
-  /** Transfer the source tree and apply it on the host; run beforeInstall on Gateway. */
   applySkillRoot?: WorkspaceSkillLifecycle["applyExtractedSkillRoot"];
   recordSkillSourceInstall?: WorkspaceSkillLifecycle["recordSkillSourceInstall"];
   clawHubSkills?: Omit<WorkspaceSkillLifecycle, "installSkillDependencies" | "applyExtractedSkillRoot" | "recordSkillSourceInstall">;
   bridge: Pick<SandboxFsBridge, "readFile" | "readFileWithSource" | "readDirectory" | "writeFile" | "createFileExclusive" | "stat">;
-  /** Purpose-scoped output reads; the document bridge need not allow attachment paths. */
   outboundMedia?: {
     localRoots: readonly string[];
     readFile: (filePath: string, maxBytes: number) => Promise<Buffer>;
   };
-  /** Transfer admitted originals and return execution-only paths; leave recorded media unchanged. */
   prepareTurnAttachments?: (turn: WorkspaceAttachmentTurn, assertCurrent: () => void) => Promise<string | undefined>;
 };
-/** The configured workspace host cannot currently provide the requested data. */
 export declare class WorkspaceAccessUnavailableError extends Error {
   readonly code = "WORKSPACE_ACCESS_UNAVAILABLE";
   constructor(message: string, options?: ErrorOptions);
 }
-/** Match wrapped errors and separate SDK module instances without parsing messages. */
 export declare function isWorkspaceAccessUnavailableError(error: unknown): boolean;
-/** Declare ownership during plugin registration so startup cannot fall back to a local copy. */
+export declare function declareAgentWorkspaceAccess(workspaceDir: string, resource: AgentWorkspaceMemoryResourceV1): void;
 export declare function declareAgentWorkspaceAccess(workspaceDir: string): void;
-/**
- * Bind host access independently of an active harness turn. Releasing rejects
- * subsequent calls and stale results; it cannot undo an already dispatched write.
- */
 export declare function registerAgentWorkspaceAccess(workspaceDir: string, access: AgentWorkspaceAccess): () => void;
 export declare function getAgentWorkspaceAccess(workspaceDir: string, capability?: keyof AgentWorkspaceAccess): AgentWorkspaceAccess | undefined;
-/** Prepare execution-only paths while retaining canonical media and transcript facts. */
 export declare function prepareAgentWorkspaceAttachments(params: {
   workspaceDir: string;
   turn: WorkspaceAttachmentTurn & {
     userTurnTranscriptRecorder?: UserTurnTranscriptRecorder;
   };
   assertCurrent: () => void;
-  /** Final attempt policy; omission retains the remote-adapter-only SDK contract. */
   localExecution?: LocalAttachmentExecutionContext;
-  /** Reject declared attachments that cannot be prepared for execution. */
   requirePreparation?: boolean;
 }): Promise<string | undefined>;
-/** Reuse an owned filesystem transport for admitted inputs; this does not establish a backend. */
 export declare function createWorkspaceAttachmentPreparer(params: {
-  /** Wrap the same backend for this turn; check authority before every physical command. */
   createBridge: (assertCurrent: () => void, signal: AbortSignal) => Pick<SandboxFsBridge, "readFile" | "stat"> & Required<Pick<SandboxFsBridge, "createFileExclusive">>;
   remoteRoot: string;
 }): NonNullable<AgentWorkspaceAccess["prepareTurnAttachments"]>;
-/** Client for the packaged, same-version Memory file worker, independent of its transport. */
 export declare function createWorkspaceMemoryFileClient(options: {
   workspaceDir: string;
-  /** POSIX workspace path on the remote host. */
   remoteWorkspaceDir: string;
   signal: AbortSignal;
-  /** Recheck supplied caller authority at dispatch; reject incomplete replies. */
   request: (request: string, signal: AbortSignal, assertCurrent?: () => void) => Promise<string>;
-  /** Deliver one JSON line, stream reply lines, and close the remote worker on abort. */
   subscribe: (request: string, onLine: (line: string) => void, signal: AbortSignal) => Promise<void>;
 }): MemoryWorkspaceFiles;
 declare function readSkillResourceFiles(skill: Skill, options: {
   allowMissingRoot: boolean;
   assertFileAccess?: (requestedPath: string, canonicalPath: string) => void;
 }): Promise<SkillLibraryFile[] | null>;
-/** Resolve the installed or source worker without adapters depending on core file layout. */
 export declare function resolveWorkspaceWorkerUrl(kind: "memory" | "skills"): URL;
-/** Preserve the source host's config when a worker imports source plugins. */
 export declare function resolveWorkspaceWorkerExecArgv(kind: "memory" | "skills"): string[];
 export declare function resolveWorkspaceWorkerArgv(kind: "memory" | "skills"): string[];
-/** Reuse the native bounded Skill reader with host-owned per-file authorization. */
 export declare function readWorkspaceSkillResources(...args: Parameters<typeof readSkillResourceFiles>): Promise<{
   path: string;
   content: string;
   encoding?: "base64" | "utf8" | undefined;
   executable?: boolean | undefined;
 }[] | null>;
-export { type AgentWorkspaceAccess, createWorkspaceBootstrapFilePolicy };
+export { type AgentWorkspaceAccess, type AgentWorkspaceMemoryResourceV1, createWorkspaceBootstrapFilePolicy };

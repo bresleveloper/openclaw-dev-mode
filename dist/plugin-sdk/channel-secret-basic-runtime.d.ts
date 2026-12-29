@@ -1,6 +1,6 @@
-import { c as isRecord } from "../record-coerce-Df4UCOH5.js";
-import { c as pushAssignment, i as collectSecretInputAssignment, l as pushInactiveSurfaceWarning, n as SecretDefaults, o as hasOwnProperty, s as isEnabledFlag, t as ResolverContext, u as pushWarning } from "../runtime-shared-CZkhCD0S.js";
-import { n as SecretTargetRegistryEntry, r as SecretTargetShape, t as SecretTargetExpected } from "../target-registry-types-CxHP4WEe.js";
+import { c as pushAssignment, i as collectSecretInputAssignment, l as pushInactiveSurfaceWarning, n as SecretDefaults, o as hasOwnProperty, s as isEnabledFlag, t as ResolverContext, u as pushWarning } from "../runtime-shared-BPsq4FTt.js";
+import { n as SecretTargetRegistryEntry, r as SecretTargetShape, t as SecretTargetExpected } from "../target-registry-types-cjV-5In8.js";
+import { c as isRecord } from "../record-coerce-B2C3dtb8.js";
 type ChannelSecretTargetPathSpec = {
   path: string;
   refPath?: string;
@@ -22,7 +22,6 @@ type ChannelSecretCollectorParams = {
   defaults?: SecretDefaults;
   context: ResolverContext;
 };
-/** Keeps registry discovery and account-surface resolution shared while channels own activation. */
 export declare function createChannelSecretContract(params: Parameters<typeof createChannelSecretTargetRegistryEntries>[0] & {
   hasImplicitDefaultAccount?: (params: ChannelSecretCollectorParams & {
     channel: Record<string, unknown>;
@@ -37,7 +36,6 @@ export declare function createChannelSecretContract(params: Parameters<typeof cr
   secretTargetRegistryEntries: SecretTargetRegistryEntry[];
   collectRuntimeConfigAssignments(this: void, collectorParams: ChannelSecretCollectorParams): void;
 };
-/** Builds the common registry and runtime collector used by simple channel secrets. */
 export declare function createSimpleChannelSecretContract(params: {
   channelKey: string;
   label: string;
@@ -62,33 +60,25 @@ type ChannelAccountEntry = {
   account: Record<string, unknown>;
   enabled: boolean;
 };
-/** Resolved view of a channel config, including synthetic default-account fallback. */
 type ChannelAccountSurface = {
   hasExplicitAccounts: boolean;
   channelEnabled: boolean;
   accounts: ChannelAccountEntry[];
 };
-/** Predicate used by channel helpers to decide whether an account-owned secret is active. */
 type ChannelAccountPredicate = (entry: ChannelAccountEntry) => boolean;
-/** Reads a channel config block when it exists as an object. */
 export declare function getChannelRecord(config: {
   channels?: Record<string, unknown>;
 }, channelKey: string): Record<string, unknown> | undefined;
-/** Reads a channel config and its resolved account surface in one step. */
 export declare function getChannelSurface(config: {
   channels?: Record<string, unknown>;
 }, channelKey: string): {
   channel: Record<string, unknown>;
   surface: ChannelAccountSurface;
 } | null;
-/** Resolves explicit channel accounts or creates a default account backed by the channel root. */
 export declare function resolveChannelAccountSurface(channel: Record<string, unknown>, hasImplicitDefaultAccount?: boolean): ChannelAccountSurface;
 export declare function isBaseFieldActiveForChannelSurface(surface: ChannelAccountSurface, rootKey: string): boolean;
-/** Normalizes optional channel secret strings before deciding whether a value is configured. */
 export declare function normalizeSecretStringValue(value: unknown): string;
-/** Returns true when a channel value contains plaintext or a SecretRef-compatible value. */
 export declare function hasConfiguredSecretInputValue(value: unknown, defaults: SecretDefaults | undefined): boolean;
-/** Collects root/account channel field SecretRef assignments for one credential path. */
 export declare function collectSimpleChannelFieldAssignments(params: {
   channelKey: string;
   field: string;
@@ -99,7 +89,6 @@ export declare function collectSimpleChannelFieldAssignments(params: {
   topInactiveReason: string;
   accountInactiveReason: string;
 }): void;
-/** Collects a channel field whose active state depends on caller-provided account predicates. */
 export declare function collectConditionalChannelFieldAssignments(params: {
   channelKey: string;
   field: string;
@@ -113,7 +102,6 @@ export declare function collectConditionalChannelFieldAssignments(params: {
   topInactiveReason: string;
   accountInactiveReason: string | ((entry: ChannelAccountEntry) => string);
 }): void;
-/** Collects a nested channel field from root and account-specific nested config blocks. */
 export declare function collectNestedChannelFieldAssignments(params: {
   channelKey: string;
   nestedKey: string;

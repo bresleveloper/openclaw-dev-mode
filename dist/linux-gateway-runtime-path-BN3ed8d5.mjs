@@ -1,0 +1,3 @@
+import path from"node:path";
+//!src/daemon/linux-gateway-runtime-path.ts
+function repairLinuxGatewayRuntimePath(e,t,n){const r=t?.programArguments[0];const i=n.programArguments[0];if(!r||!i||t?.environment?.OPENCLAW_WRAPPER||n.environment?.OPENCLAW_WRAPPER||!path.posix.isAbsolute(r)||!path.posix.isAbsolute(i)||r.includes(`:`)||i.includes(`:`))return e;const a=path.posix.basename(r);if(a!==`node`&&a!==`bun`||a!==path.posix.basename(i))return e;const o=e.split(`:`);const s=path.posix.dirname(r);const c=o.indexOf(s);const l=o.indexOf(path.posix.dirname(i));if(c<0||l<=c)return e;o.splice(c,1);o.splice(l,0,s);return o.join(`:`)}export{repairLinuxGatewayRuntimePath as t};

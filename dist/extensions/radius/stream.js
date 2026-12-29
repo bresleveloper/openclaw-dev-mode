@@ -1,5 +1,5 @@
+import { t as provider_http_exports } from "./.setup/provider-http-BDiowO__.mjs";
 import { asOptionalRecord } from "openclaw/plugin-sdk/string-coerce-runtime";
-import { createProviderHttpError } from "openclaw/plugin-sdk/provider-http";
 import { createAssistantMessageEventStream, createToolArgumentPreviewSchedule, parseStreamingJson } from "openclaw/plugin-sdk/llm";
 import { omitNullRequestHeaders } from "openclaw/plugin-sdk/provider-request-headers";
 import { applyProviderPayloadHook, buildAssistantMessage, buildGuardedModelFetch, createEmptyTransportUsage, failTransportStream, iterateSseFrames, mergeTransportHeaders, notifyProviderHttpResponse, parseTerminalToolCallArguments } from "openclaw/plugin-sdk/provider-transport-runtime";
@@ -44,7 +44,6 @@ async function* readEvents(body, signal) {
 		reader.releaseLock();
 	}
 }
-/** Radius speaks Pi's native message protocol, not an OpenAI-compatible API. */
 function createRadiusStreamFn() {
 	return (model, context, options) => {
 		const stream = createAssistantMessageEventStream();
@@ -230,7 +229,7 @@ function createRadiusStreamFn() {
 		(async () => {
 			let response;
 			try {
-				if (!options?.apiKey) throw new Error("No Radius access token configured. Run openclaw models auth login --provider radius.");
+				if (!options?.apiKey) throw new Error("No Radius access token configured.");
 				options.signal?.throwIfAborted();
 				let payload = {
 					model: model.id,
@@ -261,7 +260,7 @@ function createRadiusStreamFn() {
 					response,
 					model
 				});
-				if (!response.ok) throw await createProviderHttpError(response, "Radius request failed");
+				if (!response.ok) throw await (0, provider_http_exports.createProviderHttpError)(response, "Radius request failed");
 				if (!response.body) throw new Error("Radius response has no body");
 				for await (const raw of readEvents(response.body, options.signal)) {
 					const event = convert(raw);

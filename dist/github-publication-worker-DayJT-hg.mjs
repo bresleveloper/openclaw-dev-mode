@@ -1,1 +1,0 @@
-import{n as readGitHubPublicationInWorker,t as createGitHubPublicationWorkerScope}from"./github-publication-worker-DnkGL5Ir.mjs";export{readGitHubPublicationInWorker};

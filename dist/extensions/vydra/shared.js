@@ -1,9 +1,9 @@
+import { t as provider_http_exports } from "./.setup/provider-http-BDiowO__.mjs";
 import { DEFAULT_VYDRA_BASE_URL, normalizeVydraBaseUrl } from "./defaults.js";
 import { asOptionalRecord, normalizeOptionalLowercaseString, normalizeOptionalString } from "openclaw/plugin-sdk/string-coerce-runtime";
-import { resolveGeneratedImageDownloadMaxBytes, resolveGeneratedMediaMaxBytes } from "openclaw/plugin-sdk/media-generation-runtime";
+import { readGeneratedVideoAsset, resolveGeneratedImageDownloadMaxBytes, resolveGeneratedMediaMaxBytes } from "openclaw/plugin-sdk/media-generation-runtime";
 import { extensionForMime } from "openclaw/plugin-sdk/media-mime";
 import { resolvePositiveTimerTimeoutMs } from "openclaw/plugin-sdk/number-runtime";
-import { assertOkOrThrowHttpError, createProviderOperationDeadline, createProviderOperationTimeoutError, createProviderOperationTimeoutResolver, fetchWithTimeoutGuarded, pollProviderOperationJson, postJsonResponse, readProviderBinaryResponse, resolveProviderApiKeyHttpRequestConfig, resolveProviderOperationTimeoutMs, sanitizeConfiguredModelProviderRequest } from "openclaw/plugin-sdk/provider-http";
 // extensions/vydra/shared.ts
 const DEFAULT_HTTP_TIMEOUT_MS = 12e4;
 const POLL_INTERVAL_MS = 2500;
@@ -68,11 +68,11 @@ function extractVydraResultUrls(payload, kind) {
 async function downloadVydraAsset(params) {
 	const requestedTimeoutMs = typeof params.timeoutMs === "function" ? params.timeoutMs() : params.timeoutMs;
 	const timeoutMs = resolvePositiveTimerTimeoutMs(requestedTimeoutMs, DEFAULT_HTTP_TIMEOUT_MS);
-	const deadline = createProviderOperationDeadline({
+	const deadline = (0, provider_http_exports.createProviderOperationDeadline)({
 		timeoutMs,
 		label: `Vydra ${params.kind} download`
 	});
-	const resolveTimeoutMs = createProviderOperationTimeoutResolver({
+	const resolveTimeoutMs = (0, provider_http_exports.createProviderOperationTimeoutResolver)({
 		deadline,
 		defaultTimeoutMs: timeoutMs
 	});
@@ -82,7 +82,7 @@ async function downloadVydraAsset(params) {
 		...policy.ssrfPolicy,
 		allowPrivateNetwork: true
 	} : policy.ssrfPolicy;
-	const result = await fetchWithTimeoutGuarded(params.url, {
+	const result = await (0, provider_http_exports.fetchWithTimeoutGuarded)(params.url, {
 		method: "GET",
 		signal: params.signal,
 		...headers ? { headers } : {}
@@ -92,26 +92,36 @@ async function downloadVydraAsset(params) {
 		auditContext: "vydra-media-download"
 	});
 	try {
-		await assertOkOrThrowHttpError(result.response, `Vydra ${params.kind} download failed`, {
+		await (0, provider_http_exports.assertOkOrThrowHttpError)(result.response, `Vydra ${params.kind} download failed`, {
 			bodyTimeoutMs: resolveTimeoutMs,
-			onBodyTimeout: () => createProviderOperationTimeoutError(deadline)
+			onBodyTimeout: () => (0, provider_http_exports.createProviderOperationTimeoutError)(deadline)
 		});
-		const mimeType = result.response.headers.get("content-type")?.trim() || (params.kind === "image" ? "image/png" : params.kind === "audio" ? "audio/mpeg" : "video/mp4");
-		const buffer = await readProviderBinaryResponse(result.response, deadline.label, params.kind, {
-			maxBytes: params.maxBytes,
+		const readOptions = {
 			chunkTimeoutMs: 0,
 			timeoutMs: resolveTimeoutMs,
-			onTimeout: () => createProviderOperationTimeoutError(deadline),
+			onTimeout: () => (0, provider_http_exports.createProviderOperationTimeoutError)(deadline)
+		};
+		if (params.kind === "video") return await readGeneratedVideoAsset(result.response, {
+			label: deadline.label,
+			maxBytes: params.maxBytes,
+			validateBinaryResponse: true,
+			overflowUrl: headers ? void 0 : params.url,
+			readOptions
+		});
+		const mimeType = result.response.headers.get("content-type")?.trim() || (params.kind === "image" ? "image/png" : "audio/mpeg");
+		const buffer = await (0, provider_http_exports.readProviderBinaryResponse)(result.response, deadline.label, params.kind, {
+			...readOptions,
+			maxBytes: params.maxBytes,
 			onOverflow: ({ maxBytes }) => /* @__PURE__ */ new Error(`${deadline.label} exceeds ${maxBytes} bytes`)
 		});
-		const extension = extensionForMime(mimeType)?.slice(1) ?? (params.kind === "image" ? "png" : params.kind === "audio" ? "mp3" : "mp4");
+		const extension = extensionForMime(mimeType)?.slice(1) ?? (params.kind === "image" ? "png" : "mp3");
 		return {
 			buffer,
 			mimeType,
 			fileName: `${params.kind}-1.${extension}`
 		};
 	} catch (error) {
-		if (error instanceof Error && error.name === "TimeoutError") throw createProviderOperationTimeoutError(deadline);
+		if (error instanceof Error && error.name === "TimeoutError") throw (0, provider_http_exports.createProviderOperationTimeoutError)(deadline);
 		throw error;
 	} finally {
 		await result.release();
@@ -120,14 +130,14 @@ async function downloadVydraAsset(params) {
 async function runVydraGeneration(params) {
 	const fetchFn = fetch;
 	const providerConfig = params.cfg.models?.providers?.vydra;
-	const { baseUrl, ...http } = await resolveProviderApiKeyHttpRequestConfig({
+	const { baseUrl, ...http } = await (0, provider_http_exports.resolveProviderApiKeyHttpRequestConfig)({
 		req: params,
 		missingApiKeyMessage: "Vydra API key missing",
 		baseUrl: normalizeVydraBaseUrl(providerConfig?.baseUrl),
 		defaultBaseUrl: DEFAULT_VYDRA_BASE_URL,
 		provider: "vydra",
 		capability: params.kind,
-		request: sanitizeConfiguredModelProviderRequest(providerConfig?.request)
+		request: (0, provider_http_exports.sanitizeConfiguredModelProviderRequest)(providerConfig?.request)
 	});
 	const requestPolicy = {
 		...http,
@@ -135,15 +145,15 @@ async function runVydraGeneration(params) {
 		...params.ssrfPolicy ? { ssrfPolicy: params.ssrfPolicy } : {}
 	};
 	const operationLabel = `Vydra ${params.kind} generation`;
-	const deadline = params.deadlineTimeoutMs === void 0 ? void 0 : createProviderOperationDeadline({
+	const deadline = params.deadlineTimeoutMs === void 0 ? void 0 : (0, provider_http_exports.createProviderOperationDeadline)({
 		timeoutMs: params.deadlineTimeoutMs,
 		label: operationLabel
 	});
-	const timeoutMs = deadline ? resolveProviderOperationTimeoutMs({
+	const timeoutMs = deadline ? (0, provider_http_exports.resolveProviderOperationTimeoutMs)({
 		deadline,
 		defaultTimeoutMs: DEFAULT_HTTP_TIMEOUT_MS
 	}) : params.timeoutMs;
-	const submitted = await postJsonResponse({
+	const submitted = await (0, provider_http_exports.postJsonResponse)({
 		url: `${baseUrl}/models/${params.model}`,
 		headers: requestPolicy.headers,
 		body: params.body,
@@ -161,11 +171,12 @@ async function runVydraGeneration(params) {
 	if (!isComplete(submitted)) {
 		const jobId = resolveVydraResponseJobId(submitted);
 		if (!jobId) throw new Error(resolveVydraErrorMessage(submitted) ?? `${operationLabel} response missing job id`);
-		completedPayload = await pollProviderOperationJson({
+		if (deadline) deadline.label = `Vydra job ${jobId}`;
+		completedPayload = await (0, provider_http_exports.pollProviderOperationJson)({
 			url: `${baseUrl}/jobs/${jobId}`,
 			signal: params.signal,
 			headers: requestPolicy.headers,
-			deadline: deadline ?? createProviderOperationDeadline({
+			deadline: deadline ?? (0, provider_http_exports.createProviderOperationDeadline)({
 				timeoutMs: params.timeoutMs,
 				label: `Vydra job ${jobId}`
 			}),
@@ -192,7 +203,7 @@ async function runVydraGeneration(params) {
 		url: resultUrl,
 		signal: params.signal,
 		kind: params.kind,
-		timeoutMs: deadline ? createProviderOperationTimeoutResolver({
+		timeoutMs: deadline ? (0, provider_http_exports.createProviderOperationTimeoutResolver)({
 			deadline,
 			defaultTimeoutMs: DEFAULT_HTTP_TIMEOUT_MS
 		}) : params.timeoutMs,

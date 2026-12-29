@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";import{DQ as t,OQ as n}from"./worker-chunk-GV3TKSpvveh4FI9dIONVKl.mjs";function resolveGatewayConversationReadOrigin(e){return e.client?.internal?.agentRuntimeIdentity?`delegated`:n(e.requestedOrigin)}var r=e((()=>{t()}));export{resolveGatewayConversationReadOrigin as n,r as t};

@@ -1,0 +1,1 @@
+import{t as captureAuthProfileAuthorization}from"./authorization-BKs8pPVK.mjs";export{captureAuthProfileAuthorization as captureMcpAuthProfileAuthorization};

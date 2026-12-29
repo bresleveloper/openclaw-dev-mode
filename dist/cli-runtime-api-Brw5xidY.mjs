@@ -1,0 +1,3 @@
+import"./crabbox-binary-Bo1EgOsf.mjs";import"./crabbox-worker-runtime-verification-jNA9XEeX.mjs";
+//!extensions/crabbox/cli-runtime-api.ts
+async function createCrabboxOfflineRuntimeSetup(e){return(await import(`./crabbox-worker-node-enrollment-j8fPn37A.mjs`)).createCrabboxOfflineRuntimeSetup(e)}async function createCrabboxRuntimeCacheVerification(e){return(await import(`./crabbox-worker-node-enrollment-j8fPn37A.mjs`)).createCrabboxRuntimeCacheVerification(e)}async function ensureManagedCrabboxBinary(e){return(await import(`./crabbox-managed-binary-tsgfnExD.mjs`)).ensureManagedCrabboxBinary(e)}export{createCrabboxRuntimeCacheVerification as n,ensureManagedCrabboxBinary as r,createCrabboxOfflineRuntimeSetup as t};

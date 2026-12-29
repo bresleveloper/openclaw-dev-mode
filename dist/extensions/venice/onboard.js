@@ -1,4 +1,4 @@
-import { n as VENICE_DEFAULT_MODEL_REF, r as VENICE_MODEL_CATALOG, t as VENICE_BASE_URL } from "./.setup/models-ZOIqXP1y.mjs";
+import { n as VENICE_DEFAULT_MODEL_REF, r as VENICE_MODEL_CATALOG, t as VENICE_BASE_URL } from "./.setup/models-DQIzID3l.mjs";
 import { createProviderConnectionPresetAppliers } from "openclaw/plugin-sdk/provider-onboard";
 // extensions/venice/onboard.ts
 const { applyConfig: applyVeniceConfig } = createProviderConnectionPresetAppliers({

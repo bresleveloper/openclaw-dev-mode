@@ -1,0 +1,1 @@
+import{n as e}from"./root-DyV52l0U.mjs";import"node:fs/promises";import"node:path";async function root(t,n){return await e(t,{...n,allowDrvfsRenameRecovery:n?.allowDrvfsRenameRecovery??!0})}export{root as t};

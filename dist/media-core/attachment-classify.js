@@ -1,1 +1,1 @@
-import{n as classifyAttachmentBytes,t as attachmentClassFromMime}from"../attachment-classify-BWbx74Ae.mjs";export{attachmentClassFromMime,classifyAttachmentBytes};
+import{n as classifyAttachmentBytes,t as attachmentClassFromMime}from"../attachment-classify-BqBIu51w.mjs";export{attachmentClassFromMime,classifyAttachmentBytes};

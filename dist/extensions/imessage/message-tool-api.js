@@ -1,1 +1,1 @@
-export { t as describeMessageTool } from "./.setup/message-tool-api-DtZ1wKbT.mjs";
+export { t as describeMessageTool } from "./.setup/message-tool-api-wUX8NvAn.mjs";

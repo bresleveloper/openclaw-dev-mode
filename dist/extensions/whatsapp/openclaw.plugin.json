@@ -55,13 +55,18 @@
     }
   },
   "controlUi": {
-    "entry": "dist/control-ui/b57b6b2cb5d8d2af7ab64d71754bc0921568c50666469e9fe39f63b61de3b87b/index.js",
+    "entry": "dist/control-ui/2120dc846480b10175cc4e38b92f89a60cb5960384393dcb8992509160d11d87/index.js",
     "activation": "settings-only",
     "settingsViews": [
       {
         "section": "channels",
         "panel": "detail",
-        "channelId": "whatsapp"
+        "channelId": "whatsapp",
+        "settings": {
+          "plugin.whatsapp.linkedPhone": {
+            "label": "Linked phone"
+          }
+        }
       }
     ]
   },

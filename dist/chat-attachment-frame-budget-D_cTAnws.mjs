@@ -1,0 +1,2 @@
+//!src/shared/chat-attachment-frame-budget.ts
+const WS_FRAME_ENVELOPE_SLACK_BYTES=262144;function resolveChatAttachmentFrameBudgetBytes(e){return Math.max(0,Math.floor((e-WS_FRAME_ENVELOPE_SLACK_BYTES)*3/4))}export{resolveChatAttachmentFrameBudgetBytes as t};

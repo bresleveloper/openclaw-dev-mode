@@ -1,1 +1,1 @@
-import{t as OpenAIRealtimeBridge}from"../../realtime-voice-bridge-Dz9-LLN3.mjs";export{OpenAIRealtimeBridge};
+import{t as OpenAIRealtimeBridge}from"../../realtime-voice-bridge-CrnWJg-r.mjs";export{OpenAIRealtimeBridge};

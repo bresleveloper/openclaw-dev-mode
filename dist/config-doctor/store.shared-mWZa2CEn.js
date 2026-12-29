@@ -1,0 +1,3 @@
+import{n as formatByteSize}from"./format-BPTWNG0a.js";import"./src-D67HV8NR.js";
+//!src/media/store.shared.ts
+function formatMediaSize(e){return formatByteSize(e,{style:`legacy-binary`,maxUnit:`mega`,separator:``,fractionDigits:e=>Number.isInteger(e)?0:2})}function formatExactMediaSize(e){const t=e>=1048576?1048576:e>=1024?1024:1;const n=formatMediaSize(e);return Number.isInteger(e/t*100)?n:`${n} (${e} bytes)`}var SaveMediaSourceError=class SaveMediaSourceError extends Error{constructor(e,t,n){super(t,n);this.code=e;this.name=`SaveMediaSourceError`}static tooLarge(e,t){const n=formatMediaSize(e);return new SaveMediaSourceError(`too-large`,`Media exceeds ${n} limit`,t)}};export{formatExactMediaSize as n,formatMediaSize as r,SaveMediaSourceError as t};

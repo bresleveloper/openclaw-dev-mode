@@ -1,0 +1,2 @@
+//!src/templates/manifest-contract.ts
+const TEMPLATE_SCRIPTS=`template-scripts`;const TEMPLATE_SOURCE_CACHE_DIR=`templates/sources`;function templateSourceDirectory(e,t=false){return`${TEMPLATE_SOURCE_CACHE_DIR}/${e}${t?`-public`:``}`}const TEMPLATE_BOOTSTRAP_FILE_NAMES=[`AGENTS.md`,`SOUL.md`,`IDENTITY.md`,`TOOLS.md`,`HEARTBEAT.md`];export{templateSourceDirectory as i,TEMPLATE_SCRIPTS as n,TEMPLATE_SOURCE_CACHE_DIR as r,TEMPLATE_BOOTSTRAP_FILE_NAMES as t};

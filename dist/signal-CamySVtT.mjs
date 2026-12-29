@@ -1,0 +1,3 @@
+import{t as FAILOVER_REASONS$1}from"./failover-reasons-D8j97-g_.mjs";
+//!src/agents/failover/signal.ts
+const FAILOVER_REASONS=FAILOVER_REASONS$1;function isFailoverReason(e){return typeof e===`string`&&FAILOVER_REASONS.some(t=>t===e)}function normalizeProviderFailoverReason(e){if(isFailoverReason(e))return e;if(!e||typeof e!==`object`||!(`reason`in e)||!isFailoverReason(e.reason))return;if(`retryDelaysMs`in e&&e.retryDelaysMs!==void 0){if(!Array.isArray(e.retryDelaysMs))return;for(const t of e.retryDelaysMs)if(typeof t!==`number`||!Number.isFinite(t)||t<0)return}return e}export{normalizeProviderFailoverReason as n,FAILOVER_REASONS as t};

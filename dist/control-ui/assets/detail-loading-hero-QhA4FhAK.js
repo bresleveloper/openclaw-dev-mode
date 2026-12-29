@@ -1,0 +1,2 @@
+import{n as e}from"./rolldown-runtime-BWaJ3C7D.js";import{u as t,x as n}from"./_5____________________.js";function r(){return i()}var i;function a(){return(a=e((()=>{t(),i=n(`<div class=plugin-catalog-detail__hero><div class="plugin-catalog-detail__icon skeleton"></div><div><div class="plugin-catalog-detail__loading-title skeleton"></div><div class="plugin-catalog-detail__loading-publisher skeleton"></div><div class="plugin-catalog-detail__loading-summary skeleton">`)})))()}export{a as n,r as t};
+//# sourceMappingURL=detail-loading-hero-QhA4FhAK.js.map

@@ -1,1 +1,0 @@
-import{n as e,r as t}from"./worker-chunk-Dsv6UDdW.mjs";e();export{t as maybeOfferModelAllowlistWildcards};

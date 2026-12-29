@@ -25,6 +25,14 @@
       "browser"
     ]
   },
+  "toolMetadata": {
+    "browser": {
+      "readOnlyActions": [
+        "snapshot",
+        "text"
+      ]
+    }
+  },
   "commandAliases": [
     {
       "name": "browser"

@@ -1,0 +1,1 @@
+import{AsyncLocalStorage as e}from"node:async_hooks";const t=new e;function getProcessCleanupBudget(){return t.getStore()}export{getProcessCleanupBudget as t};

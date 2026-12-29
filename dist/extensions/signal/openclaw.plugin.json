@@ -403,10 +403,22 @@
                 },
                 "ingest": {
                   "type": "boolean"
+                },
+                "includeOtherMembersHistoryImages": {
+                  "type": "boolean"
                 }
               },
               "additionalProperties": false
             }
+          },
+          "implicitMentions": {
+            "type": "object",
+            "properties": {
+              "quotedBot": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
           },
           "replyToModeByChatType": {
             "type": "object",
@@ -869,10 +881,22 @@
                       },
                       "ingest": {
                         "type": "boolean"
+                      },
+                      "includeOtherMembersHistoryImages": {
+                        "type": "boolean"
                       }
                     },
                     "additionalProperties": false
                   }
+                },
+                "implicitMentions": {
+                  "type": "object",
+                  "properties": {
+                    "quotedBot": {
+                      "type": "boolean"
+                    }
+                  },
+                  "additionalProperties": false
                 },
                 "replyToModeByChatType": {
                   "type": "object",
@@ -1016,6 +1040,14 @@
         },
         "accounts.*.reactionAllowlist.*": {
           "presentation": "phone-number"
+        },
+        "implicitMentions.quotedBot": {
+          "label": "Activate on Signal Quote Replies",
+          "help": "Count replies quoting a confirmed OpenClaw send in the same Signal group as mentions for the default account (off by default)."
+        },
+        "accounts.*.implicitMentions.quotedBot": {
+          "label": "Activate on Signal Quote Replies",
+          "help": "Count replies quoting a confirmed OpenClaw send in the same Signal group as mentions for this account (off by default)."
         },
         "transport": {
           "label": "Signal Transport",

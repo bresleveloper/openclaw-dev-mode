@@ -1,1 +1,1 @@
-import{t as buildMinimaxMusicGenerationProvider}from"../../music-generation-provider-WO2RoJ_m.mjs";export{buildMinimaxMusicGenerationProvider};
+import{t as buildMinimaxMusicGenerationProvider}from"../../music-generation-provider-D6WG3j4Q.mjs";export{buildMinimaxMusicGenerationProvider};

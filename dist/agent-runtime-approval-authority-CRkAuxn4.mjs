@@ -1,0 +1,3 @@
+import{k as validateAgentRunDelegatedAuthority}from"./agent-run-registry-BzqL4u2s.mjs";import{n as isMessageActionTurnCurrent}from"./message-action-turn-capability-a_PoTPsI.mjs";import{c as captureWorkerTurnClaimCurrentness}from"./placement-turn-claim-events-CpzQ_ptW.mjs";
+//!src/gateway/agent-runtime-approval-authority.ts
+function createAgentRuntimeApprovalAuthorityValidator(e){return t=>{const n=t.delegatedAuthority;if(n.kind===`worker`){if(!(e&&captureWorkerTurnClaimCurrentness(e,n.turnClaim,n))?.())return false}else if(!validateAgentRunDelegatedAuthority(n))return false;return isMessageActionTurnCurrent(t)}}export{createAgentRuntimeApprovalAuthorityValidator as t};

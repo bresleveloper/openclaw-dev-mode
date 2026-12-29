@@ -3,10 +3,6 @@ import { homedir, platform } from "node:os";
 import { join } from "node:path";
 import { tryReadSecretFileSync } from "openclaw/plugin-sdk/secret-file-runtime";
 // extensions/anthropic-vertex/region.ts
-/**
-* Anthropic Vertex region, project, and ADC auth detection helpers. They keep
-* credential probing local to the provider plugin.
-*/
 const ANTHROPIC_VERTEX_DEFAULT_REGION = "global";
 const ANTHROPIC_VERTEX_REGION_RE = /^[a-z0-9-]+$/;
 const GCP_VERTEX_CREDENTIALS_MARKER = "gcp-vertex-credentials";

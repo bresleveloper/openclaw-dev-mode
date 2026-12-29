@@ -1,3 +1,3 @@
-import{t as definePluginEntry}from"../../plugin-entry-DhKiQ4Uu.mjs";
+import{t as definePluginEntry}from"../../plugin-entry-BBoKoho0.mjs";
 //!extensions/canvas/cli-metadata.ts
 var cli_metadata_default=definePluginEntry({id:`canvas`,name:`Canvas`,description:`Presents hosted widget documents on paired macOS panels.`,register(e){e.registerNodeCliFeature(()=>{},{descriptors:[{name:`canvas`,description:`Present widget documents on a paired macOS panel`,hasSubcommands:true}]})}});export{cli_metadata_default as default};

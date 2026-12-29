@@ -1,1 +1,0 @@
-import{t as ensureTranscriptHeader}from"./session-accessor.sqlite-transcript-header-DCWbl7Yz.mjs";export{ensureTranscriptHeader};

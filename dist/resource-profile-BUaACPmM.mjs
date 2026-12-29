@@ -1,0 +1,1 @@
+import"./gateway-resource-profile-CqEthhfx.mjs";export{};

@@ -1,0 +1,3 @@
+import{i as runOutsidePreparedModelRuntimePluginGenerationScope}from"./prepared-model-runtime-generation-scope-bedau5Q4.mjs";import{n as runWithAgentWorkspaceReadiness}from"./workspace-readiness-NfUrYLg7.mjs";import{t as runOutsidePluginRuntimeGenerationScope}from"./generation-scope-B2NEpjS_.mjs";
+//!src/auto-reply/reply/queue/drain-admission-scope.ts
+function runOutsideAdmittedTurnScopes(e){return runOutsidePreparedModelRuntimePluginGenerationScope(()=>runOutsidePluginRuntimeGenerationScope(()=>runWithAgentWorkspaceReadiness(void 0,e)))}export{runOutsideAdmittedTurnScopes as t};

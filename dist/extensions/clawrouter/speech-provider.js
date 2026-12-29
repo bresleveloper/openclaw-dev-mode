@@ -1,1 +1,1 @@
-import{t as buildClawRouterSpeechProvider}from"../../speech-provider-CksVWoy9.mjs";export{buildClawRouterSpeechProvider};
+import{t as buildClawRouterSpeechProvider}from"../../speech-provider-2xFf66D7.mjs";export{buildClawRouterSpeechProvider};

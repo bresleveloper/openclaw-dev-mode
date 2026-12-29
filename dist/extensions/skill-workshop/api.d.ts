@@ -1,10 +1,8 @@
-import "../../config-contracts-BcsHtjyP.js";
-import { r as OpenClawConfig } from "../../types.openclaw-A0y1x1SF.js";
-/** One skill the reviewed turn used, as `agent_end` reports it in `event.skillsUsed`. */
+import { r as OpenClawConfig } from "../../types.openclaw-aZt8pS9q.js";
+import "../../config-contracts-BcohV1Cu.js";
 type ReviewedSkillUse = {
   name: string;
 };
-/** The `agent_end` event fields a review reads. */
 type ExperienceReviewAgentEndEvent = {
   messages: unknown[];
   success: boolean;
@@ -12,7 +10,6 @@ type ExperienceReviewAgentEndEvent = {
   modelIterations?: number;
   skillsUsed?: readonly ReviewedSkillUse[];
 };
-/** The finished turn's final transcript entry: `ctx.completedTurn` plus its session. */
 type ExperienceReviewSource = {
   agentId: string;
   sessionKey: string;
@@ -20,6 +17,7 @@ type ExperienceReviewSource = {
   entryId: string;
 };
 type ExperienceReviewAgentContext = {
+  readOnly?: boolean;
   runId?: string;
   sessionKey?: string;
   workspaceDir?: string;
@@ -30,18 +28,13 @@ type ExperienceReviewAgentContext = {
   agentId: string;
 };
 type ExperienceReviewCandidate = {
+  readOnly?: boolean;
   ctx: Pick<ExperienceReviewAgentContext, "runId">;
   config: OpenClawConfig;
-  /** The fork owner reads the anchored turn's requester, model and workspace at admission. */
   source: ExperienceReviewSource;
   usedSkills?: ExperienceReviewAgentEndEvent["skillsUsed"];
   turnAborted?: boolean;
 };
-/**
- * Runs one background review as a hidden fork of the finished turn, with only this plugin's
- * `skill_workshop` tool. The fork owner admits it against the session's tool policy, reads the
- * anchored turn's requester, model and workspace, and fences it to that session generation.
- */
 export declare function runSkillExperienceReview(candidate: ExperienceReviewCandidate, options?: {
   abortSignal?: AbortSignal;
 }): Promise<void>;

@@ -1,6 +1,6 @@
-import { l as ModelDefinitionConfig, p as ModelProviderDeclarationConfig } from "../../types.openclaw-A0y1x1SF.js";
-import "../../provider-model-shared-DetBoEKq.js";
-import { t as ProviderOnboardPresetAppliers } from "../../provider-onboard-aDSuvKAk.js";
+import { a as ModelProviderDeclarationConfig, t as ModelDefinitionConfig } from "../../types.models-Ddzi36YQ.js";
+import "../../provider-model-shared-Bzre47oW.js";
+import { t as ProviderOnboardPresetAppliers } from "../../provider-onboard-CXXIDGWl.js";
 export declare const TOGETHER_BASE_URL: string;
 export declare const TOGETHER_MODEL_CATALOG: ModelDefinitionConfig[];
 export declare function buildTogetherProvider(): ModelProviderDeclarationConfig;

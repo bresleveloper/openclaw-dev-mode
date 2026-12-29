@@ -1,0 +1,1 @@
+import{n as e,t}from"./worker-chunk-dWTVDW1R3yzx7ii9rMRvsQ.mjs";t();export{e as prepareDoctorClientCredentials};

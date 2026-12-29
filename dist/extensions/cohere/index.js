@@ -12,6 +12,7 @@ var openclaw_plugin_default = {
 	activation: { "onStartup": false },
 	enabledByDefault: true,
 	providers: ["cohere"],
+	providerNames: { "cohere": "Cohere" },
 	modelCatalog: {
 		"modelsDev": { "cohere": "cohere" },
 		"providers": { "cohere": {

@@ -1,0 +1,3 @@
+import{i as asOptionalObjectRecord}from"./record-coerce-BTbqdJ3-.mjs";import{v as resolvePluginConfigObject}from"./config-state-FRqv8eVn.mjs";import"./plugin-config-runtime-D1w2drAY.mjs";import"./string-coerce-runtime-DYTadEvd.mjs";import{n as isXaiToolEnabled}from"./tool-auth-shared-BRy31MDT.mjs";
+//!extensions/xai/src/code-execution-config.ts
+function readPluginCodeExecutionConfig(e){return asOptionalObjectRecord(resolvePluginConfigObject(e,`xai`)?.codeExecution)}function resolveCodeExecutionEnabled(e){return isXaiToolEnabled({enabled:e.config?.enabled,runtimeConfig:e.runtimeConfig,sourceConfig:e.sourceConfig,auth:e.auth})}export{resolveCodeExecutionEnabled as n,readPluginCodeExecutionConfig as t};

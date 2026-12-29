@@ -1,0 +1,3 @@
+import{isPathInside as isPathInside$1,isPathInsideWithRealpath as isPathInsideWithRealpath$1}from"@openclaw/fs-safe/path";
+//!src/security/scan-paths.ts
+function extensionUsesSkippedScannerPath(e){return e.split(/[\\/]+/).filter(Boolean).some(e=>e===`node_modules`||e.startsWith(`.`)&&e!==`.`&&e!==`..`)}export{isPathInside$1 as n,isPathInsideWithRealpath$1 as r,extensionUsesSkippedScannerPath as t};

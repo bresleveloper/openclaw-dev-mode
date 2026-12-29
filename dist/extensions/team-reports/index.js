@@ -1,6 +1,6 @@
+import { n as listWorkSessions, t as createTeamReportsHttpHandler } from "./.setup/http-BUJqu-WX.mjs";
 import { i as describePeriod, o as periodSchema, r as DAY_MS } from "./.setup/store-contract-Bp3uUP9F.mjs";
-import { n as listWorkSessions, t as createTeamReportsHttpHandler } from "./.setup/http-DdfYIQlW.mjs";
-import { n as createTeamReportsStore } from "./.setup/store-a1nCDaMK.mjs";
+import { n as createTeamReportsStore } from "./.setup/store-Bge61dqc.mjs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { ErrorCodes, errorShape } from "openclaw/plugin-sdk/gateway-runtime";
@@ -672,7 +672,7 @@ var team_reports_default = definePluginEntry({
 		});
 		register("generate", "operator.admin", async (params) => ({ runId: await (await requireScheduler()).generate(generateSchema.parse(params)) }));
 		api.registerCli(async ({ program }) => {
-			const { registerTeamReportsCli } = await import("./.setup/cli-S14Z2_WU.mjs");
+			const { registerTeamReportsCli } = await import("./.setup/cli-D9Ii20F7.mjs");
 			registerTeamReportsCli({ program });
 		}, { descriptors: [{
 			name: "team-reports",

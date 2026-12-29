@@ -11,9 +11,65 @@ import { acquireGatewayLock } from "./gateway-lock.js";
 import { acquireGatewayOwnerLease, type GatewayOwnerLease } from "./gateway-owner-lease.js";
 import { acquireGatewayStateOwner } from "./gateway-state-owner.js";
 
-export function createGatewayOwnerLeaseFixtures(tempDirs: { make(prefix: string): string }) {
+function seedOwner(
+  env: NodeJS.ProcessEnv,
+  {
+    pid = process.pid,
+    host = hostname(),
+    startedAt = pidAlive.getFileLockProcessStartTime(process.pid),
+    expiresAt = Date.now() + 300_000,
+    heartbeatAt = Date.now(),
+    processNamespace = readGatewayLockProcessNamespace(),
+    machineIdentity: ownerMachineIdentity,
+  }: {
+    pid?: number;
+    host?: string;
+    startedAt?: number | null;
+    expiresAt?: number | null;
+    heartbeatAt?: number;
+    processNamespace?: unknown;
+    machineIdentity?: string | null;
+  } = {},
+) {
+  withOpenClawStateStartupMigrationCheckpointDatabase(
+    (db) => {
+      db.prepare(
+        `INSERT INTO state_leases
+         (scope, lease_key, owner, expires_at, heartbeat_at, payload_json, created_at, updated_at)
+         VALUES ('gateway-owner', 'global', 'previous-generation', ?, ?, ?, ?, ?)`,
+      ).run(
+        expiresAt,
+        heartbeatAt,
+        JSON.stringify({
+          owner: { pid, host, processNamespace, startedAt, machineIdentity: ownerMachineIdentity },
+          port: 19483,
+          mode: "foreground",
+          supervisor: null,
+        }),
+        Date.now(),
+        Date.now(),
+      );
+    },
+    { env },
+  );
+}
+
+function acquireLock(
+  env: NodeJS.ProcessEnv,
+  params: Partial<Parameters<typeof acquireGatewayLock>[0]> = {},
+) {
+  return acquireGatewayLock({
+    env,
+    allowInTests: true,
+    port: 19483,
+    listenerMode: "foreground",
+    ...params,
+  });
+}
+
+export function createGatewayOwnerLeaseFixtures(makeTempDir: (prefix: string) => string) {
   function fixture() {
-    const env = { OPENCLAW_STATE_DIR: tempDirs.make("openclaw-gateway-owner-") };
+    const env = { OPENCLAW_STATE_DIR: makeTempDir("openclaw-gateway-owner-") };
     const databasePath = resolveOpenClawStateSqlitePath(env);
     const coordinator = acquireGatewayStateOwner({
       databasePath,
@@ -49,55 +105,6 @@ export function createGatewayOwnerLeaseFixtures(tempDirs: { make(prefix: string)
     };
   }
 
-  function seedOwner(
-    env: NodeJS.ProcessEnv,
-    {
-      pid = process.pid,
-      host = hostname(),
-      startedAt = pidAlive.getFileLockProcessStartTime(process.pid),
-      expiresAt = Date.now() + 300_000,
-      heartbeatAt = Date.now(),
-      processNamespace = readGatewayLockProcessNamespace(),
-      machineIdentity: ownerMachineIdentity,
-    }: {
-      pid?: number;
-      host?: string;
-      startedAt?: number | null;
-      expiresAt?: number | null;
-      heartbeatAt?: number;
-      processNamespace?: unknown;
-      machineIdentity?: string | null;
-    } = {},
-  ) {
-    withOpenClawStateStartupMigrationCheckpointDatabase(
-      (db) => {
-        db.prepare(
-          `INSERT INTO state_leases
-           (scope, lease_key, owner, expires_at, heartbeat_at, payload_json, created_at, updated_at)
-           VALUES ('gateway-owner', 'global', 'previous-generation', ?, ?, ?, ?, ?)`,
-        ).run(
-          expiresAt,
-          heartbeatAt,
-          JSON.stringify({
-            owner: {
-              pid,
-              host,
-              processNamespace,
-              startedAt,
-              machineIdentity: ownerMachineIdentity,
-            },
-            port: 19483,
-            mode: "foreground",
-            supervisor: null,
-          }),
-          Date.now(),
-          Date.now(),
-        );
-      },
-      { env },
-    );
-  }
-
   async function seedClosedOwner(
     params: Parameters<typeof seedOwner>[1] = {},
     setup?: (env: NodeJS.ProcessEnv) => void,
@@ -113,18 +120,5 @@ export function createGatewayOwnerLeaseFixtures(tempDirs: { make(prefix: string)
     return env;
   }
 
-  return { fixture, seedOwner, seedClosedOwner };
-}
-
-export function acquireLock(
-  env: NodeJS.ProcessEnv,
-  params: Partial<Parameters<typeof acquireGatewayLock>[0]> = {},
-) {
-  return acquireGatewayLock({
-    env,
-    allowInTests: true,
-    port: 19483,
-    listenerMode: "foreground",
-    ...params,
-  });
+  return { fixture, seedOwner, seedClosedOwner, acquireLock };
 }

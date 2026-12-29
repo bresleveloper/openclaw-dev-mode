@@ -1,9 +1,3 @@
-import "@openclaw/fs-safe/advanced";
-import "@openclaw/fs-safe/atomic";
-import { writeJsonSync } from "@openclaw/fs-safe/json";
-/** Read small JSON blobs synchronously for token/state caches. */
 export declare function loadJsonFile<T = unknown>(filePath: string): T | undefined;
-/** Persist small JSON blobs synchronously with restrictive permissions. */
-export declare const saveJsonFile: typeof writeJsonSync;
-/** Write JSON with secure file permissions and atomic replacement semantics. */
+export declare const saveJsonFile: typeof import("@openclaw/fs-safe/json").writeJsonSync;
 export declare function writeJsonFileAtomically(filePath: string, value: unknown): Promise<void>;

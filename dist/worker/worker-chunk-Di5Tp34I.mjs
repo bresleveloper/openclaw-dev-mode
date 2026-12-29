@@ -1,1 +1,0 @@
-import{i as e,n as t}from"./worker-chunk-Dr_S-nbO.mjs";e();export{t as doctorShellCompletion};

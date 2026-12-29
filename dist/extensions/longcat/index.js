@@ -1,6 +1,6 @@
-import { t as openclaw_plugin_default } from "./.setup/openclaw.plugin-Dpq7k0_2.mjs";
 import { LONGCAT_DEFAULT_MODEL_REF } from "./models.js";
 import { applyLongCatConnectionConfig } from "./onboard.js";
+import { t as openclaw_plugin_default } from "./.setup/openclaw.plugin-wdX6f1qd.mjs";
 import { createLongCatThinkingWrapper } from "./stream.js";
 import { defineSingleProviderPluginEntry } from "openclaw/plugin-sdk/provider-entry";
 import { buildProviderReplayFamilyHooks } from "openclaw/plugin-sdk/provider-model-shared";
@@ -29,6 +29,7 @@ var longcat_default = defineSingleProviderPluginEntry({
 			dropReasoningFromHistory: false
 		}),
 		...buildProviderToolCompatFamilyHooks("openai"),
+		resolveRequestOutputTokens: (_model, _options, transportLimit) => transportLimit,
 		wrapStreamFn: (ctx) => createLongCatThinkingWrapper(ctx.streamFn, ctx.thinkingLevel)
 	}
 });

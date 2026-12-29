@@ -1,0 +1,1 @@
+import{t as registerNodesCanvasCommands}from"./cli-D4dd5lRo.mjs";export{registerNodesCanvasCommands};

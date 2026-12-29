@@ -1,0 +1,1 @@
+import{a as resolveAcpRuntimeBackendOwner,i as requireAcpRuntimeBackend,n as isAcpRuntimeBackendHealthy,o as testing,r as registerAcpRuntimeBackend,s as unregisterAcpRuntimeBackend,t as getAcpRuntimeBackend}from"./registry-jkdtm1F_.mjs";export{getAcpRuntimeBackend};

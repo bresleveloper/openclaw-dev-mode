@@ -1,0 +1,3 @@
+import{r as isIncognitoSessionKey}from"./session-key-B38__Suk.mjs";import"./session-key-DAfp-xN5.mjs";import{i as isCronRunSessionKey}from"./session-key-utils-DVh6Cg8W.mjs";import{n as isPhantomSessionRow}from"./session-list-visibility-C81NAx6t.mjs";
+//!src/tui/tui-session-list-policy.ts
+const TUI_RECENT_SESSIONS_ACTIVE_MINUTES=10080;function isListedTuiSession(e){return!(e.archived||e.incognito||isIncognitoSessionKey(e.key)||isCronRunSessionKey(e.key)||isPhantomSessionRow(e.key,e))}export{isListedTuiSession as n,TUI_RECENT_SESSIONS_ACTIVE_MINUTES as t};

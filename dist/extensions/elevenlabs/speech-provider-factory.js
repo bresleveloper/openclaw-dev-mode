@@ -1,1 +1,1 @@
-import{t as buildElevenLabsSpeechProvider}from"../../speech-provider-factory-Bz4OyqV6.mjs";export{buildElevenLabsSpeechProvider};
+import{t as buildElevenLabsSpeechProvider}from"../../speech-provider-factory-DXQPVeuh.mjs";export{buildElevenLabsSpeechProvider};

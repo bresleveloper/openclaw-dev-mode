@@ -1,0 +1,3 @@
+import{r as resolveStateDir}from"./state-dir-BQota40b.mjs";import{i as runFsSafeFilesystemTask,t as assertFsSafeFilesystemSuccess}from"./fs-safe-filesystem-worker-yLyJNOeO.mjs";import{t as DEFAULT_POSIX_TMP_ROOT}from"./tmp-openclaw-dir-CQuMTjo0.mjs";import{getFsSafeNativeConfig}from"@openclaw/fs-safe/config";
+//!src/agents/exec-scratch.ts
+async function prepareAgentExecScratch(e,t){const n=await runFsSafeFilesystemTask({type:`exec-scratch`,workspaceDir:e,stateDir:resolveStateDir(),preferredDir:process.env.OPENCLAW_INTERNAL_WORKER_TMPDIR??`/tmp/openclaw`,nativeMode:getFsSafeNativeConfig().mode,allowMissingWorkspace:t?.allowMissingWorkspace});assertFsSafeFilesystemSuccess(n);const{directory:r}=n;return{TMPDIR:r,TMP:r,TEMP:r}}export{prepareAgentExecScratch as t};

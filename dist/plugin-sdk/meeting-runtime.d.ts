@@ -1,10 +1,10 @@
-import { $E as RealtimeVoiceProviderPlugin, A as OpenClawPluginCliRootCommandDescriptor, FD as RealtimeVoiceToolCallEvent, Gt as OpenClawPluginConfigSchema, J as PluginRuntime, JD as PluginStateKeyedStore, Kt as OpenClawPluginApi, M as OpenClawPluginNodeInvokePolicy, PD as RealtimeVoiceTool, QE as RealtimeTranscriptionProviderPlugin, bD as TranscriptsStartResult, nl as RuntimeLogger, vD as TranscriptStartRequest, xD as TranscriptsStopResult, yD as TranscriptStopRequest } from "../config-contracts-BcsHtjyP.js";
-import { r as OpenClawConfig } from "../types.openclaw-A0y1x1SF.js";
-import { t as SchemaContract } from "../schema-contract-c2sTcmgZ.js";
-import { z as TalkEventInput } from "../diagnostic-events-DxDWGvfe.js";
-import { n as callGatewayFromCli } from "../gateway-rpc-DXn8az76.js";
-import { n as RealtimeVoiceBridgeSession, r as RealtimeVoiceAgentConsultToolPolicy, t as RealtimeVoiceSessionHarness } from "../realtime-session-harness-DOrtf0Ju.js";
-import "../api-DH8dZ30p.js";
+import { CO as TranscriptsStopResult, G as OpenClawPluginNodeInvokePolicy, IO as RealtimeVoiceTool, KO as PluginStateKeyedStore, LO as RealtimeVoiceToolCallEvent, SO as TranscriptsStartResult, U as OpenClawPluginCliRootCommandDescriptor, bO as TranscriptStartRequest, cl as PluginRuntime, eO as RealtimeTranscriptionProviderPlugin, ht as OpenClawPluginApi, mt as OpenClawPluginConfigSchema, sg as RuntimeLogger, tO as RealtimeVoiceProviderPlugin, xO as TranscriptStopRequest } from "../config-contracts-BcohV1Cu.js";
+import { r as OpenClawConfig } from "../types.openclaw-aZt8pS9q.js";
+import { n as RealtimeVoiceBridgeSession, r as RealtimeVoiceAgentConsultToolPolicy, t as RealtimeVoiceSessionHarness } from "../realtime-session-harness-D1QkUR_p.js";
+import { B as TalkEventInput } from "../diagnostic-events-BdI2TEta.js";
+import { t as SchemaContract } from "../schema-contract-CVY-c1S7.js";
+import "../api-D_7O5FGb.js";
+import { n as callGatewayFromCli } from "../gateway-rpc-DHMFcnWZ.js";
 import { z } from "zod";
 import { TObject } from "typebox";
 import { Writable } from "node:stream";
@@ -16,7 +16,6 @@ type MeetingOutputLoopbackHealth = {
   lastOutputLoopbackCorrelation?: number;
   lastOutputLoopbackPeak?: number;
   lastOutputLoopbackRms?: number;
-  /** Non-silent sink audio observed again on the meeting microphone capture path. */
   outputLoopbackSignalBytes: number;
   outputGeneration: number;
   verifiedOutputGeneration?: number;
@@ -26,14 +25,10 @@ type MeetingRealtimeAudioTransportHealth = Partial<MeetingOutputLoopbackHealth> 
   lastInputError?: string;
 };
 interface MeetingRealtimeAudioTransport {
-  /** Input contains browser playback only, excluding native microphone injection. */
   inputAudioIsolated?: boolean;
-  /** Delivers a prior failure immediately so provider setup cannot outrun transport teardown. */
   onFatal(handler: () => void): void;
   startInput(onAudio: (audio: Buffer) => void): void;
-  /** Return buffered input once and reset its conversion history at a stream boundary. */
   drainInput?(): Buffer | undefined;
-  /** Starts one assistant-output generation so loopback proof cannot reuse older audio. */
   beginOutput?(): void;
   stop(): Promise<void>;
   writeOutput(audio: Buffer): Promise<void>;
@@ -43,7 +38,6 @@ interface MeetingRealtimeAudioTransport {
   startBargeInMonitor?(onBargeIn: (audio: Buffer) => boolean): void;
 }
 type MeetingRuntimePlatform = {
-  /** Adapter-owned identity keeps platform names and log prefixes out of core. */
   displayName: string;
   logScope: string;
   sessionIdPrefix: string;
@@ -73,7 +67,6 @@ type MeetingAgentConsultParams = {
     role: "user" | "assistant";
     text: string;
   }>;
-  /** Meeting-owned cancellation for the active consult. */
   abortSignal?: AbortSignal;
 };
 type MeetingRealtimeToolCallParams = {
@@ -166,7 +159,6 @@ export declare function createNodeMeetingRealtimeAudioTransport(params: {
   nodeId: string;
   bridgeId: string;
   logger: RuntimeLogger;
-  /** Platform registration owns this stable command name; paired nodes call it verbatim. */
   commandName: string;
   logScope: string;
   logPrefix: string;
@@ -218,7 +210,6 @@ declare const meetingCaptionSourceSchema: z.ZodObject<{
   finalized: z.ZodBoolean;
   ownEcho: z.ZodOptional<z.ZodBoolean>;
 }, z.core.$strip>;
-/** Generic lifecycle state shared by browser and dial-in meeting sessions. */
 type MeetingSessionState = "active" | "ended";
 type MeetingResolvedJoin<TTransport extends string, TMode extends string> = {
   url: string;
@@ -226,22 +217,18 @@ type MeetingResolvedJoin<TTransport extends string, TMode extends string> = {
   mode: TMode;
   agentId: string;
 };
-/** Descriptive facts for one retained observation, never participation authority. */
 type MeetingObservationProvenance = SchemaContract<z.infer<typeof meetingObservationProvenanceSchema>>;
 type MeetingTranscriptLine = {
   at?: string;
   speaker?: string;
   text: string;
-  /** Independent of the optional, mutable action-source identity below. */
   provenance?: MeetingObservationProvenance;
-  /** Optional identity assigned by the provider's canonical caption observer. */
   source?: SchemaContract<z.infer<typeof meetingCaptionSourceSchema>>;
 };
 type MeetingTranscriptSnapshot = {
   droppedLines: number;
   epoch?: string;
   lines: MeetingTranscriptLine[];
-  /** Live caption revisions for observation only; never append these to the transcript. */
   pendingLines?: MeetingTranscriptLine[];
 };
 type MeetingBrowserTab = {
@@ -283,10 +270,6 @@ type MeetingRealtimeSessionBlock = {
   transcriptionProvider?: string;
   toolPolicy: string;
 };
-/**
- * Stable shared wire fields. Platform adapters add thin browser and dial-in blocks
- * under their existing public field names so migrations do not reshape JSON.
- */
 type MeetingSessionRecord<TTransport extends string = string, TMode extends string = string, TRealtime extends MeetingRealtimeSessionBlock = MeetingRealtimeSessionBlock> = {
   id: string;
   url: string;
@@ -366,20 +349,16 @@ type MeetingParticipationEffectResult = {
   status: "succeeded" | "failed" | "uncertain" | "unsupported" | "rejected";
   message?: string;
   observed?: Record<string, unknown>;
-  /** Only rejected results that prove the requested effect did not occur may request correction. */
   correctable?: true;
 };
 type MeetingParticipationResult = MeetingParticipationEffectResult & {
   requestId: string;
   replayed?: boolean;
-  /** One correction of this request is permitted; it retains the original source and action type. */
   correctionOf?: string;
 };
-/** Provider-observed identity. Never accept this object from model/tool arguments. */
 type MeetingParticipationSource = NonNullable<MeetingTranscriptLine["source"]> & {
   kind: "chat" | "caption";
   text: string;
-  /** Observation that supplied this source; does not refresh its age, order, or authority. */
   provenance?: NonNullable<MeetingTranscriptLine["provenance"]>;
 };
 type MeetingParticipationAttempt = {
@@ -395,7 +374,6 @@ type MeetingParticipationAttempt = {
 type MeetingBrowserParticipationAdapter = {
   capabilities: readonly string[];
   validateAction(action: MeetingParticipationAction): string | undefined;
-  /** Preparation may await UI readiness but must never perform the requested external action. */
   buildPreparationScript?(params: {
     meetingSessionId: string;
     meetingUrl: string;
@@ -403,7 +381,6 @@ type MeetingBrowserParticipationAdapter = {
     action: MeetingParticipationAction;
   }): string;
   parsePreparationResult?(result: unknown, action: MeetingParticipationAction): MeetingParticipationEffectResult;
-  /** Verify page session/URL and perform the effect synchronously before any await. */
   buildActionScript(params: {
     meetingSessionId: string;
     meetingUrl: string;
@@ -538,7 +515,6 @@ type MeetingSessionLeaveResult<TSession> = {
   session?: TSession;
   browserLeft?: boolean;
 };
-/** Shared lifecycle owner; platform strategies perform transport-specific I/O only. */
 export declare class MeetingSessionRuntime<TSession extends MeetingSessionRecord<TTransport, TMode>, TRequest, TTransport extends string, TMode extends string, THealth extends MeetingBrowserHealth<TManualReason, TSpeechBlockedReason>, TTab extends MeetingBrowserTab, TManualReason extends string, TSpeechBlockedReason extends string> {
   #private;
   private readonly options;
@@ -615,7 +591,6 @@ export declare class MeetingSessionRuntime<TSession extends MeetingSessionRecord
   leave(sessionId: string, options?: {
     keepBrowserTab?: boolean;
   }): Promise<MeetingSessionLeaveResult<TSession>>;
-  /** Release the tracked participant for explicit leave or failed-join cleanup. */
   protected releaseTrackedBrowserTab(session: TSession, release: MeetingBrowserTabRelease<TTab>): Promise<boolean | undefined>;
   speak(sessionId: string, instructions?: string): Promise<{
     found: boolean;
@@ -1363,6 +1338,12 @@ declare function createMeetingBrowserAdapterOptions<Mode extends string, Health 
   };
   statusFields?: (parsed: Record<string, unknown>) => Partial<Health>;
 }): Pick<MeetingPlatformAdapterOptions<never, Mode, Health, Transcript>, "browser" | "parsing">;
+type BrowserRouteParams<Config> = {
+  runtime: PluginRuntime;
+  config: Config;
+  transport?: "chrome" | "chrome-node";
+  nodeId?: string;
+};
 declare function createMeetingChromeTransport<Config extends MeetingChromeTransportConfig, Mode extends string, Health extends MeetingBrowserHealth, Transcript extends MeetingTranscriptSnapshot>(options: MeetingChromeTransportOptions<Mode, Health, Transcript>): {
   assertAudioDeviceAvailable: (params: {
     runtime: PluginRuntime;
@@ -1384,25 +1365,22 @@ declare function createMeetingChromeTransport<Config extends MeetingChromeTransp
     browser?: Health | undefined;
     tab?: MeetingBrowserTab;
   }>;
-  leaveInBrowser: (params: {
-    runtime: PluginRuntime;
-    config: Config;
+  leaveInBrowser: (params: BrowserRouteParams<Config> & {
     meetingSessionId: string;
     meetingUrl: string;
-    nodeId?: string;
     tab: MeetingBrowserTab;
+  } & {
+    requireLaunch?: boolean;
   }) => Promise<{
     left: boolean;
     note: string;
   }>;
-  readTranscript: (params: {
-    runtime: PluginRuntime;
-    config: Config;
-    finalize?: boolean;
-    meetingUrl: string;
+  readTranscript: (params: BrowserRouteParams<Config> & {
     meetingSessionId: string;
-    nodeId?: string;
+    meetingUrl: string;
     tab: MeetingBrowserTab;
+  } & {
+    finalize?: boolean;
   }) => Promise<Transcript>;
   recoverCurrentTab: (params: MeetingChromeRecoveryParams<Config, Mode>) => Promise<{
     found: boolean;
@@ -1437,25 +1415,22 @@ declare function createMeetingChromeTransportWithExternalAudio<Config extends Me
     browser?: Health | undefined;
     tab?: MeetingBrowserTab;
   }>;
-  leaveInBrowser: (params: {
-    runtime: PluginRuntime;
-    config: Config;
+  leaveInBrowser: (params: BrowserRouteParams<Config> & {
     meetingSessionId: string;
     meetingUrl: string;
-    nodeId?: string;
     tab: MeetingBrowserTab;
+  } & {
+    requireLaunch?: boolean;
   }) => Promise<{
     left: boolean;
     note: string;
   }>;
-  readTranscript: (params: {
-    runtime: PluginRuntime;
-    config: Config;
-    finalize?: boolean;
-    meetingUrl: string;
+  readTranscript: (params: BrowserRouteParams<Config> & {
     meetingSessionId: string;
-    nodeId?: string;
+    meetingUrl: string;
     tab: MeetingBrowserTab;
+  } & {
+    finalize?: boolean;
   }) => Promise<Transcript>;
   recoverCurrentTab: (params: MeetingChromeRecoveryParams<Config, Mode>) => Promise<{
     found: boolean;
@@ -1531,9 +1506,7 @@ declare function createMeetingStatusCallSource(options: {
     manualActionReasonPrefix: string;
   };
   extraResultSource?: string;
-  /** In-page boolean expression that revalidates call ownership after media-routing awaits. */
   liveOwnershipSource?: string;
-  /** In-page statements run once audio routing settles, before captions and the status result. */
   afterAudioRoutingSource?: string;
   transcriptMaxLines?: number;
 }): string;
@@ -1816,10 +1789,14 @@ declare function createMeetingPluginChromeTransport<Mode extends string, Health 
   leaveInBrowser: (params: {
     runtime: PluginRuntime;
     config: MeetingChromeTransportConfig;
+    transport?: "chrome" | "chrome-node";
+    nodeId?: string;
+  } & {
     meetingSessionId: string;
     meetingUrl: string;
-    nodeId?: string;
     tab: MeetingBrowserTab;
+  } & {
+    requireLaunch?: boolean;
   }) => Promise<{
     left: boolean;
     note: string;
@@ -1827,11 +1804,14 @@ declare function createMeetingPluginChromeTransport<Mode extends string, Health 
   readTranscript: (params: {
     runtime: PluginRuntime;
     config: MeetingChromeTransportConfig;
-    finalize?: boolean;
-    meetingUrl: string;
-    meetingSessionId: string;
+    transport?: "chrome" | "chrome-node";
     nodeId?: string;
+  } & {
+    meetingSessionId: string;
+    meetingUrl: string;
     tab: MeetingBrowserTab;
+  } & {
+    finalize?: boolean;
   }) => Promise<Transcript>;
   recoverCurrentTab: (params: MeetingChromeRecoveryParams<MeetingChromeTransportConfig, Mode>) => Promise<{
     found: boolean;
@@ -2329,10 +2309,14 @@ declare function defineBrowserMeetingPlugin<ManualReason extends string, SpeechR
     leaveInBrowser: (params: {
       runtime: PluginRuntime;
       config: MeetingChromeTransportConfig;
+      transport?: "chrome" | "chrome-node";
+      nodeId?: string;
+    } & {
       meetingSessionId: string;
       meetingUrl: string;
-      nodeId?: string;
       tab: MeetingBrowserTab;
+    } & {
+      requireLaunch?: boolean;
     }) => Promise<{
       left: boolean;
       note: string;
@@ -2340,11 +2324,14 @@ declare function defineBrowserMeetingPlugin<ManualReason extends string, SpeechR
     readTranscript: (params: {
       runtime: PluginRuntime;
       config: MeetingChromeTransportConfig;
-      finalize?: boolean;
-      meetingUrl: string;
-      meetingSessionId: string;
+      transport?: "chrome" | "chrome-node";
       nodeId?: string;
+    } & {
+      meetingSessionId: string;
+      meetingUrl: string;
       tab: MeetingBrowserTab;
+    } & {
+      finalize?: boolean;
     }) => Promise<MeetingTranscriptSnapshot>;
     recoverCurrentTab: (params: MeetingChromeRecoveryParams<MeetingChromeTransportConfig, "agent" | "bidi" | "transcribe">) => Promise<{
       found: boolean;

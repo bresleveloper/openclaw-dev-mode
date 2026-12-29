@@ -1,6 +1,7 @@
+import { t as provider_http_exports } from "./.setup/provider-http-BDiowO__.mjs";
+import { ProviderAuthFailure } from "openclaw/plugin-sdk/provider-auth";
 import { asFiniteNumberInRange } from "openclaw/plugin-sdk/string-coerce-runtime";
 import { MAX_TIMER_TIMEOUT_MS, positiveSecondsToSafeMilliseconds, resolveExpiresAtMsFromDurationMs } from "openclaw/plugin-sdk/number-runtime";
-import { readProviderJsonObjectResponse } from "openclaw/plugin-sdk/provider-http";
 import { createOAuthRefreshError, createOAuthRefreshResponseError, throwIfOAuthLoginAborted } from "openclaw/plugin-sdk/provider-oauth-runtime";
 import { fetchWithSsrFGuard } from "openclaw/plugin-sdk/ssrf-runtime";
 import { sleep } from "openclaw/plugin-sdk/text-utility-runtime";
@@ -41,7 +42,7 @@ async function postOAuthForm(endpoint, fields, signal, beforeRequest) {
 		auditContext: `radius.oauth.${endpoint}`
 	});
 	try {
-		const payload = await readProviderJsonObjectResponse(response, "Radius OAuth", {
+		const payload = await (0, provider_http_exports.readProviderJsonObjectResponse)(response, "Radius OAuth", {
 			maxBytes: 65536,
 			requestHeaders: {}
 		});
@@ -126,13 +127,13 @@ async function loginRadiusOAuth(ctx) {
 					case "slow_down":
 						intervalMs = Math.min(intervalMs + 5e3, MAX_TIMER_TIMEOUT_MS);
 						break;
-					case "access_denied": throw new Error("Radius sign-in was denied. Retry sign-in when ready.", { cause: error });
-					case "expired_token": throw new Error("Radius device code expired. Start sign-in again.", { cause: error });
+					case "access_denied": throw new ProviderAuthFailure("device_code_denied", { cause: error });
+					case "expired_token": throw new ProviderAuthFailure("device_code_expired", { cause: error });
 					default: throw error;
 				}
 			}
 		}
-		throw new Error("Radius device code expired. Start sign-in again.");
+		throw new ProviderAuthFailure("device_code_expired");
 	} finally {
 		progress.stop(completed ? "Radius sign-in complete" : "Radius sign-in stopped");
 	}

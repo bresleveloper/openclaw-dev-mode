@@ -1,12 +1,52 @@
-import { a as openclaw_plugin_default, i as VENICE_MODEL_DISCOVERY_OPTIONS, t as VENICE_BASE_URL } from "./.setup/models-ZOIqXP1y.mjs";
+import { a as openclaw_plugin_default, i as VENICE_MODEL_DISCOVERY_OPTIONS, t as VENICE_BASE_URL } from "./.setup/models-DQIzID3l.mjs";
 import { applyVeniceConfig } from "./onboard.js";
 import { buildStaticVeniceProvider } from "./provider-catalog.js";
+import { resolveModelProfileClasses } from "./provider-policy-api.js";
 import { createVeniceStreamWrapper } from "./stream.js";
 import { defineSingleProviderPluginEntry } from "openclaw/plugin-sdk/provider-entry";
-import { readProviderJsonObjectResponse } from "openclaw/plugin-sdk/provider-http";
 import { applyModelCompatPatch } from "openclaw/plugin-sdk/provider-model-shared";
 import { buildUsageErrorSnapshot, buildUsageHttpErrorSnapshot, parseProviderUsageNonNegativeNumber, resolveProviderUsageApiKeyAuth } from "openclaw/plugin-sdk/provider-usage";
 import { normalizeLowercaseStringOrEmpty } from "openclaw/plugin-sdk/string-coerce-runtime";
+// \0rolldown/runtime.js
+var __defProp = Object.defineProperty;
+var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __exportAll = (all, no_symbols) => {
+	let target = {};
+	for (var name in all) __defProp(target, name, {
+		get: all[name],
+		enumerable: true
+	});
+	if (!no_symbols) __defProp(target, Symbol.toStringTag, { value: "Module" });
+	return target;
+};
+var __copyProps = (to, from, except, desc) => {
+	if (from && typeof from === "object" || typeof from === "function") for (var keys = __getOwnPropNames(from), i = 0, n = keys.length, key; i < n; i++) {
+		key = keys[i];
+		if (!__hasOwnProp.call(to, key) && key !== except) __defProp(to, key, {
+			get: ((k) => from[k]).bind(null, key),
+			enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable
+		});
+	}
+	return to;
+};
+var __reExport = (target, mod, secondTarget) => (__copyProps(target, mod, "default"), secondTarget && __copyProps(secondTarget, mod, "default"));
+// packages/ai/src/providers/google-vertex-endpoint.ts
+const fixedHosts = /* @__PURE__ */ new Map([
+	["global", "aiplatform.googleapis.com"],
+	["us", "aiplatform.us.rep.googleapis.com"],
+	["eu", "aiplatform.eu.rep.googleapis.com"]
+]);
+const regionalSuffix = "-aiplatform.googleapis.com";
+new Set(fixedHosts.values());
+function resolveGoogleVertexOrigin(region) {
+	return "https://" + (fixedHosts.get(region) ?? region + regionalSuffix);
+}
+// \0openclaw:bundled-sdk:openclaw/plugin-sdk/provider-http
+var provider_http_exports = /* @__PURE__ */ __exportAll({ resolveGoogleVertexOrigin: () => resolveGoogleVertexOrigin });
+import * as import_openclaw_plugin_sdk_provider_http from "openclaw/plugin-sdk/provider-http";
+__reExport(provider_http_exports, import_openclaw_plugin_sdk_provider_http);
 // extensions/venice/index.ts
 const PROVIDER_ID = "venice";
 const VENICE_BALANCE_URL = "https://api.venice.ai/api/v1/billing/balance";
@@ -41,6 +81,7 @@ var venice_default = defineSingleProviderPluginEntry({
 			buildProvider: buildStaticVeniceProvider,
 			liveModelDiscovery: VENICE_MODEL_DISCOVERY_OPTIONS
 		},
+		resolveModelProfileClasses,
 		normalizeResolvedModel: ({ modelId, model }) => {
 			const normalized = normalizeLowercaseStringOrEmpty(modelId).includes("grok") ? applyModelCompatPatch(model, {
 				toolSchemaProfile: "xai",
@@ -76,7 +117,7 @@ var venice_default = defineSingleProviderPluginEntry({
 			}
 			let data;
 			try {
-				data = await readProviderJsonObjectResponse(response, "Venice usage", {
+				data = await (0, provider_http_exports.readProviderJsonObjectResponse)(response, "Venice usage", {
 					maxBytes: VENICE_USAGE_RESPONSE_MAX_BYTES,
 					chunkTimeoutMs: ctx.timeoutMs,
 					onIdleTimeout: ({ chunkTimeoutMs }) => /* @__PURE__ */ new Error(`Venice usage response stalled for ${chunkTimeoutMs}ms`)

@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Du4wjDfF.mjs";function toStringifiedError(e){return e instanceof Error?e:Error(String(e))}function init_stringified_error(){return(init_stringified_error=e((()=>{})))()}export{toStringifiedError as n,init_stringified_error as t};

@@ -1,0 +1,2 @@
+import{n as e}from"./rolldown-runtime-BWaJ3C7D.js";import{Kr as t,Yr as n}from"./_3____________________________.js";function r(e){let t=e?.trim()??``;return t?URL.parse(t)?.host||t:n(`common.unknown`)}function i(){return(i=e((()=>{t()})))()}export{i as n,r as t};
+//# sourceMappingURL=gateway-host-21pQ4GKD.js.map

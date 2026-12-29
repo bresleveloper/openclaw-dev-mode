@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";function formatAudioTranscriptForAgent(e){return t+JSON.stringify(e)}var t,n=e((()=>{t=`[Audio, machine-transcribed. Names and numbers may be mis-transcribed; act on the intent and ask only if it is ambiguous]: `}));export{n,formatAudioTranscriptForAgent as t};

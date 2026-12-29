@@ -1,0 +1,3 @@
+import{n as hasMachineOutputOption}from"./machine-output-argv--rkVN6yQ.mjs";
+//!src/cli/doctor-output-mode.ts
+function isDoctorMachineOutput(e){if(hasMachineOutputOption(e.argv,`--lint`))return hasMachineOutputOption(e.argv,`--json`)||!e.stdoutIsTTY;const t=hasMachineOutputOption(e.argv,`--post-upgrade`)||hasMachineOutputOption(e.argv,`--state-sqlite`)||hasMachineOutputOption(e.argv,`--session-sqlite`);return hasMachineOutputOption(e.argv,`--json`)&&!t}export{isDoctorMachineOutput as t};

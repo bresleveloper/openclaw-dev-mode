@@ -1,5 +1,5 @@
-import { s as KILOCODE_DEFAULT_MODEL_REF, t as KILOCODE_BASE_URL } from "./.setup/provider-models-BMrrUkX_.mjs";
 import { buildKilocodeProvider } from "./provider-catalog.js";
+import { s as KILOCODE_DEFAULT_MODEL_REF, t as KILOCODE_BASE_URL } from "./.setup/provider-models-CqKvTuLU.mjs";
 import { createProviderConnectionPresetAppliers } from "openclaw/plugin-sdk/provider-onboard";
 // extensions/kilocode/onboard.ts
 const { applyConfig: applyKilocodeConfig } = createProviderConnectionPresetAppliers({

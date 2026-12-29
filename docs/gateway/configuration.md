@@ -32,6 +32,13 @@ field map and defaults.
 
 ## Minimal config
 
+**Configuration example — do not run in a terminal.** This is a minimal complete
+file for a new setup. Save it as `~/.openclaw/openclaw.json` only if you do not
+already have a config. For an existing setup, merge only the settings you want
+into the matching objects; do not replace the file or remove unrelated settings.
+Use `openclaw config file` in a terminal to find the active path if it differs
+from the default.
+
 ```json5
 // ~/.openclaw/openclaw.json
 {
@@ -44,17 +51,27 @@ field map and defaults.
 
 <Tabs>
   <Tab title="Interactive wizard">
+    **Terminal commands** — run on the machine hosting your Gateway. Use
+    `openclaw onboard` for onboarding or `openclaw configure` to edit selected
+    settings in an existing setup.
+
     ```bash
     openclaw onboard       # full onboarding flow
     openclaw configure     # config wizard
     ```
+
   </Tab>
   <Tab title="CLI (one-liners)">
+    **Terminal commands** — each command reads or changes only the named path
+    in your active config, preserving unrelated settings. Run only the command
+    for the setting you intend to inspect, change, or remove.
+
     ```bash
     openclaw config get agents.defaults.workspace
     openclaw config set agents.defaults.userTimezone "Europe/Vienna"
     openclaw config unset plugins.entries.brave.config.webSearch.apiKey
     ```
+
   </Tab>
   <Tab title="Control UI">
     Open [http://127.0.0.1:18789](http://127.0.0.1:18789) and use the **Config** tab.
@@ -71,7 +88,10 @@ field map and defaults.
     with **Hide advanced** on the divider to collapse them again.
   </Tab>
   <Tab title="Direct edit">
-    Edit `~/.openclaw/openclaw.json` directly. The Gateway watches the file and applies changes automatically (see [hot reload](/gateway/configuration/hot-reload)).
+    Edit `~/.openclaw/openclaw.json` directly, preserving unrelated settings.
+    Configuration examples are JSON5, not terminal commands: merge their keys
+    into the matching existing objects instead of replacing your whole file.
+    The Gateway watches the file and applies changes automatically (see [hot reload](/gateway/configuration/hot-reload)).
   </Tab>
 </Tabs>
 
@@ -91,7 +111,9 @@ manifest registry is loaded.
 Use `config.get` to read a redacted config snapshot without building the form
 schema. Request `config.schema` or `config.schema.lookup` when you need field
 metadata. The Gateway shares these results across clients and refreshes them
-when the active config or plugin generation changes.
+when the active config or plugin generation changes. `config.get` only reads:
+Gateway startup and the config reload watcher record the last-known-good copy,
+so a settings page never waits for that bookkeeping.
 
 Every config leaf has a common or advanced presentation tier in `uiHints`.
 `advanced: false` marks common settings and `advanced: true` marks advanced
@@ -124,16 +146,13 @@ skipped when a candidate contains a redacted secret placeholder such as `***` or
 Suspicious external reductions and stub-shaped snapshots also leave the trusted
 recovery copy unchanged during startup and hot reload. An ordinary accepted edit
 to an already-truncated file does not approve that earlier loss for replacing the
-backup, so Doctor can still restore the intact configuration.
-The health owner carries that anomaly across automatic metadata stamping and later
-reads; stamping a missing `meta` section does not restore the lost settings.
-Explicit Doctor repair can restore a suspicious reduction even when the remaining
-file still validates and the anomaly was already reported. It prefers an eligible
-intact `.bak` over the trusted, hash-verified `.last-good` copy, and saves the exact
-replaced bytes as `.clobbered.*`. A backup that is itself truncated is not used
-to repair that loss. When a healthy baseline is recorded, Doctor uses only backup
-bytes it previously recorded as healthy. Other backup bytes remain
-available for manual recovery. Startup and hot-reload recovery policy is unchanged.
+backup.
+
+The Gateway keeps `.bak` copies and a last-known-good copy. If you edit the file yourself, OpenClaw keeps your version, even if it is much smaller. If it looks cut off, the Gateway log and `openclaw doctor` name a copy to compare it with. To go back, open that copy and check that it has your settings. Then stop the Gateway, copy it over `openclaw.json`, and start the Gateway again. To keep your version, first check that `openclaw config validate` accepts it, that it has `gateway.mode`, and that no secret was replaced with `***`. Then copy it over `openclaw.json.last-good` and restart the Gateway, which ends the notice.
+
+When a changed file is missing `gateway.mode`, OpenClaw restores the `.bak` copy by itself if it is usable. `openclaw doctor --fix` can also restore one when the file has invalid values it cannot repair. The replaced file is saved as `.clobbered.*`.
+
+If the file has a syntax error, `openclaw doctor --fix` can only remove extra text before an otherwise valid config. It does not restore a copy. For any other syntax error, save a copy of the broken file, then fix it or copy `.last-good` or `.bak` over it.
 
 ## Configuration pages
 

@@ -10,7 +10,6 @@ function isJsonObject(value) {
 	return isRecord(value);
 }
 // extensions/codex/src/session-catalog-limits.ts
-/** Preserve UTF-16 code units without retaining an oversized source string. */
 function detachCodexCatalogString(value) {
 	return Buffer.from(value, "utf16le").toString("utf16le");
 }
@@ -24,7 +23,6 @@ function boundedCatalogString(value, maxLength, overflow = "omit") {
 	if (normalized.length <= maxLength) return detachCodexCatalogString(normalized);
 	return overflow === "truncate" ? detachCodexCatalogString(truncateUtf16Safe(normalized, maxLength)) : void 0;
 }
-/** Detach the small preview from V8's potentially large sliced-string backing store. */
 function truncateCodexCatalogPreview(value, sanitize) {
 	let normalized;
 	if (value.length > SESSION_PREVIEW_PREFIX_LENGTH) {
@@ -35,15 +33,10 @@ function truncateCodexCatalogPreview(value, sanitize) {
 	return Buffer.from(preview, "utf8").toString("utf8");
 }
 // extensions/codex/package.json
-var version = "2026.11.13";
+var version = "2026.12.22";
 // extensions/codex/src/build-state.ts
-/**
-* Duplicate module copies share one immutable published version's state.
-* In-process restarts retain old records and callbacks for their old owners.
-* Local rebuilds without a version bump deliberately share the same state.
-*/
-function codexBuildSymbol(name) {
-	return Symbol.for(`${name}@${version}`);
+function codexBuildSymbol(name, version$1 = version) {
+	return Symbol.for(`${name}@${version$1}`);
 }
 function defineCodexBuildState(name, create) {
 	const key = codexBuildSymbol(name);
@@ -63,7 +56,6 @@ function setCodexCatalogSource(value, source) {
 	if (source) getSources().values.set(value, source);
 	return value;
 }
-/** Source attribution survives projection without becoming serialized row data. */
 function copyCodexCatalogSource(from, to) {
 	return setCodexCatalogSource(to, getCodexCatalogSource(from));
 }
@@ -89,7 +81,6 @@ const STRING_FIELDS = [
 		"truncate"
 	]
 ];
-/** Drop unused native fields before catalog-owned asynchronous work can retain them. */
 function projectCodexCatalogNativeThread(thread, sanitize, cachedPreview) {
 	if (!isJsonObject(thread)) throw new Error("Codex catalog response contains an invalid thread");
 	const id = boundedCatalogString(thread.id, 256);
@@ -149,7 +140,6 @@ function projectCodexCatalogNativeThread(thread, sanitize, cachedPreview) {
 	}
 	return copyCodexCatalogSource(thread, row);
 }
-/** Keep only the admitted prefix before an RPC promise retains its response. */
 function projectCodexCatalogNativeResponse(response, sanitize, cachedPreview, remainingRows = 64) {
 	if (!Array.isArray(response.data) || response.data.length > 64) throw new Error("Codex catalog response exceeds its native page limit");
 	const limit = Number.isFinite(remainingRows) ? Math.max(0, Math.min(64, Math.floor(remainingRows))) : 0;
@@ -166,7 +156,6 @@ function projectCodexCatalogNativeResponse(response, sanitize, cachedPreview, re
 	}
 	return page;
 }
-/** Reuse resident text without transferring a cache or an unbounded native preview. */
 function reuseCodexCatalogPreview(thread, rawPreviewNonempty, cachedPreview) {
 	const preview = cachedPreview?.({
 		id: thread.id,
@@ -184,7 +173,6 @@ function codexCatalogResponseRoute(id) {
 	} : void 0;
 }
 // extensions/codex/src/app-server/client-message-decoder.ts
-/** Parses the single JSON value in an app-server LF-delimited frame. */
 function parseCodexAppServerMessage(line, reportError) {
 	const frame = line.trim();
 	if (!frame) return;
@@ -200,7 +188,6 @@ function parseCodexAppServerMessage(line, reportError) {
 	}
 }
 // extensions/codex/src/app-server/client-catalog-response.ts
-/** Each worker invocation parses and projects one complete transport frame. */
 function decodeCodexCatalogFrame(input) {
 	const failures = [];
 	const parsed = parseCodexAppServerMessage(Buffer.from(input.bytes.buffer, input.bytes.byteOffset, input.bytes.byteLength).toString("utf8"), (failure) => failures.push(failure));

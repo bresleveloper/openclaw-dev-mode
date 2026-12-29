@@ -1,1 +1,0 @@
-import{n as e}from"./worker-chunk-Du4wjDfF.mjs";import{c as t,o as n}from"./worker-chunk-aEIHEzP0.mjs";import{a as r,n as i}from"./worker-chunk-Db597YOJ.mjs";e((()=>{n(),i()}))();export{t as listPluginOriginsFromMetadataSnapshot,r as resolveConfigWidePluginMetadataSnapshotAsync};

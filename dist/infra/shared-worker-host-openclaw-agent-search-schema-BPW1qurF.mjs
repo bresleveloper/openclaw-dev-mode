@@ -1,0 +1,1 @@
+const e={text:{transcript:{table:`session_transcript_fts`,fields:[`text`],postgres:{identity:`rowid`}}}};export{e as t};

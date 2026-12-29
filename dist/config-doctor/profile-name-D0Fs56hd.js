@@ -1,0 +1,3 @@
+import{a as normalizeLowercaseStringOrEmpty}from"./string-coerce-D5V5zd9M.js";
+//!src/cli/profile-name.ts
+const PROFILE_NAME_RE=/^[a-z0-9][a-z0-9_-]{0,63}$/i;function isValidProfileName(e){return PROFILE_NAME_RE.test(e)}function normalizeProfileName(e){const t=e?.trim();if(!t)return null;if(normalizeLowercaseStringOrEmpty(t)==="default")return null;if(!isValidProfileName(t))return null;return t}export{normalizeProfileName as n,isValidProfileName as t};

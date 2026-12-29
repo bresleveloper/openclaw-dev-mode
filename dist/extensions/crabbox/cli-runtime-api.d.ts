@@ -1,5 +1,6 @@
-import { LD as CommandOptions, zD as SpawnResult } from "../../config-contracts-BcsHtjyP.js";
-import "../../secret-ref-runtime-CLtYbPK7.js";
+import "../../config-contracts-BcohV1Cu.js";
+import "../../secret-ref-runtime-DhK4TWpJ.js";
+import { v as CommandOptions, x as SpawnResult } from "../../web-media-Cje1wGde.js";
 import "@openclaw/proc-safe/inspect";
 declare const CRABBOX_ENROLLABLE_TARGETS: readonly ["linux", "windows/wsl2", "windows/normal", "macos"];
 type CrabboxOperatingSystem = (typeof CRABBOX_ENROLLABLE_TARGETS)[number];
@@ -37,22 +38,17 @@ type CrabboxRuntimeInstallationIdentity = {
     packageRelativePath: string;
   };
 };
-/** A completed install result, never live authority or permission to skip native verification. */
 type CrabboxRuntimeInstallation = CrabboxRuntimeInstallationIdentity & {
   schema: "openclaw.runtime-installation.v1";
   disposition: "installed" | "existing-verified";
   installationVerified: true;
 };
-/** Parse the same owner result from the existing producer manifest or capture input. */
 export declare function parseCrabboxRuntimeInstallation(value: unknown, expected: CrabboxRuntimeInstallationIdentity): CrabboxRuntimeInstallation;
-/** Consume only stdout from one successful native installer command. */
 export declare function readCrabboxRuntimeInstallation(output: string, expected: CrabboxRuntimeInstallationIdentity): CrabboxRuntimeInstallation;
-/** Install verified local runtime archives without enrollment or a logical lease. */
 declare function createCrabboxOfflineRuntimeSetup$1(params: CrabboxOfflineRuntimeSetupOptions): {
   command: string;
   forwardedEnv: Record<string, string>;
 };
-/** Verify the retained cache without repairing, publishing or enrolling it. */
 declare function createCrabboxRuntimeCacheVerification$1(params: CrabboxRuntimeInstallationIdentity & {
   target?: CrabboxOperatingSystem;
 }): {
@@ -66,12 +62,10 @@ type CrabboxCommandRunner = typeof runCrabboxProcess;
 type CrabboxBinary = {
   binary: string;
   version: string;
-  /** Report for consumers of a rejected preferred candidate, including shared acquisition. */
   rejected?: string;
 };
 declare function ensureManagedCrabboxBinary$1(params?: {
   binary?: string;
-  /** Current deployment discovery, tried only after the preferred candidate is rejected. */
   fallbackBinary?: string;
   cwd?: string;
   runCommand?: CrabboxCommandRunner;

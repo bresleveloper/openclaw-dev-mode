@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";import{a as t,c as n}from"./worker-chunk-mLI6iyTFQS39gQZsMUDMkx.mjs";async function ensureProfileIdForEmail(e,n={},r){return r?.(),(await t(e,{...n,assertCurrent:r})).id}var r=e((()=>{n()}));export{r as n,ensureProfileIdForEmail as t};

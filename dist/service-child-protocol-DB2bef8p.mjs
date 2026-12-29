@@ -1,0 +1,2 @@
+//!src/process/supervisor/service-child-protocol.ts
+function readServiceChildMessage(e){return e}function sendServiceChildMessage(e,t){return new Promise((n,r)=>{if(!e.connected){r(/* @__PURE__ */ new Error(`service child lifecycle IPC is closed`));return}e.send(t,e=>e?r(e):n())})}function encodeServiceChildMessage(e){return`${JSON.stringify(e)}\n`}function supportsNodeWorkerProcessOwner(e=process.platform){return e===`linux`||e===`darwin`}export{supportsNodeWorkerProcessOwner as i,readServiceChildMessage as n,sendServiceChildMessage as r,encodeServiceChildMessage as t};

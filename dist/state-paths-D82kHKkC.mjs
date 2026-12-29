@@ -1,0 +1,3 @@
+import{r as resolveStateDir}from"./state-dir-BQota40b.mjs";import"./paths-DOTJeWVv.mjs";import{r as resolveActivePluginInstallRoots,t as hasActivePluginInstallRoots}from"./install-root-context-DVp_uE_5.mjs";
+//!src/plugin-sdk/state-paths.ts
+function resolveManagedResourceStateDir(){return hasActivePluginInstallRoots()?resolveActivePluginInstallRoots().stateDir:resolveStateDir()}export{resolveManagedResourceStateDir as t};

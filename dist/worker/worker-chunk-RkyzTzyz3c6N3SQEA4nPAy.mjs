@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";import{n as t,t as n}from"./worker-chunk-Z374hSR1_47-JFIAKiENp_.mjs";var r;function init_session_inbox_worker(){return(init_session_inbox_worker=e((()=>{n(),r={"sessionInbox.listOpen":(e,{open:n})=>t(n().db,e.targetSessionKey)}})))()}export{r as n,init_session_inbox_worker as t};

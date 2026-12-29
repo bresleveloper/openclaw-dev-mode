@@ -1,0 +1,3 @@
+import{t as isValidAgentId}from"./agent-id-BX7sh8pe.mjs";import{o as parseAgentSessionKeyParts}from"./session-key-B38__Suk.mjs";import"./src-D7QsmYIy.mjs";
+//!src/sessions/session-state-events.watch-address.ts
+function sessionStateWatchAgentId(e){const t=parseAgentSessionKeyParts(e);return t&&isValidAgentId(t.agentId)?t.agentId.toLowerCase():void 0}function isSessionStateWatchAddress(e){const t=sessionStateWatchAgentId(e.targetSessionKey);return Boolean(sessionStateWatchAgentId(e.watcherSessionKey)&&t&&(e.targetAgentId===void 0||isValidAgentId(e.targetAgentId)&&e.targetAgentId.trim().toLowerCase()===t))}export{sessionStateWatchAgentId as n,isSessionStateWatchAddress as t};

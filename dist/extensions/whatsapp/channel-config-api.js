@@ -1,1 +1,1 @@
-export { t as WhatsAppChannelConfigSchema } from "./.setup/config-schema-7eD2yiMc.mjs";
+export { t as WhatsAppChannelConfigSchema } from "./.setup/config-schema-vknZxFy3.mjs";

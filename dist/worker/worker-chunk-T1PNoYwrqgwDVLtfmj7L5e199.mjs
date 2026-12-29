@@ -1,0 +1,1 @@
+import{DS as e,kS as t}from"./worker-chunk-7CVRljB5lI-x_9PNZzobX9.mjs";t();export{e as DEFAULT_PROVIDER};

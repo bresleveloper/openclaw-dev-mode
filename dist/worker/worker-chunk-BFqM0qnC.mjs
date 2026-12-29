@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Du4wjDfF.mjs";var t,n;function init_skill_library_limits(){return(init_skill_library_limits=e((()=>{t=1048576,n=8388608})))()}export{t as n,init_skill_library_limits as r,n as t};

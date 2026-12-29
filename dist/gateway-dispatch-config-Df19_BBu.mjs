@@ -1,0 +1,1 @@
+import{n as readGatewayDispatchConfigWithShellEnvFallback,t as readGatewayDispatchConfig}from"./gateway-dispatch-config-BOTBzNCy.mjs";export{readGatewayDispatchConfig};

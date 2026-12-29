@@ -1,0 +1,1 @@
+import"./shared-worker-host-session-key-BXLdqc0A.mjs";const e=`internal-session-effects`,t=`${e}:`;function isInternalSessionEffectsKey(e){if(!e.startsWith(`agent:`))return!1;let n=e.indexOf(`:`,6);return n>=0&&e.startsWith(t,n+1)}export{isInternalSessionEffectsKey as n,e as t};

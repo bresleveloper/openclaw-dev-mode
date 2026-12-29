@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";var t,n,r=e((()=>{t=`OPENCLAW_MCP_TOKEN`,n=`Bearer \${${t}}`}));export{t as n,r,n as t};

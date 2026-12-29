@@ -1,0 +1,1 @@
+import{isMarkedAsUntransferable as e}from"node:worker_threads";function ownedWorkerBytes(t){if(t.buffer instanceof ArrayBuffer&&t.byteOffset===0&&t.byteLength===t.buffer.byteLength&&!e(t.buffer))return new Uint8Array(t.buffer);let n=new Uint8Array(t.byteLength);return n.set(t),n}export{ownedWorkerBytes as t};

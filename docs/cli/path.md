@@ -192,7 +192,7 @@ Other query parameters are ignored except for the first non-empty
 
 File names, literal keys, and session values preserve their Unicode code points;
 canonically equivalent spellings remain distinct. Markdown section and item
-addresses still use their existing slug rules.
+addresses prefer existing ASCII slugs, then try a unique NFC-normalized Unicode slug.
 
 Hard limits: a path caps at 4096 bytes, at most 4 slots (file/section/item/
 field), at most 64 dotted sub-segments per slot, and at most 256 nested
@@ -396,6 +396,8 @@ $ openclaw path find 'oc://x.md/tools/*' --file frontmatter.md --human
 The `[frontmatter]` predicate addresses the YAML frontmatter block; `tools`
 matches the `## Tools` heading via slug, and item leaves keep their slug form
 even when the source uses underscores (`send_email` becomes `send-email`).
+For example, `## 客服` is addressable as `oc://x.md/客服`. Use literal field names.
+`find` skips matches without an address that fits in 4096 bytes.
 
 ### JSONC
 
@@ -522,7 +524,8 @@ openclaw path find 'oc://config.jsonc/plugins/{github,slack}/enabled'
 Write a leaf. Pair with `--dry-run` to preview the bytes that would be
 written without touching the file. Add `--diff` for a unified diff preview.
 Exits `0` on a successful write, `1` if the substrate refuses (for example, a
-sentinel guard hit), `2` on parse errors.
+sentinel guard hit) or the file cannot be parsed, `2` for an invalid `oc://`
+address or a file read/write I/O error.
 
 ```bash
 openclaw path set 'oc://gateway.jsonc/version' '2.0' --dry-run
@@ -566,11 +569,11 @@ openclaw path emit ./gateway.jsonc --json
 
 ## Exit codes
 
-| Code | Meaning                                                                                             |
-| ---- | --------------------------------------------------------------------------------------------------- |
-| `0`  | Success. (`resolve` / `find`: at least one match. `set`: write succeeded.)                          |
-| `1`  | No match, invalid `validate` input, missing required arguments, or `set` rejected by the substrate. |
-| `2`  | Path or file parse error, refused pattern, or invalid mutation options.                             |
+| Code | Meaning                                                                                                                                                   |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `0`  | Success. (`resolve` / `find`: at least one match. `set`: write succeeded.)                                                                                |
+| `1`  | No match, invalid `validate` input, missing required arguments, or `set` rejected by the substrate.                                                       |
+| `2`  | Path or file parse error, refused pattern, invalid mutation options, or a file read/write I/O error (`OC_PATH_FILE_UNREADABLE` / `OC_PATH_WRITE_FAILED`). |
 
 ## Output mode
 
@@ -578,9 +581,9 @@ openclaw path emit ./gateway.jsonc --json
 stdout is piped or redirected. `--json` and `--human` override the
 auto-detection.
 
-Path/file parse errors and refused patterns in JSON mode write one error object to stdout, with `ok: false`
-and an `error` containing `type: "cli_error"`, the domain `code`, and `message`.
-Human-mode diagnostics remain on stderr. Refusals still return a nonzero exit code.
+Path/file parse errors, refused patterns, and file read/write I/O failures in JSON mode write one error
+object to stdout, with `ok: false` and an `error` containing `type: "cli_error"`, the domain `code`, and
+`message`. Human-mode diagnostics remain on stderr. Refusals still return a nonzero exit code.
 
 ## Notes
 

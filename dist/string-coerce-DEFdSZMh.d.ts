@@ -1,0 +1,17 @@
+declare function readStringValue(value: unknown): string | undefined;
+declare function normalizeNullableString(value: unknown): string | null;
+declare function normalizeOptionalString(value: unknown): string | undefined;
+declare function normalizeBoundedOptionalString(value: unknown, maxLength: number): string | undefined;
+declare function readNonBlankString(value: unknown): string | undefined;
+declare function readNonEmptyStringPreservingWhitespace(value: unknown): string | undefined;
+declare function normalizeStringifiedOptionalString(value: unknown): string | undefined;
+declare function normalizeStringifiedEntries(values?: ReadonlyArray<unknown>): string[];
+declare function normalizeOptionalLowercaseString(value: unknown): string | undefined;
+declare function normalizeLowercaseStringOrEmpty(value: unknown): string;
+type FastMode = boolean | "auto" | "ultrafast";
+declare function normalizeFastMode(raw?: unknown): FastMode | undefined;
+declare function lowercasePreservingWhitespace(value: string): string;
+declare function localeLowercasePreservingWhitespace(value: string): string;
+declare function normalizeOptionalStringifiedId(value: unknown): string | undefined;
+declare function hasNonEmptyString(value: unknown): value is string;
+export { normalizeBoundedOptionalString as a, normalizeNullableString as c, normalizeOptionalStringifiedId as d, normalizeStringifiedEntries as f, readStringValue as g, readNonEmptyStringPreservingWhitespace as h, lowercasePreservingWhitespace as i, normalizeOptionalLowercaseString as l, readNonBlankString as m, hasNonEmptyString as n, normalizeFastMode as o, normalizeStringifiedOptionalString as p, localeLowercasePreservingWhitespace as r, normalizeLowercaseStringOrEmpty as s, FastMode as t, normalizeOptionalString as u };

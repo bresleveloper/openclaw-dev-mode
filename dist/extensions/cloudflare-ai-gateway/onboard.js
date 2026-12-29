@@ -34,7 +34,6 @@ function applyCloudflareAiGatewayProviderConfig(cfg, params) {
 function applyCloudflareAiGatewayConfig(cfg, params) {
 	return applyAgentDefaultModelPrimary(applyCloudflareAiGatewayProviderConfig(cfg, params), CLOUDFLARE_AI_GATEWAY_DEFAULT_MODEL_REF);
 }
-/** Registered setup keeps authored rows and seeds the default only in replace mode. */
 function applyCloudflareAiGatewayProviderConnectionConfig(cfg, params) {
 	return applyProviderConnectionConfig(cfg, {
 		providerId: "cloudflare-ai-gateway",

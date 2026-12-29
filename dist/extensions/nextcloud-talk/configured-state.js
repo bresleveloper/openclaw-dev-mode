@@ -8,7 +8,6 @@ const { listAccountIds: listNextcloudTalkAccountIds, resolveDefaultAccountId: re
 function hasConfiguredNextcloudAccount(account, env) {
 	return Boolean(account?.baseUrl?.trim() && (hasConfiguredAccountValue(account.botSecret) || hasConfiguredAccountValue(account.botSecretFile) || hasConfiguredAccountValue(env.NEXTCLOUD_TALK_BOT_SECRET)));
 }
-/** Require a Nextcloud server plus its account-owned bot credential. */
 function hasConfiguredNextcloudTalkChannelState(params) {
 	const channel = params.cfg.channels?.["nextcloud-talk"];
 	if (channel?.enabled === false) return false;

@@ -1,0 +1,3 @@
+import{r as resolveStateDir}from"./state-dir-BQota40b.mjs";import{l as resolveOpenClawAgentSqlitePath}from"./openclaw-agent-db.paths-Bu6ByFV1.mjs";import"./sqlite-runtime-DkVj9wWW.mjs";import"./state-paths-D82kHKkC.mjs";
+//!extensions/memory-core/src/memory-agent-database.ts
+function captureMemoryAgentDatabaseOptions(e,t=process.env){const n={...t,OPENCLAW_STATE_DIR:resolveStateDir(t)};return{agentId:e,env:n,path:resolveOpenClawAgentSqlitePath({agentId:e,env:n})}}function captureMemoryAgentReadTarget(e){return{agentId:e.agentId,databasePath:resolveOpenClawAgentSqlitePath(e),stateDir:resolveStateDir(e.env)}}export{captureMemoryAgentReadTarget as n,captureMemoryAgentDatabaseOptions as t};

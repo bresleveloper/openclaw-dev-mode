@@ -1,0 +1,12 @@
+import "./fs-utils-BjOdVBC7.js";
+import "./config-contracts-BcohV1Cu.js";
+import "./memory-search-D35Awm02.js";
+import "./home-dir-IJTFdYzA.js";
+import "./types.gateway-D8S21s0v.js";
+import "./fs-safe-CiATS1Os.js";
+import "./utils-BlKhr86P.js";
+declare function observeAgentRunActivity(agentId: string, listener: (busy: boolean) => void): () => void;
+type GlobalSingletonLifecycle = "close-and-restart" | "close-only" | "plugin-registry" | "shared-state" | "native-workers";
+type GlobalSingletonReset<T> = (value: T) => void | Promise<void>;
+declare function resolveGlobalSingleton<T>(key: symbol, create: () => T, reset?: GlobalSingletonReset<T>, lifecycle?: GlobalSingletonLifecycle): T;
+export { observeAgentRunActivity as n, resolveGlobalSingleton as t };

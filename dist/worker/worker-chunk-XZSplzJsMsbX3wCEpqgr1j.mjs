@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";function isWorkspaceProjectId(e){return e.startsWith(t)}var t,n=e((()=>{t=`workspace:`}));export{n,isWorkspaceProjectId as r,t};

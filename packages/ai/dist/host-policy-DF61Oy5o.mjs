@@ -1,0 +1,30 @@
+import { r as getAiTransportHost } from "./host-rNTtYA72.mjs";
+// packages/ai/src/transports/host-policy.ts
+function buildGuardedModelFetch(model, timeoutMs, options) {
+	const host = getAiTransportHost();
+	if (options !== void 0) return host.buildModelFetch(model, timeoutMs, options) ?? globalThis.fetch;
+	if (timeoutMs !== void 0) return host.buildModelFetch(model, timeoutMs) ?? globalThis.fetch;
+	return host.buildModelFetch(model) ?? globalThis.fetch;
+}
+function buildManagedModelFetch(model, host = getAiTransportHost(), options) {
+	if (!host.requiresManagedTransport(model, "fetch")) return;
+	const fetcher = options ? host.buildModelFetch(model, void 0, options) : host.buildModelFetch(model);
+	if (!fetcher) throw new Error("The embedding host requires a managed provider transport");
+	return fetcher;
+}
+function resolveProviderEndpoint(model) {
+	return { endpointClass: getAiTransportHost().resolveProviderRequestCapabilities({
+		baseUrl: model.baseUrl,
+		model
+	}).endpointClass };
+}
+function resolveProviderRequestCapabilities(input, model) {
+	return getAiTransportHost().resolveProviderRequestCapabilities({
+		...input,
+		model
+	});
+}
+function resolveModelRequestTimeoutMs(model, timeoutMs) {
+	return timeoutMs ?? getAiTransportHost().resolveModelRequestTimeoutMs(model);
+}
+export { resolveProviderRequestCapabilities as a, resolveProviderEndpoint as i, buildManagedModelFetch as n, resolveModelRequestTimeoutMs as r, buildGuardedModelFetch as t };

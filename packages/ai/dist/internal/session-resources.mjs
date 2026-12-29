@@ -2,7 +2,6 @@
 const sessionResourceCleanups = /* @__PURE__ */ new Set();
 const sessionResourceOwnerIds = /* @__PURE__ */ new WeakMap();
 let nextSessionResourceOwnerId = 1;
-/** Returns a process-local key that keeps retained resources separated by runtime owner. */
 function getSessionResourceOwnerId(owner) {
 	const existing = sessionResourceOwnerIds.get(owner);
 	if (existing !== void 0) return existing;
@@ -10,14 +9,12 @@ function getSessionResourceOwnerId(owner) {
 	sessionResourceOwnerIds.set(owner, id);
 	return id;
 }
-/** Registers a session-resource cleanup hook and returns an unregister function. */
 function registerSessionResourceCleanup(cleanup) {
 	sessionResourceCleanups.add(cleanup);
 	return () => {
 		sessionResourceCleanups.delete(cleanup);
 	};
 }
-/** Runs all registered cleanup hooks, aggregating failures after every hook has run. */
 function cleanupSessionResources(sessionId, owner) {
 	const errors = [];
 	for (const cleanup of sessionResourceCleanups) try {
@@ -27,4 +24,9 @@ function cleanupSessionResources(sessionId, owner) {
 	}
 	if (errors.length > 0) throw new AggregateError(errors, "Failed to cleanup session resources");
 }
-export { cleanupSessionResources, getSessionResourceOwnerId, registerSessionResourceCleanup };
+const PROVIDER_STATE_SCOPE = Symbol("providerStateScope");
+const PROVIDER_STATE_SOURCE = Symbol("providerStateSource");
+function claimConversationProviderState(sessionId) {
+	return { sessionId };
+}
+export { PROVIDER_STATE_SCOPE, PROVIDER_STATE_SOURCE, claimConversationProviderState, cleanupSessionResources, getSessionResourceOwnerId, registerSessionResourceCleanup };

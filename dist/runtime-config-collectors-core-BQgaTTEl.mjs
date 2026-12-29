@@ -1,0 +1,1 @@
+import{t as collectCoreConfigAssignments}from"./runtime-config-collectors-core-Do9A4O5R.mjs";export{collectCoreConfigAssignments};

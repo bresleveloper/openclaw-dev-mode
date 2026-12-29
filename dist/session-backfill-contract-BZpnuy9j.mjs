@@ -1,0 +1,2 @@
+//!extensions/memory-core/src/session-backfill-contract.ts
+function assertSessionBackfillRollbackOptions(e){if(e.rollback&&(e.apply||e.from||e.to||e.archiveFiles?.length))throw new Error(`Memory session-backfill --rollback cannot be combined with input, range, or --apply options.`)}function sessionBackfillCliJson(e){return{...e,rem:false,writtenDiaryEntries:0,replacedDiaryEntries:0,...e.rollback?{rollback:{...e.rollback,removedDiaryEntries:0}}:{}}}export{sessionBackfillCliJson as n,assertSessionBackfillRollbackOptions as t};

@@ -1,0 +1,1 @@
+import{n as e,t}from"./worker-chunk-_d6f6sONruq1g3ero9J6CN.mjs";t();export{e as installPluginFromGitSpec};

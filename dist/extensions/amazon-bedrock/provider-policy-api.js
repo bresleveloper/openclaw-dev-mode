@@ -1,12 +1,9 @@
-import { resolveBedrockClaudeThinkingProfile } from "./thinking-policy.js";
+import { o as resolveBedrockThinkingProfile } from "./.setup/thinking-policy-DtGM_bYF.mjs";
+import { i as resolveModelProfileClasses } from "./.setup/bedrock-options-aiKIUHlb.mjs";
 import { normalizeProviderId } from "openclaw/plugin-sdk/model-ref-parse";
 // extensions/amazon-bedrock/provider-policy-api.ts
-/**
-* Provider-policy API for Amazon Bedrock. Core asks this plugin for thinking
-* profiles without importing provider registration or streaming code.
-*/
 function resolveThinkingProfile(params) {
 	if (normalizeProviderId(params.provider) !== "amazon-bedrock") return null;
-	return resolveBedrockClaudeThinkingProfile(params.modelId, params.params);
+	return resolveBedrockThinkingProfile(params);
 }
-export { resolveThinkingProfile };
+export { resolveModelProfileClasses, resolveThinkingProfile };

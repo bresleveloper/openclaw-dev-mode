@@ -7,8 +7,6 @@ import { isErrno } from "../infra/errno.js";
 import { collectNestedErrorCandidates } from "../infra/error-graph-internal.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { ExecApprovalsMigrationRequiredError } from "../infra/exec-approvals-migration-gate.js";
-import { formatGatewayLockFailure } from "../infra/gateway-lock-diagnostics.js";
-import { GatewayLockNamespaceError } from "../infra/gateway-lock-payload.js";
 import { GatewayLockError } from "../infra/gateway-lock.js";
 import type { GatewayOwnerLeaseIdentity } from "../infra/gateway-owner-lease.types.js";
 import { GatewayStateOwnerContentionError } from "../infra/gateway-state-owner.js";
@@ -19,7 +17,6 @@ import { DoctorUnreadableStateDatabaseError } from "../infra/state-repair-messag
 import {
   DoctorMaintenanceRefusalError,
   type DoctorMaintenanceRefusal,
-  UpdateDoctorError,
 } from "../infra/update-doctor-result.js";
 import { hasCommandProcessCleanupError } from "../process/exec-result.js";
 import type { RuntimeEnv } from "../runtime.js";
@@ -30,7 +27,6 @@ import {
 import { resolveOpenClawStateSqlitePath } from "../state/openclaw-state-db.paths.js";
 import { UpdateSchemaRefusalError } from "../state/openclaw-update-schema-refusal.js";
 
-/** An app's package-update authority does not own repair of its already offline state. */
 export async function readOfflineAppOwnedDoctorInspection(
   error: unknown,
   env: NodeJS.ProcessEnv,
@@ -80,7 +76,6 @@ export async function readOfflineAppOwnedDoctorInspection(
   };
 }
 
-/** Observe the selected installation without bootstrapping it or inheriting a discovery view. */
 export async function readDoctorGatewayOwnerLease(
   env: NodeJS.ProcessEnv,
   signal: AbortSignal,
@@ -97,7 +92,6 @@ export async function readDoctorGatewayOwnerLease(
   if (!reply) {
     return undefined;
   }
-  // The recorded process may have exited while the reader and its private snapshot settled.
   return reply.lease
     ? {
         ...reply.lease,
@@ -106,29 +100,6 @@ export async function readDoctorGatewayOwnerLease(
     : undefined;
 }
 
-export function createDoctorMaintenanceRefusal(
-  error: unknown,
-  env: NodeJS.ProcessEnv,
-  newerSchema: boolean,
-): DoctorMaintenanceRefusalError {
-  const legacyLock =
-    error instanceof GatewayLockError &&
-    error.cause instanceof GatewayLockNamespaceError &&
-    error.cause.legacyLock;
-  // Released Git drivers consume the original refusal prefix and recovery tail.
-  return error instanceof DoctorMaintenanceRefusalError
-    ? error
-    : new DoctorMaintenanceRefusalError(
-        `Doctor could not enter maintenance. ${error instanceof GatewayLockError ? formatGatewayLockFailure(error) : String(error)}${newerSchema || legacyLock || hasGatewayServiceStopUnsafeError(error) ? "" : ` Stop the Gateway service and other OpenClaw processes using this state, then run ${formatCliCommand("openclaw doctor --fix", env)} from an independent shell.`}`,
-        classifyDoctorMaintenanceRefusal(error),
-        {
-          cause: error,
-          ...(error instanceof UpdateDoctorError ? { failureFacts: error.failureFacts } : {}),
-        },
-      );
-}
-
-/** Admission has not opened repair writers; deferral cannot authorize any later work. */
 export function classifyDoctorMaintenanceRefusal(error: unknown): DoctorMaintenanceRefusal {
   const causes = collectNestedErrorCandidates(error);
   const refusal = causes.find(
@@ -172,7 +143,6 @@ export function classifyDoctorMaintenanceRefusal(error: unknown): DoctorMaintena
   };
 }
 
-/** Default CLI output omits nested causes; report the target without replacing the failure. */
 export async function reportDoctorReadOnlyFilesystemError(
   error: unknown,
   runtime?: RuntimeEnv,
@@ -202,7 +172,6 @@ export async function reportDoctorReadOnlyFilesystemError(
   );
 }
 
-/** The same persisted-state admission protects completion and exceptional restoration. */
 export async function assertDoctorMaintenanceReady(
   cfg: OpenClawConfig,
   env: NodeJS.ProcessEnv,
@@ -266,8 +235,6 @@ export function assertDoctorMaintenanceInspection(
   env: NodeJS.ProcessEnv,
 ): void {
   const kind = inspection.serviceUpdateVerdict?.kind;
-  // Unavailable inspection grants no service authority. Process ownership and
-  // agent leases still exclude live writers before repair.
   if (
     !inspection.blockMessage &&
     (kind === "unavailable" ||

@@ -1,1 +1,1 @@
-import{n as releaseOpenAIQuicksilverBrowserSessionBroker,t as acquireOpenAIQuicksilverBrowserSessionBroker}from"../../realtime-quicksilver-session-owner-DKqttRcx.mjs";export{acquireOpenAIQuicksilverBrowserSessionBroker,releaseOpenAIQuicksilverBrowserSessionBroker};
+import{n as releaseOpenAIQuicksilverBrowserSessionBroker,t as acquireOpenAIQuicksilverBrowserSessionBroker}from"../../realtime-quicksilver-session-owner-BhDS6zLR.mjs";export{acquireOpenAIQuicksilverBrowserSessionBroker,releaseOpenAIQuicksilverBrowserSessionBroker};

@@ -1,9 +1,6 @@
-import { n as ApiRegistry } from "./api-registry-Tpuvbh2-.mjs";
-import { n as clampOpenAIPromptCacheKey, t as OPENAI_PROMPT_CACHE_KEY_MAX_LENGTH } from "./openai-prompt-cache-Dt9Ki7GW.mjs";
-/** Source id used for built-in API provider registrations. */
+import { n as ApiRegistry } from "./api-registry-BTRkjvST.mjs";
+import { n as clampOpenAIPromptCacheKey, t as OPENAI_PROMPT_CACHE_KEY_MAX_LENGTH } from "./openai-prompt-cache-mSxhW47E.mjs";
 export declare const BUILT_IN_API_PROVIDER_SOURCE_ID = "core:built-in";
-/** Registers every built-in API provider in one runtime registry. */
 export declare function registerBuiltInApiProviders(registry: ApiRegistry): void;
-/** Restores the built-in provider registry state for tests. */
 export declare function resetApiProviders(registry: ApiRegistry): void;
 export { OPENAI_PROMPT_CACHE_KEY_MAX_LENGTH, clampOpenAIPromptCacheKey };

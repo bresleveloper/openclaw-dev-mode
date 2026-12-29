@@ -1,0 +1,2 @@
+import{n as e}from"./rolldown-runtime-BWaJ3C7D.js";import{a as t,r as n}from"./lobster-dex-WuRGB0lb.js";import{n as r,t as i}from"./lobster-image-BoNlVwkZ.js";async function a(e){if(!n().has(e))return null;let t=await r(e);return n().has(e)?t:null}function o(){return(o=e((()=>{t(),i()})))()}o();export{a as loadUnlockedLobsterFavicon};
+//# sourceMappingURL=lobster-favicon-Coly2bIc.js.map

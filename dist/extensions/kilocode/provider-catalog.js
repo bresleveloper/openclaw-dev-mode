@@ -1,4 +1,4 @@
-import { d as discoverKilocodeModels, f as openclaw_plugin_default, t as KILOCODE_BASE_URL } from "./.setup/provider-models-BMrrUkX_.mjs";
+import { d as discoverKilocodeModels, f as openclaw_plugin_default, t as KILOCODE_BASE_URL } from "./.setup/provider-models-CqKvTuLU.mjs";
 import { buildManifestModelProviderConfig } from "openclaw/plugin-sdk/provider-catalog-shared";
 // extensions/kilocode/provider-catalog.ts
 function buildKilocodeProvider() {

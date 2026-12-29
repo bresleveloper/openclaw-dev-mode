@@ -1,0 +1,2 @@
+//!src/plugins/removed-capability-error.ts
+var PluginCapabilityRemovedError=class extends Error{constructor(e,t){super(`${e} was removed. ${t}`);this.capability=e;this.code=`PLUGIN_CAPABILITY_REMOVED`;this.name=`PluginCapabilityRemovedError`}};function removedPluginCapabilityDescriptor(e,t){const reject=()=>{throw new PluginCapabilityRemovedError(e,t)};return{get:reject,set:reject,enumerable:false,configurable:false}}export{removedPluginCapabilityDescriptor as n,PluginCapabilityRemovedError as t};

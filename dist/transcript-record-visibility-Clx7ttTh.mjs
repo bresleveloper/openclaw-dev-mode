@@ -1,0 +1,3 @@
+import{a as asOptionalRecord}from"./record-coerce-BTbqdJ3-.mjs";import{l as RUNTIME_CONTEXT_CUSTOM_TYPE}from"./types-ZergM4LB.mjs";
+//!src/sessions/transcript-record-visibility.ts
+function isVisibleTranscriptRecord(e){const t=asOptionalRecord(e);return Boolean(t?.message)||t?.type===`compaction`||t?.type===`reset`||t?.type===`custom_message`&&t.display===true&&t.customType!==`openclaw.runtime-context`}export{isVisibleTranscriptRecord as t};

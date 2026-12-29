@@ -12,10 +12,6 @@ import {
 import { tryResolveLegacyCompatibilityAgentId } from "../../config/legacy.default-agent-owner.js";
 import { resolveAgentModelPrimaryValue } from "../../config/model-input.js";
 
-/**
- * Auto utility preview from agents.defaults.model, plus the route the utility
- * model in effect (automatic or explicit) runs on.
- */
 export async function resolveDefaultModelsPreview(
   params: UtilityCompletionRuntimeParams & {
     request: ModelsListParams;
@@ -60,16 +56,16 @@ export async function resolveDefaultModelsPreview(
     allowPluginNormalization: false,
   });
   const automaticUtilityModel =
-    resolveAutomaticUtilityModelRef({
-      cfg,
-      primaryProvider: primary.provider,
-      primaryModelRef: resolveAgentModelPrimaryValue(cfg.agents?.defaults?.model),
-      primaryModelId: primary.model,
-      catalog,
-      metadataSnapshot,
-    }) ?? null;
-  // The picker shows the defaults for all agents, so report a route only for a sole
-  // agent that runs exactly that setting: its own override would describe another model.
+    (primary &&
+      resolveAutomaticUtilityModelRef({
+        cfg,
+        primaryProvider: primary.provider,
+        primaryModelRef: resolveAgentModelPrimaryValue(cfg.agents?.defaults?.model),
+        primaryModelId: primary.model,
+        catalog,
+        metadataSnapshot,
+      })) ??
+    null;
   const agentId = tryResolveLegacyCompatibilityAgentId(cfg);
   const defaults = readUtilityModelSetting(cfg);
   const effective = agentId ? readUtilityModelSetting(cfg, agentId) : undefined;

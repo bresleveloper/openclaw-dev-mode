@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Du4wjDfF.mjs";import{O as t}from"./worker-chunk-gxOJ4b_N.mjs";import{randomBytes as n}from"node:crypto";function generateSecureFraction(){return n(4).readUInt32BE(0)/4294967296}function init_secure_random(){return(init_secure_random=e((()=>{t()})))()}export{init_secure_random as n,generateSecureFraction as t};

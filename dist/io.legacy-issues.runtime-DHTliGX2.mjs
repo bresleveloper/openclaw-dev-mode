@@ -1,0 +1,3 @@
+import{t as findLegacyConfigIssues}from"./legacy-BT6oVOOe.mjs";
+//!src/config/io.legacy-issues.runtime.ts
+let doctorIssuesModule;async function collectInvalidConfigLegacyIssues(e,t,n){if(!e||typeof e!==`object`)return[];const r=findLegacyConfigIssues(e,t);if(n.coreOnly||r.length>0)return r;const{findDoctorLegacyConfigIssues:i}=await(doctorIssuesModule??=import(`./legacy-config-issues-BVtBM1OF.mjs`));(await n.preparePluginDiagnostics?.())?.();return i(e,t)}export{collectInvalidConfigLegacyIssues};

@@ -1,0 +1,13 @@
+import { zb as ProviderWrapStreamFnContext } from "./config-contracts-BcohV1Cu.js";
+import { k as StreamFn } from "./common-DiLZsf-b.js";
+import "./provider-stream-shared-BWBNAwYw.js";
+import "./provider-model-types-Bo3qVVDV.js";
+type AnthropicServiceTier = "auto" | "standard_only";
+type DynamicFastMode = boolean | (() => boolean | undefined);
+declare function resolveAnthropicBetas(extraParams: Record<string, unknown> | undefined, _modelId: string): string[] | undefined;
+declare function createAnthropicBetaHeadersWrapper(baseStreamFn: StreamFn | undefined, betas: string[]): StreamFn;
+declare function createAnthropicFastModeWrapper(baseStreamFn: StreamFn | undefined, enabled: DynamicFastMode, extraParams?: Record<string, unknown>): StreamFn;
+declare function createAnthropicServiceTierWrapper(baseStreamFn: StreamFn | undefined, serviceTier: AnthropicServiceTier): StreamFn;
+declare function resolveAnthropicServiceTier(extraParams: Record<string, unknown> | undefined): AnthropicServiceTier | undefined;
+declare function wrapAnthropicProviderStream(ctx: ProviderWrapStreamFnContext): StreamFn;
+export { resolveAnthropicServiceTier as a, resolveAnthropicBetas as i, createAnthropicFastModeWrapper as n, wrapAnthropicProviderStream as o, createAnthropicServiceTierWrapper as r, createAnthropicBetaHeadersWrapper as t };

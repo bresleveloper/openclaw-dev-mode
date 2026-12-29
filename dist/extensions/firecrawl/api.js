@@ -1,4 +1,4 @@
-import { n as runFirecrawlScrape } from "./.setup/firecrawl-client-yyMZRLXM.mjs";
+import { n as runFirecrawlScrape } from "./.setup/firecrawl-client-Bdt9XIi2.mjs";
 // extensions/firecrawl/api.ts
 async function fetchFirecrawlContent(params) {
 	const cfg = { plugins: { entries: { firecrawl: {

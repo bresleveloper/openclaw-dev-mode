@@ -1,0 +1,1 @@
+import{n as e}from"./shared-worker-host-rolldown-runtime-DeXwQ7rC.mjs";import{yn as t}from"./shared-worker-host-root-impl-MwGbYpGh.mjs";import{j as n}from"./shared-worker-host-advanced-Djip8c6F.mjs";var r=e((()=>{t(),n()}));export{r as t};

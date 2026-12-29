@@ -1,0 +1,3 @@
+import{f as readPluginStateRetention,m as registerPluginStateEntry,t as clearPluginStateNamespace}from"./plugin-state-store.mutations-Pm2O5isl.mjs";
+//!src/plugin-state/plugin-state-store.replacement.worker.ts
+function replacePluginStateNamespace(e,t){clearPluginStateNamespace(e.db,t);if(t.entries.length===0)return;const n=readPluginStateRetention(e.db,{...t,now:Date.now()});for(const r of t.entries)registerPluginStateEntry(e,{...t,...r},n)}export{replacePluginStateNamespace as t};

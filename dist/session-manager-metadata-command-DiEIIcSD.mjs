@@ -1,0 +1,2 @@
+//!src/agents/sessions/session-manager-metadata-command.ts
+function prepareSessionManagerMetadataCommand(e,t){if(e.type===`session.transcript.appendMessage`)Object.assign(e.input,t);if(e.type===`session.transcript.rewrite`&&`entries`in e.input&&t.pendingInput)e.input.pendingInput=t.pendingInput;if(`event`in e.input&&typeof e.input.event!==`string`&&e.input.message)e.input.message={...e.input.message,...t}}export{prepareSessionManagerMetadataCommand as t};

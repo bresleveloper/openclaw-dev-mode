@@ -1,14 +1,14 @@
-import { resolveBedrockCachePoint, resolveBedrockCacheRetention, resolveBedrockPromptCachePolicy } from "./bedrock-options.js";
-import { resolveBedrockRuntimeAuth } from "./aws-credential-refresh.js";
+import { createBedrockStreamClient, getConfiguredBedrockRegion } from "./bedrock-client.js";
+import { formatBedrockError, readBedrockRejectedEarlierItem } from "./bedrock-error.js";
+import { n as resolveBedrockCacheRetention, r as resolveBedrockPromptCachePolicy, t as resolveBedrockCachePoint } from "./.setup/bedrock-options-aiKIUHlb.mjs";
 import { buildBedrockSystemPrompt } from "./prompt-cache.runtime.js";
-import { isClaude5BedrockModel, resolveBedrockClaudeThinkingProfile, supportsBedrockNativeMaxEffort } from "./thinking-policy.js";
-import { AssistantMessageEventStream, adjustMaxTokensForThinking, buildBaseOptions, calculateCost, clampReasoning, createHttpProxyAgentsForTarget, createToolArgumentPreviewSchedule, hasRuntimeContextMarker, parseStreamingJson, sanitizeSurrogates, transformMessages } from "openclaw/plugin-sdk/llm";
-import { bindsClaudeThinkingPrefix, requiresClaudeMandatoryAdaptiveThinking, resolveClaudeFable5ModelIdentity, resolveClaudeModelIdentity, resolveClaudeOpus5ModelIdentity, resolveClaudeSonnet5ModelIdentity, supportsClaudeAdaptiveThinking, supportsClaudeNativeXhighEffort } from "openclaw/plugin-sdk/provider-model-shared";
-import { applyAnthropicRefusal, createDeferredEventBuffer, notifyLlmRequestActivity } from "openclaw/plugin-sdk/provider-stream-shared";
+import { n as isAmazonErgoModel, o as resolveBedrockThinkingProfile, s as supportsBedrockNativeMaxEffort } from "./.setup/thinking-policy-DtGM_bYF.mjs";
+import { AssistantMessageEventStream, adjustMaxTokensForThinking, buildBaseOptions, calculateCost, clampReasoning, createToolArgumentPreviewSchedule, hasRuntimeContextMarker, parseStreamingJson, sanitizeSurrogates, transformMessages } from "openclaw/plugin-sdk/llm";
+import { bindsClaudeThinkingPrefix, requiresClaudeMandatoryAdaptiveThinking, resolveClaudeFable5ModelIdentity, resolveClaudeModelIdentity, resolveClaudeOpus5ModelIdentity, resolveClaudeSonnet5ModelIdentity, supportsClaudeAdaptiveThinking, supportsClaudeNativeXhighEffort, usesClaude5RequestContract } from "openclaw/plugin-sdk/provider-model-shared";
+import { applyAnthropicRefusal, applyAnthropicThinkingBindingControls, createDeferredEventBuffer, notifyLlmRequestActivity } from "openclaw/plugin-sdk/provider-stream-shared";
 import { applyProviderPayloadHook, buildAssistantMessage, coerceTransportToolCallArguments, createEmptyTransportUsage, describeToolResultMediaPlaceholder, failTransportStream, finalizeTerminalToolCallArguments, notifyProviderHttpMetadata, sortPromptCacheToolsByName } from "openclaw/plugin-sdk/provider-transport-runtime";
-import { asOptionalRecord, normalizeOptionalString } from "openclaw/plugin-sdk/string-coerce-runtime";
-import { BedrockRuntimeClient, BedrockRuntimeServiceException, CacheTTL, ConversationRole, ConverseStreamCommand, ImageFormat, StopReason, ToolResultStatus } from "@aws-sdk/client-bedrock-runtime";
-import { NodeHttpHandler } from "@smithy/node-http-handler";
+import { asOptionalRecord } from "openclaw/plugin-sdk/string-coerce-runtime";
+import { CacheTTL, ConversationRole, ConverseStreamCommand, ImageFormat, StopReason, ToolResultStatus } from "@aws-sdk/client-bedrock-runtime";
 import { expectDefined } from "openclaw/plugin-sdk/expect-runtime";
 import { canonicalizeBase64 } from "openclaw/plugin-sdk/media-runtime";
 // extensions/amazon-bedrock/stream.runtime.ts
@@ -29,7 +29,7 @@ function resolveAdaptiveBedrockMaxTokens(model, baseMaxTokens) {
 	if (baseMaxTokens !== void 0) return baseMaxTokens;
 	return OPENCLAW_FALLBACK_MODEL_MAX_TOKENS.has(model.maxTokens) ? void 0 : model.maxTokens;
 }
-const streamBedrock = (model, context, options = {}) => {
+function streamBedrock(model, context, options = {}, transport) {
 	const stream = new AssistantMessageEventStream();
 	(async () => {
 		const output = buildAssistantMessage({
@@ -47,7 +47,7 @@ const streamBedrock = (model, context, options = {}) => {
 		});
 		const blocks = output.content;
 		const fable5 = resolveClaudeFable5ModelIdentity(model) !== void 0;
-		const refusalBuffer = isClaude5BedrockModel(model) ? createDeferredEventBuffer(stream) : void 0;
+		const refusalBuffer = usesClaude5RequestContract(model) ? createDeferredEventBuffer(stream) : void 0;
 		const eventSink = refusalBuffer ?? stream;
 		const toolArgumentPreviewSchedules = /* @__PURE__ */ new WeakMap();
 		const redactedReasoningChunks = /* @__PURE__ */ new Map();
@@ -224,32 +224,16 @@ const streamBedrock = (model, context, options = {}) => {
 				});
 			}
 		}
-		const config = {
-			profile: options.profile,
-			...resolveBedrockRuntimeAuth(options.bearerToken)
-		};
-		const configuredRegion = getConfiguredBedrockRegion(options);
-		const requestRegion = options.region || getBedrockModelArnRegion(model.id) || configuredRegion;
-		const hasConfiguredProfile = hasConfiguredBedrockProfile(options);
-		const endpointRegion = getStandardBedrockEndpointRegion(model.baseUrl);
-		const useExplicitEndpoint = !endpointRegion || !requestRegion && !hasConfiguredProfile;
-		if (useExplicitEndpoint) config.endpoint = model.baseUrl;
-		if (requestRegion) config.region = requestRegion;
-		else if (endpointRegion && useExplicitEndpoint) config.region = endpointRegion;
-		else if (!hasConfiguredProfile) config.region = "us-east-1";
-		const proxyAgents = createHttpProxyAgentsForTarget(model.baseUrl);
-		if (proxyAgents) config.requestHandler = new NodeHttpHandler(proxyAgents);
-		else if (process.env.AWS_BEDROCK_FORCE_HTTP1 === "1") config.requestHandler = new NodeHttpHandler();
 		let client;
+		let sentMessages = 0;
 		try {
 			options.signal?.throwIfAborted();
-			client = new BedrockRuntimeClient(config);
+			client = await createBedrockStreamClient(model, options, transport);
 			const cachePolicy = resolveBedrockPromptCachePolicy(model);
-			const cacheRetention = resolveBedrockCacheRetention(cachePolicy, options.cacheRetention);
+			const cacheRetention = resolveBedrockCacheRetention(cachePolicy, options, transport ? void 0 : model);
 			const cachePoint = resolveBedrockCachePoint(cachePolicy, cacheRetention);
 			const additionalModelRequestFields = buildAdditionalModelRequestFields(model, options);
-			const thinking = additionalModelRequestFields?.thinking;
-			const sendsAdaptiveThinking = thinking !== null && typeof thinking === "object" && thinking.type === "adaptive";
+			const sendsAdaptiveThinking = asOptionalRecord(asOptionalRecord(additionalModelRequestFields)?.thinking)?.type === "adaptive";
 			const toolConfig = convertToolConfig(context.tools, fable5 || sendsAdaptiveThinking ? normalizeAdaptiveClaudeToolChoice(options.toolChoice) : options.toolChoice);
 			let commandInput = {
 				modelId: model.id,
@@ -261,10 +245,11 @@ const streamBedrock = (model, context, options = {}) => {
 				},
 				toolConfig,
 				additionalModelRequestFields,
-				...isClaude5BedrockModel(model) ? { additionalModelResponseFieldPaths: ["/stop_details"] } : {},
+				...usesClaude5RequestContract(model) ? { additionalModelResponseFieldPaths: ["/stop_details"] } : {},
 				...options.requestMetadata !== void 0 && { requestMetadata: options.requestMetadata }
 			};
 			commandInput = await applyProviderPayloadHook(options, commandInput, model);
+			sentMessages = commandInput.messages?.length ?? 0;
 			const command = new ConverseStreamCommand(commandInput);
 			const response = await client.send(command, { abortSignal: options.signal });
 			const responseIterator = response.stream[Symbol.asyncIterator]();
@@ -350,6 +335,8 @@ const streamBedrock = (model, context, options = {}) => {
 						output.content = [];
 					}
 					output.errorMessage = formatBedrockError(error);
+					const rejectedEarlierItem = output.stopReason === "error" ? readBedrockRejectedEarlierItem(output.errorMessage, sentMessages) : void 0;
+					if (rejectedEarlierItem) output.rejectedEarlierItem = rejectedEarlierItem;
 				}
 			});
 		} finally {
@@ -357,26 +344,18 @@ const streamBedrock = (model, context, options = {}) => {
 		}
 	})();
 	return stream;
-};
-/**
-* Human-readable prefixes for Bedrock SDK exception names.
-* The downstream retry logic in agent-session matches patterns like
-* `server.?error` and `service.?unavailable`, so we preserve the legacy
-* prefix format rather than using the raw SDK exception name.
-*/
-const BEDROCK_ERROR_PREFIXES = {
-	InternalServerException: "Internal server error",
-	ModelStreamErrorException: "Model stream error",
-	ValidationException: "Validation error",
-	ThrottlingException: "Throttling error",
-	ServiceUnavailableException: "Service unavailable"
-};
-function formatBedrockError(error) {
-	const message = error instanceof Error ? error.message : JSON.stringify(error);
-	if (error instanceof BedrockRuntimeServiceException) return `${BEDROCK_ERROR_PREFIXES[error.name] ?? error.name}: ${message}`;
-	return message;
 }
-const streamSimpleBedrock = (model, context, options) => {
+const streamSimpleBedrock = (model, context, options) => streamSimpleBedrockWithTransport(model, context, options);
+function createConverseStreamFn(transport) {
+	return (model, context, options) => {
+		if (model.api !== "bedrock-converse-stream") throw new Error("Converse transport requires the bedrock-converse-stream API");
+		return streamSimpleBedrockWithTransport(model, context, options, transport);
+	};
+}
+function streamSimpleBedrockWithTransport(model, context, options, transport) {
+	return streamBedrock(model, context, resolveBedrockOptions(model, options), transport);
+}
+function resolveBedrockOptions(model, options) {
 	const base = {
 		...options,
 		...buildBaseOptions(model, options, void 0)
@@ -385,12 +364,12 @@ const streamSimpleBedrock = (model, context, options) => {
 		base.maxTokens = resolveAdaptiveBedrockMaxTokens(model, base.maxTokens);
 		base.reasoning = options?.reasoning;
 		base.thinkingBudgets = options?.thinkingBudgets;
-		return streamBedrock(model, context, base);
+		return base;
 	}
 	if (!options?.reasoning || options.reasoning === "off") {
 		base.reasoning = options?.reasoning === "off" ? "off" : resolveClaudeOpus5ModelIdentity(model) !== void 0 ? "high" : void 0;
 		if (base.reasoning === "high" || supportsAdaptiveThinking(model)) base.maxTokens = resolveAdaptiveBedrockMaxTokens(model, base.maxTokens);
-		return streamBedrock(model, context, base);
+		return base;
 	}
 	base.reasoning = options.reasoning;
 	base.thinkingBudgets = options.thinkingBudgets;
@@ -406,28 +385,23 @@ const streamSimpleBedrock = (model, context, options) => {
 			};
 		}
 	}
-	return streamBedrock(model, context, base);
-};
-function resolveClaudeProfileNameModelId(modelName) {
-	const normalized = modelName?.trim().toLowerCase().replace(/[\s_.:]+/g, "-") ?? "";
-	if (!normalized.includes("claude")) return;
-	const family = /(?:fable-5|mythos-(?:5|preview)|opus-(?:5|4-(?:6|7|8))|sonnet-(?:5|4-6))(?:$|-)/.exec(normalized)?.[0];
-	return family ? `claude-${family.replace(/-$/, "")}` : void 0;
+	return base;
 }
 function isClaudeMythosPreviewModelId(modelId) {
 	return /(?:^|-)claude-mythos-preview(?=$|[^a-z0-9])/.test(modelId?.trim().toLowerCase().replace(/[\s_.:]+/g, "-") ?? "");
 }
-/** Check canonical metadata and profile names for adaptive Claude support. */
 function supportsAdaptiveThinking(model) {
-	const profileModelId = resolveClaudeProfileNameModelId(model.name);
-	return supportsClaudeAdaptiveThinking(model) || supportsClaudeAdaptiveThinking({ id: profileModelId }) || isClaudeMythosPreviewModelId(resolveClaudeModelIdentity(model));
+	return supportsClaudeAdaptiveThinking(model) || isClaudeMythosPreviewModelId(resolveClaudeModelIdentity(model));
 }
 function requiresMandatoryAdaptiveThinking(model) {
-	const profileModelId = resolveClaudeProfileNameModelId(model.name);
-	return requiresClaudeMandatoryAdaptiveThinking(model) || requiresClaudeMandatoryAdaptiveThinking({ id: profileModelId }) || isClaudeMythosPreviewModelId(resolveClaudeModelIdentity(model)) || resolveClaudeSonnet5ModelIdentity(model) !== void 0 || resolveClaudeSonnet5ModelIdentity({ id: profileModelId }) !== void 0;
+	return requiresClaudeMandatoryAdaptiveThinking(model) || isClaudeMythosPreviewModelId(resolveClaudeModelIdentity(model)) || resolveClaudeSonnet5ModelIdentity(model) !== void 0;
 }
 function resolveMandatoryAdaptiveDefault(model) {
-	const defaultLevel = resolveBedrockClaudeThinkingProfile(model.id, model.params).defaultLevel ?? resolveBedrockClaudeThinkingProfile(resolveClaudeProfileNameModelId(model.name) ?? "").defaultLevel;
+	const defaultLevel = resolveBedrockThinkingProfile({
+		provider: model.provider,
+		modelId: model.id,
+		params: model.params
+	}).defaultLevel;
 	switch (defaultLevel) {
 		case "minimal":
 		case "low":
@@ -439,12 +413,10 @@ function resolveMandatoryAdaptiveDefault(model) {
 	}
 }
 function supportsNativeXhighEffort(model) {
-	const profileModelId = resolveClaudeProfileNameModelId(model.name);
-	return supportsClaudeNativeXhighEffort(model) || supportsClaudeNativeXhighEffort({ id: profileModelId });
+	return supportsClaudeNativeXhighEffort(model);
 }
 function supportsNativeMaxEffort(model) {
-	const profileModelId = resolveClaudeProfileNameModelId(model.name);
-	return supportsBedrockNativeMaxEffort(model.id, model.params) || supportsBedrockNativeMaxEffort(profileModelId ?? "");
+	return supportsBedrockNativeMaxEffort(model.id, model.params);
 }
 function mapThinkingLevelToEffort(model, level) {
 	const mapped = level ? model.thinkingLevelMap?.[level] : void 0;
@@ -460,11 +432,6 @@ function mapThinkingLevelToEffort(model, level) {
 		default: return "high";
 	}
 }
-/**
-* Check if the model is an Anthropic Claude model on Bedrock.
-* Checks both model ID and model name to support application inference profiles
-* whose ARNs don't contain the model name.
-*/
 function isAnthropicClaudeModel(model) {
 	if (resolveClaudeModelIdentity(model).startsWith("claude-")) return true;
 	const id = model.id.toLowerCase();
@@ -650,40 +617,37 @@ function convertToolConfig(tools, toolChoice) {
 		toolChoice: bedrockToolChoice
 	};
 }
-function getBedrockModelArnRegion(modelId) {
-	return /^arn:aws(?:-[a-z0-9-]+)?:bedrock:([a-z0-9-]+):/.exec(modelId)?.[1];
-}
-function getConfiguredBedrockRegion(options) {
-	if (typeof process === "undefined") return options.region;
-	return options.region || normalizeOptionalString(process.env.AWS_REGION) || normalizeOptionalString(process.env.AWS_DEFAULT_REGION);
-}
-function hasConfiguredBedrockProfile(options) {
-	if (options.profile) return true;
-	if (typeof process === "undefined") return false;
-	return Boolean(process.env.AWS_PROFILE);
-}
-function getStandardBedrockEndpointRegion(baseUrl) {
-	return (baseUrl ? URL.parse(baseUrl)?.hostname : void 0)?.toLowerCase().match(/^bedrock-runtime(?:-fips)?\.([a-z0-9-]+)\.amazonaws\.com(?:\.cn)?$/)?.[1];
-}
 function isGovCloudBedrockTarget(model, options) {
 	if (getConfiguredBedrockRegion(options)?.toLowerCase().startsWith("us-gov-")) return true;
 	const modelId = model.id.toLowerCase();
 	return modelId.startsWith("us-gov.") || modelId.startsWith("arn:aws-us-gov:");
 }
 function buildAdditionalModelRequestFields(model, options) {
+	if (isAmazonErgoModel(model)) {
+		const effort = options.reasoning;
+		return effort ? { reasoning_config: effort === "off" || effort === "minimal" ? "low" : effort } : void 0;
+	}
 	const mandatoryAdaptiveThinking = requiresMandatoryAdaptiveThinking(model);
 	const reasoning = options.reasoning === "off" ? mandatoryAdaptiveThinking ? "low" : "off" : options.reasoning ?? (mandatoryAdaptiveThinking ? resolveMandatoryAdaptiveDefault(model) : void 0);
 	if (reasoning === "off") return;
 	if (!reasoning || !model.reasoning && resolveClaudeFable5ModelIdentity(model) === void 0 && !supportsAdaptiveThinking(model)) return;
 	if (isAnthropicClaudeModel(model)) {
-		const display = isGovCloudBedrockTarget(model, options) ? void 0 : options.thinkingDisplay ?? "summarized";
-		if (supportsAdaptiveThinking(model)) return {
-			thinking: {
-				type: "adaptive",
-				...display !== void 0 ? { display } : {}
-			},
-			output_config: { effort: mapThinkingLevelToEffort(model, reasoning) }
-		};
+		const govCloud = isGovCloudBedrockTarget(model, options);
+		const display = govCloud ? void 0 : options.thinkingDisplay ?? "summarized";
+		if (supportsAdaptiveThinking(model)) {
+			const fields = {
+				thinking: {
+					type: "adaptive",
+					...display !== void 0 ? { display } : {}
+				},
+				output_config: { effort: mapThinkingLevelToEffort(model, reasoning) }
+			};
+			const binding = govCloud ? void 0 : applyAnthropicThinkingBindingControls(fields, "");
+			return binding ? {
+				...fields,
+				anthropic_beta: binding["anthropic-beta"].split(",")
+			} : fields;
+		}
 		const defaultBudgets = {
 			minimal: 1024,
 			low: 2048,
@@ -726,4 +690,4 @@ function decodeBedrockBase64(data, errorMessage) {
 	for (let i = 0; i < binaryString.length; i++) bytes[i] = binaryString.charCodeAt(i);
 	return bytes;
 }
-export { streamSimpleBedrock };
+export { createConverseStreamFn, resolveBedrockOptions, streamSimpleBedrock };

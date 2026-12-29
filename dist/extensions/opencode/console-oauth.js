@@ -1,17 +1,10 @@
+import { t as provider_http_exports } from "./.setup/provider-http-BDiowO__.mjs";
 import { asFiniteNumberInRange } from "openclaw/plugin-sdk/string-coerce-runtime";
-import { readProviderJsonObjectResponse } from "openclaw/plugin-sdk/provider-http";
 import { sleep } from "openclaw/plugin-sdk/text-utility-runtime";
 import { MAX_TIMER_TIMEOUT_MS, positiveSecondsToSafeMilliseconds, resolveExpiresAtMsFromDurationMs } from "openclaw/plugin-sdk/number-runtime";
 import { createOAuthRefreshError, createOAuthRefreshResponseError, throwIfOAuthLoginAborted } from "openclaw/plugin-sdk/provider-oauth-runtime";
 import { fetchWithSsrFGuard } from "openclaw/plugin-sdk/ssrf-runtime";
 // extensions/opencode/console-oauth.ts
-/**
-* OpenCode Console browser sign-in (device authorization) for the `opencode` provider.
-* OpenClaw signs in as its own Console client, `openclaw`, so it never shares or impersonates
-* the OpenCode Console CLI's sign-in. Console refresh tokens are single-use: reusing one revokes
-* the whole sign-in, so each credential owns exactly one refresh chain. The `opencode-go` plugin
-* signs in separately for that reason, with its own copy of this file.
-*/
 const CONSOLE_ORIGIN = "https://opencode.ai";
 const CONSOLE_URL = `${CONSOLE_ORIGIN}/console`;
 const CLIENT_ID = "openclaw";
@@ -49,7 +42,7 @@ async function postConsoleJson(endpoint, fields, signal, beforeRequest) {
 		auditContext: `opencode.console-oauth.${endpoint}`
 	});
 	try {
-		const payload = await readProviderJsonObjectResponse(response, "OpenCode Console sign-in", {
+		const payload = await (0, provider_http_exports.readProviderJsonObjectResponse)(response, "OpenCode Console sign-in", {
 			maxBytes: 65536,
 			requestHeaders: {}
 		});
@@ -62,7 +55,6 @@ async function postConsoleJson(endpoint, fields, signal, beforeRequest) {
 		await release();
 	}
 }
-/** Console rotates the refresh token on every refresh; the previous one is never reusable. */
 function parseToken(payload) {
 	const lifetimeMs = positiveSecondsToSafeMilliseconds(payload.expires_in);
 	const expires = lifetimeMs === void 0 ? void 0 : resolveExpiresAtMsFromDurationMs(lifetimeMs, { bufferMs: Math.min(3e5, Math.floor(lifetimeMs / 2)) });

@@ -1,0 +1,1 @@
+import{t as setupSkills}from"./onboard-skills-BV2TBpVP.mjs";export{setupSkills};

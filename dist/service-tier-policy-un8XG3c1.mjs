@@ -1,0 +1,3 @@
+import{i as classifyOpenAIBaseUrl}from"./base-url-aG1atukg.mjs";import{i as OPENAI_DAYBREAK_MODEL_IDS}from"./model-route-contract-BM9_00EB.mjs";
+//!extensions/openai/service-tier-policy.ts
+function resolveOpenAIServiceTierPolicy(e){if(e.api!==`openai-responses`||classifyOpenAIBaseUrl(e.baseUrl)!==`platform`)return;const[t,n]=OPENAI_DAYBREAK_MODEL_IDS;const r=e.modelId===t?[`default`,`priority`]:e.modelId===n?[`default`]:void 0;const i=e.supportedServiceTiers;if(i!==void 0)return{tiers:r?i.filter(e=>r.includes(e)):i,enforceDeclaredTiers:true};return r?{tiers:r,enforceDeclaredTiers:false}:void 0}export{resolveOpenAIServiceTierPolicy as t};

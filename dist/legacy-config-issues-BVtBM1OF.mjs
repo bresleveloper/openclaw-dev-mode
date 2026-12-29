@@ -1,0 +1,1 @@
+import{n as findDoctorLegacyConfigIssues,t as addDoctorLegacyIssues}from"./legacy-config-issues-BPwp1u4q.mjs";export{addDoctorLegacyIssues,findDoctorLegacyConfigIssues};

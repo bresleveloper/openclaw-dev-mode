@@ -1,1 +1,1 @@
-import{t as appendClaudeCliToolNamingGuidance}from"../../cli-tool-naming-DK8hVBTZ.mjs";export{appendClaudeCliToolNamingGuidance};
+import{t as appendClaudeCliToolNamingGuidance}from"../../cli-tool-naming-Bb9xtgni.mjs";export{appendClaudeCliToolNamingGuidance};

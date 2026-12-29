@@ -1,1 +1,1 @@
-import{t as registerTelegramWidgetPresenter}from"../../widget-api-DvlLg6xQ.mjs";export{registerTelegramWidgetPresenter};
+import{t as registerTelegramWidgetPresenter}from"../../widget-api-D8vJrx6s.mjs";export{registerTelegramWidgetPresenter};

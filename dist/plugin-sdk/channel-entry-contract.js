@@ -1,1 +1,1 @@
-import{n as defineBundledChannelSetupEntry,r as loadBundledEntryExportSync,t as defineBundledChannelEntry}from"../channel-entry-contract-CUafjzA2.mjs";export{defineBundledChannelEntry,defineBundledChannelSetupEntry,loadBundledEntryExportSync};
+import{n as defineBundledChannelSetupEntry,r as loadBundledEntryExportSync,t as defineBundledChannelEntry}from"../channel-entry-contract-Dc6Mpni8.mjs";export{defineBundledChannelEntry,defineBundledChannelSetupEntry,loadBundledEntryExportSync};

@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";import{$f as t,ep as n}from"./worker-chunk-YmDQBUhbpV6TJYyn5t1-B3.mjs";function reportSlowWorkerDelivery(e){r.warn(`slow SQLite worker delivery`,e)}var r,i=e((()=>{n(),r=t(`worker/delivery`)}));export{reportSlowWorkerDelivery as n,i as t};

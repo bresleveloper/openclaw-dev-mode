@@ -1,0 +1,1 @@
+const e=Symbol.for(`openclaw.pluginRegistryState`);export{e as t};

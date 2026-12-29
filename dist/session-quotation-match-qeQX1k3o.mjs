@@ -1,0 +1,3 @@
+import{n as sha256Hex}from"./node-crypto-zysFy6ga.mjs";
+//!extensions/memory-core/src/session-quotation-match.ts
+function quotationCandidate(e){if(e.length<12)return;return{prefix:sha256Hex(e.slice(0,12)),length:e.length,hash:sha256Hex(e)}}function quotationMatcher(e){const t=Map.groupBy(e,e=>e.prefix);const n=/* @__PURE__ */ new Set;return{matches:n,scan(e){for(const r of e.split(/\r?\n/u)){if(r.includes(`<!-- openclaw:session-import:`))continue;for(const{index:e}of r.matchAll(/(?:User|Assistant): /gu)){const i=t.get(sha256Hex(r.slice(e,e+12)));if(!i)continue;for(const{length:t,hash:a}of i)if(!n.has(a)&&e+t<=r.length&&sha256Hex(r.slice(e,e+t))===a)n.add(a)}}}}}export{quotationMatcher as n,quotationCandidate as t};

@@ -1,4 +1,4 @@
-import { t as openclaw_plugin_default } from "./.setup/openclaw.plugin-Dpq7k0_2.mjs";
+import { t as openclaw_plugin_default } from "./.setup/openclaw.plugin-wdX6f1qd.mjs";
 import { buildManifestModelProviderConfig } from "openclaw/plugin-sdk/provider-catalog-shared";
 // extensions/longcat/models.ts
 const LONGCAT_MANIFEST_PROVIDER = buildManifestModelProviderConfig({

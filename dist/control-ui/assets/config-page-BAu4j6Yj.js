@@ -1,1 +1,0 @@
-import{n as e,r as t,t as n}from"./config-page-CAzJ53q1.js";import"./view-BwssYUQJ.js";e();export{n as ConfigRoute,t as preloadConfigPage};

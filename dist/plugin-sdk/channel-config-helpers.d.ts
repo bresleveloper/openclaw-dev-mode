@@ -1,5 +1,15 @@
-import { $A as authorizeConfigWrite, Cj as ChannelSecurityDmPolicy, Pf as clearAccountFieldsFromConfigSection, Pv as buildAccountScopedDmSecurityPolicy, ej as canBypassConfigWritePolicy, ij as ConfigWriteTargetLike, nj as ConfigWriteAuthorizationResultLike, rj as ConfigWriteScopeLike, tj as formatConfigWriteDeniedMessage, wA as ChannelConfigAdapter } from "../config-contracts-BcsHtjyP.js";
-import { nt as ChannelAccountKeyPolicy, r as OpenClawConfig } from "../types.openclaw-A0y1x1SF.js";
+import { Ej as ChannelConfigAdapter, IC as clearAccountFieldsFromConfigSection, MC as buildAccountScopedDmSecurityPolicy, aM as ConfigWriteScopeLike, iM as ConfigWriteAuthorizationResultLike, nM as canBypassConfigWritePolicy, oM as ConfigWriteTargetLike, rM as formatConfigWriteDeniedMessage, tM as authorizeConfigWrite, x as ChannelSecurityDmPolicy } from "../config-contracts-BcohV1Cu.js";
+import { R as ChannelAccountKeyPolicy, r as OpenClawConfig } from "../types.openclaw-aZt8pS9q.js";
+export declare function resolveCommandOwnerEntries(params: {
+  cfg: OpenClawConfig;
+  channelId: string;
+  accountId?: string | null;
+}): string[];
+export declare function collectAccountCommandOwnerWarnings(params: {
+  cfg: OpenClawConfig;
+  channelId: string;
+  accountIds: readonly string[];
+}): string[];
 type ChannelDmAllowFromMode = "topOnly" | "topOrNested" | "nestedOnly";
 type ChannelDmPolicy = "pairing" | "allowlist" | "open" | "disabled";
 type ChannelDmAccess = {
@@ -22,6 +32,7 @@ export declare function resolveChannelDmAllowFrom(params: {
   account?: DmAccessRecord | null;
   parent?: DmAccessRecord | null;
   mode?: ChannelDmAllowFromMode;
+  dmAllowFromKey?: string;
 }): Array<string | number> | undefined;
 export declare function resolveChannelDmAccess(params: {
   account?: DmAccessRecord | null;
@@ -49,15 +60,11 @@ export declare function ensureOpenDmPolicyAllowFromWildcard(params: {
   pathPrefix: string;
   changes: string[];
 }): void;
-/** Origin scope used when authorizing channel config writes. */
 export type ConfigWriteScope = ConfigWriteScopeLike;
-/** Target account/channel for a config write authorization check. */
 export type ConfigWriteTarget = ConfigWriteTargetLike;
-/** Decision returned by channel config write policy helpers. */
 export type ConfigWriteAuthorizationResult = ConfigWriteAuthorizationResultLike;
 type ChannelCrudConfigAdapter<ResolvedAccount> = Pick<ChannelConfigAdapter<ResolvedAccount>, "listAccountIds" | "resolveAccount" | "inspectAccount" | "defaultAccountId" | "setAccountEnabled" | "deleteAccount">;
 type ChannelConfigAdapterWithAccessors<ResolvedAccount> = ChannelCrudConfigAdapter<ResolvedAccount> & Pick<ChannelConfigAdapter<ResolvedAccount>, "resolveAllowFrom" | "formatAllowFrom" | "resolveDefaultTo">;
-/** Returns whether config writes are enabled for a channel/account target. */
 export declare function resolveChannelConfigWrites(params: {
   cfg: OpenClawConfig;
   channelId?: string | null;
@@ -92,36 +99,25 @@ type NamedAccountChannelConfigBaseParams<ResolvedAccount, Config extends OpenCla
   inspectAccount?: (cfg: Config, accountId?: string | null) => unknown;
   clearBaseFields: string[];
 };
-/** Coerce mixed allowlist config values into plain strings without trimming or deduping. */
 export declare function mapAllowFromEntries(allowFrom: Array<string | number> | null | undefined): string[];
-/** Normalize user-facing allowlist entries the same way config and doctor flows expect. */
 export declare function formatTrimmedAllowFromEntries(allowFrom: Array<string | number>): string[];
-/** Collapse nullable config scalars into a trimmed optional string. */
 export declare function resolveOptionalConfigString(value: string | number | null | undefined): string | undefined;
-/** Adapt `{ cfg, accountId }` accessors to callback sites that pass positional args. */
 export declare function adaptScopedAccountAccessor<Result, Config extends OpenClawConfig = OpenClawConfig>(accessor: (params: {
   cfg: Config;
   accountId?: string | null;
 }) => Result): (cfg: Config, accountId?: string | null) => Result;
-/** Build the shared allowlist/default target adapter surface for account-scoped channel configs. */
 export declare function createScopedAccountConfigAccessors<ResolvedAccount, Config extends OpenClawConfig = OpenClawConfig>(params: {
-  /** Resolves the account used by read-only config accessors from `{ cfg, accountId }`. */
   resolveAccount: (params: {
     cfg: Config;
     accountId?: string | null;
   }) => ResolvedAccount;
-  /** Reads raw allowlist entries from the resolved account. */
   resolveAllowFrom: (account: ResolvedAccount) => Array<string | number> | null | undefined;
-  /** Formats allowlist entries for display or config inspection. */
   formatAllowFrom: (allowFrom: Array<string | number>) => string[];
-  /** Optional default destination selector; omitted when the channel has no default target. */
   resolveDefaultTo?: (account: ResolvedAccount) => string | number | null | undefined;
 }): Pick<ChannelConfigAdapter<ResolvedAccount>, "resolveAllowFrom" | "formatAllowFrom" | "resolveDefaultTo">;
-/** Build the common CRUD/config helpers for channels that store multiple named accounts. */
 export declare function createScopedChannelConfigBase<ResolvedAccount, Config extends OpenClawConfig = OpenClawConfig>(params: NamedAccountChannelConfigBaseParams<ResolvedAccount, Config> & {
   allowTopLevel?: boolean;
 }): ChannelCrudConfigAdapter<ResolvedAccount>;
-/** Build the full shared config adapter for account-scoped channels with allowlist/default target accessors. */
 export declare function createScopedChannelConfigAdapter<ResolvedAccount>(params: NamedAccountChannelConfigBaseParams<ResolvedAccount> & ResolvedAccountAccessors<ResolvedAccount> & {
   allowTopLevel?: boolean;
 }): ChannelConfigAdapterWithAccessors<ResolvedAccount>;
@@ -131,7 +127,6 @@ export declare function createScopedChannelConfigAdapter<ResolvedAccount, Access
 export declare function createScopedChannelConfigAdapter<ResolvedAccount, AccessorAccount = ResolvedAccount, Config extends OpenClawConfig = OpenClawConfig>(params: NamedAccountChannelConfigBaseParams<ResolvedAccount, Config> & ChannelAccountAccessorOptions<ResolvedAccount, AccessorAccount, Config> & {
   allowTopLevel?: boolean;
 }): ChannelConfigAdapterWithAccessors<ResolvedAccount>;
-/** Build CRUD/config helpers for top-level single-account channels. */
 export declare function createTopLevelChannelConfigBase<ResolvedAccount, Config extends OpenClawConfig = OpenClawConfig>(params: {
   sectionKey: string;
   resolveAccount: (cfg: Config) => ResolvedAccount;
@@ -141,15 +136,12 @@ export declare function createTopLevelChannelConfigBase<ResolvedAccount, Config 
   deleteMode?: "remove-section" | "clear-fields";
   clearBaseFields?: string[];
 }): ChannelCrudConfigAdapter<ResolvedAccount>;
-/** Build the full shared config adapter for top-level single-account channels with allowlist/default target accessors. */
 export declare function createTopLevelChannelConfigAdapter<ResolvedAccount>(params: Parameters<typeof createTopLevelChannelConfigBase<ResolvedAccount>>[0] & ResolvedAccountAccessors<ResolvedAccount>): ChannelConfigAdapterWithAccessors<ResolvedAccount>;
 export declare function createTopLevelChannelConfigAdapter<ResolvedAccount, AccessorAccount = ResolvedAccount, Config extends OpenClawConfig = OpenClawConfig>(params: Parameters<typeof createTopLevelChannelConfigBase<ResolvedAccount, Config>>[0] & ProjectedAccountAccessors<AccessorAccount, Config>): ChannelConfigAdapterWithAccessors<ResolvedAccount>;
 export declare function createTopLevelChannelConfigAdapter<ResolvedAccount, AccessorAccount = ResolvedAccount, Config extends OpenClawConfig = OpenClawConfig>(params: Parameters<typeof createTopLevelChannelConfigBase<ResolvedAccount, Config>>[0] & ChannelAccountAccessorOptions<ResolvedAccount, AccessorAccount, Config>): ChannelConfigAdapterWithAccessors<ResolvedAccount>;
-/** Build CRUD/config helpers for channels where the default account lives at channel root and named accounts live under `accounts`. */
 export declare function createHybridChannelConfigBase<ResolvedAccount, Config extends OpenClawConfig = OpenClawConfig>(params: NamedAccountChannelConfigBaseParams<ResolvedAccount, Config> & {
   preserveSectionOnDefaultDelete?: boolean;
 }): ChannelCrudConfigAdapter<ResolvedAccount>;
-/** Build the full shared config adapter for hybrid channels with allowlist/default target accessors. */
 export declare function createHybridChannelConfigAdapter<ResolvedAccount>(params: NamedAccountChannelConfigBaseParams<ResolvedAccount> & ResolvedAccountAccessors<ResolvedAccount> & {
   preserveSectionOnDefaultDelete?: boolean;
 }): ChannelConfigAdapterWithAccessors<ResolvedAccount>;
@@ -159,7 +151,6 @@ export declare function createHybridChannelConfigAdapter<ResolvedAccount, Access
 export declare function createHybridChannelConfigAdapter<ResolvedAccount, AccessorAccount = ResolvedAccount, Config extends OpenClawConfig = OpenClawConfig>(params: NamedAccountChannelConfigBaseParams<ResolvedAccount, Config> & ChannelAccountAccessorOptions<ResolvedAccount, AccessorAccount, Config> & {
   preserveSectionOnDefaultDelete?: boolean;
 }): ChannelConfigAdapterWithAccessors<ResolvedAccount>;
-/** Convert account-specific DM security fields into the shared runtime policy resolver shape. */
 export declare function createScopedDmSecurityResolver<ResolvedAccount extends {
   accountId?: string | null;
 }>(params: {

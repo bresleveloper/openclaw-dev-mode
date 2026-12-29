@@ -1,0 +1,1 @@
+import{i as onResourceProfileChange,n as getResourceProfile}from"../gateway-resource-profile-CqEthhfx.mjs";import"../resource-profile-BUaACPmM.mjs";export{getResourceProfile,onResourceProfileChange};

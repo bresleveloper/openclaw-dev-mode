@@ -1,1 +1,1 @@
-import{n as repairUnownedChannelAccountBindings}from"./legacy-config-binding-repair-CgOxioaR.mjs";export{repairUnownedChannelAccountBindings};
+import{n as repairUnownedChannelAccountBindings}from"./legacy-config-binding-repair-DB8fU5G0.mjs";export{repairUnownedChannelAccountBindings};

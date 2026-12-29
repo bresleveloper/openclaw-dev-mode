@@ -1,0 +1,1 @@
+import"./target-registry-query-Bs5cqehg.mjs";export{};

@@ -11,6 +11,9 @@
   "providers": [
     "deepseek"
   ],
+  "providerNames": {
+    "deepseek": "DeepSeek"
+  },
   "contracts": {
     "usageProviders": [
       "deepseek"

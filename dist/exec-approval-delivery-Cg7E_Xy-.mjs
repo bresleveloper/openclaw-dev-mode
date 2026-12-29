@@ -1,0 +1,3 @@
+import{r as canReviewOperatorApproval,s as canResolveParticipationExecApproval}from"./operator-approval-authorization-DwKTyqxV.mjs";
+//!src/gateway/exec-approval-delivery.ts
+function canSubscribeOperatorApprovals(e){return Boolean(e&&!e.invalidated&&(e.connect.role??`operator`)===`operator`&&(canReviewOperatorApproval(e)||e.authenticatedUserProfile?.profileId&&!e.internal?.agentRuntimeIdentity&&!e.internal?.approvalRuntime&&!e.internal?.syntheticClient))}function participationExecApprovalRecipient(e,t){const n=e?.getLiveSnapshot(t);if(!n?.participation)return;return r=>e?.getLiveSnapshot(t)===n&&canResolveParticipationExecApproval(n,r)===true}export{participationExecApprovalRecipient as n,canSubscribeOperatorApprovals as t};

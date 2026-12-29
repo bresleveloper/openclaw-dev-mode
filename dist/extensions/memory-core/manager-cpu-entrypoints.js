@@ -1,1 +1,1 @@
-import{t as memoryCpuProcessEntrypoints}from"../../manager-cpu-entrypoints-DCk026bC.mjs";export{memoryCpuProcessEntrypoints};
+import{t as memoryCpuProcessEntrypoints}from"../../manager-cpu-entrypoints-BKeBBMdr.mjs";export{memoryCpuProcessEntrypoints};

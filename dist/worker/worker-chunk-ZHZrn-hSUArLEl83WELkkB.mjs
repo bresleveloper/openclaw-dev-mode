@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";import{$_n as t,Tvn as n,X_n as r,evn as i}from"./worker-chunk-GV3TKSpvveh4FI9dIONVKl.mjs";import"node:path";function privateFileStore(e){return t(e,a),n({rootDir:e,private:!0,allowDrvfsRenameRecovery:!0})}var a,o=e((()=>{i(),r(),a=448}));export{privateFileStore as n,o as t};

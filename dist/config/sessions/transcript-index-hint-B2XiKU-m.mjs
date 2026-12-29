@@ -1,1 +1,0 @@
-import{n as e}from"./transcript-sql-connection-CRz-dHXM.mjs";import{m as t}from"./transcript-kysely-sync-DQ_Yn8jW.mjs";function engineIndexHint(n,r){return t.raw(e(n)?``:`INDEXED BY ${r}`)}export{engineIndexHint as t};

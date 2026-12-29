@@ -1,4 +1,4 @@
-import{i as SUPPORTED_NODE_VERSION_RANGE,n as PROCESS_NODE_VERSION_CHECK}from"../../node-version-EaZf6kHy.mjs";import{i as WORKER_BUNDLE_MANIFEST_VERSION,n as WORKER_BUNDLE_CHUNK_PATH_PATTERN,t as WORKER_BUNDLE_ARTIFACT_PATHS}from"../../worker-bundle-hash-BjW-uz8I.mjs";import{It as validateWorkerAdmissionHandshake}from"../../src-BDZMFmKa.mjs";import{i as isExactSemverVersion}from"../../npm-registry-spec-D06XlvdA.mjs";import{n as runCommandWithTimeout}from"../../exec-runner-BiCq-T1F.mjs";import"../../exec-CAO3C-tQ.mjs";import{n as WORKER_PROTOCOL_MAX_FEATURE_LENGTH,t as WORKER_PROTOCOL_MAX_FEATURES}from"../../worker-protocol-constants-8F9zCimv.mjs";import{i as bundleTransferTimeoutMs,t as DEFAULT_BOOTSTRAP_TIMEOUT_MS}from"../../bootstrap-timeouts-DTWxPvhX.mjs";import{r as normalizeScpRemotePath}from"../../scp-host-CXkWaWwO.mjs";import{a as workerSshCommandOptions,r as runWorkerSshCandidates,s as workerSshOptions,t as prepareWorkerSsh}from"../../ssh-CGUEkfXA.mjs";import{t as resolveSecretRefString}from"../../resolve-gASeFOUe.mjs";import{i as runSshScript,n as isSuccess,r as matchesCommandFailure,t as commandFailure}from"../../bootstrap-command-H124QPF8.mjs";import{r as resolveWorkerNpmInstallationArtifact,t as createWorkerBundleProducer}from"../../bundle-BjQ6lw1N.mjs";import{createHash}from"node:crypto";
+import{t as resolveSecretRefString}from"../../resolve-b6krXPB7.mjs";import{i as SUPPORTED_NODE_VERSION_RANGE,n as PROCESS_NODE_VERSION_CHECK}from"../../node-version-GKK3dyoW.mjs";import{n as WORKER_PROTOCOL_MAX_FEATURE_LENGTH,t as WORKER_PROTOCOL_MAX_FEATURES}from"../../worker-protocol-constants-8F9zCimv.mjs";import{Wt as validateWorkerAdmissionHandshake}from"../../src-CmgwlCEh.mjs";import{a as isExactSemverVersion}from"../../npm-registry-spec-Bgeyvj5-.mjs";import{n as runCommandWithTimeout}from"../../exec-runner-D33BigXN.mjs";import{r as normalizeScpRemotePath}from"../../scp-host-6jlp2ofS.mjs";import"../../exec-5VkL3mD3.mjs";import{i as WORKER_BUNDLE_MANIFEST_VERSION,n as WORKER_BUNDLE_CHUNK_PATH_PATTERN,t as WORKER_BUNDLE_ARTIFACT_PATHS}from"../../worker-bundle-hash-DGg7vHdk.mjs";import{i as runSshScript,n as isSuccess,r as matchesCommandFailure,t as commandFailure}from"../../bootstrap-command-DZCyq3i6.mjs";import{i as bundleTransferTimeoutMs,t as DEFAULT_BOOTSTRAP_TIMEOUT_MS}from"../../bootstrap-timeouts-DTWxPvhX.mjs";import{a as workerSshCommandOptions,r as runWorkerSshCandidates,s as workerSshOptions,t as prepareWorkerSsh}from"../../ssh-Cd9qBuqE.mjs";import{r as resolveWorkerNpmInstallationArtifact,t as createWorkerBundleProducer}from"../../bundle-D37j7GR0.mjs";import{createHash}from"node:crypto";
 //!src/gateway/worker-environments/bootstrap.ts
 const BOOTSTRAP_ROOT=`.openclaw-worker`;const BOOTSTRAP_RECEIPT=`bootstrap-receipt.json`;const NODE_MISSING_EXIT_CODE=42;const NPM_MISSING_EXIT_CODE=43;const LOCK_TIMEOUT_EXIT_CODE=44;const NODE_UNSUPPORTED_EXIT_CODE=45;const LOCK_MAX_AGE_SECONDS=3600;const NODE_MISSING_MARKER=`OPENCLAW_WORKER_NODE_MISSING`;const NODE_UNSUPPORTED_MARKER=`OPENCLAW_WORKER_NODE_UNSUPPORTED`;const NPM_MISSING_MARKER=`OPENCLAW_WORKER_NPM_MISSING`;const BOOTSTRAP_OUTPUT_TAG=`OPENCLAW_WORKER_BOOTSTRAP_V1`;const BUNDLE_HASH_PATTERN=/^[a-f0-9]{64}$/u;const NPM_INTEGRITY_PATTERN=/^sha512-[A-Za-z0-9+/]{86}==$/u;const NODE_RUNTIME_CHECK_JS=String.raw`const parse = (value) => /^(\d+)\.(\d+)\.(\d+)$/.exec(value)?.slice(1).map(Number); const atLeast = (version, floor) => version[0] > floor[0] || (version[0] === floor[0] && (version[1] > floor[1] || (version[1] === floor[1] && version[2] >= floor[2])));
 function checkRuntime() {
@@ -54,10 +54,16 @@ try {
   process.exitCode = 1;
 }`;const WORKER_ARTIFACT_PATHS_JS=`const artifactPaths = ${JSON.stringify(WORKER_BUNDLE_ARTIFACT_PATHS)};
 const chunkPathPattern = ${WORKER_BUNDLE_CHUNK_PATH_PATTERN.toString()};`;const SELECT_NPM_WORKER_FILES_JS=String.raw`const fs = require("node:fs");
-const expected = "package/dist/worker-artifacts/" + process.argv[2] + ".tar.gz";
-const selected = fs.readFileSync(process.argv[1], "utf8").split("\n").filter((entry) => entry === expected);
+const expected = "package/dist/worker-artifacts/" + process.argv[2] + ".tar.";
+const selected = fs.readFileSync(process.argv[1], "utf8").split("\n").filter((entry) => entry === expected + "gz" || entry === expected + "zst");
 if (selected.length !== 1) throw new Error("missing or duplicate packaged worker bundle archive");
-process.stdout.write(selected.join("\n") + "\n");`;const VERIFY_INSTALL_JS=String.raw`const crypto = require("node:crypto");
+process.stdout.write(selected.join("\n") + "\n");`;const DECODE_NPM_WORKER_JS=String.raw`const fs = require("node:fs");
+const zlib = require("node:zlib");
+require("node:stream/promises").pipeline(
+  fs.createReadStream(process.argv[1]),
+  zlib.createZstdDecompress({ params: { [zlib.constants.ZSTD_d_windowLogMax]: ${25} } }),
+  fs.createWriteStream(process.argv[2], { flags: "wx" }),
+).catch((error) => { console.error(error.message); process.exitCode = 1; });`;const VERIFY_INSTALL_JS=String.raw`const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
 const root = process.argv[1];
@@ -349,9 +355,14 @@ case "$install" in
     tar -tzf "$package_archive" > "$staging/npm-members.txt"
     node -e '${SELECT_NPM_WORKER_FILES_JS}' "$staging/npm-members.txt" "$hash" > "$staging/npm-worker-files.txt"
     tar -xzf "$package_archive" -C "$staging" --strip-components=3 -T "$staging/npm-worker-files.txt"
-    worker_archive=$staging/$hash.tar.gz
-    tar -xzf "$worker_archive" -C "$staging"
-    rm -f "$worker_archive"
+    if [ -f "$staging/$hash.tar.zst" ]; then
+      node -e '${DECODE_NPM_WORKER_JS}' "$staging/$hash.tar.zst" "$staging/$hash.tar"
+      tar -xf "$staging/$hash.tar" -C "$staging"
+      rm -f "$staging/$hash.tar.zst" "$staging/$hash.tar"
+    else
+      tar -xzf "$staging/$hash.tar.gz" -C "$staging"
+      rm -f "$staging/$hash.tar.gz"
+    fi
     rm -f "$npm_pack_json" "$package_archive" "$staging/npm-members.txt" "$staging/npm-worker-files.txt"
     ;;
   *)

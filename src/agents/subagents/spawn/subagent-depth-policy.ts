@@ -42,7 +42,6 @@ export function getSubagentDepthFromEntryLookup(
       return storedDepth;
     }
 
-    // parentSessionKey also links operator UI threads; only spawnedBy carries lineage.
     const parentKey = normalizeOptionalString(entry?.spawnedBy);
     if (!parentKey) {
       return undefined;
@@ -54,28 +53,22 @@ export function getSubagentDepthFromEntryLookup(
   return depthFromStore(raw) ?? fallbackDepth;
 }
 
-/** Classifies coordination from the exact session entry and its canonical ACP metadata. */
 export function isSubagentSessionFromEntry(
   sessionKey: string,
-  entry: Pick<SessionEntry, "spawnDepth" | "spawnedBy" | "parentSessionKey"> | null | undefined,
+  entry:
+    | Pick<SessionEntry, "spawnDepth" | "spawnedBy" | "parentSessionKey" | "createdIndependently">
+    | null
+    | undefined,
   acpMeta?: unknown,
 ): boolean {
+  if (entry?.createdIndependently === true) {
+    return false;
+  }
   const spawnDepth = normalizeSpawnDepth(entry?.spawnDepth);
   return (
     (spawnDepth === undefined
       ? Boolean(normalizeOptionalString(entry?.spawnedBy)) || getSubagentDepth(sessionKey) > 0
       : spawnDepth > 0) ||
     isParentOwnedBackgroundAcpSession(entry ? { ...entry, acp: acpMeta } : entry)
-  );
-}
-
-/** Classifies transcript privacy without changing task ownership or reply policy. */
-export function isPrivateSubagentCoordinationFromEntry(
-  sessionKey: string,
-  entry: SessionEntry | null | undefined,
-  acpMeta?: unknown,
-): boolean {
-  return (
-    entry?.createdIndependently !== true && isSubagentSessionFromEntry(sessionKey, entry, acpMeta)
   );
 }

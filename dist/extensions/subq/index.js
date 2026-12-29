@@ -3,7 +3,7 @@ import { createLazyRuntimeModule } from "openclaw/plugin-sdk/lazy-runtime";
 import { definePluginEntry } from "openclaw/plugin-sdk/plugin-entry";
 import { getPreparedPluginSecretInput } from "openclaw/plugin-sdk/secret-input-runtime";
 // extensions/subq/index.ts
-const loadRuntime = createLazyRuntimeModule(() => import("./.setup/runtime-BhBHJ8aP.mjs"));
+const loadRuntime = createLazyRuntimeModule(() => import("./.setup/runtime-CAalATNb.mjs"));
 const credential = () => getPreparedPluginSecretInput("subq", "apiKey").value;
 var subq_default = definePluginEntry({
 	id: "subq",

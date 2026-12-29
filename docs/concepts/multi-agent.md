@@ -36,6 +36,8 @@ Auth profiles are per-agent, read from `<agentDir>/openclaw-agent.sqlite`. With 
 Never reuse `agentDir` across agents — it causes auth/session state collisions. When a secondary agent's local OAuth credential is expired or its refresh fails, OpenClaw reads through to the auth-inheritance owner's credential for the same profile id and adopts whichever token is freshest, without copying the refresh token into the secondary agent's store. If you want a fully independent OAuth account, sign in from that agent. If you copy credentials manually, copy only portable static `api_key` or `token` profiles — OAuth refresh material is not portable by default (`copyToAgents` can opt a profile in explicitly).
 </Warning>
 
+For a separate API key, use `openclaw models auth paste-api-key` with `--agent` and no `--profile-id`. If saving the key says the agent can still use another account, run the command it prints to put the new key first; the other account stays as a backup and can still be billed when the new key isn't available.
+
 Skills load from each agent workspace plus shared roots such as `~/.openclaw/skills`, then filter by the effective agent skill allowlist. Use `agents.defaults.skills` for a shared baseline and `agents.entries.*.skills` for a per-agent replacement (explicit entries replace the default, they do not merge). See [Skills: per-agent vs shared](/tools/skills#per-agent-vs-shared-skills) and [Skills: agent allowlists](/tools/skills#agent-allowlists).
 
 Plugin-owned storage follows that plugin's configuration; adding a second agent
@@ -178,7 +180,7 @@ Use `--prefix <p>` to namespace all team ids, `--coordinator <id>` to rename the
 coordinator, and `--workspace-root <dir>` to choose the parent directory for the
 separate workspaces. All ids are checked for conflicts before creation. See
 [`agents team create`](/cli/agents#agents-team-create) for flags and examples,
-or use the team choice during [onboarding](/start/wizard#choose-one-agent-or-a-team).
+or use the team choice during [onboarding](/start/onboarding#choose-one-agent-or-a-team).
 
 ## Quick start
 
@@ -468,7 +470,7 @@ shared credential source independently of channel routing.
     - Create one bot per agent with BotFather and copy each token.
     - Tokens live in `channels.telegram.accounts.<id>.botToken` (default account can use `TELEGRAM_BOT_TOKEN`).
     - For multiple bots in the same Telegram group, invite each bot and mention the one that should answer.
-    - Disable BotFather Privacy Mode for each group bot (`/setprivacy` -> Disable), then remove and re-add the bot so Telegram applies the setting.
+    - Disable BotFather Privacy Mode for each group bot (`/setprivacy` -> Disable). If messages still do not arrive, remove and re-add the bot.
     - Allow groups with `channels.telegram.groups`, or use `groupPolicy: "open"` only for trusted group deployments.
     - Put sender user IDs in `groupAllowFrom`. Group and supergroup IDs belong in `channels.telegram.groups`, not `groupAllowFrom`.
     - Bind by `accountId` so each bot routes to its own agent.

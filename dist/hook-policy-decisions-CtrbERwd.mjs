@@ -1,0 +1,2 @@
+//!src/plugins/hook-policy-decisions.ts
+function resolvePromptInjectionAllowed(e){return e?.allowPromptModification!==false}function resolveConversationAccessAllowed(e,t,n){const r=t?.allowConversationAccess;if(r!==void 0)return r;return e===`bundled`||n===true}function resolveModelRequestAllowed(e){return e?.allowModelRequest===true}export{resolveModelRequestAllowed as n,resolvePromptInjectionAllowed as r,resolveConversationAccessAllowed as t};

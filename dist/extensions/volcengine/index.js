@@ -1,6 +1,6 @@
-import { a as VOLCENGINE_PROVIDER_CATALOG, o as openclaw_plugin_default } from "./.setup/models-CT4qD0X8.mjs";
 import { applyVolcengineToolSchemaCompat } from "./api.js";
-import { buildVolcengineSpeechProvider } from "./speech-provider.js";
+import { a as VOLCENGINE_PROVIDER_CATALOG, o as openclaw_plugin_default } from "./.setup/models-DJh9rJlU.mjs";
+import { t as buildVolcengineSpeechProvider } from "./.setup/speech-provider-BX31sTsz.mjs";
 import { buildOpenAICompatibleProviderFamilyCatalog } from "openclaw/plugin-sdk/provider-catalog-live-runtime";
 import { readManifestProviderDefaultModelRef } from "openclaw/plugin-sdk/provider-catalog-shared";
 import { defineSingleProviderPluginEntry } from "openclaw/plugin-sdk/provider-entry";

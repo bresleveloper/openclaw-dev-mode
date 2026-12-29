@@ -1,0 +1,1 @@
+import{n as requestLocalWorkspaceTemplate,t as prewarmLocalWorkspaceTemplates}from"./local-workspace-prewarm-DSjxc0re.mjs";export{prewarmLocalWorkspaceTemplates};

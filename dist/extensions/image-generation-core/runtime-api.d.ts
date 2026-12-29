@@ -1,30 +1,26 @@
-import { BD as MusicGenerationProvider, VD as ImageGenerationProvider, _D as VideoGenerationProvider, _l as GenerateImageRuntimeResult, gl as GenerateImageParams, xS as getProviderEnvVarsCore } from "../../config-contracts-BcsHtjyP.js";
-import { r as OpenClawConfig } from "../../types.openclaw-A0y1x1SF.js";
 import { t as SubsystemLogger } from "../../subsystem-wnS6DJyq.js";
-/** Registry for image-generation providers contributed by plugin capabilities. */
+import { Cg as GenerateImageRuntimeResult, RO as MusicGenerationProvider, Sg as GenerateImageParams, cb as getProviderEnvVarsCore, qN as AdmittedRunOperatorAuthority, yO as VideoGenerationProvider, zO as ImageGenerationProvider } from "../../config-contracts-BcohV1Cu.js";
+import { r as OpenClawConfig } from "../../types.openclaw-aZt8pS9q.js";
 declare const { listProviders: listImageGenerationProviders, getProvider: getImageGenerationProvider }: {
   listProviders: (cfg?: OpenClawConfig, additionalProviderIds?: readonly string[]) => ImageGenerationProvider[];
   getProvider: (providerId: string | undefined, cfg?: OpenClawConfig) => ImageGenerationProvider | undefined;
 };
-/** Registry for music-generation providers contributed by plugin capabilities. */
 declare const { listProviders: listMusicGenerationProviders, getProvider: getMusicGenerationProvider }: {
   listProviders: (cfg?: OpenClawConfig, additionalProviderIds?: readonly string[]) => MusicGenerationProvider[];
   getProvider: (providerId: string | undefined, cfg?: OpenClawConfig) => MusicGenerationProvider | undefined;
 };
-/** Registry for video-generation providers contributed by plugin capabilities. */
 declare const { listProviders: listVideoGenerationProviders, getProvider: getVideoGenerationProvider }: {
   listProviders: (cfg?: OpenClawConfig, additionalProviderIds?: readonly string[]) => VideoGenerationProvider[];
   getProvider: (providerId: string | undefined, cfg?: OpenClawConfig) => VideoGenerationProvider | undefined;
 };
 declare const log: SubsystemLogger;
-/** Dependency seam used by image-generation runtime tests and plugin host callers. */
 type ImageGenerationRuntimeDeps = {
   getProvider?: typeof getImageGenerationProvider;
   listProviders?: typeof listImageGenerationProviders;
   getProviderEnvVars?: typeof getProviderEnvVarsCore;
   log?: Pick<typeof log, "warn">;
+  operatorAuthority?: AdmittedRunOperatorAuthority;
 };
-/** Lists image-generation providers visible for the current config. */
 export declare function listRuntimeImageGenerationProviders(params?: {
   config?: OpenClawConfig;
 }, deps?: ImageGenerationRuntimeDeps): ImageGenerationProvider[];

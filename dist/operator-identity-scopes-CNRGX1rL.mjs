@@ -1,0 +1,2 @@
+//!src/gateway/operator-identity-scopes.ts
+function matchesVerifiedIdentity(e,t){return e===t||e.includes(`@`)&&t.includes(`@`)&&e.toLowerCase()===t.toLowerCase()}function resolveIdentityOperatorScopes(e,t){const n=t?.[e];if(n!==void 0||!e.includes(`@`))return n??[];return Object.entries(t??{}).find(([t])=>matchesVerifiedIdentity(t,e))?.[1]??[]}export{resolveIdentityOperatorScopes as n,matchesVerifiedIdentity as t};

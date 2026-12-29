@@ -1,4 +1,4 @@
-import { buildNovitaVideoGenerationProvider } from "./video-generation-provider.js";
+import { t as buildNovitaVideoGenerationProvider } from "./.setup/video-generation-provider-D9LzzbqD.mjs";
 import { readConfiguredProviderCatalogEntries } from "openclaw/plugin-sdk/provider-catalog-shared";
 import { defineSingleProviderPluginEntry } from "openclaw/plugin-sdk/provider-entry";
 import { buildProviderReplayFamilyHooks } from "openclaw/plugin-sdk/provider-model-shared";
@@ -14,6 +14,11 @@ var openclaw_plugin_default = {
 		"novita-ai",
 		"novitaai"
 	],
+	providerNames: {
+		"novita": "NovitaAI",
+		"novita-ai": "NovitaAI",
+		"novitaai": "NovitaAI"
+	},
 	contracts: { "videoGenerationProviders": ["novita"] },
 	videoGenerationProviderMetadata: { "novita": {
 		"authSignals": [{ "provider": "novita" }],

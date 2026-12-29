@@ -24,16 +24,13 @@ var __copyProps = (to, from, except, desc) => {
 };
 var __reExport = (target, mod, secondTarget) => (__copyProps(target, mod, "default"), secondTarget && __copyProps(secondTarget, mod, "default"));
 // packages/normalization-core/src/record-coerce.ts
-/** Type guard for non-array object records at browser-safe boundaries. */
 function isRecord(value) {
 	return value !== null && typeof value === "object" && !Array.isArray(value);
 }
-/** Returns a non-array record or null. */
 function asNullableRecord(value) {
 	return isRecord(value) ? value : null;
 }
 // src/config/channel-config-normalization.ts
-/** Applies one channel-specific doctor migration to every object-shaped account. */
 function normalizeChannelAccounts(params) {
 	const rawAccounts = asNullableRecord(params.entry.accounts);
 	if (!rawAccounts) return {
@@ -67,7 +64,6 @@ function normalizeChannelAccounts(params) {
 		changed: false
 	};
 }
-/** Applies the same channel-specific doctor migration at root and account scope. */
 function normalizeChannelConfigEntries(params) {
 	const changes = params.changes ?? [];
 	const channels = params.cfg.channels;
@@ -109,7 +105,6 @@ function normalizeChannelConfigEntries(params) {
 	};
 }
 // src/plugin-sdk/legacy-webhook-listener-migration.ts
-/** Preserve explicitly configured webhook listeners while moving ingress onto Gateway routes. */
 function createLegacyWebhookListenerDoctorContract(params) {
 	const portKey = params.portKey ?? "webhookPort";
 	const hostKey = params.hostKey === void 0 ? "webhookHost" : params.hostKey;

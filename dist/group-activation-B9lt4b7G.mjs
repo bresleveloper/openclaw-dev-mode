@@ -1,0 +1,3 @@
+import{c as normalizeOptionalLowercaseString}from"./string-coerce-CpTFcSwY.mjs";
+//!src/auto-reply/group-activation.ts
+function normalizeGroupActivation(e){const t=normalizeOptionalLowercaseString(e);return t===`mention`||t===`always`?t:void 0}function matchActivationCommand(e){return e?.trim().replace(/^\/activation\s*:(.*)$/i,`/activation $1`).match(/^\/activation(?:\s+([a-zA-Z]+))?\s*$/i)}function parseActivationCommand(e){const t=matchActivationCommand(e);if(!t)return{hasCommand:false};return{hasCommand:true,mode:normalizeGroupActivation(t[1])}}export{normalizeGroupActivation as n,parseActivationCommand as r,matchActivationCommand as t};

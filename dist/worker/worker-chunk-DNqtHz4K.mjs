@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Du4wjDfF.mjs";function getFsSafeTestHooks(){return t}var t;function init_test_hooks(){return(init_test_hooks=e((()=>{})))()}export{init_test_hooks as n,getFsSafeTestHooks as t};

@@ -1,1 +1,1 @@
-export { t as IMessageChannelConfigSchema } from "./.setup/config-schema-BjkQV5P5.mjs";
+export { t as IMessageChannelConfigSchema } from "./.setup/config-schema-qM90TS0T.mjs";

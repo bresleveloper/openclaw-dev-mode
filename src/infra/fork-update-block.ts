@@ -6,27 +6,34 @@
  * or env override on purpose: the fork is redeployed by hand (`git pull` on the VPS, see
  * CLAUDE.md "VPS Update Recipe"). Ariel, 2026-10-11.
  *
- * Hooks, each the first statement of its function in an upstream-owned file:
- * - src/gateway/server-methods/update.ts: the `update.run` handler (Control UI update button,
+ * Hooks in upstream-owned files, each ahead of any update work in its function:
+ * - src/gateway/server-methods/update-run.ts: the `update.run` handler (Control UI update button,
  *   the agent `gateway` tool's update.run, `/update` in chat, any API client). The refusal is in
  *   the fork-owned src/gateway/server-methods/fork-update-run-refusal.ts, so the hook stays an
- *   import plus a 3-line `if` and update.ts stays within its max-lines cap (700).
- * - src/cli/update-cli/update-command.ts: `updateCommand()`, upstream's single update executor
- *   (`openclaw update`, `openclaw --update`, `openclaw update wizard`, managed handoffs).
+ *   import plus a 3-line `if`.
+ * - src/cli/update-cli/update-command.ts: `updateCommand()`, behind every `openclaw update` form
+ *   (`openclaw --update`, `update wizard`, managed handoffs, immutable installs, the root
+ *   system-service package update and the release updater in src/update/cli.ts).
  * - src/infra/update-startup-auto-run.ts: `runAutoUpdateCommand()` (startup auto-update and
  *   update campaigns).
  * - src/commands/doctor-update.ts: doctor's "Update OpenClaw from git before running doctor?".
  *
+ * Not hooked: src/node-host/auto-update*.ts, which updates only a launcher-run node host that is a
+ * package install, never a git checkout. `openclaw gateway start/restart` can delegate to
+ * `openclaw update` (src/update/cli.ts, package release slots only), which hits the assert.
+ *
  * Regression checklist (every upstream upgrade):
- * - the four hooks above are still in place and still run first;
- * - `pnpm exec oxlint src/gateway/server-methods/update.ts` reports no max-lines error;
- * - no new update executor appeared: `git grep -n "startManagedServiceUpdateHandoff(\|updateCommand("`
- *   lists only update.ts, update-startup-auto-run.ts, update-command-handoff.ts (inside
- *   updateCommand), update-cli.ts (the CLI command), wizard.ts, doctor-update.ts and
- *   update-migrated-finalize.worker.ts (all callers of the hooked updateCommand), plus the two
- *   definitions (update-command.ts, update-managed-service-handoff.ts). triage-failure.ts matched
- *   until 2026.11.3 (a repair handoff, not an update). The other `update.*` RPCs
- *   (status, hold, runs.*, report, recovery.cleanup) never start an update (checked 2026.11.10);
+ * - the four hooks above are still in place and still run before any update work;
+ * - no new update executor or caller appeared. `git grep -nE
+ *   "startManagedServiceUpdateHandoff\(|updateCommand\(|prepareUpdate\(|preparePackage\(" -- src
+ *   ':!*.test.ts'` lists only the definitions (update-command.ts, update-managed-service-handoff.ts,
+ *   src/update/run.ts, src/update/prepare-package.ts), callers behind a hook (for updateCommand:
+ *   update-cli.ts, wizard.ts, doctor-update.ts, update-migrated-finalize.worker.ts; the handoff:
+ *   update-command-handoff.ts; for prepareUpdate: update-run.ts, update-startup-auto-run.ts,
+ *   src/update/cli.ts; preparePackage: src/update/run.ts) and the node host's
+ *   auto-update-install.ts. `prepareUpdate()` became a second executor next to `updateCommand()`
+ *   at 2026.12.22. The other `update.*` RPCs (status, hold, runs.*, report, recovery.cleanup)
+ *   never start an update (same set checked 2026.12.22);
  * - test/setup.shared.ts still calls `setForkUpdateBlockForTest(false)` at module top level;
  * - src/infra/fork-update-block.test.ts passes.
  */

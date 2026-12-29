@@ -1,9 +1,7 @@
-import { a as laneKeyFor, i as eventIdFor, o as legacyEventIdFor, r as LineWebhookPayloadError, t as LINE_WEBHOOK_SPOOL_INVALID_EVENT_REASON } from "./.setup/webhook-spool-contract-COhQK5XQ.mjs";
+import { a as laneKeyFor, i as eventIdFor, o as legacyEventIdFor, r as LineWebhookPayloadError, t as LINE_WEBHOOK_SPOOL_INVALID_EVENT_REASON } from "./.setup/webhook-spool-contract-BfB8zWUY.mjs";
 import { isRecord } from "openclaw/plugin-sdk/string-coerce-runtime";
 import { coerceErrorMessage } from "openclaw/plugin-sdk/error-runtime";
 // extensions/line/src/webhook-spool-migration.ts
-/** Pre-drain (#109655) rows stored the event object under `event` instead of the
-*  canonical serialized `rawEvent`; anything else is not a migratable row. */
 function parseLegacySpoolPayload(payload) {
 	if (!isRecord(payload) || "rawEvent" in payload) return null;
 	if (typeof payload.destination !== "string") return null;
@@ -13,25 +11,15 @@ function parseLegacySpoolPayload(payload) {
 		event: payload.event
 	};
 }
-/** A dead-letter carries the pre-fix decoder's signature when the canonical spool
-*  rejected a pre-drain row before this migration existed. The identity fence and
-*  ordinary delivery failures write different reasons or messages, so neither is
-*  ever treated as recoverable. */
 function isLegacyDecodeDeadLetter(row) {
 	return row.reason === "invalid-event" && row.message === "LINE webhook spool payload is invalid." && parseLegacySpoolPayload(row.payload) !== null;
 }
-/** Counts pre-drain rows (pending, still claimed, or decoder-dead-lettered)
-*  without mutating anything. */
 async function countLegacySpoolRows(queue) {
 	const pending = await queue.listPending({ limit: "all" });
 	const claims = await queue.listClaims();
 	const failed = await queue.listFailed?.({ limit: "all" }) ?? [];
 	return pending.filter((record) => parseLegacySpoolPayload(record.payload) !== null).length + claims.filter((claim) => parseLegacySpoolPayload(claim.payload) !== null).length + failed.filter((row) => isLegacyDecodeDeadLetter(row)).length;
 }
-/** One-time upgrade migration: rewrite pre-drain (#109655) rows into the canonical
-*  payload and message:/event: keyspace before the spool drains, so the runtime
-*  reader keeps a single row contract. Idempotent — enqueue deduplicates by id, so
-*  a rerun after a crash only re-completes the leftover legacy rows. */
 async function migrateLineLegacySpoolRows(queue) {
 	const result = {
 		migrated: 0,
@@ -92,15 +80,11 @@ async function migrateLineLegacySpoolRows(queue) {
 }
 // extensions/line/doctor-contract-api.ts
 const LINE_CHANNEL_ID = "line";
-/** Pre-drain rows can outlive the account config that admitted them, so the sweep
-*  enumerates accounts from the host's queue lane instead of the config; a host
-*  without the lane fails visibly rather than silently skipping the migration. */
 function lineSpoolQueueAccess(context) {
 	const access = context.channelIngressQueues?.find((entry) => entry.channelId === LINE_CHANNEL_ID);
 	if (!access) throw new Error("LINE pre-drain spool migration requires the doctor host's channel ingress queue access.");
 	return access;
 }
-/** Doctor-owned upgrade migration for pre-drain (#109655) webhook spool rows. */
 const stateMigrations = [{
 	id: "line-pre-drain-spool-rows",
 	label: "LINE pre-drain webhook spool rows",

@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";function drainProcessOutput(e){let n=2,r=setTimeout(e,t);r.unref();let drain=t=>{t.write(``,()=>{--n,n===0&&(clearTimeout(r),setImmediate(e))})};drain(process.stdout),drain(process.stderr)}var t,n=e((()=>{t=5e3}));export{n,drainProcessOutput as t};

@@ -1,1 +1,1 @@
-import{n as buildOpenAICodexProviderHooks,t as buildOpenAIChatGPTAuthMethodRuns}from"../../openai-chatgpt-provider-wKrPcd_7.mjs";export{buildOpenAIChatGPTAuthMethodRuns,buildOpenAICodexProviderHooks};
+import{n as runOpenAICodexLogin,t as buildOpenAICodexProviderHooks}from"../../openai-chatgpt-provider-CRJNauPm.mjs";export{buildOpenAICodexProviderHooks,runOpenAICodexLogin};

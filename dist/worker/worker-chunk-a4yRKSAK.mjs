@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Du4wjDfF.mjs";function isSilentReplyText(e){let t=e?.trim();return t?.length===8&&t.toUpperCase()===`NO_REPLY`}var t,n;function init_tokens(){return(init_tokens=e((()=>{t=`HEARTBEAT_OK`,n=`NO_REPLY`})))()}export{isSilentReplyText as i,n,init_tokens as r,t};

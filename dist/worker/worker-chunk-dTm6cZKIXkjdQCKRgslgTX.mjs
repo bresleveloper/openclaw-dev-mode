@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";import{ar as t,nr as n}from"./worker-chunk-iDWd1O57GMsk8Yul1jc1DT.mjs";function secretStoreWriteAdmission(e,t){let assertCurrent=()=>{e.admission.assertCurrent(),t?.()};return{assertCurrent,createAdmission:n(assertCurrent,[e.admission.databasePath])}}var r=e((()=>{t()}));export{secretStoreWriteAdmission as n,r as t};

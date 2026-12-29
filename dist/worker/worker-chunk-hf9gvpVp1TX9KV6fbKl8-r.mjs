@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";import{vx as t,yx as n}from"./worker-chunk-GV3TKSpvveh4FI9dIONVKl.mjs";import{n as r,t as i}from"./worker-chunk-OzGlFMrWn_CzYARniYehDd.mjs";async function resolveExecApprovalCommandSpans(e){let n=await t(e),r=i(n);return r.length>0?r:void 0}var a=e((()=>{n(),r()}));export{resolveExecApprovalCommandSpans as n,a as t};

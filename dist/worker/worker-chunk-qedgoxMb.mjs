@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Du4wjDfF.mjs";function captureEffectAuthority(){return{active:!1,run(e){return e()},async initiate(e){return e()}}}function init_effect_authority(){return(init_effect_authority=e((()=>{})))()}export{init_effect_authority as n,captureEffectAuthority as t};

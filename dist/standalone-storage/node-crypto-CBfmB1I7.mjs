@@ -1,0 +1,1 @@
+import{hash as e}from"node:crypto";import"node:buffer";function sha256Hex(t){return e(`sha256`,t,`hex`)}function sha256HexPrefixCore(e,t){return sha256Hex(e).slice(0,t)}export{sha256HexPrefixCore as n,sha256Hex as t};

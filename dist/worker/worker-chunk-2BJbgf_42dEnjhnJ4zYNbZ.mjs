@@ -1,0 +1,2 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";import{n as t,t as n}from"./worker-chunk-C0LcUi7B0iF8boOlvsnOWu.mjs";function noteDoctorMigrationResult(e,{prefix:n=``,changesTitle:r=`Doctor changes`}={}){for(let i of[`changes`,`notices`,`warnings`]){let a=e[i];a?.length&&t(a.map(e=>`${n}${e}`).join(`
+`),i===`changes`?r:`Doctor ${i}`)}}var r=e((()=>{n()}));export{noteDoctorMigrationResult as n,r as t};

@@ -1,0 +1,3 @@
+import{a as readOnlyOpenWouldCreateSqliteSidecars}from"./sqlite-files-3Ki6Tg1s.mjs";import{a as hasUpdateDoctorMigrationCapture}from"./update-doctor-migration-context-CWzOvmmF.mjs";import{n as isArtifactPreservingStateRead,s as withLiveStateReads}from"./artifact-preserving-state-reads-Si_nN9hB.mjs";import{existsSync}from"node:fs";
+//!src/commands/doctor-live-store-pending.ts
+function storeReadsNeedCopies(){return hasUpdateDoctorMigrationCapture()||isArtifactPreservingStateRead()}async function decideDoctorPendingFromLiveStores(e,t){if(storeReadsNeedCopies())return`undecidable`;if(e.some(e=>existsSync(e)&&readOnlyOpenWouldCreateSqliteSidecars(e)))return`undecidable`;return withLiveStateReads(t)}export{storeReadsNeedCopies as n,decideDoctorPendingFromLiveStores as t};

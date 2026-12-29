@@ -10,6 +10,9 @@
   "providers": [
     "liquid-ai"
   ],
+  "providerNames": {
+    "liquid-ai": "Liquid AI"
+  },
   "providerEndpoints": [
     {
       "endpointClass": "liquid-ai-native",

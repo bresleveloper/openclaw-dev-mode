@@ -1,0 +1,2 @@
+//!extensions/rerank/decision-metadata.ts
+const RERANK_PROVIDER_ID=`rerank`;const RERANK_DECISION_CAPABILITIES={protocol:`rerank`,input:[`text`],questions:{boolean:{probabilities:`boolean`,abstention:false},choice:{probabilities:`independent`,abstention:false,minOptions:2},sort:{probabilities:`none`,abstention:false,minOptions:1}},confidence:`none`};export{RERANK_PROVIDER_ID as n,RERANK_DECISION_CAPABILITIES as t};

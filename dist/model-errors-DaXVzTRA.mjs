@@ -1,0 +1,2 @@
+//!extensions/ollama/src/model-errors.ts
+function formatOllamaModelPullHint(e){return/^[A-Za-z0-9][A-Za-z0-9._:/@-]*$/u.test(e)?`Run \`ollama pull ${e}\` on the configured Ollama host.`:`Pull the model on the configured Ollama host.`}export{formatOllamaModelPullHint as t};

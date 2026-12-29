@@ -1,0 +1,3 @@
+import{a as normalizeLowercaseStringOrEmpty}from"./string-coerce-D5V5zd9M.js";import{a as resolveRequiredHomeDir}from"./home-dir-CXdsQOK-.js";import{t as isValidProfileName}from"./profile-name-D0Fs56hd.js";import path from"node:path";
+//!src/cli/profile-utils.ts
+function resolveProfileGatewayPort(e){if(e===`dev`)return 19001;let t=2166136261;for(const n of Buffer.from(e,`utf8`))t=Math.imul(t^n,16777619)>>>0;return 2e4+t%4e4}function resolveProfileStateDir(e,t,n){const r=e.trim();if(!isValidProfileName(r))throw new Error(`Invalid profile name: ${JSON.stringify(e)}`);const i=normalizeLowercaseStringOrEmpty(r)==="default"?``:`-${r}`;return path.join(resolveRequiredHomeDir(t,n),`.openclaw${i}`)}export{resolveProfileStateDir as n,resolveProfileGatewayPort as t};

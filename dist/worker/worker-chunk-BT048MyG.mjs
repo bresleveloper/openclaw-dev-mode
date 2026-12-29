@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Du4wjDfF.mjs";function isAutomationsToolName(e){return e===`automations`||e===`cron`}var t;function init_automations_tool_name(){return(init_automations_tool_name=e((()=>{t=`automations`})))()}export{init_automations_tool_name as n,isAutomationsToolName as r,t};

@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Du4wjDfF.mjs";function isSameSessionOccurrence(e,t){return e.sessionId===t.sessionId&&e.lifecycleRevision===t.lifecycleRevision}function init_session_archive_undo(){return(init_session_archive_undo=e((()=>{})))()}export{isSameSessionOccurrence as n,init_session_archive_undo as t};

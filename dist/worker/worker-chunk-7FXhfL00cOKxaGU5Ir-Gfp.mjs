@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";import{$f as t,ep as n}from"./worker-chunk-YmDQBUhbpV6TJYyn5t1-B3.mjs";function logAppContainerTokenProbeFailure(e){t(`process`).debug(`AppContainer token probe failed; allowing spawn`,{error:String(e)})}var r=e((()=>{n()}));export{logAppContainerTokenProbeFailure as n,r as t};

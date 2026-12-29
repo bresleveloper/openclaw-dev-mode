@@ -1,0 +1,3 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";import{c as t,l as n}from"./worker-chunk-llLJsFab8Kx5oMruEFJzHA.mjs";function nativeModelProfilePromptBlocks(e){return[n(e.sectionOverrides?.interaction_style),n(e.sectionOverrides?.execution_bias),n(e.stablePrefix),n(e.sectionOverrides?.tool_call_style),n(e.dynamicSuffix)]}function formatNativeModelProfilePrompt(e,t=``){if(!e)return t;let[n,r,i,a,o]=nativeModelProfilePromptBlocks(e);return[n,r,i,a,t,o].filter(Boolean).join(`
+
+`)}var r=e((()=>{t()}));export{r as n,nativeModelProfilePromptBlocks as r,formatNativeModelProfilePrompt as t};

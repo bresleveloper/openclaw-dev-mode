@@ -1,0 +1,2 @@
+//!extensions/openrouter/provider-defaults.ts
+const OPENROUTER_BASE_URL=`https://openrouter.ai/api/v1`;function isOpenRouterCatalogRoute(e){return(e.api==null||e.api===`openai-completions`)&&(e.baseUrl==null||e.baseUrl===`https://openrouter.ai/api/v1`)}export{isOpenRouterCatalogRoute as n,OPENROUTER_BASE_URL as t};

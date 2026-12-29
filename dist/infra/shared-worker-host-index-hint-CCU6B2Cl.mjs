@@ -1,0 +1,1 @@
+import{b as e,g as t}from"./shared-worker-host-kysely-sync-BxPqjoJp.mjs";import{n,r}from"./shared-worker-host-sql-connection-C7zLCN8f.mjs";t(),n();function engineIndexHint(t,n){return e.raw(r(t)?``:`INDEXED BY ${n}`)}export{engineIndexHint as t};

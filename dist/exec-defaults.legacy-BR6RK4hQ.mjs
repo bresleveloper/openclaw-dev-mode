@@ -1,0 +1,3 @@
+import{a as resolveNodeExecEligibility,n as resolveExecConfigState,r as resolveExecDefaults}from"./exec-defaults-CGx0zJ4O.mjs";import{t as resolveSandboxRuntimeStatusLegacy}from"./runtime-status.legacy-B7cg1BTe.mjs";
+//!src/agents/exec-defaults.legacy.ts
+function resolveExecDefaultsLegacy(e){const{agentId:t}=resolveExecConfigState(e);return resolveExecDefaults(e,e.sessionKey?resolveSandboxRuntimeStatusLegacy({cfg:e.cfg,sessionKey:e.sessionKey,agentId:t}):void 0)}function resolveNodeExecEligibilityLegacy(e){return resolveNodeExecEligibility(e,resolveExecDefaultsLegacy(e))}export{resolveNodeExecEligibilityLegacy as n,resolveExecDefaultsLegacy as t};

@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";import{Uy as t,Vy as n}from"./worker-chunk-7CVRljB5lI-x_9PNZzobX9.mjs";function listCommandModelAliases(e,n,i){if(!i.includes(`/`))return[];let a=t(e,n).map(e=>e.alias).filter(Boolean);return r.test(i)?[...a,`default`]:a}var r,i=e((()=>{n(),r=/\/default(?=$|\s|:)/i}));export{listCommandModelAliases as n,i as t};

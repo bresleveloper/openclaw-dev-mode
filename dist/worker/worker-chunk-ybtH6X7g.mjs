@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Du4wjDfF.mjs";function monotonicNow(){return performance.now()}function init_monotonic_time(){return(init_monotonic_time=e((()=>{})))()}export{monotonicNow as n,init_monotonic_time as t};

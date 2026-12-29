@@ -1,0 +1,2 @@
+//!src/agents/tools/automations-tool-name.ts
+const AUTOMATIONS_TOOL_NAME=`automations`;const isPersonalAutomationAction=(e,t)=>e===`list`||e===`get`||e===`update`||e===`run`||e===`runs`||t&&(e===`plan`||e===`add`);const CRON_SCOPED_READ_ACTIONS=[`list`,`get`,`runs`];function isAutomationsToolName(e){return e===`automations`||e===`cron`}export{isPersonalAutomationAction as i,CRON_SCOPED_READ_ACTIONS as n,isAutomationsToolName as r,AUTOMATIONS_TOOL_NAME as t};

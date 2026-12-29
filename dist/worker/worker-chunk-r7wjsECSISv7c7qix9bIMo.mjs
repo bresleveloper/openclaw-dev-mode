@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";import{V as t,h as n,n as r,z as i}from"./worker-chunk-Ph6-Ur8FiIxur6p3cb3g73.mjs";function init_chrome_mcp(){return(init_chrome_mcp=e((()=>{t(),i(),r(),n()})))()}export{init_chrome_mcp as t};

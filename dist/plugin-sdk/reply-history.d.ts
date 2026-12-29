@@ -1,10 +1,6 @@
-import { n as HistoryMediaEntry, t as HistoryEntry } from "../history.types-DTZvZsvY.js";
+import { n as HistoryEntryRecording, r as HistoryMediaEntry, t as HistoryEntry } from "../history.types-BKen7bOv.js";
 export declare const DEFAULT_GROUP_HISTORY_LIMIT = 50;
 export declare const HISTORY_CONTEXT_MARKER = "[Chat messages since your last reply - for context]";
-/**
- * Evict oldest keys from a history map when it exceeds MAX_HISTORY_KEYS.
- * Uses Map's insertion order for LRU-like behavior.
- */
 export declare function evictOldHistoryKeys<T>(historyMap: Map<string, T[]>, maxKeys?: number): void;
 export declare function buildHistoryContext(params: {
   historyText: string;
@@ -12,7 +8,6 @@ export declare function buildHistoryContext(params: {
   lineBreak?: string;
   historyKind?: "pending" | "recent";
 }): string;
-/** Appends one history entry, enforces per-session limit, and refreshes LRU key order. */
 declare function recordChannelHistoryEntryIfEnabled<T extends HistoryEntry>(params: {
   historyMap: Map<string, T[]>;
   historyKey: string;
@@ -25,7 +20,6 @@ declare function recordChannelHistoryEntryIfEnabled<T extends HistoryEntry>(para
  */
 export declare const recordPendingHistoryEntryIfEnabled: typeof recordChannelHistoryEntryIfEnabled;
 type MaybePromise<T> = T | Promise<T>;
-/** Filters history media to local image entries safe to re-attach to prompt context. */
 export declare function normalizeHistoryMediaEntries(params: {
   media?: readonly HistoryMediaEntry[] | null;
   limit?: number;
@@ -92,6 +86,7 @@ declare function clearChannelHistoryIfEnabled(params: {
   historyMap: Map<string, HistoryEntry[]>;
   historyKey: string;
   limit: number;
+  capturedEntries?: readonly HistoryEntryRecording[];
 }): void;
 /**
  * @deprecated Plugin message-turn code should use `createChannelHistoryWindow(...).clear(...)`.
@@ -127,9 +122,15 @@ type ChannelHistoryWindow<T extends HistoryEntry = HistoryEntry> = {
   clear: (params: {
     historyKey: string;
     limit: number;
+    capturedEntries?: readonly HistoryEntryRecording<T>[];
   }) => void;
 };
 export declare function createChannelHistoryWindow<T extends HistoryEntry = HistoryEntry>(params: {
   historyMap: Map<string, T[]>;
-}): ChannelHistoryWindow<T>;
+}): ChannelHistoryWindow<T> & {
+  capture: (params: {
+    historyKey: string;
+    limit: number;
+  }) => HistoryEntryRecording<T>[];
+};
 export type { ChannelHistoryWindow, HistoryEntry, HistoryMediaEntry };

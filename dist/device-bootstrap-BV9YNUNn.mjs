@@ -1,0 +1,3 @@
+import{t as createLazyRuntimeMethod}from"./lazy-runtime-Ds6M7vp4.mjs";import"./device-pairing-approval-l5CfBoa_.mjs";import"./device-pairing-cyqsqKsX.mjs";import"./device-bootstrap-BCOZcA5-.mjs";import"./device-bootstrap-profile-CYZIOscC.mjs";
+//!src/plugin-sdk/device-bootstrap.ts
+const resolvePairingGatewayUrl=createLazyRuntimeMethod(()=>import(`./setup-code-DAL84pY2.mjs`),e=>e.resolvePairingGatewayUrl);export{resolvePairingGatewayUrl as t};

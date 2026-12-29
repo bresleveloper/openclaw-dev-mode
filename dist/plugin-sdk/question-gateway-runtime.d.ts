@@ -1,12 +1,7 @@
-import { E as readAskUserQuestionId, oM as ReplyPayload } from "../config-contracts-BcsHtjyP.js";
-import { r as OpenClawConfig } from "../types.openclaw-A0y1x1SF.js";
-import "../index-DSy-_0fC.js";
-import { U as MessagePresentation } from "../approval-handler-runtime-types-Cln1OC6c.js";
-declare const registerQuestionChannelDelivery: ({ questionId, deliveryId, finalize }: {
-  questionId: string;
-  deliveryId: string;
-  finalize: (statusLine: string) => void | Promise<void>;
-}) => void;
+import { $N as ReplyPayload, Ih as ChannelQuestionCaller, z as readAskUserQuestionId } from "../config-contracts-BcohV1Cu.js";
+import { r as OpenClawConfig } from "../types.openclaw-aZt8pS9q.js";
+import { U as MessagePresentation } from "../approval-handler-runtime-types-60LLcnFY.js";
+import "../index-gmRP04kK.js";
 type ResolveQuestionOverGatewayResult = {
   status: "answered";
   questionId: string;
@@ -18,44 +13,52 @@ type ResolveQuestionOverGatewayResult = {
   status: "already-terminal";
   reason: "already-terminal" | "not-found";
 };
-/**
- * Re-checked after the awaited question read and immediately before the resolve
- * write, so access lost during that window cannot answer.
- */
 type QuestionResolutionAuthorizer = () => boolean | Promise<boolean>;
-/** Only a caller that supplies an authorizer can receive this. */
 type ResolveQuestionOverGatewayDenial = {
   status: "denied";
 };
-type ResolveQuestionOverGatewayParams = {
+type QuestionResolutionBase = {
   cfg: OpenClawConfig;
   questionId: string;
-  senderId?: string | null;
-  gatewayUrl?: string;
   clientDisplayName?: string;
-} & ({
-  /** Rendered option value carried by the pressed control (reactions). */
+};
+type QuestionResolutionChoice = {
   optionValue: string;
   optionIndex?: never;
   customInput?: never;
 } | {
-  /** Compact callback index; mapped to the canonical label via question.get. */
   optionIndex: number;
   optionValue?: never;
   customInput?: never;
 } | {
-  /** Validate and retain the Gateway question for a typed custom answer. */
   customInput: true;
   optionIndex?: never;
   optionValue?: never;
-});
-/** Params for the overload that re-checks access before the resolve write. */
+};
+type ResolveQuestionOverGatewayParams = QuestionResolutionBase & QuestionResolutionChoice & {
+  senderId?: string | null;
+  gatewayUrl?: string;
+  version?: never;
+  caller?: never;
+};
+type ResolveQuestionOverGatewayParamsV2 = QuestionResolutionBase & QuestionResolutionChoice & {
+  version: 2;
+  caller: ChannelQuestionCaller;
+  authorize?: QuestionResolutionAuthorizer;
+  senderId?: never;
+  gatewayUrl?: never;
+};
 type AuthorizedResolveQuestionOverGatewayParams = ResolveQuestionOverGatewayParams & {
   authorize: QuestionResolutionAuthorizer;
 };
-/** Resolves one rendered choice or validates a custom-input transition. */
+declare function resolveQuestionOverGateway(params: ResolveQuestionOverGatewayParamsV2): Promise<ResolveQuestionOverGatewayResult | ResolveQuestionOverGatewayDenial>;
 declare function resolveQuestionOverGateway(params: AuthorizedResolveQuestionOverGatewayParams): Promise<ResolveQuestionOverGatewayResult | ResolveQuestionOverGatewayDenial>;
 declare function resolveQuestionOverGateway(params: ResolveQuestionOverGatewayParams): Promise<ResolveQuestionOverGatewayResult>;
+declare const registerQuestionChannelDelivery: ({ questionId, deliveryId, finalize }: {
+  questionId: string;
+  deliveryId: string;
+  finalize: (statusLine: string) => void | Promise<void>;
+}) => void;
 type QuestionReactionBinding = {
   questionId: string;
   optionValues: string[];
@@ -67,7 +70,6 @@ declare function prepareQuestionReactionPayloadForDelivery(params: {
   presentation?: MessagePresentation;
 }): ReplyPayload | null;
 declare function resolveQuestionReactionOverGateway(params: ResolveQuestionOverGatewayParams): Promise<ResolveQuestionOverGatewayResult | null>;
-/** Creates one channel-owned target store for numbered ask_user reactions. */
 export declare function createQuestionReactionTargetStore<TIdentity, TMetadata = undefined>(params: {
   channel: string;
   channelDisplayName: string;
@@ -106,4 +108,4 @@ export declare const questionGatewayRuntime: {
     finalize: (statusLine: string) => void | Promise<void>;
   }) => void;
 };
-export {};
+export type { ResolveQuestionOverGatewayParamsV2 };

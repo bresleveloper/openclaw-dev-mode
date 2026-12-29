@@ -1,0 +1,1 @@
+import{W as e}from"./shared-worker-host-openclaw-state-db-maintenance-DSZl5nmm.mjs";function readConfigSnapshotAuditRecordInDatabase(t){return e(t,{scope:`config-snapshot`,maxEntries:1}).entries().find(e=>e.key===`latest`)?.value??null}export{readConfigSnapshotAuditRecordInDatabase};

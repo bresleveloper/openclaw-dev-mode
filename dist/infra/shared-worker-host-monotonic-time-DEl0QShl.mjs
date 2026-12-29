@@ -1,0 +1,1 @@
+function monotonicNow(){return performance.now()}export{monotonicNow as t};

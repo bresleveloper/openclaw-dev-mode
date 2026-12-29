@@ -1,0 +1,1 @@
+import"./model-catalog-pricing-CpBsBiVV.mjs";export{};

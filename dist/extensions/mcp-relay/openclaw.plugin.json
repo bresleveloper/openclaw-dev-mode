@@ -40,14 +40,14 @@
       "help": "HTTPS relay origin. HTTP is supported only for localhost and 127.0.0.1 development."
     },
     "agentId": {
-      "label": "Default Agent",
-      "help": "Optional agent for new conversations; otherwise use the Gateway default."
+      "label": "Default agent",
+      "help": "The agent for new sessions from connected apps. Leave blank to use the Gateway default."
     }
   },
   "controlUi": {
-    "entry": "dist/control-ui/014d9dea01954ee9aa12ece339ea92f0872600eb9195ef5a9a81cdd9ecd915f4/index.js",
+    "entry": "dist/control-ui/07a6bd66e0f299cb6a1507f9ff87897a403277a485ecad28f5d64b550d1c0b87/index.js",
     "styles": [
-      "dist/control-ui/014d9dea01954ee9aa12ece339ea92f0872600eb9195ef5a9a81cdd9ecd915f4/index.css"
+      "dist/control-ui/07a6bd66e0f299cb6a1507f9ff87897a403277a485ecad28f5d64b550d1c0b87/index.css"
     ]
   },
   "recommendedPrompts": [

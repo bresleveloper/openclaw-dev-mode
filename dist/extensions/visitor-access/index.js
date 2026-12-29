@@ -1,5 +1,4 @@
 import { buildPluginConfigSchema, createPluginRuntimeStore, definePluginEntry } from "./api.js";
-import { readProviderJsonResponse } from "openclaw/plugin-sdk/provider-http";
 import { z } from "zod";
 import { resolveGatewayPublicOrigin } from "openclaw/plugin-sdk/config-contracts";
 import { textResult } from "openclaw/plugin-sdk/tool-results";
@@ -48,21 +47,17 @@ function classifyGatewayProbePath(pathname) {
 	return "outside";
 }
 // packages/normalization-core/src/string-coerce.ts
-/** Trims string input and returns null for non-strings or empty strings. */
 function normalizeNullableString(value) {
 	if (typeof value !== "string") return null;
 	const trimmed = value.trim();
 	return trimmed ? trimmed : null;
 }
-/** Trims string input and returns undefined for non-strings or empty strings. */
 function normalizeOptionalString(value) {
 	return normalizeNullableString(value) ?? void 0;
 }
-/** Lowercases a normalized optional string. */
 function normalizeOptionalLowercaseString(value) {
 	return normalizeOptionalString(value)?.toLowerCase();
 }
-/** Lowercases a normalized string or returns an empty string when absent. */
 function normalizeLowercaseStringOrEmpty(value) {
 	return normalizeOptionalLowercaseString(value) ?? "";
 }
@@ -126,14 +121,12 @@ function normalizeProtectedPrefix(prefix) {
 	return collapsed.replace(/\/+$/, "");
 }
 const NORMALIZED_PROTECTED_PLUGIN_ROUTE_PREFIXES = PROTECTED_PLUGIN_ROUTE_PREFIXES.map(normalizeProtectedPrefix);
-/** Returns true when any decoded path candidate targets a protected route. */
 function isProtectedPluginRoutePathFromContext(context) {
 	if (context.candidates.some((candidate) => NORMALIZED_PROTECTED_PLUGIN_ROUTE_PREFIXES.some((prefix) => prefixMatchPath(candidate, prefix)))) return true;
 	if (context.decodePassLimitReached) return true;
 	if (!context.malformedEncoding) return false;
 	return NORMALIZED_PROTECTED_PLUGIN_ROUTE_PREFIXES.some((prefix) => prefixMatchPath(context.rawNormalizedPath, prefix));
 }
-/** Builds all security-relevant decoded path candidates for a request path. */
 function resolvePluginRoutePathContext(pathname) {
 	const canonical = canonicalizePathForSecurity(pathname);
 	return {
@@ -154,25 +147,22 @@ var gateway_config_runtime_exports = /* @__PURE__ */ __exportAll({
 import * as import_openclaw_plugin_sdk_gateway_config_runtime from "openclaw/plugin-sdk/gateway-config-runtime";
 __reExport(gateway_config_runtime_exports, import_openclaw_plugin_sdk_gateway_config_runtime);
 // extensions/visitor-access/src/errors.ts
-/** Only curated operator-facing messages cross the tool/log boundary. */
 var VisitorAccessError = class extends Error {};
 function visitorErrorText(error, apiToken) {
 	return (error instanceof VisitorAccessError ? error.message : "Visitor access operation failed. Check gateway health and retry; use visitor_list to inspect drift.").replaceAll(apiToken, "[redacted]");
 }
 // extensions/visitor-access/src/roles.ts
-/** Match the Gateway's current assignment/default fallback, not a person's display identity. */
 function profileUsesVisitorRole(roles, profile) {
 	return profile.id !== "gateway-owner" && (!profile.role || profile.role === roles?.default || !Object.hasOwn(roles?.definitions ?? {}, profile.role));
 }
 function isRestrictedVisitorRole(role) {
-	return role.accessPolicyPlugin === "visitor-access" && role.sessions.others === "view" && role.sandbox === "required" && role.modelPolicy !== void 0 && (role.agents === "*" || role.agents.length > 0) && role.scopes.includes("operator.sessions.write") && role.scopes.every((scope) => scope === "operator.sessions.read" || scope === "operator.sessions.write");
+	return role.accessPolicyPlugin === "visitor-access" && (role.sessions.others === "view" || role.sessions.others === "invited") && role.sandbox === "required" && role.modelPolicy !== void 0 && (role.agents === "*" || role.agents.length > 0) && role.scopes.includes("operator.sessions.write") && role.scopes.every((scope) => scope === "operator.sessions.read" || scope === "operator.sessions.write");
 }
-/** Visitor Access manages the configured default; other assigned roles remain independently owned. */
 function resolveVisitorRole(config) {
 	const roles = config.gateway?.roles;
 	const name = roles?.default;
 	const role = name && roles && Object.hasOwn(roles.definitions, name) ? roles.definitions[name] : void 0;
-	if (!name || !role || !isRestrictedVisitorRole(role)) throw new VisitorAccessError("Visitor Access requires gateway.roles.default to allow isolated own-session work and shared-session viewing with only operator.sessions.write and optional operator.sessions.read scopes, accessPolicyPlugin: \"visitor-access\", and an explicit modelPolicy. Use modelPolicy: {} for the source agent's primary and fallbacks, and configure exclusions before enabling guest access.");
+	if (!name || !role || !isRestrictedVisitorRole(role)) throw new VisitorAccessError("Visitor Access requires gateway.roles.default to allow isolated own-session work with sessions.others: \"invited\" or \"view\", only operator.sessions.write and optional operator.sessions.read scopes, accessPolicyPlugin: \"visitor-access\", and an explicit modelPolicy. Use modelPolicy: {} for the source agent's primary and fallbacks, and configure exclusions before enabling guest access.");
 	return name;
 }
 // extensions/visitor-access/src/access.ts
@@ -212,7 +202,7 @@ function createVisitorAccessReader(runtime) {
 			assertInvitable(target) {
 				resolveVisitorRole(config);
 				const result = access(target);
-				if (!result.invitable) throw new VisitorAccessError(`${result.description}. Configure a default role with isolated own-session work and shared-session viewing before inviting this person.`);
+				if (!result.invitable) throw new VisitorAccessError(`${result.description}. Configure a default role with isolated own-session work and sessions.others: "invited" or "view" before inviting this person.`);
 			}
 		};
 	};
@@ -247,6 +237,21 @@ function describeAccess(profile, roles) {
 		description: `Gateway default role ${JSON.stringify(roleName)} does not provide restricted guest access`
 	};
 }
+// packages/ai/src/providers/google-vertex-endpoint.ts
+const fixedHosts = /* @__PURE__ */ new Map([
+	["global", "aiplatform.googleapis.com"],
+	["us", "aiplatform.us.rep.googleapis.com"],
+	["eu", "aiplatform.eu.rep.googleapis.com"]
+]);
+const regionalSuffix = "-aiplatform.googleapis.com";
+new Set(fixedHosts.values());
+function resolveGoogleVertexOrigin(region) {
+	return "https://" + (fixedHosts.get(region) ?? region + regionalSuffix);
+}
+// \0openclaw:bundled-sdk:openclaw/plugin-sdk/provider-http
+var provider_http_exports = /* @__PURE__ */ __exportAll({ resolveGoogleVertexOrigin: () => resolveGoogleVertexOrigin });
+import * as import_openclaw_plugin_sdk_provider_http from "openclaw/plugin-sdk/provider-http";
+__reExport(provider_http_exports, import_openclaw_plugin_sdk_provider_http);
 // extensions/visitor-access/src/cloudflare.ts
 const policyReferenceSchema = z.object({
 	id: z.string().min(1).max(128).refine((value) => value !== "." && value !== ".."),
@@ -467,7 +472,7 @@ var VisitorPolicyClient = class {
 			throw new VisitorAccessError("Cloudflare request failed; check connectivity and retry. Policy state may need reconciliation.");
 		}
 		if (!response.ok) throw new VisitorAccessError(`Cloudflare request failed (HTTP ${response.status}); check the token's ${options.permission ?? "Access policy"} permissions and retry.`);
-		const data = await readProviderJsonResponse(response, "Cloudflare").catch(() => {
+		const data = await (0, provider_http_exports.readProviderJsonResponse)(response, "Cloudflare").catch(() => {
 			throw new VisitorAccessError("Cloudflare returned an unreadable response; retry and inspect the visitor policy.");
 		});
 		const parsed = responseSchema.safeParse(data);
@@ -490,11 +495,6 @@ const visitorLimitsSchema = visitorConfigSchema.pick({
 }).strip();
 const visitorPluginSchema = buildPluginConfigSchema(visitorConfigSchema);
 // extensions/visitor-access/src/invite-result.ts
-/**
-* Where a visitor signs in: the operator-declared public Gateway origin plus the Control UI base
-* path, as for other external Control UI links. Undefined when the Control UI is disabled or no
-* usable gateway.publicOrigin is configured; callers must not substitute a guessed address.
-*/
 function resolveVisitorSignInUrl({ gateway }) {
 	const origin = gateway?.controlUi?.enabled === false ? void 0 : resolveGatewayPublicOrigin({ gateway: { publicOrigin: gateway?.publicOrigin } });
 	if (!origin) return;
@@ -515,7 +515,6 @@ function accountSeatsText(seats) {
 		...seats.diagnostics
 	].join(" ");
 }
-/** Tool result for a committed invite or renewal; the note appears only in the invitation text. */
 function visitorInviteResult({ renewed, target, grant, gatewayAccess, signInUrl, noteSupplied, accountSeats }) {
 	const { grantId, githubLogin, expiresAt } = grant;
 	const who = typeof target === "number" ? `@${githubLogin} (GitHub account ${target})` : githubLogin ? `@${githubLogin} (${target})` : target;
@@ -562,17 +561,12 @@ const VISITOR_NOTE_MAX_CHARS = 1e3;
 const INVITER_LABEL_MAX_CHARS = 200;
 const ONBOARDING_ERROR_MAX_CHARS = 500;
 const visitorNoteSchema = z.string().max(VISITOR_NOTE_MAX_CHARS);
-/** Grant keys for an identity, checking emails before GitHub accounts. */
 function visitorIdentityKeys({ emails, githubAccountIds = [] }) {
 	return [...emails.map((email) => email.trim().toLowerCase()), ...githubAccountIds.map(visitorTargetKey)];
 }
 function visitorGrantTarget(grant) {
 	return "email" in grant ? grant.email : grant.githubAccountId;
 }
-/**
-* Renewal keeps the recorded inviter, note, and onboarding progress unless replaced; grants
-* recorded before onboarding metadata keep their absent progress. New invitations start pending.
-*/
 function invitationMetadata(previous, supplied, now) {
 	const { invitedBy } = supplied;
 	const inviter = invitedBy ? {
@@ -590,7 +584,6 @@ function invitationMetadata(previous, supplied, now) {
 		...onboarding ? { onboarding } : {}
 	};
 }
-/** Decide one compare-and-set against the current durable record of an active grant. */
 function compareAndSetGrantOnboarding(current, { expected, next }, now) {
 	const recorded = current.onboarding;
 	if (expected === null ? recorded !== void 0 : recorded?.state !== expected.state || recorded.updatedAt !== expected.updatedAt) return {
@@ -647,6 +640,10 @@ const visitorInviteDetailsSchema = Type.Object({
 });
 const visitorRevokeDetailsSchema = Type.Object({
 	outcome: Type.Union([Type.Literal("revoked"), Type.Literal("not_found")]),
+	stop: Type.Union([Type.Object({ status: Type.Literal("stopped") }, { additionalProperties: false }), Type.Object({
+		status: Type.Literal("unconfirmed"),
+		workerIds: Type.Optional(Type.Array(Type.String()))
+	}, { additionalProperties: false })], { description: "Whether started work settled; an unconfirmed result does not undo committed access revocation." }),
 	emails: Type.Array(Type.String()),
 	githubAccountIds: Type.Optional(Type.Array(Type.Integer({
 		minimum: 1,
@@ -955,7 +952,7 @@ async function listVisitors(raw, { store, policy: client, readAccess, readLimits
 const DAY_MS = 864e5;
 const MAX_TIMER_DELAY_MS = 2147483647;
 var VisitorAccessService = class {
-	constructor(readLimits, store, policy, logger, readAccess, resolveGitHubAccount, signal) {
+	constructor(readLimits, store, policy, logger, readAccess, resolveGitHubAccount, signal, terminateGrant) {
 		this.readLimits = readLimits;
 		this.store = store;
 		this.policy = policy;
@@ -963,6 +960,7 @@ var VisitorAccessService = class {
 		this.readAccess = readAccess;
 		this.resolveGitHubAccount = resolveGitHubAccount;
 		this.signal = signal;
+		this.terminateGrant = terminateGrant;
 		this.pending = Promise.resolve();
 		this.grants = /* @__PURE__ */ new Map();
 		this.ready = false;
@@ -972,7 +970,7 @@ var VisitorAccessService = class {
 		return this.initialized ??= this.serialize(async () => {
 			const entries = await this.store.entries();
 			this.assertOpen();
-			for (const { value } of entries) if (grantIdSchema.safeParse(value.grantId).success || value.expiresAt !== null && value.expiresAt <= Date.now()) this.publishGrant(value);
+			for (const { value } of entries) if (grantIdSchema.safeParse(value.grantId).success || value.expiresAt !== null && value.expiresAt <= Date.now()) await this.publishGrant(value, false);
 			this.ready = true;
 			this.scheduleExpiry();
 		});
@@ -991,11 +989,9 @@ var VisitorAccessService = class {
 	authorize(emails, githubAccountIds = []) {
 		return this.readAuthority(emails, void 0, githubAccountIds);
 	}
-	/** An unavailable grant map must leave durable requests pending. */
 	resume(emails, grantId, githubAccountIds = []) {
 		return this.readAuthority(emails, grantId, githubAccountIds);
 	}
-	/** The first current grant among target keys, optionally with an exact grantId. */
 	findActiveGrant(keys, grantId) {
 		this.assertOpen();
 		if (!this.ready) throw new VisitorAccessError("Visitor access is starting; retry shortly.");
@@ -1005,7 +1001,6 @@ var VisitorAccessService = class {
 			if (entry !== void 0 && (grantId === void 0 || entry.grant.grantId === grantId) && grantIdSchema.safeParse(entry.grant.grantId).success && !entry.controller.signal.aborted && (entry.grant.expiresAt === null || entry.grant.expiresAt > now)) return entry;
 		}
 	}
-	/** Plugin-internal onboarding API; see README "Onboarding record". */
 	findActiveInvitation(grantId) {
 		const state = this.findActiveGrant(this.grants.keys(), grantId);
 		return state && {
@@ -1013,7 +1008,6 @@ var VisitorAccessService = class {
 			grantId
 		};
 	}
-	/** Plugin-internal onboarding API; see README "Onboarding record". */
 	compareAndSetOnboarding(params) {
 		return this.serialize(async () => {
 			const state = this.findActiveGrant(this.grants.keys(), params.grantId);
@@ -1047,7 +1041,7 @@ var VisitorAccessService = class {
 		if (!state) return;
 		const assertCurrent = () => {
 			this.assertOpen();
-			if (state.grant.expiresAt !== null && state.grant.expiresAt <= Date.now()) state.controller.abort(new VisitorAccessError("Visitor access expired."));
+			if (state.grant.expiresAt !== null && state.grant.expiresAt <= Date.now()) this.endGrant(state, "Visitor access expired.").catch((error) => this.logger.error(`visitor-access expiry settlement failed: ${String(error)}`));
 			if (this.grants.get(visitorTargetKey(visitorGrantTarget(state.grant))) !== state || state.controller.signal.aborted) throw new VisitorAccessError("Visitor access ended. Ask a maintainer to renew access.");
 		};
 		return Object.freeze({
@@ -1056,19 +1050,34 @@ var VisitorAccessService = class {
 			signal: this.signal ? AbortSignal.any([state.controller.signal, this.signal]) : state.controller.signal
 		});
 	}
-	publishGrant(grant) {
+	endGrant(state, message) {
+		state.controller.abort(new VisitorAccessError(message));
+		const grantId = state.grant.grantId;
+		if (!grantId) return Promise.resolve({ status: "stopped" });
+		return state.ending ??= Promise.resolve().then(() => this.terminateGrant(grantId)).catch((error) => {
+			this.logger.warn(`Visitor background-command termination is unconfirmed: ${String(error)}`);
+			return { status: "unconfirmed" };
+		});
+	}
+	async publishGrant(grant, settleExpired = true) {
 		if (this.closed) return;
 		const key = visitorTargetKey(visitorGrantTarget(grant));
 		const previous = this.grants.get(key);
-		if (previous && previous.grant.grantId !== grant.grantId) previous.controller.abort(new VisitorAccessError("Visitor access was replaced."));
-		if (previous && previous.grant.expiresAt !== null && previous.grant.expiresAt <= Date.now()) previous.controller.abort(new VisitorAccessError("Visitor access expired."));
-		const state = previous && !previous.controller.signal.aborted ? previous : {
+		if (previous && previous.grant.grantId !== grant.grantId) await this.endGrant(previous, "Visitor access ended after replacement.");
+		if (previous && previous.grant.expiresAt !== null && previous.grant.expiresAt <= Date.now()) await this.endGrant(previous, "Visitor access expired.");
+		const state = previous && previous.grant.grantId === grant.grantId ? previous : {
 			grant,
 			controller: new AbortController()
 		};
 		state.grant = grant;
 		this.grants.set(key, state);
-		if (grant.expiresAt !== null && grant.expiresAt <= Date.now()) state.controller.abort(new VisitorAccessError("Visitor access ended."));
+		if (grant.expiresAt !== null && grant.expiresAt <= Date.now()) {
+			if (settleExpired) await this.endGrant(state, "Visitor access ended.");
+			else {
+				state.controller.abort(new VisitorAccessError("Visitor access ended."));
+				state.ending = Promise.resolve({ status: "unconfirmed" });
+			}
+		}
 	}
 	scheduleExpiry() {
 		clearTimeout(this.expiryTimer);
@@ -1080,21 +1089,28 @@ var VisitorAccessService = class {
 		this.expiryTimer = setTimeout(() => {
 			this.expiryTimer = void 0;
 			const now = Date.now();
-			for (const { grant, controller } of this.grants.values()) if (grant.expiresAt !== null && grant.expiresAt <= now) controller.abort(new VisitorAccessError("Visitor access expired."));
+			for (const state of this.grants.values()) {
+				const { grant } = state;
+				if (grant.expiresAt !== null && grant.expiresAt <= now) this.endGrant(state, "Visitor access expired.").catch((error) => this.logger.error(`visitor-access expiry settlement failed: ${String(error)}`));
+			}
 			this.scheduleExpiry();
 		}, Math.max(0, Math.min(next - Date.now(), MAX_TIMER_DELAY_MS)));
 		this.expiryTimer.unref();
 	}
 	async registerGrant(grant, store) {
 		this.assertOpen();
-		await store.register(visitorTargetKey(visitorGrantTarget(grant)), grant);
-		this.publishGrant(grant);
+		const key = visitorTargetKey(visitorGrantTarget(grant));
+		const previous = this.grants.get(key);
+		if (previous && previous.grant.grantId !== grant.grantId) await this.endGrant(previous, "Visitor access ended after replacement.");
+		await store.register(key, grant);
+		await this.publishGrant(grant);
 		this.scheduleExpiry();
 	}
 	async deleteGrant(email, store) {
 		this.assertOpen();
+		const state = this.grants.get(email);
+		if (state) await this.endGrant(state, "Visitor access ended.");
 		await store.delete(email);
-		this.grants.get(email)?.controller.abort(new VisitorAccessError("Visitor access ended."));
 		this.grants.delete(email);
 		this.scheduleExpiry();
 	}
@@ -1243,6 +1259,15 @@ var VisitorAccessService = class {
 					...value,
 					expiresAt: now
 				}, currentStore);
+				const outcomes = await Promise.all(selected.map(async ({ key }) => {
+					const state = this.grants.get(key);
+					return state ? await this.endGrant(state, "Visitor access ended.") : { status: "stopped" };
+				}));
+				const workerIds = [...new Set(outcomes.flatMap((outcome) => outcome.status === "unconfirmed" ? outcome.workerIds ?? [] : []))];
+				const stop = outcomes.some((outcome) => outcome.status === "unconfirmed") ? {
+					status: "unconfirmed",
+					...workerIds.length ? { workerIds } : {}
+				} : { status: "stopped" };
 				let removed = false;
 				await this.policy.update((policyTargets) => {
 					assertRevocationCurrent();
@@ -1253,9 +1278,10 @@ var VisitorAccessService = class {
 				const who = input.profileId ? `profile ${input.profileId}` : input.grantId ? `invitation ${input.grantId}` : !input.email && input.github ? `@${input.github} (GitHub account ${directTarget})` : [...targets.keys()].join(", ");
 				const githubAccountIds = [...targets.values()].filter((target) => typeof target === "number").toSorted((left, right) => left - right);
 				return {
-					text: removed ? `Revoked visitor access for ${who}.` : `No visitor grant found for ${who}; nothing to revoke.`,
+					text: removed ? `Revoked visitor access for ${who}.${stop.status === "unconfirmed" ? `${workerIds.length ? ` Background-command termination on worker ${workerIds.join(", ")} is unconfirmed.` : " Background-command termination is unconfirmed."} Inspect the affected session's worker placement and use placement Stop or reclaim to end any remaining commands. Access remains revoked.` : ""}` : `No visitor grant found for ${who}; nothing to revoke.`,
 					details: {
 						outcome: removed ? "revoked" : "not_found",
+						stop,
 						emails: [...targets.values()].filter((target) => typeof target === "string").toSorted(),
 						...githubAccountIds.length ? { githubAccountIds } : {},
 						...!input.email && input.github ? { githubLogin: input.github } : {}
@@ -1286,7 +1312,7 @@ var VisitorAccessService = class {
 			const store = this.actionStore();
 			const entries = await store.entries();
 			const expired = new Set(entries.filter(({ value }) => value.expiresAt !== null && value.expiresAt <= Date.now()).map((entry) => entry.key));
-			for (const { key, value } of entries) if (expired.has(key)) this.publishGrant(value);
+			for (const { key, value } of entries) if (expired.has(key)) await this.publishGrant(value);
 			this.scheduleExpiry();
 			const managed = new Set(entries.map((entry) => entry.key));
 			await this.policy.update(async (targets) => {
@@ -1314,10 +1340,6 @@ var VisitorAccessService = class {
 // extensions/visitor-access/src/welcome.ts
 const WELCOME_ENSURE_METHOD = "visitor-access.welcome.ensure";
 const RETRY_AFTER_MS = 1e3;
-/**
-* Sets up each guest invitation's welcome session once. The pull caller selects nothing:
-* the invitation comes from the grant the Gateway admitted for this connection.
-*/
 var VisitorWelcome = class {
 	constructor(service, gateway, config, logger) {
 		this.service = service;
@@ -1350,11 +1372,6 @@ var VisitorWelcome = class {
 			this.inFlight.delete(invitation.grantId);
 		}
 	}
-	/**
-	* A welcome session deleted after setup stays deleted: the record keeps its key so setup
-	* never recreates it, and the guest is not sent to a session that no longer exists.
-	* Before ready, retries deliberately resume the reserved key, even for a removed partial session.
-	*/
 	async readyWelcome(sessionKey) {
 		const agentId = agentFromKey(sessionKey);
 		const { session } = await this.gateway.request("sessions.describe", {
@@ -1402,7 +1419,7 @@ var VisitorWelcome = class {
 			});
 			const inviter = invitation.invitedBy?.profileId === guest.profileId ? void 0 : invitation.invitedBy;
 			const label = inviter?.label?.replace(/\s+/gu, " ").trim() || void 0;
-			const greeting = name ? `Welcome to OpenClaw, ${name}.` : "Welcome to OpenClaw.";
+			const greeting = [`Hi, I'm ${agentName(config, agentId)}.`, name ? `Welcome to OpenClaw, ${name}.` : "Welcome to OpenClaw."].join(" ");
 			const access = invitation.expiresAt === null ? "Your guest access does not expire." : `Your guest access runs through ${utcMinute(invitation.expiresAt)}.`;
 			const mentionText = `@${label ?? "inviter"}`;
 			const invited = inviter ? `${mentionText} invited you. ${access}` : `You were invited as a guest. ${access}`;
@@ -1418,8 +1435,10 @@ var VisitorWelcome = class {
 					note
 				] : [],
 				"",
-				`This is your own session with ${agentName(config, agentId)}. As a guest you can:`,
-				...capabilities
+				"This is your own session with me. We can talk through an idea or dig into something together. You can:",
+				...capabilities,
+				"",
+				"What brought you here?"
 			].join("\n");
 			const start = greeting.length + 2;
 			const message = {
@@ -1483,7 +1502,6 @@ function guestRole(config) {
 	if (!role) throw new VisitorAccessError("The guest role is not configured.");
 	return role;
 }
-/** The default agent when the guest role permits it, otherwise the role's first agent. */
 function chooseGuestAgent(config) {
 	const { agents } = guestRole(config);
 	const permitted = agents === "*" ? listAgentIds(config) : agents;
@@ -1499,12 +1517,11 @@ function agentName(config, agentId) {
 function utcMinute(epochMs) {
 	return `${new Date(epochMs).toISOString().slice(0, 16).replace("T", " ")} UTC`;
 }
-/** Guest capabilities stated from the live guest role, never from fixed claims. */
 function guestCapabilities(config, agentId) {
 	const role = guestRole(config);
-	const agents = role.agents === "*" ? void 0 : role.agents.map((id) => agentName(config, id));
+	const agents = role.agents === "*" ? void 0 : role.agents.map((id) => id === agentId ? "me" : agentName(config, id));
 	const lines = [agents ? `start your own sessions with ${agents.join(" or ")}` : "start your own sessions with any agent on this Gateway"];
-	if (role.sandbox === "required") lines.push(`have ${agentName(config, agentId)} work in a private sandbox`);
+	if (role.sandbox === "required") lines.push("ask me to work in a private sandbox (an isolated workspace)");
 	if (role.sessions.others === "view") lines.push("read other people's sessions");
 	else if (role.sessions.others === "write") lines.push("read and reply in other people's sessions");
 	return lines;
@@ -1523,11 +1540,12 @@ function registerVisitorPlugin(api) {
 	if (api.registrationMode !== "full") return;
 	const config = visitorConfigSchema.parse(api.pluginConfig);
 	const lifetime = new AbortController();
+	let grantLifetime;
 	const service = new VisitorAccessService(() => visitorLimitsSchema.parse(api.runtime.config.current().plugins?.entries?.[api.id]?.config), api.runtime.state.openKeyedStore({
 		namespace: "visitor-grants",
 		maxEntries: 500,
 		overflowPolicy: "reject-new"
-	}), new VisitorPolicyClient(config, fetch, lifetime.signal, () => api.runtime.config.current().gateway?.auth?.trustedProxy?.cloudflareAccessOidc), api.logger, createVisitorAccessReader(api.runtime), api.runtime.gateway.resolveGitHubAccount, lifetime.signal);
+	}), new VisitorPolicyClient(config, fetch, lifetime.signal, () => api.runtime.config.current().gateway?.auth?.trustedProxy?.cloudflareAccessOidc), api.logger, createVisitorAccessReader(api.runtime), api.runtime.gateway.resolveGitHubAccount, lifetime.signal, (grantId) => grantLifetime.terminateGrant(grantId));
 	const runtime = {
 		service,
 		async readInviter() {
@@ -1552,6 +1570,10 @@ function registerVisitorPlugin(api) {
 		profileAccess: "required"
 	});
 	api.registerGatewayAccessPolicy({
+		version: 2,
+		bindLifetime: (capability) => {
+			grantLifetime = capability;
+		},
 		resume({ profile, grantId }) {
 			return service.resume(profile.emails, grantId, profile.githubAccountIds);
 		},

@@ -1,2 +1,2 @@
-export { t as createPerplexityWebSearchProvider } from "./.setup/perplexity-web-search-provider-Dg_FWVaV.mjs";
+export { t as createPerplexityWebSearchProvider } from "./.setup/perplexity-web-search-provider-q8vRGeDY.mjs";
 import "./web-search-provider.js";

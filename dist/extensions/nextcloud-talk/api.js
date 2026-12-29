@@ -1,1 +1,1 @@
-export { t as nextcloudTalkPlugin } from "./.setup/channel-CgV-6pi2.mjs";
+export { t as nextcloudTalkPlugin } from "./.setup/channel-CgCb6ZTI.mjs";

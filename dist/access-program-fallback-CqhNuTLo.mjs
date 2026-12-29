@@ -1,0 +1,3 @@
+import{o as resolveGlobalSingleton}from"./global-singleton-DolL9xGt.mjs";
+//!src/agents/access-program-fallback.ts
+const fallbacks=resolveGlobalSingleton(Symbol.for(`openclaw.preparedAccessProgramFallbacks`),()=>/* @__PURE__ */ new WeakMap);function recordAccessProgramFallback(e,t,n){const r=fallbacks.get(e)?.previous??t;if(r===n)fallbacks.delete(e);else fallbacks.set(e,{previous:r,program:n})}function readAccessProgramFallback(e){return e?fallbacks.get(e):void 0}export{recordAccessProgramFallback as n,readAccessProgramFallback as t};

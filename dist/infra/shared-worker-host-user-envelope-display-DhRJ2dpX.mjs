@@ -1,0 +1,6 @@
+import{L as e}from"./shared-worker-host-chat-display-projection.sanitize-cHI-0Guw.mjs";import{a as t}from"./shared-worker-host-tagged-reply-control-81BdJm8d.mjs";import{V as n}from"./shared-worker-host-tool-call-xml-CtoX_l-R.mjs";import{r}from"./shared-worker-host-agent-run-terminal-reply-DR8XR70r.mjs";const i=/^\s*\[message_id:\s*[^\]]+\]\s*$/i,a=/^\[Subagent Context\] You are running as a subagent \(depth \d+\/\d+\)\. Complete the current \[Subagent Task\]; inherited conversation is background context, not your assignment\.\n\n(?:\[Subagent Context\] This subagent session is persistent and remains available for thread follow-up messages\.\n\n)?\[Subagent Task\]\n\n/u;function stripUserEnvelopeForDisplay(o){let s=e(r(o));if(/\[message_id:/i.test(s)){let e=s.replace(/\r\n/g,`
+`),r=e.split(`
+`),a=0,o,c=r.filter(r=>{let s=r.search(/\[message_id:/i),c=s>=0&&i.test(r)&&!n(a+s,o??=t(e));return a+=r.length+1,!c});c.length!==r.length&&(s=c.join(`
+`))}let c=s.match(a);if(!c)return s;let l=s.slice(c[0].length);return l.endsWith(`
+
+Begin. Execute the assigned task to completion.`)?l.slice(0,-49):l}export{stripUserEnvelopeForDisplay as t};

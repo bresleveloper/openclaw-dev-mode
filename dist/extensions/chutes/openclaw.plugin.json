@@ -10,6 +10,9 @@
   "providers": [
     "chutes"
   ],
+  "providerNames": {
+    "chutes": "Chutes"
+  },
   "modelPricing": {
     "providers": {
       "chutes": {
@@ -91,7 +94,7 @@
         "models": [
           {
             "id": "deepseek-ai/DeepSeek-V3.2-TEE",
-            "name": "deepseek-ai/DeepSeek-V3.2-TEE",
+            "name": "DeepSeek V3.2 TEE",
             "reasoning": true,
             "input": [
               "text"
@@ -107,7 +110,7 @@
           },
           {
             "id": "moonshotai/Kimi-K2.6-TEE",
-            "name": "moonshotai/Kimi-K2.6-TEE",
+            "name": "Kimi K2.6 TEE",
             "reasoning": true,
             "input": [
               "text",
@@ -124,7 +127,7 @@
           },
           {
             "id": "zai-org/GLM-5.2-TEE",
-            "name": "zai-org/GLM-5.2-TEE",
+            "name": "GLM-5.2 TEE",
             "reasoning": true,
             "input": [
               "text"
@@ -140,7 +143,7 @@
           },
           {
             "id": "Qwen/Qwen3.6-27B-TEE",
-            "name": "Qwen/Qwen3.6-27B-TEE",
+            "name": "Qwen3.6 27B TEE",
             "reasoning": true,
             "input": [
               "text",
@@ -157,7 +160,7 @@
           },
           {
             "id": "Qwen/Qwen3.5-397B-A17B-TEE",
-            "name": "Qwen/Qwen3.5-397B-A17B-TEE",
+            "name": "Qwen3.5 397B A17B TEE",
             "reasoning": true,
             "input": [
               "text",

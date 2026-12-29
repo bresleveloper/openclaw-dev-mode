@@ -1,3 +1,3 @@
-import{t as definePluginEntry}from"../../plugin-entry-DhKiQ4Uu.mjs";import{t as buildHermesMigrationProvider}from"../../provider-BsFlCQpv.mjs";
+import{t as definePluginEntry}from"../../plugin-entry-BBoKoho0.mjs";import{t as buildHermesMigrationProvider}from"../../provider-BsFlCQpv.mjs";
 //!extensions/migrate-hermes/index.ts
 var migrate_hermes_default=definePluginEntry({id:`migrate-hermes`,name:`Hermes Migration`,description:`Imports Hermes state into OpenClaw.`,register(e){e.registerMigrationProvider(buildHermesMigrationProvider({runtime:e.runtime}))}});export{migrate_hermes_default as default};

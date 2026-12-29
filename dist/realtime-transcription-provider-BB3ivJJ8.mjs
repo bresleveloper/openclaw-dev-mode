@@ -1,0 +1,3 @@
+import{t as openAIRealtimeHost}from"./realtime-host-Crp9DzyF.mjs";import{t as buildOpenAIRealtimeTranscriptionProvider$1}from"./realtime-transcription-provider-factory-D3EUBd8Z.mjs";
+//!extensions/openai/realtime-transcription-provider.ts
+function buildOpenAIRealtimeTranscriptionProvider(){return buildOpenAIRealtimeTranscriptionProvider$1(openAIRealtimeHost)}export{buildOpenAIRealtimeTranscriptionProvider as t};

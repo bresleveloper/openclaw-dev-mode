@@ -1,0 +1,1 @@
+import{n as e,t}from"./worker-chunk-YdEKz3MVBuIBDQmb7VD_-g.mjs";t();export{e as setupInstalledWebSearch};

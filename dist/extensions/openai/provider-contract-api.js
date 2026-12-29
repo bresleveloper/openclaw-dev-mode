@@ -1,1 +1,1 @@
-import{t as createOpenAIProvider}from"../../provider-contract-api-CzmQ8XNb.mjs";export{createOpenAIProvider};
+import{t as createOpenAIProvider}from"../../provider-contract-api-Xq0S7PMJ.mjs";export{createOpenAIProvider};

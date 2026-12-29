@@ -1,1 +1,1 @@
-export { t as applyParticleConfig } from "./.setup/onboard-CVmpAhQ7.mjs";
+export { t as applyParticleConfig } from "./.setup/onboard-Du7DpKvI.mjs";

@@ -1,0 +1,3 @@
+import{l as isRecord}from"./record-coerce-BTbqdJ3-.mjs";import{t as formatErrorMessage}from"./errors-BUhOuVn1.mjs";
+//!src/channels/turn/partial-delivery-error.ts
+const CHANNEL_PARTIAL_DELIVERY_ERROR_CODE=`CHANNEL_PARTIAL_DELIVERY`;function createChannelPartialDeliveryError(e,t){return Object.assign(new Error(formatErrorMessage(e),{cause:e}),{code:`CHANNEL_PARTIAL_DELIVERY`,deliveryResult:t,sentBeforeError:true,visibleReplySent:true})}function isChannelPartialDeliveryError(e){return isRecord(e)&&e.code===CHANNEL_PARTIAL_DELIVERY_ERROR_CODE&&isRecord(e.deliveryResult)&&e.deliveryResult.visibleReplySent===true}export{isChannelPartialDeliveryError as n,createChannelPartialDeliveryError as t};

@@ -1,0 +1,1 @@
+import{F as e,L as t}from"./shared-worker-host-runtime-process-manifest-B09PA21x.mjs";t();function classifySessionMessageOrigin(t,n){return t.role===`assistant`?e(t.__openclaw)?.turnTainted===!0?`untrusted`:n===`owner`?`agent`:n:e(t.provenance)?.kind===`internal_system`?`system`:e(t.__openclaw)?.senderIsOwner===!0?`owner`:`untrusted`}export{classifySessionMessageOrigin as t};

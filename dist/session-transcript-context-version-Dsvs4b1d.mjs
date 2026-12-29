@@ -1,0 +1,2 @@
+//!src/config/sessions/session-transcript-context-version.ts
+function isNextSessionTranscriptWatermark(e,t){return e?.maxSeq!=null&&t?.generation===e.generation&&t.maxSeq===e.maxSeq+1}function sameSessionTranscriptContextVersion(e,t){if(!e||!t)return e===t;return e.generation===t.generation&&e.rawSeq===t.rawSeq&&e.updatedAt===t.updatedAt}export{sameSessionTranscriptContextVersion as n,isNextSessionTranscriptWatermark as t};

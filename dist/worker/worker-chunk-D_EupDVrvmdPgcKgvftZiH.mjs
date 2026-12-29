@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";function prefixSystemMessage(e){let n=e.trim();return!n||n.startsWith(`⚙️`)?n:`${t} ${n}`}var t,n=e((()=>{t=`⚙️`}));export{prefixSystemMessage as n,n as t};

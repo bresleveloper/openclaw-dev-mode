@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Du4wjDfF.mjs";function escapeRegExp(e){return e.replace(/[.*+?^${}()|[\]\\]/g,`\\$&`)}function init_regexp(){return(init_regexp=e((()=>{})))()}export{init_regexp as n,escapeRegExp as t};

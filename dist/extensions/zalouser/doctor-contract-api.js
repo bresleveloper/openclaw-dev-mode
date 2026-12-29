@@ -1,12 +1,12 @@
-import { n as normalizeCompatibilityConfig, r as runtime_doctor_migrations_exports, t as legacyConfigRules } from "./.setup/doctor-contract-BZYFDU8s.mjs";
-import { f as zalouserCredentialStoreKey, i as isZaloCredentialRevocation, l as resolveLegacyZalouserCredentialsDir, o as normalizeStoredZaloCredentials, s as normalizeZalouserCredentialProfile, t as ZALOUSER_CREDENTIALS_NAMESPACE, u as resolveLegacyZalouserCredentialsPath } from "./.setup/session-state-yT2eReQ6.mjs";
+import { n as normalizeCompatibilityConfig, r as runtime_doctor_migrations_exports, t as legacyConfigRules } from "./.setup/doctor-contract-DEDD2GDp.mjs";
 import { t as resolveZalouserDmSessionScope } from "./.setup/session-scope-6Av6wh6a.mjs";
+import { f as zalouserCredentialStoreKey, i as isZaloCredentialRevocation, l as resolveLegacyZalouserCredentialsDir, o as normalizeStoredZaloCredentials, s as normalizeZalouserCredentialProfile, t as ZALOUSER_CREDENTIALS_NAMESPACE, u as resolveLegacyZalouserCredentialsPath } from "./.setup/session-state-yT2eReQ6.mjs";
 import { isRecord } from "openclaw/plugin-sdk/string-coerce-runtime";
 import path from "node:path";
 import fsp from "node:fs/promises";
 import { buildAgentSessionKey, parseAgentSessionKey } from "openclaw/plugin-sdk/routing";
 // extensions/zalouser/doctor-contract-api.ts
-const LEGACY_ZALOUSER_DM_PREFIX = "zalouser:group:";
+const LEGACY_ZALOUSER_DM_NAMESPACE = "zalouser:group";
 async function collectLegacyZalouserCredentialSources(env) {
 	const credentialsDir = resolveLegacyZalouserCredentialsDir(env);
 	let entries;
@@ -32,7 +32,7 @@ async function collectLegacyZalouserCredentialSources(env) {
 }
 async function collectLegacyZalouserDmEntries(config, env) {
 	const { listAgentIds } = await import("openclaw/plugin-sdk/agent-scope-runtime");
-	const { deliveryContextFromSession, getSessionEntryAsync, listSessionEntriesAsync, resolveStorePath } = await import("openclaw/plugin-sdk/session-store-runtime");
+	const { deliveryContextFromSession, getSessionEntryAsync, listSessionEntriesByKeyAsync, resolveStorePath } = await import("openclaw/plugin-sdk/session-store-runtime");
 	const entries = /* @__PURE__ */ new Map();
 	const fallbackAccountId = config.channels?.zalouser?.defaultAccount?.trim() || "default";
 	const agentIds = /* @__PURE__ */ new Set(["main", ...listAgentIds(config)]);
@@ -41,28 +41,47 @@ async function collectLegacyZalouserDmEntries(config, env) {
 			agentId,
 			env
 		});
-		const storedEntries = await listSessionEntriesAsync({
+		const scope = {
 			agentId,
 			env,
 			storePath
+		};
+		const legacy = (await listSessionEntriesByKeyAsync({
+			...scope,
+			keySelection: {
+				kind: "agent-namespace",
+				namespace: LEGACY_ZALOUSER_DM_NAMESPACE
+			}
+		})).flatMap(({ sessionKey, entry }) => {
+			const { agentId: entryAgentId, rest } = parseAgentSessionKey(sessionKey);
+			const peerId = rest.slice(15);
+			if (entry.chatType !== "direct" || !peerId) return [];
+			return [{
+				canonicalKey: buildAgentSessionKey({
+					agentId: entryAgentId,
+					channel: "zalouser",
+					accountId: deliveryContextFromSession(entry)?.accountId?.trim() || fallbackAccountId,
+					peer: {
+						kind: "direct",
+						id: peerId
+					},
+					dmScope: resolveZalouserDmSessionScope(config),
+					identityLinks: config.session?.identityLinks
+				}),
+				entry,
+				sessionKey
+			}];
 		});
-		const entryByKey = new Map(storedEntries.map(({ sessionKey, entry }) => [sessionKey, entry]));
-		for (const { sessionKey, entry } of storedEntries) {
-			const parsed = parseAgentSessionKey(sessionKey);
-			if (entry.chatType !== "direct" || !parsed?.rest.startsWith(LEGACY_ZALOUSER_DM_PREFIX)) continue;
-			const peerId = parsed.rest.slice(15);
-			if (!peerId) continue;
-			const canonicalKey = buildAgentSessionKey({
-				agentId: parsed.agentId,
-				channel: "zalouser",
-				accountId: deliveryContextFromSession(entry)?.accountId?.trim() || fallbackAccountId,
-				peer: {
-					kind: "direct",
-					id: peerId
-				},
-				dmScope: resolveZalouserDmSessionScope(config),
-				identityLinks: config.session?.identityLinks
-			});
+		if (legacy.length === 0) continue;
+		const canonical = await listSessionEntriesByKeyAsync({
+			...scope,
+			keySelection: {
+				kind: "exact",
+				keys: [...new Set(legacy.map(({ canonicalKey }) => canonicalKey))]
+			}
+		});
+		const entryByKey = new Map(canonical.map(({ sessionKey, entry }) => [sessionKey, entry]));
+		for (const { canonicalKey, entry, sessionKey } of legacy) {
 			const groupKey = `${storePath}\0${canonicalKey}`;
 			const canonicalEntry = entryByKey.get(canonicalKey);
 			const pending = entries.get(groupKey) ?? {

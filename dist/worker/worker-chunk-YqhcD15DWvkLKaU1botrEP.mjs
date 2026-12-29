@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";import{uZ as t,yZ as n}from"./worker-chunk-IzF82AFkPp5cprhpDjfNoa.mjs";function resolveModelSizeClass(e,n){if(e!==`embedded`||n?.nativeRuntime)return;let r=t(n?.parameterCount);if(r!==void 0)return r<=1e9?`tiny`:r<=2e10?`small`:r<=5e10?`medium`:`large`}var r=e((()=>{n()}));export{resolveModelSizeClass as n,r as t};

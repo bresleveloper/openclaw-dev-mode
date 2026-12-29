@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Du4wjDfF.mjs";var t;function init_openclaw_agent_search_schema(){return(init_openclaw_agent_search_schema=e((()=>{t={text:{transcript:{table:`session_transcript_fts`,fields:[`text`],postgres:{identity:`rowid`}}}}})))()}export{init_openclaw_agent_search_schema as n,t};

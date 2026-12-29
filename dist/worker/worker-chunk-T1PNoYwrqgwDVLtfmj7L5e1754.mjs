@@ -1,0 +1,1 @@
+import{n as e,t}from"./worker-chunk-jqK8jifGFTuyRNFNG7nSlY.mjs";t();export{e as runPluginUninstallCommand};

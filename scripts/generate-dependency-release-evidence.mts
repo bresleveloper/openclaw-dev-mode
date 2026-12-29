@@ -151,16 +151,14 @@ export function resolvePreviousReleaseTag({
       rootDir,
       execFileSyncImpl,
     );
-    // Describe needs complete commit ancestry, not historical trees. Dependency
-    // diffs hydrate their selected trees/blobs lazily from the promisor remote.
     runCommand(
       "git",
       [
         "fetch",
-        "--filter=tree:0",
+        "--no-auto-maintenance",
         "--no-tags",
         "--force",
-        ...(shallow === "true" ? ["--unshallow"] : []),
+        ...(shallow === "true" ? ["--unshallow", "--filter=blob:none"] : []),
         "origin",
         releaseSha,
         "+refs/tags/v*:refs/tags/v*",
@@ -373,8 +371,6 @@ function runEvidenceReports(
   execFileSyncImpl: ExecFileSyncLike,
 ) {
   const toolingRoot = path.resolve(import.meta.dirname, "..");
-  // Report implementations belong to this tooling checkout; --root selects only the source data.
-  // Release branches can keep frozen product bytes while trusted release tooling is repaired.
   for (const report of DEPENDENCY_EVIDENCE_REPORTS) {
     runCommand(
       "pnpm",
@@ -422,7 +418,6 @@ export async function generateDependencyReleaseEvidence({
   const outputDir = path.resolve(requestedOutputDir);
   await rm(outputDir, { recursive: true, force: true });
   await mkdir(outputDir, { recursive: true });
-  // Publish the artifact location before a malware finding fails the gate so CI retains its evidence.
   if (githubOutput) {
     await appendFile(githubOutput, `dir=${outputDir}\n`, "utf8");
   }

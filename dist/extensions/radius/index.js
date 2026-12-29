@@ -11,6 +11,7 @@ var openclaw_plugin_default = {
 	activation: { "onStartup": false },
 	enabledByDefault: true,
 	providers: ["radius"],
+	providerNames: { "radius": "Radius" },
 	modelCatalog: { "discovery": { "radius": "refreshable" } },
 	setup: { "providers": [{
 		"id": "radius",
@@ -148,11 +149,11 @@ var radius_default = defineSingleProviderPluginEntry({
 				thinkingLevelMap: model.thinkingLevelMap
 			} : void 0;
 		},
+		resolveRequestOutputTokens: (_model, options) => options.maxTokens,
 		createStreamFn: () => async (...args) => (await loadStream()).createRadiusStreamFn()(...args),
 		buildReplayPolicy: () => ({
 			sanitizeToolCallIds: false,
 			preserveSignatures: true,
-			appendOnlyRuntimeContext: true,
 			dropThinkingBlocks: false,
 			dropReasoningFromHistory: false
 		}),

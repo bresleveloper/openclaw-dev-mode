@@ -1,1 +1,0 @@
-import{a as setConfigOverride,i as resetConfigOverrides,n as captureConfigOverrideApplier,o as unsetConfigOverride,r as getConfigOverrides,t as applyConfigOverrides}from"./runtime-overrides-C2xuSpIx.mjs";export{applyConfigOverrides};

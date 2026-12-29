@@ -59,6 +59,8 @@ When set, `OPENCLAW_HOME` replaces the system home directory (`$HOME` / `os.home
 
 `OPENCLAW_HOME` does not grant ownership of the OS account's native Gateway service. Gateway service-management commands treat a relocated home as isolated state. Use the OS account home and a named profile when a separate native service identity is required.
 
+The node service is different: `openclaw node install` saves `OPENCLAW_HOME` for it. If your shell uses a different state directory than the installed node, reinstalling stops without changing the service, because the node would lose its pairing. To switch anyway, run `openclaw node uninstall`, then `openclaw node install`. Pair a node from that shell first if it has none. If the Gateway uses Cloudflare Access, also set its variables in that shell before you uninstall.
+
 **Precedence:** `OPENCLAW_HOME` > `$HOME` > `USERPROFILE` > Termux `PREFIX` home fallback on Android > `os.homedir()`
 
 Blank values and the literal strings `undefined` and `null` (after trimming) are treated as unset. CLI home-path display uses `~` in that case; valid overrides use `$OPENCLAW_HOME`.
@@ -79,20 +81,29 @@ Explicit path variables such as `OPENCLAW_STATE_DIR`, `OPENCLAW_CONFIG_PATH`, an
 
 ### Temporary compile cache
 
-Packaged OpenClaw uses `NODE_COMPILE_CACHE/openclaw/<version>/<build>` when
-`NODE_COMPILE_CACHE` is set, or `node-compile-cache/openclaw` under the OS temporary
-directory otherwise. Gateway workers and child processes reuse the same build
-namespace, including when running a built source checkout. The Gateway main
-thread stays uncached: Node's synchronous cache flush can stall its event loop
-at startup or shutdown. Workers retain their existing flush boundaries on their
-own threads. An inherited active cache requires a startup respawn; on platforms
-with `execve`, the serving process keeps its PID. Node permission mode retains
-an already-active caller cache because it can forbid process replacement.
+OpenClaw ignores `NODE_COMPILE_CACHE`, `TMPDIR`, `TMP`, and `TEMP` in workspace `.env` files.
+To customize these paths for a CLI command, set them in your shell before starting OpenClaw.
 
-Short-lived CLI commands keep their existing policy: caching is opt-in through
-`NODE_COMPILE_CACHE`, and source CLI entrypoints remain uncached. Explicit release
-prewarming still populates the cache. `NODE_DISABLE_COMPILE_CACHE` disables caching
-for both the Gateway and its workers.
+Packaged OpenClaw worker caches use `node-compile-cache/openclaw` under the OS
+temporary directory by default. If `NODE_COMPILE_CACHE` is inherited, OpenClaw's
+worker cache namespace is `NODE_COMPILE_CACHE/openclaw/<version>/<build>`.
+Gateway workers and child processes reuse that namespace, including in built
+source checkouts. Workers retain their existing flush boundaries on their own
+threads. Keep `NODE_COMPILE_CACHE` unset for a launcher-managed Gateway
+service; use the [update recovery steps](/install/updating#startup-tuning-blocks-updates)
+if earlier tuning added it.
+
+The Gateway main thread normally stays uncached to avoid synchronous cache
+flushes delaying its event loop. Outside the launcher, leaving an inherited
+active cache can require a startup respawn; `execve` preserves the serving PID.
+A launcher-connected process keeps its inherited cache rather than losing its
+readiness channel. Node permission mode also retains an already-active caller
+cache when it can forbid replacement.
+
+Packaged short-lived CLI commands can opt in through a command-scoped
+`NODE_COMPILE_CACHE`; source CLI entrypoints remain uncached. Explicit release
+prewarming still populates worker caches. `NODE_DISABLE_COMPILE_CACHE` disables
+caching for both the Gateway and its workers.
 
 Release builds use a stable 16-character hash of the build ID. On Windows,
 OpenClaw skips cache paths longer than 200 characters with a warning and disables
@@ -126,7 +137,7 @@ writes can temporarily exceed them, and a large backlog may need several invocat
 
 Core and bundled provider plugins recognize the following credential and provider-selection variables. Prefer each provider's config or SecretRef fields when you need scoped credentials rather than one process-wide value.
 
-`ABLITERATION_API_KEY`, `ABLIT_KEY`, `AI_GATEWAY_API_KEY`, `ANTHROPIC_ADMIN_API_KEY`, `ANTHROPIC_ADMIN_KEY`, `ANTHROPIC_API_KEY`, `ANTHROPIC_OAUTH_TOKEN`, `ARCEEAI_API_KEY`, `AZURE_OPENAI_API_KEY`, `AZURE_SPEECH_API_KEY`, `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION`, `BASETEN_API_KEY`, `BRAVE_API_KEY`, `BYTEPLUS_API_KEY`, `BYTEPLUS_SEED_SPEECH_API_KEY`, `CEREBRAS_API_KEY`, `CHUTES_API_KEY`, `CHUTES_OAUTH_TOKEN`, `CLAWROUTER_API_KEY`, `CLOUDFLARE_AI_GATEWAY_API_KEY`, `CODEX_API_KEY`, `COHERE_API_KEY`, `COMFY_API_KEY`, `COMFY_CLOUD_API_KEY`, `COPILOT_GITHUB_TOKEN`, `DASHSCOPE_API_KEY`, `DEEPGRAM_API_KEY`, `DEEPINFRA_API_KEY`, `DEEPSEEK_API_KEY`, `ELEVENLABS_API_KEY`, `EXA_API_KEY`, `FAL_API_KEY`, `FAL_KEY`, `FEATHERLESS_API_KEY`, `FIRECRAWL_API_KEY`, `FIREWORKS_API_KEY`, `FISH_API_KEY`, `FISH_AUDIO_API_KEY`, `GCLOUD_PROJECT`, `GEMINI_API_KEY`, `GMI_API_KEY`, `GOOGLE_API_KEY`, `GOOGLE_APPLICATION_CREDENTIALS`, `GOOGLE_CLOUD_API_KEY`, `GOOGLE_CLOUD_LOCATION`, `GOOGLE_CLOUD_PROJECT`, `GRADIUM_API_KEY`, `GROQ_API_KEY`, `HF_TOKEN`, `HUGGINGFACE_HUB_TOKEN`, `INWORLD_API_KEY`, `KILOCODE_API_KEY`, `KIMICODE_API_KEY`, `KIMI_API_KEY`, `LITELLM_API_KEY`, `LLAMA_SERVER_API_KEY`, `LM_API_TOKEN`, `LONGCAT_API_KEY`, `MINIMAX_API_KEY`, `MINIMAX_CODE_PLAN_KEY`, `MINIMAX_CODING_API_KEY`, `MINIMAX_OAUTH_TOKEN`, `MISTRAL_API_KEY`, `MODELSTUDIO_API_KEY`, `MODEL_API_KEY`, `MOONSHOT_API_KEY`, `NOVITA_API_KEY`, `NVIDIA_API_KEY`, `OLLAMA_API_KEY`, `OPENAI_ADMIN_KEY`, `OPENAI_API_KEY`, `OPENCODE_API_KEY`, `OPENCODE_ZEN_API_KEY`, `OPENROUTER_API_KEY`, `PARALLEL_API_KEY`, `PERPLEXITY_API_KEY`, `PIXVERSE_API_KEY`, `QIANFAN_API_KEY`, `QWEN_API_KEY`, `QWEN_TOKEN_PLAN_API_KEY`, `RUNWAYML_API_SECRET`, `RUNWAY_API_KEY`, `SENSEAUDIO_API_KEY`, `SGLANG_API_KEY`, `SPEECH_KEY`, `SPEECH_REGION`, `STEPFUN_API_KEY`, `SYNTHETIC_API_KEY`, `TAVILY_API_KEY`, `TOGETHER_API_KEY`, `TOKENHUB_API_KEY`, `TOKENPLAN_API_KEY`, `VENICE_API_KEY`, `VLLM_API_KEY`, `VOLCANO_ENGINE_API_KEY`, `VOLCENGINE_TTS_API_KEY`, `VOLCENGINE_TTS_APPID`, `VOLCENGINE_TTS_TOKEN`, `VOYAGE_API_KEY`, `VYDRA_API_KEY`, `XAI_API_KEY`, `XIAOMI_API_KEY`, `XIAOMI_TOKEN_PLAN_API_KEY`, `XI_API_KEY`, `ZAI_API_KEY`, and `Z_AI_API_KEY`.
+`ABLITERATION_API_KEY`, `ABLIT_KEY`, `AI_GATEWAY_API_KEY`, `ANTHROPIC_ADMIN_API_KEY`, `ANTHROPIC_ADMIN_KEY`, `ANTHROPIC_API_KEY`, `ANTHROPIC_OAUTH_TOKEN`, `ARCEEAI_API_KEY`, `AZURE_OPENAI_API_KEY`, `AZURE_SPEECH_API_KEY`, `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION`, `BASETEN_API_KEY`, `BRAVE_API_KEY`, `BYTEPLUS_API_KEY`, `BYTEPLUS_SEED_SPEECH_API_KEY`, `CEREBRAS_API_KEY`, `CHUTES_API_KEY`, `CHUTES_OAUTH_TOKEN`, `CLAWROUTER_API_KEY`, `CLOUDFLARE_AI_GATEWAY_API_KEY`, `CODEX_API_KEY`, `COHERE_API_KEY`, `COMFY_API_KEY`, `COMFY_CLOUD_API_KEY`, `COPILOT_GITHUB_TOKEN`, `DASHSCOPE_API_KEY`, `DEEPGRAM_API_KEY`, `DEEPINFRA_API_KEY`, `DEEPSEEK_API_KEY`, `ELEVENLABS_API_KEY`, `EXA_API_KEY`, `FAL_API_KEY`, `FAL_KEY`, `FEATHERLESS_API_KEY`, `FIRECRAWL_API_KEY`, `FIREWORKS_API_KEY`, `FISH_API_KEY`, `FISH_AUDIO_API_KEY`, `GCLOUD_PROJECT`, `GEMINI_API_KEY`, `GMI_API_KEY`, `GOOGLE_API_KEY`, `GOOGLE_APPLICATION_CREDENTIALS`, `GOOGLE_CLOUD_API_KEY`, `GOOGLE_CLOUD_LOCATION`, `GOOGLE_CLOUD_PROJECT`, `GRADIUM_API_KEY`, `GROQ_API_KEY`, `HF_TOKEN`, `HUGGINGFACE_HUB_TOKEN`, `INWORLD_API_KEY`, `KILOCODE_API_KEY`, `KIMICODE_API_KEY`, `KIMI_API_KEY`, `LITELLM_API_KEY`, `LLAMA_SERVER_API_KEY`, `LM_API_TOKEN`, `LONGCAT_API_KEY`, `MINIMAX_API_KEY`, `MINIMAX_CODE_PLAN_KEY`, `MINIMAX_CODING_API_KEY`, `MINIMAX_OAUTH_TOKEN`, `MISTRAL_API_KEY`, `MODELSTUDIO_API_KEY`, `MODEL_API_KEY`, `MOONSHOT_API_KEY`, `NOVITA_API_KEY`, `NVIDIA_API_KEY`, `OLLAMA_API_KEY`, `OPENAI_ADMIN_KEY`, `OPENAI_API_KEY`, `OPENCODE_API_KEY`, `OPENCODE_ZEN_API_KEY`, `OPENROUTER_API_KEY`, `PARALLEL_API_KEY`, `PERPLEXITY_API_KEY`, `PIXVERSE_API_KEY`, `QIANFAN_API_KEY`, `QWEN_API_KEY`, `QWEN_TOKEN_PLAN_API_KEY`, `RUNWAYML_API_SECRET`, `RUNWAY_API_KEY`, `SENSEAUDIO_API_KEY`, `SGLANG_API_KEY`, `SPEECH_KEY`, `SPEECH_REGION`, `STENCIL_API_KEY`, `STEPFUN_API_KEY`, `SYNTHETIC_API_KEY`, `TAVILY_API_KEY`, `TOGETHER_API_KEY`, `TOKENHUB_API_KEY`, `TOKENPLAN_API_KEY`, `VENICE_API_KEY`, `VLLM_API_KEY`, `VOLCANO_ENGINE_API_KEY`, `VOLCENGINE_TTS_API_KEY`, `VOLCENGINE_TTS_APPID`, `VOLCENGINE_TTS_TOKEN`, `VOYAGE_API_KEY`, `VYDRA_API_KEY`, `XAI_API_KEY`, `XIAOMI_API_KEY`, `XIAOMI_TOKEN_PLAN_API_KEY`, `XI_API_KEY`, `ZAI_API_KEY`, and `Z_AI_API_KEY`.
 
 Installed third-party plugins may declare additional credential variables in their plugin manifests. Those variables are contracts of the plugin that declares them, not core OpenClaw variables.
 
@@ -145,21 +156,25 @@ Installed third-party plugins may declare additional credential variables in the
 
 ### Feature and runtime toggles
 
-| Variable                             | Purpose                                                                                      |
-| ------------------------------------ | -------------------------------------------------------------------------------------------- |
-| `OPENCLAW_CONFIG_READONLY`           | Set to `1` for [externally managed immutable config](/cli/config#externally-managed-config). |
-| `OPENCLAW_CONFIG_READONLY_NOTICE`    | Customize the read-only configuration banner in the [Control UI](/web/control-ui).           |
-| `OPENCLAW_LOAD_SHELL_ENV`            | Import missing expected variables from the login shell.                                      |
-| `OPENCLAW_SHELL_ENV_TIMEOUT_MS`      | Set the login-shell import timeout.                                                          |
-| `OPENCLAW_EXEC_SHELL_SNAPSHOT`       | Disable exec shell snapshots with `0`.                                                       |
-| `OPENCLAW_OFFLINE`                   | Prevent downloads of pinned agent helper binaries.                                           |
-| `OPENCLAW_BROWSER_HEADLESS`          | Force managed browser launches headed (`0`) or headless (`1`).                               |
-| `OPENCLAW_DISABLE_BONJOUR`           | Force Bonjour advertising on (`0`) or off (`1`).                                             |
-| `OPENCLAW_NO_AUTO_UPDATE`            | Disable automatic update applies.                                                            |
-| `OPENCLAW_ALLOW_INSECURE_PRIVATE_WS` | Allow trusted private-DNS `ws://` connections as a break-glass override.                     |
-| `OPENCLAW_ALLOW_MULTI_GATEWAY`       | Allow multiple Gateway processes while preserving per-state ownership locks.                 |
-| `OPENCLAW_SKIP_CHANNELS`             | Start the Gateway without channel transports for troubleshooting.                            |
-| `OPENCLAW_THEME`                     | Force the TUI palette to `light` or `dark`.                                                  |
+| Variable                                | Purpose                                                                                         |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `OPENCLAW_CONFIG_READONLY`              | Set to `1` for [externally managed immutable config](/cli/config#externally-managed-config).    |
+| `OPENCLAW_CONFIG_READONLY_NOTICE`       | Customize the read-only configuration banner in the [Control UI](/web/control-ui).              |
+| `OPENCLAW_GATEWAY_RESTART_RESUME_SCOPE` | Opaque supervisor token; [restart](/gateway/restart-recovery) resume only under the same token. |
+| `OPENCLAW_LOAD_SHELL_ENV`               | Import missing expected variables from the login shell.                                         |
+| `OPENCLAW_SHELL_ENV_TIMEOUT_MS`         | Set the login-shell import timeout.                                                             |
+| `OPENCLAW_EXEC_SHELL_SNAPSHOT`          | Disable exec shell snapshots with `0`.                                                          |
+| `OPENCLAW_OFFLINE`                      | Prevent downloads of pinned agent helper binaries.                                              |
+| `OPENCLAW_BROWSER_HEADLESS`             | Force managed browser launches headed (`0`) or headless (`1`).                                  |
+| `OPENCLAW_DISABLE_BONJOUR`              | Force Bonjour advertising on (`0`) or off (`1`).                                                |
+| `OPENCLAW_NO_AUTO_UPDATE`               | Disable automatic update checks, applies, and Gateway update telemetry with `1`.                |
+| `OPENCLAW_ALLOW_INSECURE_PRIVATE_WS`    | Allow trusted private-DNS `ws://` connections as a break-glass override.                        |
+| `OPENCLAW_ALLOW_MULTI_GATEWAY`          | Allow multiple Gateway processes while preserving per-state ownership locks.                    |
+| `OPENCLAW_SKIP_CHANNELS`                | Start the Gateway without channel transports for troubleshooting.                               |
+| `OPENCLAW_THEME`                        | Force the TUI palette to `light` or `dark`.                                                     |
+
+See [Telemetry controls](/gateway/telemetry#telemetry-controls) for the scope of
+`OPENCLAW_NO_AUTO_UPDATE` and the separate feature statistics and ClawHub controls.
 
 For bundled plugin development, `OPENCLAW_DEV_RELOAD_BUNDLED_PLUGINS=1` lets
 `openclaw plugins reload` load edited bundled plugin code without restarting the
@@ -218,7 +233,23 @@ what is never included.
 | --------------------------- | ------------------------------------------------------------------- |
 | `CLAWHUB_DISABLE_TELEMETRY` | Disable ClawHub install reporting with `1`, `true`, `yes`, or `on`. |
 
+This setting also removes analytics attribution from Control UI plugin searches and the
+install source label that plugin installs add to their ClawHub download request. The label
+says where the install started: `openclaw-control-ui`, `openclaw-chat`, `openclaw-cli`, or
+`openclaw-welcome`. It is sent whether or not you are signed in to ClawHub.
+See [Telemetry controls](/gateway/telemetry#telemetry-controls).
+
 `CLAWDHUB_DISABLE_TELEMETRY` is accepted when `CLAWHUB_DISABLE_TELEMETRY` is unset or blank.
+
+## uv package links
+
+OpenClaw ignores `UV_FIND_LINKS` in the workspace `.env`. If you rely on a local wheel directory or another package source, set `UV_FIND_LINKS` in the shell that starts OpenClaw or in the trusted global `.env` before restarting. Otherwise, uv may use a different source or fail to find a package.
+
+## Yarn registry settings
+
+If you use a private Yarn registry, move `YARN_REGISTRY`, `YARN_NPM_REGISTRY_SERVER`, `YARN_NPM_AUTH_TOKEN`, and `YARN_NPM_AUTH_IDENT` out of the workspace `.env` before upgrading. Set the values you need in the environment of the process that starts OpenClaw or in `$OPENCLAW_STATE_DIR/.env` (normally `~/.openclaw/.env`). Restart OpenClaw after moving them.
+
+OpenClaw ignores these four settings in workspace `.env` files. Without trusted replacements, Yarn may use its default registry or fail to authenticate.
 
 ## Provider credentials and workspace `.env`
 
@@ -236,6 +267,11 @@ If you previously stored provider keys or endpoint routing values only in a work
 Set `AZURE_OPENAI_RESOURCE_NAME` from a trusted source as a single DNS label (for example, `my-resource`). For a custom endpoint, use `AZURE_OPENAI_BASE_URL` or explicit model configuration.
 
 See [Workspace `.env` files](/gateway/security/secrets-and-storage#workspace-env-files) for the security rationale.
+
+Set `DOCKER_CONFIG` in the Gateway launcher environment, the global `.env`, or
+`env.vars` to choose a Docker client configuration directory. OpenClaw keeps
+existing service settings across reinstalls. Workspace `.env` files and
+per-command host exec overrides cannot set `DOCKER_CONFIG`.
 
 ## Config `env` block
 
@@ -356,8 +392,8 @@ You can reference env vars directly in config string values using `${VAR_NAME}` 
 {
   models: {
     providers: {
-      "vercel-gateway": {
-        apiKey: "${VERCEL_GATEWAY_API_KEY}",
+      "vercel-ai-gateway": {
+        apiKey: "${AI_GATEWAY_API_KEY}",
       },
     },
   },

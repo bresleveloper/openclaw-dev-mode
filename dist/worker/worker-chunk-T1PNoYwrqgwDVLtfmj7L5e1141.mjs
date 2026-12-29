@@ -1,0 +1,1 @@
+import{n as e,r as t}from"./worker-chunk-XX18T7XEVZ93KSow-frrhK.mjs";e();export{t as resolveDoctorUpdateBudget};

@@ -1,0 +1,1 @@
+import{n as currentUpdateCheckLifecycle,t as createGatewayUpdateLifecycle}from"./update-check-lifecycle-tKTt74G0.mjs";export{createGatewayUpdateLifecycle,currentUpdateCheckLifecycle};

@@ -1,5 +1,5 @@
-import { o as openclaw_plugin_default, r as CEREBRAS_MODEL_DISCOVERY } from "./.setup/provider-catalog-C6PzOcGM.mjs";
 import { applyCerebrasConfig } from "./onboard.js";
+import { o as openclaw_plugin_default, r as CEREBRAS_MODEL_DISCOVERY } from "./.setup/provider-catalog-CZ298NUq.mjs";
 import { defineSingleProviderPluginEntry } from "openclaw/plugin-sdk/provider-entry";
 import { applyModelCompatPatch } from "openclaw/plugin-sdk/provider-model-shared";
 var cerebras_default = defineSingleProviderPluginEntry({

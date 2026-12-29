@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";function formatVersionLabel(e){let t=e.trim();return/^\d/.test(t)?`v${t}`:t||e}var t=e((()=>{}));export{t as n,formatVersionLabel as t};

@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";import t from"node:path";function mountTargetCoversPodmanInit(e){let n=t.posix.normalize(e);return n===`/`||n===`/run/podman-init`||`/run/podman-init`.startsWith(`${n}/`)||n.startsWith(`/run/podman-init/`)}var n,r=e((()=>{n=`/run/podman-init`}));export{r as n,mountTargetCoversPodmanInit as r,n as t};

@@ -124,8 +124,8 @@ read_when:
     Recover:
 
     - Check `openclaw logs --follow` for `Invalid config at`, `Config write rejected:`, or `config reload skipped (invalid config)`.
-    - Inspect the newest `openclaw.json.clobbered.*` or `openclaw.json.rejected.*` beside the active config.
-    - Run `openclaw config validate` and `openclaw doctor --fix`.
+    - Look for `openclaw.json.last-good` and the newest `openclaw.json.bak`, `openclaw.json.clobbered.*`, or `openclaw.json.rejected.*` beside the config.
+    - If one has the settings you want, save a copy of the current file, then copy the backup over it. Run `openclaw config validate` to check the result. `openclaw doctor --fix` restores a copy by itself only when `gateway.mode` is missing or the file has invalid values it cannot repair. It saves the replaced file as `.clobbered.*`.
     - Copy only the intended keys back with `openclaw config set` or `config.patch`.
     - No last-known-good or rejected payload: restore from backup, or re-run `openclaw doctor` and reconfigure channels/models.
     - Unexpected loss: file a bug with your last known config or a backup. A local coding agent can often reconstruct a working config from logs or history.
@@ -168,6 +168,6 @@ read_when:
   </Accordion>
 
   <Accordion title="How do I use Brave for browser control?">
-    Set `browser.executablePath` to your Brave binary (or any Chromium-based browser) and restart the Gateway. See [Browser](/tools/browser/configuration#use-brave-or-another-chromium-based-browser).
+    Set `browser.executablePath` to your Brave binary (or any Chromium-based browser) and restart the Gateway. See [Browser](/tools/browser/chromium-browsers#use-brave-or-another-chromium-based-browser).
   </Accordion>
 </AccordionGroup>

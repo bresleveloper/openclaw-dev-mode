@@ -1,0 +1,2 @@
+import{n as e}from"./rolldown-runtime-BWaJ3C7D.js";import{Bg as t,Fa as n,Hb as r,Hg as i,Ia as a,Ib as o,Vb as s,Vg as c}from"./_1_____________________________.js";function l(e){let i=t(e),a=c(i),s=new File([a],i.title||i.page,{type:`text/plain`});return r({attachment:{id:o(),mimeType:s.type,fileName:s.name,sizeBytes:s.size,workContext:i},dataUrl:n(a),file:s})}function u(){return(u=e((()=>{i(),s(),a()})))()}u();export{l as createChatWorkContextAttachment};
+//# sourceMappingURL=chat-work-context-attachment-DvxSdDfl.js.map

@@ -1,4 +1,4 @@
-import { DEFAULT_INWORLD_MODEL_ID, INWORLD_DELIVERY_MODES, INWORLD_TTS_MODELS, inworldTTS, listInworldVoices, normalizeInworldBaseUrl } from "./tts.js";
+import { a as INWORLD_TTS_MODELS, c as normalizeInworldBaseUrl, i as INWORLD_DELIVERY_MODES, n as DEFAULT_INWORLD_MODEL_ID, o as inworldTTS, r as DEFAULT_INWORLD_VOICE_ID, s as listInworldVoices, t as DEFAULT_INWORLD_AUDIO_ENCODING } from "./.setup/tts-Cgnsl0K_.mjs";
 import { normalizeResolvedSecretInputString } from "openclaw/plugin-sdk/secret-input";
 import { createSpeechDirectiveParser, resolveSpeechProviderApiKey } from "openclaw/plugin-sdk/speech-provider";
 import { asFiniteNumberInRange, asOptionalRecord, filterStringRecord, normalizeOptionalString } from "openclaw/plugin-sdk/string-coerce-runtime";
@@ -30,7 +30,7 @@ function normalizeInworldProviderConfig(rawConfig) {
 			path: "tts.providers.inworld.apiKey"
 		}),
 		baseUrl: normalizeInworldBaseUrl(normalizeOptionalString(raw?.baseUrl)),
-		voiceId: normalizeOptionalString(raw?.voiceId) ?? "Sarah",
+		voiceId: normalizeOptionalString(raw?.voiceId) ?? DEFAULT_INWORLD_VOICE_ID,
 		modelId: normalizeOptionalString(raw?.modelId) ?? "inworld-tts-1.5-max",
 		temperature: normalizeInworldTemperature(raw?.temperature),
 		speakingRate: normalizeInworldSpeakingRate(raw?.speakingRate),
@@ -62,7 +62,8 @@ async function synthesizeInworld(req) {
 		temperature: normalizeInworldTemperature(overrides?.temperature) ?? config.temperature,
 		speakingRate: normalizeInworldSpeakingRate(overrides?.speakingRate ?? overrides?.speed) ?? config.speakingRate,
 		deliveryMode: normalizeInworldDeliveryMode(overrides?.deliveryMode) ?? config.deliveryMode,
-		timeoutMs: req.timeoutMs
+		timeoutMs: req.timeoutMs,
+		...req.signal ? { signal: req.signal } : {}
 	});
 }
 const parseDirectiveToken = createSpeechDirectiveParser({
@@ -127,7 +128,7 @@ const parseDirectiveToken = createSpeechDirectiveParser({
 	]
 });
 function buildInworldSpeechProvider() {
-	const isConfigured = ({ providerConfig }) => Boolean(resolveInworldApiKey(readInworldProviderConfig(providerConfig).apiKey));
+	const isConfigured = ({ providerConfig }) => Boolean(resolveInworldApiKey(normalizeOptionalString(providerConfig.apiKey)));
 	return {
 		id: "inworld",
 		label: "Inworld",
@@ -176,16 +177,16 @@ function buildInworldSpeechProvider() {
 		isConfigured,
 		isConfiguredAsync: async (ctx) => isConfigured(ctx),
 		synthesize: async (req) => {
-			const useOpus = req.target === "voice-note";
-			const audioEncoding = useOpus ? "OGG_OPUS" : "MP3";
+			const voiceCompatible = req.target === "voice-note";
+			const audioEncoding = voiceCompatible ? "OGG_OPUS" : DEFAULT_INWORLD_AUDIO_ENCODING;
 			return {
 				audioBuffer: await synthesizeInworld({
 					...req,
 					audioEncoding
 				}),
 				outputFormat: audioEncoding.toLowerCase(),
-				fileExtension: useOpus ? ".ogg" : ".mp3",
-				voiceCompatible: useOpus
+				fileExtension: audioEncoding === "OGG_OPUS" ? ".ogg" : ".mp3",
+				voiceCompatible
 			};
 		},
 		synthesizeTelephony: async (req) => {

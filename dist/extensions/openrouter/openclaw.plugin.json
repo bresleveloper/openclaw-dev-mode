@@ -12,12 +12,16 @@
   "providers": [
     "openrouter"
   ],
+  "providerNames": {
+    "openrouter": "OpenRouter"
+  },
   "modelCatalog": {
     "discovery": {
       "openrouter": "runtime"
     },
     "providers": {
       "openrouter": {
+        "api": "openai-completions",
         "models": [
           {
             "id": "parallel/decisions-fast",

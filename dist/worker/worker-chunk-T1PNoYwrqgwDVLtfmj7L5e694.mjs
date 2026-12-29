@@ -1,0 +1,1 @@
+import{n as e,t}from"./worker-chunk-XGzWppYao4MPVZjkJtTK__.mjs";e();export{t as createModelLifecycle};

@@ -1,0 +1,1 @@
+export{_Gt as applyPluginAutoEnable,vGt as applyPluginAutoEnableAsync}from"./worker-chunk-GV3TKSpvveh4FI9dIONVKl.mjs";import{ch as e}from"./worker-chunk-7CVRljB5lI-x_9PNZzobX9.mjs";e();

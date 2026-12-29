@@ -1,1 +1,1 @@
-import{t as registerMemoryCli}from"../../cli-BfoN5FSn.mjs";export{registerMemoryCli};
+import{t as registerMemoryCli}from"../../cli-D0f9AMzu.mjs";export{registerMemoryCli};

@@ -1,0 +1,3 @@
+import{r as resolveCliParentCommandPath}from"./parent-command-path-BsGa0jes.mjs";
+//!src/cli/config-output-mode.ts
+function isConfigMachineOutput(e){const t=resolveCliParentCommandPath(e,`config`)?.[1];return t===`get`||t===`file`||t===`schema`}function isConfigSetJsonParseOnly(e){const t=e.indexOf(`--`,2);const n=new Set(e.slice(2,t<0?void 0:t));return n.has(`--json`)&&!n.has(`--dry-run`)}export{isConfigSetJsonParseOnly as n,isConfigMachineOutput as t};

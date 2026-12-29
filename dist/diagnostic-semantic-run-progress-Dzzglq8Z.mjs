@@ -1,0 +1,3 @@
+import{T as markCoreSemanticRunProgressDiagnosticEvent,s as emitTrustedDiagnosticEvent,w as CORE_SEMANTIC_RUN_PROGRESS_METADATA_KEY}from"./diagnostic-events-kkjFhsF2.mjs";
+//!src/infra/diagnostic-semantic-run-progress.ts
+function emitCoreSemanticRunProgressDiagnosticEvent(e,t){if(t?.watchdogAttempt&&!t.watchdogAttempt.progress(`semantic`,e.reason))return;emitTrustedDiagnosticEvent(markCoreSemanticRunProgressDiagnosticEvent({...e,type:`run.progress`},t))}function resolveCoreSemanticRunProgressDiagnosticMetadata(e){return e[CORE_SEMANTIC_RUN_PROGRESS_METADATA_KEY]}export{resolveCoreSemanticRunProgressDiagnosticMetadata as n,emitCoreSemanticRunProgressDiagnosticEvent as t};

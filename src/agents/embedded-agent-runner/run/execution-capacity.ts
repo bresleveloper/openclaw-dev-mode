@@ -16,7 +16,6 @@ type CapacityOwner = {
 
 const capacityOwner = new AsyncContext<CapacityOwner>(Symbol("executionCapacityOwner"));
 
-/** Keep one task and its owners alive across separately admitted capacity tickets. */
 export async function withReleasableExecutionCapacity<T>(
   enqueue: CommandQueueEnqueueFn,
   task: () => Promise<T>,
@@ -55,10 +54,7 @@ export async function withReleasableExecutionCapacity<T>(
         suspended = createDeferredCore<CapacityWait>();
         owner.active = true;
         running ??= capacityOwner.run(owner, async () => task());
-        if (pending) {
-          pending.resume();
-          pending = undefined;
-        }
+        pending?.resume();
         return await Promise.race([
           running.then((value) => ({ kind: "complete" as const, value })),
           suspended.promise.then((wait) => ({ kind: "suspended" as const, wait })),
@@ -68,28 +64,19 @@ export async function withReleasableExecutionCapacity<T>(
         return result.value;
       }
       pending = result.wait;
-      // Awaiting the ticket above also joins the queue's actual capacity release.
       await pending.run();
     }
   } catch (error) {
     owner.active = false;
-    if (!pending) {
-      // The queue released an admitted ticket (task timeout); the caller aborts that raw work.
-      void running?.catch(() => {});
-      throw error;
-    }
-    // A suspended task never regained capacity; settle its continuation and join cleanup.
-    pending.reject(error);
+    pending?.reject(error);
     await running?.catch(() => {});
     throw error;
   } finally {
     owner.active = false;
-    // Scheduled request contexts can outlive the task captured by this callback.
     owner.outside = undefined;
   }
 }
 
-/** Suspend only the designated wait; continuation and cleanup reacquire capacity. */
 export function outsideExecutionCapacity<T>(operation: () => Promise<T>): Promise<T> {
   const owner = capacityOwner.getStore();
   if (!owner) {

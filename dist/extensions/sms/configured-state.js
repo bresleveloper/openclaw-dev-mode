@@ -7,7 +7,6 @@ function hasConfiguredSmsAccount(account, env) {
 	const hasSender = hasConfiguredAccountValue(account?.fromNumber ?? fromNumber) || hasConfiguredAccountValue(account?.messagingServiceSid ?? env.TWILIO_MESSAGING_SERVICE_SID);
 	return hasAccount && hasToken && hasSender;
 }
-/** Require a complete Twilio identity and sender, scoped to each enabled account. */
 function hasConfiguredSmsChannelState(params) {
 	const channel = params.cfg.channels?.sms;
 	if (channel?.enabled === false) return false;

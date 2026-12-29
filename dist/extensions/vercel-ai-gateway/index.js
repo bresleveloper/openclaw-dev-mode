@@ -1,8 +1,9 @@
 import { VERCEL_AI_GATEWAY_BASE_URL, vercelAiGatewayFetchGuard } from "./models.js";
-import { resolveVercelAiGatewayThinkingProfile } from "./thinking.js";
 import { buildStaticVercelAiGatewayProvider, buildVercelAiGatewayProvider, resolveVercelAiGatewayModel } from "./provider-catalog.js";
+import { resolveVercelAiGatewayThinkingProfile } from "./thinking.js";
 import { resolveRecommendedStarterModel, runLiveProviderCatalog } from "openclaw/plugin-sdk/provider-catalog-live-runtime";
 import { defineSingleProviderPluginEntry } from "openclaw/plugin-sdk/provider-entry";
+import { resolveClaudeModelIdentity } from "openclaw/plugin-sdk/provider-model-shared";
 // extensions/vercel-ai-gateway/openclaw.plugin.json
 var openclaw_plugin_default = {
 	id: "vercel-ai-gateway",
@@ -10,6 +11,7 @@ var openclaw_plugin_default = {
 	activation: { "onStartup": false },
 	enabledByDefault: true,
 	providers: ["vercel-ai-gateway"],
+	providerNames: { "vercel-ai-gateway": "Vercel AI Gateway" },
 	providerEndpoints: [{
 		"endpointClass": "vercel-ai-gateway",
 		"hosts": ["ai-gateway.vercel.sh"]
@@ -104,7 +106,18 @@ var vercel_ai_gateway_default = defineSingleProviderPluginEntry({
 			staticRun: async () => ({ provider: buildStaticVercelAiGatewayProvider() })
 		},
 		resolveDynamicModel: ({ modelId }) => resolveVercelAiGatewayModel(modelId),
-		resolveThinkingProfile: ({ modelId }) => resolveVercelAiGatewayThinkingProfile(modelId),
+		resolveThinkingProfile(ctx) {
+			const profile = resolveVercelAiGatewayThinkingProfile(ctx.modelId, ctx.params);
+			const requestedDefaultLevel = ctx.modelProfileDefaultThinkingLevel;
+			const baseUrl = ctx.baseUrl?.trim().replace(/\/+$/u, "");
+			return profile && requestedDefaultLevel !== void 0 && ctx.provider === PROVIDER_ID && ctx.modelId === "anthropic/claude-opus-4.6" && resolveClaudeModelIdentity({
+				id: ctx.modelId,
+				params: ctx.params
+			}) === resolveClaudeModelIdentity({ id: ctx.modelId }) && ctx.agentRuntime === "openclaw" && ctx.api === "anthropic-messages" && (baseUrl === "https://ai-gateway.vercel.sh" || baseUrl === `https://ai-gateway.vercel.sh/v1`) && ctx.reasoning !== false ? {
+				...profile,
+				requestedDefaultLevel
+			} : profile;
+		},
 		classifyFailoverReason: ({ status, errorMessage }) => {
 			if (status !== 403) return;
 			if (/\bVercel Token Pass credits are used up\b/i.test(errorMessage)) return "billing";

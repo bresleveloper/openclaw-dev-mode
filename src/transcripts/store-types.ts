@@ -1,6 +1,5 @@
-import type { TranscriptSessionDescriptor } from "./provider-types.js";
 import type { TranscriptDisplayTurn } from "./speaker-labels.js";
-import type { TranscriptsSummary } from "./summary.js";
+import type { TranscriptSessionDescriptor, TranscriptsSummary } from "./types.js";
 
 export type TranscriptReadEntry = {
   session: TranscriptSessionDescriptor;
@@ -45,6 +44,7 @@ export type TranscriptsSessionEntry = {
 export type TranscriptArtifactKind = "all" | "metadata" | "summary" | "transcript";
 
 export type MaterializedTranscriptArtifacts = {
+  unreadableSummaryJson?: true;
   sessionDir: string;
   metadataPath: string;
   transcriptPath: string;

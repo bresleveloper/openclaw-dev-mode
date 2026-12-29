@@ -1,0 +1,6 @@
+import{n as e}from"./worker-chunk-Du4wjDfF.mjs";import{d as t}from"./worker-chunk-QlUrjPQr.mjs";import{m as n,p as r}from"./worker-chunk-D2mOeDmc.mjs";import{f as i}from"./worker-chunk-bZ_Zh6q4.mjs";import{s as a}from"./worker-chunk-B0T3GYqf.mjs";import{r as o,t as s}from"./worker-chunk-BJBpfgog.mjs";import c from"node:fs";import l from"node:os";import u from"node:path";async function withTranscriptSelectionScratch(e){using n={[Symbol.dispose]:t()};let i=r(l.tmpdir(),`openclaw-archive-selection-`),a=u.join(i,`navigation.sqlite`),s;try{return c.closeSync(c.openSync(a,`wx`,384)),s=o(a),s.exec(`
+      PRAGMA cache_size = -2048;
+      PRAGMA temp_store = FILE;
+      PRAGMA journal_mode = OFF;
+      PRAGMA synchronous = OFF;
+    `),await e(s)}finally{s?.close(),c.rmSync(i,{recursive:!0,force:!0})}}function runTranscriptSelectionScratchTransaction(e,t){e.exec(`BEGIN`);try{let n=t();return e.exec(`COMMIT`),n}catch(t){throw e.isTransaction&&e.exec(`ROLLBACK`),t}}function init_session_accessor_sqlite_archive_selection(){return(init_session_accessor_sqlite_archive_selection=e((()=>{i(),a(),s(),n()})))()}export{runTranscriptSelectionScratchTransaction as n,withTranscriptSelectionScratch as r,init_session_accessor_sqlite_archive_selection as t};

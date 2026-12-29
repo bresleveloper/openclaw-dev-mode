@@ -1,0 +1,3 @@
+import{AsyncLocalStorage}from"node:async_hooks";
+//!extensions/memory-core/src/memory-mutation-authority.ts
+const authority=new AsyncLocalStorage;function captureMemoryMutationAuthority(){return authority.getStore()}async function withMemoryMutationAuthority(e,t){const n=authority.getStore();let r=true;const assertActive=()=>{if(!r)throw new Error(`Memory mutation authority is closed`);n?.();e()};assertActive();try{return await authority.run(assertActive,t)}finally{r=false}}export{withMemoryMutationAuthority as n,captureMemoryMutationAuthority as t};

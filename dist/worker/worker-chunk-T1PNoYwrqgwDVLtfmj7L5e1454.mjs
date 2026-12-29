@@ -1,0 +1,1 @@
+import{n as e,t}from"./worker-chunk-ZnC0_rcCGk2bWtKFbZ2h3v.mjs";t();export{e as runGatewayAutomaticSetup};

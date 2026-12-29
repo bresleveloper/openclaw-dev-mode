@@ -1,1 +1,0 @@
-import{n as projectConfigOntoRuntimeSourceSnapshot,r as projectLegacyRuntimeConfigWrite,t as captureRuntimeConfig}from"./runtime-source-projection-DvPkX_nq.mjs";export{captureRuntimeConfig,projectConfigOntoRuntimeSourceSnapshot,projectLegacyRuntimeConfigWrite};

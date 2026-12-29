@@ -1,0 +1,1 @@
+import{a as e,c as t,i as n,n as r,o as i,r as a,s as o,t as s}from"./worker-chunk-3EFFQzmSGLW3rwm1PNY2SH.mjs";e();export{s as DOCTOR_CLAIM_SUFFIX,r as MAX_LEGACY_EXEC_APPROVALS_BYTES,a as detectLegacyExecApprovals,n as detectStartupLegacyExecApprovals,i as migrateLegacyExecApprovals,o as prepareLegacyExecApprovals,t as readLegacyExecApprovalsPreparationFacts};

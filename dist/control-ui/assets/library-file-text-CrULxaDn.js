@@ -1,0 +1,2 @@
+import{n as e}from"./rolldown-runtime-BWaJ3C7D.js";function t(){return(t=e((()=>{})))()}function n(e){if(e.encoding!==`base64`)return e.content;try{let t=Uint8Array.from(atob(e.content),e=>e.charCodeAt(0)),n=new TextDecoder(`utf-8`,{fatal:!0,ignoreBOM:!0}).decode(t);return n.includes(`\0`)?null:n}catch{return null}}function r(){return(r=e((()=>{})))()}export{n,t as r,r as t};
+//# sourceMappingURL=library-file-text-CrULxaDn.js.map

@@ -1,0 +1,3 @@
+import{o as isGatewayStartupTraceEnabled,s as measureGatewayBootstrapStep}from"./startup-trace-CoAr2sTY.mjs";
+//!src/commands/doctor-maintenance-pending.ts
+async function traceDoctorMaintenancePending(e,t){if(!isGatewayStartupTraceEnabled())return true;let n=`work`;const decide=async()=>{if(!t)return`work`;try{return await t()}catch{return`undecidable`}};n=await measureGatewayBootstrapStep(`doctor.pending.${e}`,async()=>n=await decide(),()=>({pending:n,check:t?`owner`:`default`}));return n!==`none`}export{traceDoctorMaintenancePending as t};

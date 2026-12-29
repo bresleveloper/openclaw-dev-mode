@@ -1,0 +1,1 @@
+import{t as registerBrowserRoutes}from"./routes-BoSvLh9-.mjs";export{registerBrowserRoutes};

@@ -1,1 +1,1 @@
-import{t as telegramSetupPlugin}from"../../channel.setup-D4axPzpB.mjs";export{telegramSetupPlugin};
+import{t as telegramSetupPlugin}from"../../channel.setup-BSJIvAhi.mjs";export{telegramSetupPlugin};

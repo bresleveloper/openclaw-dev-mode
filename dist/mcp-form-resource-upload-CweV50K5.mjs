@@ -1,0 +1,1 @@
+import{t as prepareMcpAppFormUpload}from"./mcp-form-resource-upload-BM4VinyA.mjs";export{prepareMcpAppFormUpload};

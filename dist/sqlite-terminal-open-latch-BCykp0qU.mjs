@@ -1,0 +1,3 @@
+import{n as materializeErrorStack}from"./error-graph-internal-Bt2pFJBM.mjs";import{r as isPathInside}from"./path-guards-DGttsOJI.mjs";import path from"node:path";
+//!src/infra/sqlite-terminal-open-latch.ts
+function createSqliteTerminalOpenLatch(e){const t=/* @__PURE__ */ new Map;return{peek:e=>t.get(path.resolve(e)),get:e=>t.get(path.resolve(e)),record:(n,r)=>{const i=path.resolve(n);materializeErrorStack(r);t.set(i,r);e.closeByPath(i,r)},clear:e=>{t.delete(path.resolve(e))},clearAll:e=>{for(const n of t.keys())if(e===void 0||isPathInside(e,n))t.delete(n)}}}export{createSqliteTerminalOpenLatch as t};

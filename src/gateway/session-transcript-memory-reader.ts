@@ -1,5 +1,5 @@
 import { asOptionalRecord } from "@openclaw/normalization-core/record-coerce";
-import { isPrivateSubagentCoordinationFromEntry } from "../agents/subagents/spawn/subagent-depth-policy.js";
+import { isSubagentSessionFromEntry } from "../agents/subagents/spawn/subagent-depth-policy.js";
 import type { SessionActorMemoryHistoryReads } from "../config/sessions/session-actor-memory-history-contract.js";
 import type { captureSessionActorTranscriptRead } from "../config/sessions/session-actor-transcript-read.js";
 import { readSessionTranscriptRunId } from "../sessions/transcript-events.js";
@@ -20,9 +20,9 @@ type MemoryTranscriptReader = SessionTranscriptReader &
     prepareVisibility(messages: unknown[]): Promise<void>;
   };
 
-/** Adapt the selected actor's history operations to the shared Gateway reader contract. */
 export function createSessionActorTranscriptReader(
   memory: NonNullable<ReturnType<typeof captureSessionActorTranscriptRead>>,
+  visitorPurpose: SessionActorMemoryHistoryReads["session.history.visitor-source"]["input"]["purpose"] = "source",
 ): MemoryTranscriptReader {
   const read = async <Key extends keyof SessionActorMemoryHistoryReads>(
     type: Key,
@@ -82,7 +82,7 @@ export function createSessionActorTranscriptReader(
       });
     }
     for (const sessionKey of sourceKeys) {
-      if (isPrivateSubagentCoordinationFromEntry(sessionKey, undefined)) {
+      if (isSubagentSessionFromEntry(sessionKey, undefined)) {
         sources.set(sessionKey, true);
         sourceKeys.delete(sessionKey);
       }
@@ -103,7 +103,7 @@ export function createSessionActorTranscriptReader(
           });
           sources.set(
             sessionKey,
-            isPrivateSubagentCoordinationFromEntry(sessionKey, source?.entry, source?.acp),
+            isSubagentSessionFromEntry(sessionKey, source?.entry, source?.acp),
           );
         }),
       );
@@ -205,15 +205,22 @@ export function createSessionActorTranscriptReader(
         )
       ).messages;
     },
-    async visitSessionMessagesAsync(_scope, visit) {
+    async visitSessionMessagesAsync(_scope, visit, isDone) {
       let count = 0;
       let offset: number | undefined;
       do {
-        const page = await read("session.history.visitor-source", { offset }, { messages: [] });
+        const page = await read(
+          "session.history.visitor-source",
+          { offset, purpose: visitorPurpose },
+          { messages: [] },
+        );
         for (const { message, seq } of page.messages) {
           memory.assertCurrent();
           visit(message, seq);
           count++;
+          if (isDone?.()) {
+            return count;
+          }
         }
         offset = page.nextOffset;
       } while (offset !== undefined);

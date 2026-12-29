@@ -48,7 +48,6 @@ function assertLifecycle(expected: [number, number], message: string) {
   const worker = rows.find(({ script }) => script === READER);
   assert(worker);
   const probes = rows.filter(({ script }) => script !== READER && script !== SUPERVISOR);
-  // Conservative admission can finish while its unreferenced probe is still retiring.
   assert.deepEqual(
     probes.map(({ script, started }) => [script, started]),
     admissionWorkers.map(({ script, started }) => [script, started]),
@@ -70,14 +69,7 @@ async function read(location = filename, checkFreshAdmission = false) {
         location,
         checkFreshAdmission,
       },
-      {
-        signal: new AbortController().signal,
-        assertCurrent: admission.assertCurrent,
-        acquire: <T>(operation: () => T) => {
-          admission.assertCurrent();
-          return operation();
-        },
-      },
+      { signal: new AbortController().signal, assertCurrent: admission.assertCurrent },
     );
     if ("error" in outcome) {
       throw outcome.error;

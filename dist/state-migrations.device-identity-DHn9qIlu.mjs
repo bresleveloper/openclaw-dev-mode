@@ -1,0 +1,1 @@
+import{n as detectLegacyDeviceIdentity}from"./state-migrations.device-identity-repair-Be5UjGge.mjs";import{n as prepareLegacyDeviceIdentity,t as migrateLegacyDeviceIdentity}from"./state-migrations.device-identity-DGUsNW9_.mjs";export{detectLegacyDeviceIdentity,migrateLegacyDeviceIdentity,prepareLegacyDeviceIdentity};

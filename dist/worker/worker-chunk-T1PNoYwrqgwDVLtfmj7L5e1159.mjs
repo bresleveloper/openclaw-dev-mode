@@ -1,0 +1,1 @@
+import{n as e,t}from"./worker-chunk-PBlhtJjhNI1Vt5RIDU0ER8.mjs";t();export{e as maybeMigrateLegacyPluginModelCatalogs};

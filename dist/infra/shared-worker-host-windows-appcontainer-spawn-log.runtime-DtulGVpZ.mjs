@@ -1,0 +1,1 @@
+import{n as e}from"./shared-worker-host-rolldown-runtime-DeXwQ7rC.mjs";import{n as t,t as n}from"./shared-worker-host-subsystem-BE1xuHWJ.mjs";function logAppContainerTokenProbeFailure(e){n(`process`).debug(`AppContainer token probe failed; allowing spawn`,{error:String(e)})}e((()=>{t()}))();export{logAppContainerTokenProbeFailure};

@@ -1,0 +1,6 @@
+import"./shared-worker-host-worker-task-server-DWfawRy7.mjs";import{s as e}from"./shared-worker-host-kysely-sync-BxPqjoJp.mjs";import{r as t}from"./shared-worker-host-node-sqlite-D6F6a5UT.mjs";import{a as n,c as r}from"./shared-worker-host-worker-task-native-sections-BcqJ5lrh.mjs";import{_ as i}from"./shared-worker-host-sqlite-readonly-location-CIwN0QU5.mjs";import{S as a,x as o}from"./shared-worker-host-logger-GSoaEZ-D.mjs";import s from"node:fs";import c from"node:path";import l from"node:os";n(),e(),a();async function withTranscriptSelectionScratch(e){try{var n=o();n.u({[Symbol.dispose]:r()});let a=i(l.tmpdir(),`openclaw-archive-selection-`),u=c.join(a,`navigation.sqlite`),d;try{return s.closeSync(s.openSync(u,`wx`,384)),d=t(u),d.exec(`
+      PRAGMA cache_size = -2048;
+      PRAGMA temp_store = FILE;
+      PRAGMA journal_mode = OFF;
+      PRAGMA synchronous = OFF;
+    `),await e(d)}finally{d?.close(),s.rmSync(a,{recursive:!0,force:!0})}}catch(e){n.e=e}finally{n.d()}}function runTranscriptSelectionScratchTransaction(e,t){e.exec(`BEGIN`);try{let n=t();return e.exec(`COMMIT`),n}catch(t){throw e.isTransaction&&e.exec(`ROLLBACK`),t}}export{withTranscriptSelectionScratch as n,runTranscriptSelectionScratchTransaction as t};

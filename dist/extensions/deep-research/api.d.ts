@@ -1,4 +1,3 @@
-/** Browser-safe read model; offsets are half-open UTF-8 bytes in the exact report. */
 type ResearchObservation = {
   phase: "planning" | "gathering" | "assessing" | "auditing";
   counts: {
@@ -59,9 +58,7 @@ type ResearchView = {
 };
 type ResearchList = {
   version: 1;
-  /** Actual admitted incarnation. A client must discard snapshots from a previous one. */
   sessionId: string;
-  /** Opaque job-store fence; message edits and resets keep it. */
   incarnation: string;
   jobs: Array<Pick<ResearchView, "jobId" | "title" | "state" | "phase" | "summary" | "createdAt" | "counts">>;
 };

@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";function resolveCommandContextText(e){return e.commandText.trim()}function hasExplicitCommandContextText(e){let t=resolveCommandContextText(e);return t.startsWith(`/`)||t.startsWith(`!`)}var t=e((()=>{}));export{t as n,resolveCommandContextText as r,hasExplicitCommandContextText as t};

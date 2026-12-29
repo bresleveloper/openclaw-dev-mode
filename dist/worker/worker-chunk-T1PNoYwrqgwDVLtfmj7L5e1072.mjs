@@ -1,0 +1,1 @@
+import{n as e,r as t,t as n}from"./worker-chunk-QR0N0QYG5TonTKbzgzYPdN.mjs";e();export{n as detectBrowserOpenSupport,t as openUrl};

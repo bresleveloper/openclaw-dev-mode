@@ -1,0 +1,1 @@
+import{a as readPackageVersion,i as readPackageName,n as isPackageDependencyName,r as readPackageManagerSpec,t as hasPackageScript}from"./package-json-BpIJeFDw.mjs";export{hasPackageScript,isPackageDependencyName,readPackageManagerSpec,readPackageName,readPackageVersion};

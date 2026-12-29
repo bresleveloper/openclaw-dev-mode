@@ -1,4 +1,4 @@
-import { t as createExaWebSearchProvider } from "./.setup/exa-web-search-provider-DxaUoEgY.mjs";
+import { t as createExaWebSearchProvider } from "./.setup/exa-web-search-provider-C59jD9v1.mjs";
 import { definePluginEntry } from "openclaw/plugin-sdk/plugin-entry";
 // extensions/exa/index.ts
 var exa_default = definePluginEntry({

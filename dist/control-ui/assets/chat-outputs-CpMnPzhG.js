@@ -1,0 +1,1 @@
+import"./chat-details-styles-B4mKM5T9.js";import{n as e,r as t,t as n}from"./chat-outputs-9HyPSV32.js";t();export{n as ChatOutputsDesktop,e as ChatOutputsMobile};

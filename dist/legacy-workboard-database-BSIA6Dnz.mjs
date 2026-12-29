@@ -1,1 +1,0 @@
-import{n as projectLegacyWorkboardWrite,t as normalizeLegacyWorkboardDatabaseConfig}from"./legacy-workboard-database-Ctjv7Dwz.mjs";export{normalizeLegacyWorkboardDatabaseConfig};

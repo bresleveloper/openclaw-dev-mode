@@ -1,95 +1,146 @@
-// Settle durable copy-and-swap intent before any reader opens the selected state.
 import fs from "node:fs";
 import path from "node:path";
-import { resolveStateDir } from "../config/paths.js";
-import { hasErrnoCode } from "../infra/errno.js";
-import { readPlan, UPGRADE_PLAN_FILE } from "./state-upgrade-plan.js";
+import { acquireGatewayLock } from "../infra/gateway-lock.js";
+import { retireSqliteDatabaseAdmissionForPath } from "../infra/sqlite-database-admission.js";
+import { closeOpenClawAgentDatabasesAsync } from "./openclaw-agent-db-lifecycle.js";
+import { closeOpenClawStateDatabaseAsync } from "./openclaw-state-db-cache.js";
+import { APPLIED_UPGRADE_PREFIX, UPGRADE_WORK_PREFIX } from "./state-upgrade-receipts.js";
 
-export const UPGRADE_WORK_PREFIX = ".upgrade-";
+type UpgradeOp = {
+  live: string;
+  next?: string;
+  kind: "replace" | "add" | "remove";
+};
 
-function listUpgradeWorkDirs(stateDir: string): string[] {
+type UpgradePlan = { appVersion: string; ops: UpgradeOp[] };
+
+function fsyncPath(pathname: string, directory = false): void {
+  let fd: number | undefined;
   try {
-    return fs
-      .readdirSync(stateDir, { withFileTypes: true })
-      .filter((entry) => entry.name.startsWith(UPGRADE_WORK_PREFIX) && entry.isDirectory())
-      .map((entry) => path.join(stateDir, entry.name));
+    fd = fs.openSync(pathname, directory ? "r" : "r+");
+    fs.fsyncSync(fd);
   } catch (error) {
-    if (hasErrnoCode(error, "ENOENT")) {
-      return [];
+    // SAFETY: node:fs throws Error instances; only optional fields are read.
+    const code = (error as NodeJS.ErrnoException).code;
+    if (!(directory && (code === "EISDIR" || code === "EPERM" || code === "EACCES"))) {
+      throw error;
     }
-    throw error;
+  } finally {
+    if (fd !== undefined) {
+      fs.closeSync(fd);
+    }
   }
 }
 
-export function hasInterruptedStateUpgrade(stateDir: string): boolean {
-  // lstat distinguishes a missing plan from a broken link or unreadable file.
-  return listUpgradeWorkDirs(stateDir).some((dir) =>
-    fs.lstatSync(path.join(dir, UPGRADE_PLAN_FILE), { throwIfNoEntry: false }),
-  );
-}
-
-/** Caller holds exclusive file custody. Re-read and validate all plans before applying any. */
-export async function replayInterruptedStateUpgradesUnderLock(params: {
-  stateDir: string;
-  log: { info: (message: string) => void };
-  beforeSwap?: () => Promise<void>;
-  assertCurrent?: () => void;
-}): Promise<Set<string> | undefined> {
-  params.assertCurrent?.();
-  const plans = listUpgradeWorkDirs(params.stateDir).flatMap((dir) => {
-    const plan = readPlan(dir);
-    return plan ? [{ dir, plan }] : [];
-  });
-  if (plans.length === 0) {
+function readPlan(workDir: string): UpgradePlan | undefined {
+  try {
+    // SAFETY: shipped writePlan is the writer of this historical file format.
+    return JSON.parse(fs.readFileSync(path.join(workDir, "plan.json"), "utf8")) as UpgradePlan;
+  } catch {
     return undefined;
   }
-  const resumedFiles = new Set<string>();
-  const { applyPlan } = await import("./state-upgrade-tree.js");
-  await params.beforeSwap?.();
-  for (const { dir, plan } of plans) {
-    params.assertCurrent?.();
-    applyPlan(plan);
-    fs.rmSync(dir, { recursive: true, force: true });
-    for (const op of plan.ops) {
-      resumedFiles.add(op.live);
-    }
-  }
-  // Logging can resolve config settings; do it only after every swap is settled.
-  for (const { plan } of plans) {
-    params.log.info(`Finished an interrupted state upgrade to ${plan.appVersion}.`);
-  }
-  return resumedFiles;
 }
 
-export async function settleInterruptedStateUpgrade(env: NodeJS.ProcessEnv): Promise<void> {
-  const stateDir = path.resolve(resolveStateDir(env));
-  if (!hasInterruptedStateUpgrade(stateDir)) {
+function isSymlinkAt(pathname: string): boolean {
+  try {
+    return fs.lstatSync(pathname).isSymbolicLink();
+  } catch {
+    return false;
+  }
+}
+
+function preserve(live: string, preserved: string): void {
+  let stat: fs.Stats;
+  try {
+    stat = fs.lstatSync(live);
+  } catch {
     return;
   }
-  const [{ acquireGatewayLock }, { createSubsystemLogger }, stateDb, agentDb] = await Promise.all([
-    import("../infra/gateway-lock.js"),
-    import("../logging/subsystem.js"),
-    import("./openclaw-state-db-cache.js"),
-    import("./openclaw-agent-db-lifecycle.js"),
-  ]);
-  // Acquiring ordinary Gateway custody could inspect a DB with its WAL already retired.
-  const lock = await acquireGatewayLock({ env, databaseAccess: "none", allowInTests: true });
-  if (!lock) {
-    throw new Error("Cannot settle interrupted state upgrade without Gateway file ownership");
+  if (fs.existsSync(preserved) || isSymlinkAt(preserved)) {
+    return;
   }
+  if (stat.isSymbolicLink()) {
+    fs.symlinkSync(fs.readlinkSync(live), preserved);
+  } else {
+    fs.linkSync(live, preserved);
+  }
+}
+
+function mkdirLike(live: string, shadow: string): void {
+  if (fs.existsSync(live)) {
+    return;
+  }
+  mkdirLike(path.dirname(live), path.dirname(shadow));
+  fs.mkdirSync(live);
+  fs.chmodSync(live, fs.statSync(shadow).mode & 0o7777);
+}
+
+function applyPlan(plan: UpgradePlan): void {
+  const directories = new Set<string>();
+  const ordered = [
+    ...plan.ops.filter((op) => op.kind === "remove"),
+    ...plan.ops.filter((op) => op.kind !== "remove"),
+  ];
+  for (const op of ordered) {
+    directories.add(path.dirname(op.live));
+    if (op.next && fs.existsSync(op.next)) {
+      retireSqliteDatabaseAdmissionForPath(op.live);
+      retireSqliteDatabaseAdmissionForPath(op.next);
+    }
+    if (op.kind !== "add" && !/-shm$|\.seal$/u.test(op.live)) {
+      preserve(op.live, `${op.live}.pre-${plan.appVersion}`);
+    }
+    if (op.kind === "remove") {
+      fs.rmSync(op.live, { force: true });
+    } else if (op.next && (fs.existsSync(op.next) || isSymlinkAt(op.next))) {
+      mkdirLike(path.dirname(op.live), path.dirname(op.next));
+      fs.renameSync(op.next, op.live);
+    }
+  }
+  for (const directory of directories) {
+    fsyncPath(directory, true);
+  }
+}
+
+function retainAppliedPlan(stateDir: string, plan: UpgradePlan): void {
+  const file = path.join(stateDir, `${APPLIED_UPGRADE_PREFIX}${plan.appVersion}.json`);
+  fs.writeFileSync(`${file}.tmp`, JSON.stringify(plan), { mode: 0o600 });
+  fs.renameSync(`${file}.tmp`, file);
+}
+
+export async function replayInterruptedStateUpgrade(
+  env: NodeJS.ProcessEnv,
+  stateDir: string,
+  log: { info: (message: string) => void },
+): Promise<void> {
+  if (!fs.existsSync(stateDir)) {
+    return;
+  }
+  const workDirs = fs
+    .readdirSync(stateDir)
+    .filter((entry) => entry.startsWith(UPGRADE_WORK_PREFIX))
+    .map((entry) => path.join(stateDir, entry));
+  if (!workDirs.some((dir) => readPlan(dir))) {
+    return;
+  }
+  const lock = await acquireGatewayLock({ env, databaseAccess: "none", allowInTests: true });
   try {
-    await lock.run(() =>
-      replayInterruptedStateUpgradesUnderLock({
-        stateDir,
-        log: createSubsystemLogger("state/upgrade"),
-        assertCurrent: lock.assertCurrent,
-        beforeSwap: async () => {
-          await stateDb.closeOpenClawStateDatabaseAsync();
-          await agentDb.closeOpenClawAgentDatabasesAsync();
-        },
-      }),
-    );
+    await lock?.run(async () => {
+      await closeOpenClawStateDatabaseAsync();
+      await closeOpenClawAgentDatabasesAsync();
+      for (const dir of workDirs) {
+        const plan = readPlan(dir);
+        if (!plan) {
+          continue;
+        }
+        lock.assertCurrent();
+        applyPlan(plan);
+        retainAppliedPlan(stateDir, plan);
+        fs.rmSync(dir, { recursive: true, force: true });
+        log.info(`Finished an interrupted state upgrade to ${plan.appVersion}.`);
+      }
+    });
   } finally {
-    await lock.release();
+    await lock?.release();
   }
 }

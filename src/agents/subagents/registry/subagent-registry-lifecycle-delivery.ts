@@ -22,9 +22,13 @@ import type {
   SubagentLifecycleCommonContext,
   SubagentLifecycleOptions,
 } from "./subagent-registry-lifecycle-context.js";
-import { getCurrentSubagentRunOwner } from "./subagent-registry-memory.js";
+import {
+  getCurrentSubagentRunOwner,
+  getSubagentRequesterRunCandidates,
+} from "./subagent-registry-memory.js";
 import { resolveYieldedRunContinuation } from "./subagent-registry-run-pause.js";
 import type { SubagentRunRecord } from "./subagent-registry.types.js";
+import { isSubagentPausedByYield, hasRequesterTurn } from "./subagent-requester-turn-custody.js";
 import { isSameSubagentRunOwner } from "./subagent-run-generation.js";
 import { hasSubagentRunEnded } from "./subagent-run-liveness.js";
 
@@ -35,7 +39,9 @@ export const formatAnnounceDeliveryError = (delivery: SubagentAnnounceDeliveryRe
     delivery.error,
     delivery.reason,
     ...(delivery.phases ?? []).map((phase) =>
-      phase.error ? `${phase.phase}: ${phase.error}` : undefined,
+      phase.error && phase.error.trim() !== delivery.error?.trim()
+        ? `${phase.phase}: ${phase.error}`
+        : undefined,
     ),
   ]
     .map((value) => value?.trim())
@@ -54,17 +60,8 @@ export const recordAnnounceDeliveryResult = (
   if (typeof delivery.enqueuedAt === "number") {
     deliveryState.enqueuedAt ??= delivery.enqueuedAt;
   }
-  if (!delivery.delivered && delivery.disposition !== "intentional_non_delivery") {
-    if (delivery.reason === "message_tool_delivery_missing") {
-      deliveryState.lastDropReason = "message_tool_delivery_missing";
-    } else if (
-      delivery.reason === "steer_dropped" ||
-      delivery.phases?.some((phase) => phase.reason === "steer_dropped")
-    ) {
-      deliveryState.lastDropReason = "steer_dropped";
-    } else if (delivery.path === "none") {
-      deliveryState.lastDropReason = "sink_unavailable";
-    }
+  if (!delivery.delivered && delivery.path === "none") {
+    deliveryState.lastDropReason = "sink_unavailable";
   }
   if (delivery.delivered) {
     deliveryState.deliveredAt =
@@ -76,10 +73,11 @@ export const recordAnnounceDeliveryResult = (
       delivery.requesterVisibleFinalDelivered &&
       requesterTurnRunId
     ) {
-      const siblings = [...runs.values()].filter(
+      const siblings = [
+        ...getSubagentRequesterRunCandidates(runs, entry.requesterSessionKey),
+      ].filter(
         (sibling) =>
-          sibling.requesterSessionKey === entry.requesterSessionKey &&
-          sibling.requesterTurnRunId === requesterTurnRunId &&
+          hasRequesterTurn(sibling, requesterTurnRunId) &&
           sibling.expectsCompletionMessage === true,
       );
       if (
@@ -91,7 +89,6 @@ export const recordAnnounceDeliveryResult = (
             (isSameSubagentRunOwner(sibling, entry) || sibling.delivery?.status === "delivered"),
         )
       ) {
-        // Bind final evidence before yielding; direct delivery is fenced once a yield is frozen.
         deliveryState.requesterVisibleFinal = {
           requesterTurnRunId,
           batchRunIds: siblings.map((sibling) => sibling.runId).toSorted(),
@@ -99,8 +96,11 @@ export const recordAnnounceDeliveryResult = (
       }
     }
   }
-  deliveryState.disposition =
-    delivery.disposition ?? (delivery.delivered ? "delivered" : "retryable");
+  deliveryState.disposition = delivery.delivered
+    ? "delivered"
+    : delivery.path === "queued"
+      ? "session_queued"
+      : undefined;
   if (delivery.reason === "completion_handoff_pending") {
     recordRequesterHandoff(entry);
   }
@@ -202,10 +202,9 @@ export const captureSubagentRunResult = async (
   }
   const isOwnerCurrent = () => {
     const current = getCurrentSubagentRunOwner(params.runs, entry);
-    // A yield pauses capture only while a continuation could still extend the transcript.
     return (
       current !== undefined &&
-      (current.pauseReason !== "sessions_yield" ||
+      (!isSubagentPausedByYield(current) ||
         resolveYieldedRunContinuation(current).state === "unreachable") &&
       !context.newerGenerationOwnsSession(current)
     );
@@ -247,8 +246,7 @@ export const captureSubagentRunResult = async (
             waitForReply: entry.expectsCompletionMessage === true,
             outcome,
             ...(sessionTarget ? { sessionTarget } : {}),
-            // Only unreachable yielded collectors need a historical execution window.
-            ...(entry.collect === true && entry.pauseReason === "sessions_yield"
+            ...(entry.collect === true && isSubagentPausedByYield(entry)
               ? {
                   completedCollectorTurn: {
                     startedAt: outcome.startedAt ?? entry.execution.startedAt ?? entry.createdAt,

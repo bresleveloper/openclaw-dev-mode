@@ -1,2 +1,2 @@
-import { n as getChannelStreamingConfigObject, r as resolveChannelStreamingNativeTransport } from "../streaming-config-readers-DwVnz4Su.js";
+import { i as resolveChannelStreamingNativeTransport, n as getChannelStreamingConfigObject } from "../streaming-config-readers-BJv2SHa8.js";
 export { getChannelStreamingConfigObject, resolveChannelStreamingNativeTransport };

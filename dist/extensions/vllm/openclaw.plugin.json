@@ -3,6 +3,12 @@
   "categories": [
     "models"
   ],
+  "capabilityCatalogEntry": "./capability-catalog.js",
+  "contracts": {
+    "realtimeVoiceProviders": [
+      "vllm-omni-duplex"
+    ]
+  },
   "activation": {
     "onStartup": false
   },
@@ -10,6 +16,9 @@
   "providers": [
     "vllm"
   ],
+  "providerNames": {
+    "vllm": "vLLM"
+  },
   "modelCatalog": {
     "discovery": {
       "vllm": "refreshable"

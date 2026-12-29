@@ -1,91 +1,19 @@
 import { bedrockCredentialDefaultProvider } from "./aws-credential-refresh.js";
-import { asOptionalRecord, normalizeLowercaseStringOrEmpty, normalizeOptionalString } from "openclaw/plugin-sdk/string-coerce-runtime";
+import { normalizeLowercaseStringOrEmpty, normalizeOptionalString } from "openclaw/plugin-sdk/string-coerce-runtime";
+import { buildBedrockEmbeddingBody, buildCohereEmbeddingBody, readBedrockSingleEmbedding, readCohereEmbeddingBatch, resolveBedrockEmbeddingSpec, stripInferenceProfilePrefix } from "openclaw/plugin-sdk/embedding-native-runtime";
 import { debugEmbeddingsLog, normalizeEmbeddingModelWithPrefixes, sanitizeAndNormalizeEmbedding } from "openclaw/plugin-sdk/memory-core-host-engine-embeddings";
 // extensions/amazon-bedrock/embedding-provider.ts
 const DEFAULT_BEDROCK_EMBEDDING_MODEL = "amazon.titan-embed-text-v2:0";
-const MODELS = {
-	"amazon.titan-embed-text-v2:0": {
-		maxTokens: 8192,
-		dims: 1024,
-		validDims: [
-			256,
-			512,
-			1024
-		],
-		family: "titan-v2"
-	},
-	"amazon.titan-embed-text-v1": {
-		maxTokens: 8e3,
-		dims: 1536,
-		family: "titan-v1"
-	},
-	"amazon.titan-embed-g1-text-02": {
-		maxTokens: 8e3,
-		dims: 1536,
-		family: "titan-v1"
-	},
-	"amazon.titan-embed-image-v1": {
-		maxTokens: 128,
-		dims: 1024,
-		family: "titan-v1"
-	},
-	"cohere.embed-english-v3": {
-		maxTokens: 512,
-		dims: 1024,
-		family: "cohere-v3"
-	},
-	"cohere.embed-multilingual-v3": {
-		maxTokens: 512,
-		dims: 1024,
-		family: "cohere-v3"
-	},
-	"cohere.embed-v4:0": {
-		maxTokens: 128e3,
-		dims: 1536,
-		validDims: [
-			256,
-			384,
-			512,
-			768,
-			1024,
-			1536
-		],
-		family: "cohere-v4"
-	},
-	"amazon.nova-2-multimodal-embeddings-v1:0": {
-		maxTokens: 8192,
-		dims: 1024,
-		validDims: [
-			256,
-			384,
-			1024,
-			3072
-		],
-		family: "nova"
-	},
-	"twelvelabs.marengo-embed-2-7-v1:0": {
-		maxTokens: 512,
-		dims: 1024,
-		family: "twelvelabs"
-	},
-	"twelvelabs.marengo-embed-3-0-v1:0": {
-		maxTokens: 512,
-		dims: 512,
-		family: "twelvelabs"
-	}
-};
-function stripInferenceProfilePrefix(modelId) {
-	return modelId.replace(/^(?:us|eu|ap|apac|au|jp|global)\./, "");
-}
-/** Resolve spec, stripping throughput suffixes like `:2:8k` or `:0:512`. */
-function resolveSpec(modelId) {
-	const bare = stripInferenceProfilePrefix(modelId);
-	if (MODELS[bare]) return MODELS[bare];
-	const parts = bare.split(":");
-	for (let i = parts.length - 1; i >= 1; i--) {
-		const spec = MODELS[parts.slice(0, i).join(":")];
-		if (spec) return spec;
-	}
+function normalizeBedrockEmbeddingModel(model) {
+	return normalizeEmbeddingModelWithPrefixes({
+		model,
+		defaultModel: DEFAULT_BEDROCK_EMBEDDING_MODEL,
+		prefixes: [
+			"bedrock/",
+			"amazon-bedrock/",
+			"aws/"
+		]
+	});
 }
 function inferFamily(modelId) {
 	const id = normalizeLowercaseStringOrEmpty(stripInferenceProfilePrefix(modelId));
@@ -94,7 +22,7 @@ function inferFamily(modelId) {
 	if (id.startsWith("amazon.nova")) return "nova";
 	if (id.startsWith("cohere.embed-v4")) return "cohere-v4";
 	if (id.startsWith("cohere.embed")) return "cohere-v3";
-	if (id.startsWith("twelvelabs.")) return "twelvelabs";
+	if (id.startsWith("twelvelabs.")) return "marengo-3";
 	return "titan-v1";
 }
 let credentialProviderPromise = null;
@@ -105,77 +33,12 @@ const REGION_RE = /bedrock-runtime(?:-fips)?\.([a-z0-9-]+)\./;
 function regionFromUrl(url) {
 	return url?.trim() ? REGION_RE.exec(url)?.[1] : void 0;
 }
-function buildBody(family, text, dims) {
-	switch (family) {
-		case "titan-v2": {
-			const b = { inputText: text };
-			if (dims != null) {
-				b.dimensions = dims;
-				b.normalize = true;
-			}
-			return JSON.stringify(b);
-		}
-		case "titan-v1": return JSON.stringify({ inputText: text });
-		case "nova": return JSON.stringify({
-			taskType: "SINGLE_EMBEDDING",
-			singleEmbeddingParams: {
-				embeddingPurpose: "GENERIC_INDEX",
-				embeddingDimension: dims ?? 1024,
-				text: {
-					truncationMode: "END",
-					value: text
-				}
-			}
-		});
-		case "twelvelabs": return JSON.stringify({
-			inputType: "text",
-			text: { inputText: text }
-		});
-		default: return JSON.stringify({ inputText: text });
-	}
-}
-function parseEmbeddingResponseJson(raw) {
-	try {
-		const parsed = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(raw));
-		if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Amazon Bedrock embedding response returned malformed JSON");
-		return parsed;
-	} catch {
-		throw new Error("Amazon Bedrock embedding response returned malformed JSON");
-	}
-}
-function malformedBedrockEmbeddingResponse() {
-	return /* @__PURE__ */ new Error("Amazon Bedrock embedding response returned malformed JSON");
-}
-function asNumberArray(value) {
-	if (!Array.isArray(value)) throw malformedBedrockEmbeddingResponse();
-	for (const entry of value) if (typeof entry !== "number" || !Number.isFinite(entry)) throw malformedBedrockEmbeddingResponse();
-	return value;
-}
-function parseSingle(family, raw) {
-	const data = parseEmbeddingResponseJson(raw);
-	switch (family) {
-		case "nova": return asNumberArray(Array.isArray(data.embeddings) ? data.embeddings[0]?.embedding : null);
-		case "twelvelabs": {
-			if (Array.isArray(data.data)) return asNumberArray(asOptionalRecord(data.data[0])?.embedding);
-			const dataRecord = asOptionalRecord(data.data);
-			if (dataRecord) return asNumberArray(dataRecord.embedding);
-			return asNumberArray(data.embedding);
-		}
-		default: return asNumberArray(data.embedding);
-	}
-}
-function parseCohereBatch(family, raw) {
-	const data = parseEmbeddingResponseJson(raw);
-	const embeddings = family === "cohere-v4" && !Array.isArray(data.embeddings) ? asOptionalRecord(data.embeddings)?.float : data.embeddings;
-	if (!Array.isArray(embeddings)) throw malformedBedrockEmbeddingResponse();
-	return embeddings.map((embedding) => sanitizeAndNormalizeEmbedding(asNumberArray(embedding)));
-}
 async function createBedrockEmbeddingProvider(options) {
 	const { BedrockRuntimeClient, InvokeModelCommand } = await import("@aws-sdk/client-bedrock-runtime").catch(() => {
 		throw new Error("No API key found for provider bedrock: @aws-sdk/client-bedrock-runtime is not installed. Install it with: npm install @aws-sdk/client-bedrock-runtime");
 	});
 	const client = resolveBedrockEmbeddingClient(options, BedrockRuntimeClient);
-	const spec = resolveSpec(client.model);
+	const spec = resolveBedrockEmbeddingSpec(client.model);
 	const family = spec?.family ?? inferFamily(client.model);
 	debugEmbeddingsLog("memory embeddings: bedrock client", {
 		region: client.region,
@@ -212,22 +75,14 @@ async function createBedrockEmbeddingProvider(options) {
 	};
 	const isCohere = family === "cohere-v3" || family === "cohere-v4";
 	const embedSingle = async (text, signal) => {
-		const raw = await invoke(buildBody(family, text, client.dimensions), signal);
-		return sanitizeAndNormalizeEmbedding(parseSingle(family, raw));
+		const raw = await invoke(buildBedrockEmbeddingBody(family, text, client.dimensions), signal);
+		return sanitizeAndNormalizeEmbedding(readBedrockSingleEmbedding(family, raw));
 	};
 	const embedCohere = async (texts, inputType, signal) => {
-		const dims = client.dimensions;
-		const body = {
-			texts,
-			input_type: inputType,
-			truncate: "END"
-		};
-		if (family === "cohere-v4") {
-			body.embedding_types = ["float"];
-			if (dims != null) body.output_dimension = dims;
-		}
+		if (family !== "cohere-v3" && family !== "cohere-v4") throw new Error("Expected a Cohere embedding family");
+		const body = buildCohereEmbeddingBody(family, texts, inputType, client.dimensions);
 		const raw = await invoke(JSON.stringify(body), signal);
-		return parseCohereBatch(family, raw);
+		return readCohereEmbeddingBatch(family, raw);
 	};
 	const embedQuery = async (text, signal) => {
 		if (!text.trim()) return [];
@@ -245,6 +100,7 @@ async function createBedrockEmbeddingProvider(options) {
 		provider: {
 			id: "bedrock",
 			model: client.model,
+			dimensions: spec ? client.dimensions : void 0,
 			maxInputTokens: spec?.maxTokens,
 			embed: async (input, optionsValue) => {
 				const text = typeof input === "string" ? input : input.text;
@@ -260,16 +116,8 @@ async function createBedrockEmbeddingProvider(options) {
 	};
 }
 function resolveBedrockEmbeddingClient(options, BedrockRuntimeClient) {
-	const model = normalizeEmbeddingModelWithPrefixes({
-		model: options.model,
-		defaultModel: DEFAULT_BEDROCK_EMBEDDING_MODEL,
-		prefixes: [
-			"bedrock/",
-			"amazon-bedrock/",
-			"aws/"
-		]
-	});
-	const spec = resolveSpec(model);
+	const model = normalizeBedrockEmbeddingModel(options.model);
+	const spec = resolveBedrockEmbeddingSpec(model);
 	const providerConfig = options.config.models?.providers?.["amazon-bedrock"];
 	let endpoint = normalizeOptionalString(options.remote?.baseUrl) ?? normalizeOptionalString(providerConfig?.baseUrl);
 	let useFipsEndpoint;
@@ -304,7 +152,12 @@ function resolveBedrockEmbeddingClient(options, BedrockRuntimeClient) {
 	}
 	let dimensions;
 	if (options.dimensions != null) {
-		if (spec?.validDims && !spec.validDims.includes(options.dimensions)) throw new Error(`Invalid dimensions ${options.dimensions} for ${model}. Valid values: ${spec.validDims.join(", ")}`);
+		const validDims = spec?.family === "cohere-v4" && spec.validDims ? [
+			...spec.validDims,
+			384,
+			768
+		].toSorted((a, b) => a - b) : spec?.validDims ?? (spec ? [spec.dims] : void 0);
+		if (validDims && !validDims.includes(options.dimensions)) throw new Error(`Invalid dimensions ${options.dimensions} for ${model}. Valid values: ${validDims.join(", ")}`);
 		dimensions = options.dimensions;
 	} else dimensions = spec?.dims;
 	return {
@@ -332,4 +185,4 @@ async function hasAwsCredentials(env = process.env, loadCredentialProvider = loa
 		return false;
 	}
 }
-export { DEFAULT_BEDROCK_EMBEDDING_MODEL, createBedrockEmbeddingProvider, hasAwsCredentials };
+export { DEFAULT_BEDROCK_EMBEDDING_MODEL, createBedrockEmbeddingProvider, hasAwsCredentials, normalizeBedrockEmbeddingModel };

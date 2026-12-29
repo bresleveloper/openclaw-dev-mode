@@ -7,6 +7,9 @@
   "name": "Knowledge",
   "description": "Evidence-backed knowledge, inspectable in OpenClaw.",
   "version": "0.1.0",
+  "catalog": {
+    "sidebar": true
+  },
   "reload": {
     "turnHandover": true
   },
@@ -170,10 +173,9 @@
     "onStartup": true
   },
   "controlUi": {
-    "entry": "dist/control-ui/9d5b0dbb6a3da9fb410f0ceda932a6a2d7fd83166cab39bef6af9157f0c3b740/index.js",
-    "panelIcon": "assets/panel-icon.svg",
+    "entry": "dist/control-ui/0aa85ce9044b7bb5f6527becf3de9a6d8e0192ecb0243c1e90d0da6f8dc8fb0c/index.js",
     "styles": [
-      "dist/control-ui/9d5b0dbb6a3da9fb410f0ceda932a6a2d7fd83166cab39bef6af9157f0c3b740/index.css"
+      "dist/control-ui/0aa85ce9044b7bb5f6527becf3de9a6d8e0192ecb0243c1e90d0da6f8dc8fb0c/index.css"
     ]
   },
   "skills": [
@@ -181,42 +183,40 @@
   ],
   "contracts": {
     "tools": [
+      "knowledge_grep",
+      "knowledge_record",
+      "knowledge_remember",
+      "knowledge_correct",
+      "knowledge_lookup",
+      "knowledge_source_check",
+      "knowledge_status",
+      "knowledge_mutation",
+      "knowledge_ontology",
       "knowledge_annotate",
       "knowledge_attach",
       "knowledge_attach_file",
       "knowledge_attachment",
-      "knowledge_chronicle_day",
-      "knowledge_chronicle_last_seen",
-      "knowledge_chronicle_since",
       "knowledge_connections",
-      "knowledge_correct",
       "knowledge_create_claim",
       "knowledge_create_relationship",
-      "knowledge_diagnostics",
       "knowledge_edit_body",
       "knowledge_evidence_read",
       "knowledge_extract_section",
-      "knowledge_grep",
+      "knowledge_finish_conversation",
       "knowledge_history",
-      "knowledge_lookup",
+      "knowledge_memory_import_progress",
       "knowledge_merge",
-      "knowledge_mutation",
-      "knowledge_ontology",
+      "knowledge_plan_conversations",
       "knowledge_publish_batch",
       "knowledge_recall",
       "knowledge_reconcile_evidence",
-      "knowledge_record",
       "knowledge_records",
       "knowledge_relink",
-      "knowledge_remember",
       "knowledge_resume",
-      "knowledge_revision",
       "knowledge_save_page",
-      "knowledge_source_check",
-      "knowledge_status",
+      "knowledge_scribe_checkpoint",
       "knowledge_supersede",
       "knowledge_timeline",
-      "knowledge_unmerge",
       "knowledge_verify",
       "knowledge_withdraw"
     ]
@@ -242,21 +242,6 @@
         "coding"
       ]
     },
-    "knowledge_chronicle_day": {
-      "profiles": [
-        "coding"
-      ]
-    },
-    "knowledge_chronicle_last_seen": {
-      "profiles": [
-        "coding"
-      ]
-    },
-    "knowledge_chronicle_since": {
-      "profiles": [
-        "coding"
-      ]
-    },
     "knowledge_connections": {
       "profiles": [
         "coding"
@@ -265,7 +250,9 @@
     "knowledge_correct": {
       "profiles": [
         "coding"
-      ]
+      ],
+      "loading": "always",
+      "sideEffecting": true
     },
     "knowledge_create_claim": {
       "profiles": [
@@ -273,11 +260,6 @@
       ]
     },
     "knowledge_create_relationship": {
-      "profiles": [
-        "coding"
-      ]
-    },
-    "knowledge_diagnostics": {
       "profiles": [
         "coding"
       ]
@@ -297,17 +279,32 @@
         "coding"
       ]
     },
-    "knowledge_grep": {
+    "knowledge_finish_conversation": {
       "profiles": [
         "coding"
       ]
+    },
+    "knowledge_grep": {
+      "profiles": [
+        "coding"
+      ],
+      "loading": "always"
     },
     "knowledge_history": {
       "profiles": [
         "coding"
+      ],
+      "policyOperations": [
+        "revision"
       ]
     },
     "knowledge_lookup": {
+      "profiles": [
+        "coding"
+      ],
+      "loading": "always"
+    },
+    "knowledge_memory_import_progress": {
       "profiles": [
         "coding"
       ]
@@ -315,14 +312,24 @@
     "knowledge_merge": {
       "profiles": [
         "coding"
+      ],
+      "policyOperations": [
+        "unmerge"
       ]
     },
     "knowledge_mutation": {
       "profiles": [
         "coding"
-      ]
+      ],
+      "loading": "always"
     },
     "knowledge_ontology": {
+      "profiles": [
+        "coding"
+      ],
+      "loading": "always"
+    },
+    "knowledge_plan_conversations": {
       "profiles": [
         "coding"
       ]
@@ -345,7 +352,8 @@
     "knowledge_record": {
       "profiles": [
         "coding"
-      ]
+      ],
+      "loading": "always"
     },
     "knowledge_records": {
       "profiles": [
@@ -360,14 +368,11 @@
     "knowledge_remember": {
       "profiles": [
         "coding"
-      ]
+      ],
+      "loading": "always",
+      "sideEffecting": true
     },
     "knowledge_resume": {
-      "profiles": [
-        "coding"
-      ]
-    },
-    "knowledge_revision": {
       "profiles": [
         "coding"
       ]
@@ -377,14 +382,24 @@
         "coding"
       ]
     },
-    "knowledge_source_check": {
+    "knowledge_scribe_checkpoint": {
       "profiles": [
         "coding"
       ]
     },
+    "knowledge_source_check": {
+      "profiles": [
+        "coding"
+      ],
+      "loading": "always"
+    },
     "knowledge_status": {
       "profiles": [
         "coding"
+      ],
+      "loading": "always",
+      "policyOperations": [
+        "diagnostics"
       ]
     },
     "knowledge_supersede": {
@@ -395,11 +410,11 @@
     "knowledge_timeline": {
       "profiles": [
         "coding"
-      ]
-    },
-    "knowledge_unmerge": {
-      "profiles": [
-        "coding"
+      ],
+      "policyOperations": [
+        "chronicle_day",
+        "chronicle_last_seen",
+        "chronicle_since"
       ]
     },
     "knowledge_verify": {

@@ -1,0 +1,2 @@
+//!src/config/io.types.ts
+const configWriteCommittedSnapshot=Symbol(`configWriteCommittedSnapshot`);const configWritePostCommitRollback=Symbol(`configWritePostCommitRollback`);const configWriteSecretMigration=Symbol(`configWriteSecretMigration`);var ConfigRuntimeRefreshError=class extends Error{constructor(e,t){super(e,t);this.name=`ConfigRuntimeRefreshError`}};export{configWriteSecretMigration as i,configWriteCommittedSnapshot as n,configWritePostCommitRollback as r,ConfigRuntimeRefreshError as t};

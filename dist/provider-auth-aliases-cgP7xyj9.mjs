@@ -1,0 +1,1 @@
+import{a as resolveProviderIdForAuth,i as resolveProviderAuthAliasMap,n as hasUnresolvedProviderAuthEndpoint,r as providersShareAuthScope,t as couldResolveProviderIdForAuth}from"./provider-auth-aliases-BDqsGOU8.mjs";export{couldResolveProviderIdForAuth,hasUnresolvedProviderAuthEndpoint,providersShareAuthScope,resolveProviderAuthAliasMap,resolveProviderIdForAuth};

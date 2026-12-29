@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Du4wjDfF.mjs";import{o as t,r as n}from"./worker-chunk-C3cHhXx2.mjs";function init_ansi(){return(init_ansi=e((()=>{t(),n(),new Intl.Segmenter(void 0,{granularity:`grapheme`})})))()}export{init_ansi as t};

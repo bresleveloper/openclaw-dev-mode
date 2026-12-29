@@ -1,0 +1,3 @@
+import{n as PLUGIN_DECLARED_SURFACE_GROUPS}from"./plugin-declared-surface-groups-DvoqL-Pm.mjs";import{t as CONVERSATION_ACCESS_SURFACE_ENTRY}from"./manifest-contract-keys-r3mqT-Ea.mjs";import{createHash}from"node:crypto";
+//!src/plugins/declared-surface-hash.ts
+function computeDeclaredSurfaceHash(e){const t=Object.fromEntries(PLUGIN_DECLARED_SURFACE_GROUPS.map(t=>[t,e[t].toSorted()]));return createHash(`sha256`).update(JSON.stringify(t)).digest(`hex`)}function isConversationAccessAccepted(e){return e.acceptedSurface?.contracts.includes(`conversationAccess: read`)===true&&e.acceptedSurfaceHash===computeDeclaredSurfaceHash(e.acceptedSurface)}export{isConversationAccessAccepted as n,computeDeclaredSurfaceHash as t};

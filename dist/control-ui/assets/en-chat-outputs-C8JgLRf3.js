@@ -1,0 +1,2 @@
+import{n as e}from"./rolldown-runtime-BWaJ3C7D.js";import{$r as t,ei as n}from"./_3____________________________.js";var r,i;function a(){return(a=e((()=>{n(),r={outputs:{viewAll:`View all`,dashboard:t.outputs.dashboard,files:`Files`,loading:`Loading outputs…`,updating:`Updating outputs…`,loadingDashboard:`Loading dashboard…`,emptyTitle:`No outputs yet.`,emptyDescription:`Files and dashboards from this session appear here.`}},i=Object.assign(()=>{Object.assign(t.outputs,r.outputs)},{catalog:r})})))()}export{i as n,a as t};
+//# sourceMappingURL=en-chat-outputs-C8JgLRf3.js.map

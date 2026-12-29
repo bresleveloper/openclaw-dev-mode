@@ -1,1 +1,1 @@
-import{n as fetchWithRuntimeDispatcher,r as fetchWithRuntimeDispatcherOrMockedGlobal}from"../runtime-fetch-Cn8pyaUJ.mjs";import"../runtime-fetch-BBEnbAiY.mjs";export{fetchWithRuntimeDispatcher,fetchWithRuntimeDispatcherOrMockedGlobal};
+import{n as fetchWithRuntimeDispatcher,r as fetchWithRuntimeDispatcherOrMockedGlobal}from"../runtime-fetch-B18bClqx.mjs";import"../runtime-fetch-B13SM_Vo.mjs";export{fetchWithRuntimeDispatcher,fetchWithRuntimeDispatcherOrMockedGlobal};

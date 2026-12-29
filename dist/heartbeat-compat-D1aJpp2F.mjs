@@ -1,1 +1,0 @@
-import{n as setLegacyHeartbeatsEnabled,t as applyLegacyHeartbeatPromptContribution}from"./heartbeat-compat-DH9kOyAM.mjs";export{applyLegacyHeartbeatPromptContribution};

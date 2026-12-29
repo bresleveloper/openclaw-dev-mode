@@ -1,0 +1,2 @@
+import{n as e}from"./rolldown-runtime-BWaJ3C7D.js";function t(e){return`'${e.replaceAll(`'`,`'\\''`)}'`}function n(e){if(e.discoveryUrl===null)return null;let n=e.displayName?` --display-name ${t(e.displayName)}`:``,r=`node join ${t(e.joinLink)} --discovery-url ${t(e.discoveryUrl)}${n} --service`;return{command:`npx -y ${t(`openclaw@${e.version}`)} ${r}`,installedCommand:`openclaw ${r}`}}function r(){return(r=e((()=>{})))()}export{r as n,n as t};
+//# sourceMappingURL=node-commands-CNWsEyz3.js.map

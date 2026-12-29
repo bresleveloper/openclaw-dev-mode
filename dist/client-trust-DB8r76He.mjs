@@ -1,0 +1,2 @@
+//!src/gateway/openclaw-id/client-trust.ts
+function pendingInitialSetup(e){const t=e?.delivery?.pending;return e?.publicBinding&&!e.pendingReset&&!e.delivery?.accepted&&t?.request?.kind===`setup`&&t.receipt?{request:t.request,hostname:e.publicBinding.hostname,bindingDigest:e.binding.bindingDigest}:null}export{pendingInitialSetup as t};

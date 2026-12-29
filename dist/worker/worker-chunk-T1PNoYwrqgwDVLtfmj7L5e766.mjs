@@ -1,0 +1,1 @@
+import{i as e,n as t}from"./worker-chunk-3dYKkW3SDn2qtdhVYyEAgC.mjs";e();export{t as generateAutomationName};

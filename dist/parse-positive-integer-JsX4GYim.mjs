@@ -1,0 +1,3 @@
+import{A as parseStrictPositiveInteger}from"./number-coercion-CHaFvUXC.mjs";import{i as throwExpectedCliError}from"./expected-cli-error-CKiXYCHl.mjs";
+//!src/cli/parse-positive-integer.ts
+function parseOptionalPositiveInteger(e,t,n=``){if(e===void 0)return;const r=parseStrictPositiveInteger(e);if(r===void 0)throwExpectedCliError(`${t} must be a positive integer${n}`);return r}export{parseOptionalPositiveInteger as t};

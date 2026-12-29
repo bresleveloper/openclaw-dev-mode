@@ -1,0 +1,3 @@
+import{n as getResidentUserProfileDisplay}from"./user-profile-list-Bh_j6vHj.mjs";import{s as buildControlUiUserAvatarPath}from"./control-ui-resource-routes-XGqYU2Hf.mjs";import"./control-ui-contract-3Tn5jHGB.mjs";
+//!src/gateway/current-user-profile-display.ts
+function resolveCurrentUserProfileDisplay(e,t=getResidentUserProfileDisplay){try{const n=t(e);if(!n)return{kind:`unresolved`};const r=n.displayName??void 0;return{kind:`resolved`,profileId:n.id,...r?{label:r}:{},avatarUrl:buildControlUiUserAvatarPath(n.id,n.avatarRevision),...n.invitePending?{invitePending:true}:{}}}catch{return{kind:`unresolved`}}}export{resolveCurrentUserProfileDisplay as t};

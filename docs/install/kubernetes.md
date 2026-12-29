@@ -116,6 +116,15 @@ Edit the `AGENTS.md` in `scripts/k8s/manifests/configmap.yaml` and redeploy:
 
 Edit `openclaw.json` in `scripts/k8s/manifests/configmap.yaml`. See [Gateway configuration](/gateway/configuration) for the full reference.
 
+**First boot fails with `agents: Invalid input`**
+
+1. Scale `deployment/openclaw` to zero. Wait for its pod to exit.
+2. In the same namespace, run a temporary interactive `busybox:1.38` pod mounting `openclaw-home-pvc` at `/data`. Match the Deployment's UID, GID, and `fsGroup` (all 1000 by default).
+3. Back up the PVC. Use `vi` to remove only `agents.entries` from `/data/openclaw.json`.
+4. Delete the temporary pod before redeploying.
+
+A **reset** discards customizations, including channels. Replacing an older starter switches `default` to `main`, which does not use sessions or state in `/home/node/.openclaw/agents/default`.
+
 The init container seeds `openclaw.json` and workspace `AGENTS.md` only when each file is missing from the PVC. The persisted copy is the source of truth after first boot: changes made through OpenClaw (`onboard`, `channels add`, `doctor --fix`, Control UI) survive pod restarts, and updating the ConfigMap does not overwrite an existing PVC copy. To intentionally reseed a file from an updated ConfigMap, delete the persisted copy and restart:
 
 ```bash
@@ -136,6 +145,12 @@ Deployments created from the previous template applied ConfigMap edits on every 
 
 The init container prepares a sticky-protected `gateway-tmp` directory (mode `1777`) on the `emptyDir` volume and mounts it at `/tmp` with `subPath`. Keep this layout when customizing the temp volume: filesystem safety checks reject group- or world-writable ancestors without sticky protection, even when `/tmp/openclaw` itself is private. Setting `fsGroup` alone does not add the sticky bit.
 
+If you mount a volume at `$HOME` and `fsGroup` leaves it group-writable (mode `2775`),
+ask the volume owner to set the sticky bit on the mount root (mode `3775`). This lets
+OpenClaw use the home directory for its cache and logs. Without it, SQLite snapshots
+can use private space under `/tmp` when you haven't set `XDG_CACHE_HOME`, but file
+logging can still fail.
+
 The volume must be writable by the init container, which must share the Gateway's effective UID to create and chmod the directory. The recipe uses UID/GID and `fsGroup` 1000. On platforms that assign arbitrary UIDs, adapt these security contexts together. Preparation failures stop initialization and appear in `kubectl logs -n openclaw deploy/openclaw -c init-config`.
 
 ### Private storage after a PVC remount
@@ -154,7 +169,12 @@ stores this installation owns before credential admission and Doctor's recovery
 capture, so a remount
 that widens them no longer blocks startup. The restore covers the client
 credential store, the daemon runtime pin store, their SQLite sidecars, and the
-sibling `<stateDir>.update-captures` directory.
+sibling `<stateDir>.update-captures` directory. It also restores `hosts.yml`
+and `config.yml` in managed GitHub profiles and the enrolled Codex worker’s
+`codex-runtime/{config.toml,version}`. Read-only files stay read-only. A cold
+worker restores those two fixed files before registering its commands. Only
+the Codex plugin repairs the configured helper, when the worker starts;
+Doctor and Gateway leave it alone.
 Ordinary state writes harden their own database and sidecars without repeating
 this startup repair across the other private stores.
 
@@ -276,12 +296,10 @@ image: ghcr.io/openclaw/openclaw:2026.7.1-2-slim
 
 Images from `2026.8.1` onward need a [writable cache location](/install/kubernetes#architecture-notes); the shipped manifest provides it through `XDG_CACHE_HOME`. When upgrading an older deployment, apply that environment entry along with the image change.
 
-The official image entrypoint runs Doctor before the Gateway, but this manifest's
-explicit `command` bypasses it. Before upgrading an existing PVC, back up its
-state, scale the Deployment to zero, wait for its pods to terminate, and run the
-new image's `openclaw doctor --fix --non-interactive` in a one-off pod or Job with
-the same state/config mounts. Restore one replica only after Doctor succeeds.
-See [container upgrade and recovery](/install/docker#upgrading-container-images).
+Before upgrading an existing PVC, back up its state, scale the Deployment to zero,
+and wait for its pods to terminate. Replace the image and restore one replica.
+The Gateway migrates supported state during boot; installed plugins converge
+after readiness. See [container upgrades](/install/docker#upgrading-container-images).
 
 ### Expose beyond port-forward
 

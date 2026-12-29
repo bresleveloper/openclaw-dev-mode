@@ -1,0 +1,3 @@
+import{n as runCommandWithTimeout}from"./exec-runner-D33BigXN.mjs";import"./process-runtime-DEHIivEO.mjs";import path from"node:path";import{homedir}from"node:os";
+//!extensions/crabbox/src/crabbox-process.ts
+function runCrabboxProcess(e,t){const n=t.cwd===void 0&&e[0]&&/[\\/]/u.test(e[0])?[path.resolve(e[0]),...e.slice(1)]:e;return runCommandWithTimeout(n,{...t,cwd:t.cwd??homedir()})}export{runCrabboxProcess as t};

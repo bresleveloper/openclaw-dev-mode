@@ -9,6 +9,50 @@ const shellToolNames = /* @__PURE__ */ new Set([
 	"node_exec"
 ]);
 const retainedRuleScopes = /* @__PURE__ */ new Set();
+const maxReducerInputLength = 262144;
+const maxWhitespaceWork = 3e6;
+const maxWhitespaceRunLength = 512;
+const minPotentiallyOverBudgetRunLength = Math.min(maxWhitespaceRunLength, Math.floor(maxWhitespaceWork / maxReducerInputLength) + 1);
+const potentiallyOverBudgetWhitespaceRun = new RegExp(String.raw`\s`.repeat(minPotentiallyOverBudgetRunLength), "u");
+const ansiEscape = new RegExp(String.raw`\x1b(?:\][^\x07\x1b]*(?:\x07|\x1b\\|$)|\[[0-?]*[ -/]*(?:[@-~]|$)|[@-Z\\^_]|(?![\x1b[\]]))`, "y");
+function exceedsReducerBudget(content, aggregated) {
+	let text;
+	if (typeof aggregated === "string") text = aggregated;
+	else {
+		const blocks = [];
+		let length = 0;
+		for (const block of content) if (block.type === "text") {
+			length += block.text.length + 1;
+			if (length > maxReducerInputLength) return true;
+			blocks.push(block.text);
+		}
+		text = blocks.join("\n");
+	}
+	if (text.length > maxReducerInputLength) return true;
+	if (!text.includes("\x1B") && !potentiallyOverBudgetWhitespaceRun.test(text)) return false;
+	let ansiEnd = 0;
+	let ansiWhitespaceRun = 0;
+	let whitespaceRun = 0;
+	let whitespaceWork = 0;
+	for (let index = 0; index < text.length; index++) {
+		const code = text.charCodeAt(index);
+		if (code === 27 && index >= ansiEnd) {
+			ansiEscape.lastIndex = index;
+			if (!ansiEscape.test(text)) return true;
+			ansiEnd = ansiEscape.lastIndex;
+		}
+		const insideAnsi = index < ansiEnd;
+		if (!(code === 32 || code >= 9 && code <= 13 && code !== 10 || code === 160 || code === 65279 || code >= 5760 && code <= 12288 && /\s/u.test(text.charAt(index)))) {
+			if (insideAnsi) ansiWhitespaceRun = 0;
+			else whitespaceRun = 0;
+			continue;
+		}
+		const run = insideAnsi ? ++ansiWhitespaceRun : ++whitespaceRun;
+		whitespaceWork += 2 * run - 1;
+		if (run >= maxWhitespaceRunLength || whitespaceWork > maxWhitespaceWork) return true;
+	}
+	return false;
+}
 function normalizeDetails(event, details) {
 	if (event.toolName !== "exec" && event.toolName !== "bash") return details;
 	const metadata = { ...details };
@@ -31,9 +75,9 @@ function createTokenjuiceAgentToolResultMiddleware(logger) {
 		const { args, result: current, toolName } = event;
 		if (!handler || !shellToolNames.has(toolName) || "code" in args || typeof args.command !== "string" || !args.command.trim()) return;
 		const originalDetails = isRecord(current.details) ? current.details : void 0;
-		if (originalDetails?.timedOut === true || originalDetails?.noOutputTimedOut === true || typeof originalDetails?.fullOutputPath === "string") return;
+		if (originalDetails?.timedOut === true || originalDetails?.noOutputTimedOut === true || isRecord(originalDetails?.spill)) return;
 		const details = normalizeDetails(event, originalDetails);
-		if (details?.status !== "completed" && details?.status !== "failed") return;
+		if (details?.status !== "completed" && details?.status !== "failed" || exceedsReducerBudget(current.content, details.aggregated)) return;
 		const { workdir } = args;
 		const detailsCwd = details.cwd;
 		const cwd = typeof workdir === "string" && workdir.trim() ? workdir : typeof detailsCwd === "string" && detailsCwd.trim() ? detailsCwd : event.cwd?.trim() ? event.cwd : process.cwd();

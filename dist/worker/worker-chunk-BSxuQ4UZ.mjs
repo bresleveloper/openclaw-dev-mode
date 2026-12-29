@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Du4wjDfF.mjs";import{n as t,r as n}from"./worker-chunk-CcSk6KWb.mjs";import{v as r,y as i}from"./worker-chunk-B0T3GYqf.mjs";function engineIndexHint(e,t){return i.raw(n(e)?``:`INDEXED BY ${t}`)}function init_index_hint(){return(init_index_hint=e((()=>{r(),t()})))()}export{init_index_hint as n,engineIndexHint as t};

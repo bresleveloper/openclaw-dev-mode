@@ -1,0 +1,4 @@
+//!src/config/sessions/session-canonical-key-error.ts
+var SessionCanonicalKeyMigrationRequiredError=class extends Error{constructor(e){super(`${e}; stop the Gateway and run openclaw doctor --fix`);this.code=`SESSION_CANONICAL_KEY_MIGRATION_REQUIRED`;this.name=`SessionCanonicalKeyMigrationRequiredError`}};
+//!src/state/session-metadata-unavailable-error.ts
+var SessionMetadataUnavailableError=class extends Error{constructor(e,t,n=[]){super(`Session metadata unavailable (${[e,...n].join(`: `)}); retry after the agent store is ready.`,t);this.reason=e;this.missingTables=n;this.name=`SessionMetadataUnavailableError`}};export{SessionCanonicalKeyMigrationRequiredError as n,SessionMetadataUnavailableError as t};

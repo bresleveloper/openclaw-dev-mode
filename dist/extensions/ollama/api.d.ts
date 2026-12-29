@@ -1,11 +1,15 @@
-import { vA as WizardPrompter } from "../../config-contracts-BcsHtjyP.js";
-import { At as BrowserConfig, Ft as ChannelsConfig, N as CronConfig, Nt as AcpConfig, P as TranscriptsConfig, Rn as AgentBinding, Sn as MessagesConfig, T as GatewayConfig, Vn as AgentsConfig, Wn as TtsConfig, a as SkillsConfig, c as NodeHostConfig, gn as BroadcastConfig, h as ModelsConfig, i as ProxyConfig, ir as MemoryConfig, l as ModelDefinitionConfig, p as ModelProviderDeclarationConfig, r as OpenClawConfig, s as PluginsConfig, tr as ToolsConfig, vn as CommandsConfig, x as HooksConfig, y as McpConfig } from "../../types.openclaw-A0y1x1SF.js";
-import { n as AuditConfig } from "../../types.base-BJujKINr.js";
-import { n as RuntimeEnv } from "../../runtime-C7vMCRi6.js";
-import "../../runtime-env-B48IbRfp.js";
-import "../../provider-model-shared-DetBoEKq.js";
-import "../../provider-onboard-aDSuvKAk.js";
-import { _ as OLLAMA_DEFAULT_MODEL, c as createConfiguredOllamaCompatStreamWrapper, d as shouldInjectOllamaCompatNumCtx, f as wrapOllamaCompatNumCtx, g as OLLAMA_DEFAULT_COST, h as OLLAMA_DEFAULT_CONTEXT_WINDOW, l as isOllamaCompatProvider, m as OLLAMA_DEFAULT_BASE_URL, r as buildOllamaChatRequest, u as resolveOllamaCompatNumCtxEnabled, v as resolveOllamaSetupDefaultBaseUrl } from "../../stream-api-BURFPgSl.js";
+import { _ as OLLAMA_DEFAULT_MODEL, c as createConfiguredOllamaCompatStreamWrapper, d as shouldInjectOllamaCompatNumCtx, f as wrapOllamaCompatNumCtx, g as OLLAMA_DEFAULT_COST, h as OLLAMA_DEFAULT_CONTEXT_WINDOW, l as isOllamaCompatProvider, m as OLLAMA_DEFAULT_BASE_URL, r as buildOllamaChatRequest, u as resolveOllamaCompatNumCtxEnabled, v as resolveOllamaSetupDefaultBaseUrl } from "../../stream-api-8X_e5Ouv.js";
+import { $A as WizardPrompter, ol as ProviderModelSelectedContext } from "../../config-contracts-BcohV1Cu.js";
+import "../../provider-catalog-shared-CU1ySexn.js";
+import "../../provider-model-shared-Bzre47oW.js";
+import "../../provider-onboard-CXXIDGWl.js";
+import { n as RuntimeEnv } from "../../runtime-Dz_8Ig7-.js";
+import { r as ProviderCatalogOutcome } from "../../model-catalog.types-DL88v2Hz.js";
+import "../../runtime-env--3-dhIik.js";
+import { n as AuditConfig } from "../../types.base-DWJfwH7G.js";
+import { a as SkillsConfig, at as AcpConfig, c as NodeHostConfig, f as HooksConfig, gt as AgentBinding, h as TranscriptsConfig, i as ProxyConfig, m as CronConfig, r as OpenClawConfig, rt as BrowserConfig, s as PluginsConfig, u as McpConfig, yt as AgentsConfig } from "../../types.openclaw-aZt8pS9q.js";
+import { a as ModelProviderDeclarationConfig, s as ModelsConfig, t as ModelDefinitionConfig } from "../../types.models-Ddzi36YQ.js";
+import { Ot as MemoryConfig, Q as BroadcastConfig, Tt as ToolsConfig, _ as ChannelsConfig, et as CommandsConfig, ft as TtsConfig, it as MessagesConfig, r as GatewayConfig } from "../../types.gateway-D8S21s0v.js";
 type OllamaTagModel = {
   name: string;
   modified_at?: string;
@@ -33,11 +37,11 @@ type OllamaModelShowInfo = {
   capabilities?: string[];
   thinkingLevelMap?: ModelDefinitionConfig["thinkingLevelMap"];
   parameterCount?: number;
-  /** Distinguishes a failed request from a successful response that omitted capabilities. */
   showInspectionFailed?: boolean;
 };
 type OllamaModelRequestOptions = {
   apiKey?: string;
+  headers?: Record<string, string>;
   timeoutMs?: number;
   signal?: AbortSignal;
   discoveryMode?: "strict";
@@ -46,7 +50,6 @@ export declare function queryOllamaModelShowInfo(apiBase: string, modelName: str
 /** @deprecated Use queryOllamaModelShowInfo instead. */
 export declare function queryOllamaContextWindow(apiBase: string, modelName: string): Promise<number | undefined>;
 export declare function enrichOllamaModelsWithContext(apiBase: string, models: OllamaTagModel[], opts?: OllamaModelRequestOptions): Promise<OllamaModelWithContext[]>;
-export declare function isReasoningModelHeuristic(modelId: string): boolean;
 export declare function buildOllamaModelDefinition(modelId: string, contextWindow?: number, capabilities?: string[], opts?: OllamaModelShowInfo & {
   remote?: boolean;
 }): ModelDefinitionConfig;
@@ -54,11 +57,14 @@ export declare function fetchOllamaModels(baseUrl: string, opts?: OllamaModelReq
   reachable: boolean;
   models: OllamaTagModel[];
 }>;
+type OllamaListingObserver = (listing: NonNullable<ProviderCatalogOutcome["modelIdCatalog"]>) => void;
 export declare function buildOllamaProvider(configuredBaseUrl?: string, opts?: {
   apiKey?: string;
+  headers?: Record<string, string>;
   quiet?: boolean;
   discoveryMode?: "strict";
-  onListedModels?: (names: string[]) => void;
+  onListedModels?: OllamaListingObserver;
+  selectModel?: (models: readonly OllamaTagModel[]) => OllamaTagModel | undefined;
 }): Promise<ModelProviderDeclarationConfig>;
 export declare const promptAndConfigureOllama: (params: {
   cfg: OpenClawConfig;
@@ -126,6 +132,7 @@ export declare const configureOllamaNonInteractive: (params: {
       sampleRate?: number | undefined;
       flushIntervalMs?: number | undefined;
       captureContent?: boolean | undefined;
+      controlUi?: boolean | undefined;
     } | undefined;
     cacheTrace?: {
       enabled?: boolean | undefined;
@@ -142,6 +149,7 @@ export declare const configureOllamaNonInteractive: (params: {
       enabled?: boolean | undefined;
       executionIdentity?: boolean | undefined;
       messages?: "all" | "direct" | "off" | undefined;
+      profileChanges?: boolean | undefined;
     } | undefined;
   } | undefined;
   update?: {
@@ -333,6 +341,7 @@ export declare const configureOllamaNonInteractive: (params: {
       agentRuntime?: {
         id?: string | undefined;
       } | undefined;
+      nativeCodexRouting?: boolean | undefined;
       localService?: {
         command: string;
         args?: string[] | undefined;
@@ -658,6 +667,7 @@ export declare const configureOllamaNonInteractive: (params: {
           output?: number | undefined;
           cacheRead?: number | undefined;
           cacheWrite?: number | undefined;
+          unpriced?: ("cacheRead" | "cacheWrite" | "input" | "output")[] | undefined;
           tieredPricing?: {
             input: number;
             output: number;
@@ -708,6 +718,10 @@ export declare const configureOllamaNonInteractive: (params: {
           thinkingRequired?: boolean | undefined;
           thinkingLevelLabels?: Record<string, string> | undefined;
           maxTokensField?: "max_completion_tokens" | "max_tokens" | undefined;
+          seedField?: "random_seed" | "seed" | undefined;
+          emitsDsmlToolCalls?: boolean | undefined;
+          requiresTypedUnionBranches?: boolean | undefined;
+          requiresNonEmptyUserOrAssistantMessage?: boolean | undefined;
           thinkingFormat?: "deepseek" | "openai" | "openrouter" | "qwen" | "qwen-chat-template" | "together" | "zai" | undefined;
           requiresToolResultName?: boolean | undefined;
           requiresAssistantAfterToolResult?: boolean | undefined;
@@ -757,6 +771,8 @@ export declare const configureOllamaNonInteractive: (params: {
           } | undefined;
           zaiToolStream?: boolean | undefined;
           cacheControlFormat?: "anthropic" | undefined;
+          cacheControlSystemOnly?: boolean | undefined;
+          cacheControlSharedSystem?: boolean | undefined;
           sendSessionAffinityHeaders?: boolean | undefined;
           sendSessionIdHeader?: boolean | undefined;
           supportsEagerToolInputStreaming?: boolean | undefined;
@@ -796,7 +812,7 @@ export declare const configureOllamaNonInteractive: (params: {
       enabled?: boolean | undefined;
       folders?: string[] | undefined;
       capacity?: number | undefined;
-      isolation?: "container" | "none" | undefined;
+      isolation?: "container" | "filesystem" | "none" | undefined;
       containerImage?: string | undefined;
     } | undefined;
     browserProxy?: {
@@ -818,6 +834,7 @@ export declare const configureOllamaNonInteractive: (params: {
         primary?: string | undefined;
         fallbacks?: string[] | undefined;
       } | undefined;
+      modelProfile?: string | undefined;
       modelSelectionScope?: "agent" | "global" | "session" | undefined;
       utilityModel?: string | {
         primary?: string | undefined;
@@ -905,30 +922,22 @@ export declare const configureOllamaNonInteractive: (params: {
           allow?: string[] | undefined;
           deny?: string[] | undefined;
         } | undefined;
+        anthropicToolClearing?: boolean | undefined;
         hardClear?: {
           enabled?: boolean | undefined;
           placeholder?: string | undefined;
         } | undefined;
       } | undefined;
+      promptCacheKeepWarm?: boolean | undefined;
+      contextHandoff?: {
+        maxBytes?: string | number | undefined;
+        windowShare?: number | undefined;
+      } | undefined;
       compaction?: {
         enabled?: boolean | undefined;
-        mode?: "default" | "safeguard" | undefined;
-        provider?: string | undefined;
-        thinkingLevel?: "adaptive" | "high" | "inherit" | "low" | "max" | "medium" | "minimal" | "off" | "ultra" | "xhigh" | undefined;
+        idle?: boolean | undefined;
         keepRecentTokens?: number | undefined;
-        maxSummaryChars?: number | undefined;
-        identifierPolicy?: "off" | "strict" | undefined;
-        recentTurnsPreserve?: number | undefined;
-        qualityGuard?: {
-          enabled?: boolean | undefined;
-          maxRetries?: number | undefined;
-        } | undefined;
-        midTurnPrecheck?: {
-          enabled?: boolean | undefined;
-        } | undefined;
         postIndexSync?: "async" | "await" | "off" | undefined;
-        postCompactionSections?: string[] | undefined;
-        model?: string | undefined;
         timeoutSeconds?: number | undefined;
         memoryFlush?: {
           enabled?: boolean | undefined;
@@ -946,7 +955,7 @@ export declare const configureOllamaNonInteractive: (params: {
           cooloffMs?: number | undefined;
         } | undefined;
       } | undefined;
-      thinkingDefault?: "adaptive" | "high" | "low" | "max" | "medium" | "minimal" | "off" | "ultra" | "xhigh" | undefined;
+      thinkingDefault?: "adaptive" | "high" | "low" | "max" | "medium" | "minimal" | "off" | "persistent" | "ultra" | "xhigh" | undefined;
       fastModeDefault?: "auto" | "ultrafast" | boolean | undefined;
       verboseDefault?: "full" | "off" | "on" | undefined;
       toolProgressDetail?: "explain" | "raw" | undefined;
@@ -968,6 +977,7 @@ export declare const configureOllamaNonInteractive: (params: {
       sessionStore?: {
         agentId?: string | undefined;
       } | undefined;
+      cliLiveSessionMinFreeMiB?: number | undefined;
       maxConcurrent?: number | undefined;
       subagents?: {
         delegationMode?: "prefer" | "suggest" | undefined;
@@ -987,7 +997,6 @@ export declare const configureOllamaNonInteractive: (params: {
       } | undefined;
       contextLimits?: {
         memoryGetMaxChars?: number | undefined;
-        postCompactionMaxChars?: number | undefined;
       } | undefined;
       blockStreamingChunk?: {
         minChars?: number | undefined;
@@ -1008,6 +1017,7 @@ export declare const configureOllamaNonInteractive: (params: {
       sandbox?: {
         mode?: "all" | "non-main" | "off" | undefined;
         backend?: string | undefined;
+        dangerous_network_mode?: boolean | undefined;
         workspaceAccess?: "none" | "ro" | "rw" | undefined;
         sessionToolsVisibility?: "all" | "spawned" | undefined;
         scope?: "agent" | "session" | "shared" | undefined;
@@ -2709,7 +2719,14 @@ export declare const configureOllamaNonInteractive: (params: {
     ttlHours?: number | undefined;
   } | undefined;
   messages?: {
+    modelFallbackNotices?: "all" | "direct" | "off" | undefined;
     visibleReplies?: "automatic" | "message_tool" | boolean | undefined;
+    providerErrorDetails?: {
+      direct?: boolean | undefined;
+      group?: boolean | undefined;
+      history?: boolean | undefined;
+      cronWebhooks?: boolean | undefined;
+    } | undefined;
     responsePrefix?: string | undefined;
     usageTemplate?: string | Record<string, unknown> | undefined;
     responseUsage?: "full" | "off" | "on" | "tokens" | Record<string, "full" | "off" | "on" | "tokens"> | undefined;
@@ -2718,6 +2735,7 @@ export declare const configureOllamaNonInteractive: (params: {
       historyLimit?: number | undefined;
       unmentionedInbound?: "room_event" | "user_request" | undefined;
       visibleReplies?: "automatic" | "message_tool" | boolean | undefined;
+      providerErrorDetails?: boolean | undefined;
     } | undefined;
     queue?: {
       mode?: "collect" | "followup" | "interrupt" | "steer" | undefined;
@@ -2922,6 +2940,7 @@ export declare const configureOllamaNonInteractive: (params: {
       coldStorage?: {
         enabled?: boolean | undefined;
         afterDays?: number | undefined;
+        detachArchivedAfterDays?: number | undefined;
       } | undefined;
       pruneAfter?: string | number | undefined;
       archiveDashboardAfter?: string | number | false | undefined;
@@ -2930,12 +2949,15 @@ export declare const configureOllamaNonInteractive: (params: {
       resetArchiveRetention?: string | number | false | undefined;
       maxDiskBytes?: string | number | false | undefined;
       highWaterBytes?: string | number | undefined;
+      trajectoryMaxBytes?: string | number | undefined;
+      trajectoryArchiveGuard?: boolean | undefined;
     } | undefined;
   } | undefined;
   cron?: {
     enabled?: boolean | undefined;
     defaultTools?: string[] | undefined;
     skipMissedJobs?: boolean | undefined;
+    labelResults?: boolean | undefined;
     triggers?: {
       enabled?: boolean | undefined;
     } | undefined;
@@ -3166,13 +3188,25 @@ export declare const configureOllamaNonInteractive: (params: {
       brain?: "agent-consult" | "direct-tools" | "none" | undefined;
       consultRouting?: "force-agent-consult" | "provider-direct" | undefined;
     } | undefined;
-    consultThinkingLevel?: "adaptive" | "high" | "low" | "max" | "medium" | "minimal" | "off" | "ultra" | "xhigh" | undefined;
+    transcription?: {
+      provider?: string | undefined;
+    } | undefined;
+    consultThinkingLevel?: "adaptive" | "high" | "low" | "max" | "medium" | "minimal" | "off" | "persistent" | "ultra" | "xhigh" | undefined;
     consultFastMode?: boolean | undefined;
     speechLocale?: string | undefined;
     interruptOnSpeech?: boolean | undefined;
     silenceTimeoutMs?: number | undefined;
   } | undefined;
   gateway?: {
+    resources?: {
+      profile?: "auto" | "lean" | "standard" | undefined;
+      memoryBudgetMiB?: number | undefined;
+    } | undefined;
+    sessionControl?: {
+      publicationReadEnabled?: boolean | undefined;
+      steeringEnabled?: boolean | undefined;
+      publicationWriteEnabled?: boolean | undefined;
+    } | undefined;
     port?: number | undefined;
     mode?: "local" | "remote" | undefined;
     bind?: "auto" | "custom" | "lan" | "loopback" | "tailnet" | undefined;
@@ -3183,13 +3217,22 @@ export declare const configureOllamaNonInteractive: (params: {
         domain: string;
         port: number;
       } | undefined;
+      permanent?: Record<string, {
+        port: number;
+        title?: string | undefined;
+        description?: string | undefined;
+        path?: string | undefined;
+        icon?: string | undefined;
+      }> | undefined;
     } | undefined;
     openclawId?: {
       enabled?: boolean | undefined;
+      protocol?: "v1" | "v2" | undefined;
       issuerUrl?: string | undefined;
       clientId?: string | undefined;
       discoveryUrl?: string | undefined;
       relayUrl?: string | undefined;
+      relayUrls?: string[] | undefined;
       loaderDomain?: string | undefined;
       ownerDeviceInactivityDays?: number | undefined;
       memberDeviceInactivityDays?: number | undefined;
@@ -3214,6 +3257,7 @@ export declare const configureOllamaNonInteractive: (params: {
         customPlugins?: boolean | undefined;
         templates?: boolean | undefined;
         chatBubbles?: boolean | undefined;
+        audioRecordings?: boolean | undefined;
         composerPredictions?: {
           enabled?: boolean | undefined;
           model?: "conversation" | "default" | "utility" | undefined;
@@ -3301,7 +3345,7 @@ export declare const configureOllamaNonInteractive: (params: {
         id: string;
       } | undefined;
       allowTailscale?: boolean | undefined;
-      identityScopes?: Record<string, ("operator.admin" | "operator.approvals" | "operator.cron" | "operator.pairing" | "operator.questions" | "operator.read" | "operator.sessions.read" | "operator.sessions.write" | "operator.talk" | "operator.talk.secrets" | "operator.write")[]> | undefined;
+      identityScopes?: Record<string, ("operator.admin" | "operator.approvals" | "operator.cron" | "operator.pairing" | "operator.questions" | "operator.read" | "operator.session-share.read" | "operator.session-share.steer" | "operator.sessions.read" | "operator.sessions.write" | "operator.talk" | "operator.talk.secrets" | "operator.write")[]> | undefined;
       rateLimit?: {
         maxAttempts?: number | undefined;
         windowMs?: number | undefined;
@@ -3321,6 +3365,10 @@ export declare const configureOllamaNonInteractive: (params: {
           emailHeader: string;
           emailVerifiedHeader?: string | undefined;
         } | undefined;
+        cloudflareAccessJwt?: {
+          issuer: string;
+          audience: string;
+        } | undefined;
         cloudflareAccessOidc?: {
           issuer: string;
           providerId: string;
@@ -3330,6 +3378,7 @@ export declare const configureOllamaNonInteractive: (params: {
           enabled?: boolean | undefined;
           scopes?: string[] | undefined;
         } | undefined;
+        narrowToDeviceGrant?: boolean | undefined;
       } | undefined;
     } | undefined;
     roles?: {
@@ -3339,10 +3388,15 @@ export declare const configureOllamaNonInteractive: (params: {
       } | undefined;
       definitions: Record<string, {
         sessions: {
-          others: "none" | "suggest" | "view" | "write";
+          others: "invited" | "none" | "suggest" | "view" | "write";
+          maxInvitedAccess?: "read" | "send" | "suggest" | undefined;
+          invitedPermission?: "full" | "guarded" | "read-only" | "workspace" | undefined;
+          invitedTools?: string[] | undefined;
+          invitedAlsoAllow?: string[] | undefined;
         };
         sandbox?: "inherit" | "required" | undefined;
         agents: "*" | string[];
+        projects?: "*" | string[] | undefined;
         workerProfiles?: string[] | undefined;
         modelPolicy?: {
           sourceAgent?: string | undefined;
@@ -3352,7 +3406,7 @@ export declare const configureOllamaNonInteractive: (params: {
         accessPrograms?: {
           cyber: ("daybreak_blue" | "daybreak_red")[];
         } | undefined;
-        scopes: ("operator.admin" | "operator.approvals" | "operator.cron" | "operator.pairing" | "operator.questions" | "operator.read" | "operator.sessions.read" | "operator.sessions.write" | "operator.talk" | "operator.talk.secrets" | "operator.write")[];
+        scopes: ("operator.admin" | "operator.approvals" | "operator.cron" | "operator.pairing" | "operator.questions" | "operator.read" | "operator.session-share.read" | "operator.session-share.steer" | "operator.sessions.read" | "operator.sessions.write" | "operator.talk" | "operator.talk.secrets" | "operator.write")[];
         accessPolicyPlugin?: string | undefined;
       }>;
     } | undefined;
@@ -3489,6 +3543,11 @@ export declare const configureOllamaNonInteractive: (params: {
       } | undefined;
     } | undefined;
     nodes?: {
+      ssh?: Record<string, {
+        host: string;
+        user: string;
+        port: number;
+      }> | undefined;
       browser?: {
         mode?: "auto" | "manual" | "off" | undefined;
         node?: string | undefined;
@@ -3620,8 +3679,10 @@ export declare const configureOllamaNonInteractive: (params: {
         pattern?: string | undefined;
         evergreen?: boolean | undefined;
       })[] | undefined;
+      excludePaths?: string[] | undefined;
       multimodal?: {
         enabled?: boolean | undefined;
+        allowPartial?: boolean | undefined;
         modalities?: ("all" | "audio" | "image")[] | undefined;
         maxFileBytes?: number | undefined;
       } | undefined;
@@ -3749,9 +3810,12 @@ export declare const configureOllamaNonInteractive: (params: {
     } | undefined;
     entries?: Record<string, {
       enabled?: boolean | undefined;
+      allowMetrics?: boolean | undefined;
+      memoryBackend?: boolean | undefined;
       hooks?: {
         allowPromptModification?: boolean | undefined;
         allowConversationAccess?: boolean | undefined;
+        allowModelRequest?: boolean | undefined;
         timeoutMs?: number | undefined;
         timeouts?: Record<string, number> | undefined;
       } | undefined;
@@ -3851,9 +3915,5 @@ export declare const configureOllamaNonInteractive: (params: {
   mcp?: McpConfig;
   proxy?: ProxyConfig;
 }>;
-export declare const ensureOllamaModelPulled: (params: {
-  config: OpenClawConfig;
-  model: string;
-  prompter: WizardPrompter;
-}) => Promise<void>;
+export declare const ensureOllamaModelPulled: (params: ProviderModelSelectedContext) => Promise<void>;
 export { OLLAMA_DEFAULT_BASE_URL, OLLAMA_DEFAULT_CONTEXT_WINDOW, OLLAMA_DEFAULT_COST, OLLAMA_DEFAULT_MODEL, type OllamaModelShowInfo, type OllamaModelWithContext, type OllamaTagModel, type OllamaTagsResponse, buildOllamaChatRequest, createConfiguredOllamaCompatStreamWrapper, isOllamaCompatProvider, resolveOllamaCompatNumCtxEnabled, resolveOllamaSetupDefaultBaseUrl, shouldInjectOllamaCompatNumCtx, wrapOllamaCompatNumCtx };

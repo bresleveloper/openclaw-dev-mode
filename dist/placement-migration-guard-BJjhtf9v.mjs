@@ -1,0 +1,3 @@
+import{n as AgentHarnessPreflightError}from"./errors-COvVai6P.mjs";
+//!src/gateway/worker-environments/placement-migration-guard.ts
+function assertMigratedPlacement(e){if(e.executionMode!==`remote-exec`){const e="This session's worker placement was created by an older OpenClaw version. Run `openclaw doctor --fix` to migrate it, then retry.";throw new AgentHarnessPreflightError(e,{userMessage:e})}}export{assertMigratedPlacement as t};

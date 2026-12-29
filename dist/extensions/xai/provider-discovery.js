@@ -1,4 +1,4 @@
-import{coerceSecretRef,normalizeSecretInputString,readProviderEnvValue,resolveNonEnvSecretRefApiKeyMarker}from"openclaw/plugin-sdk/secret-input";import{resolveProviderWebSearchPluginConfig}from"openclaw/plugin-sdk/provider-web-search-config-contract";import"openclaw/plugin-sdk/secret-ref-readonly";
+import{coerceSecretRef,normalizeSecretInputString,readProviderEnvValue,resolveNonEnvSecretRefApiKeyMarker}from"../../plugin-sdk/secret-input.js";import{resolveProviderWebSearchPluginConfig}from"../../plugin-sdk/provider-web-search-config-contract.js";import"../../plugin-sdk/secret-ref-readonly.js";
 //!extensions/xai/src/tool-auth-shared.ts
 function readConfiguredOrManagedApiKey(e){const t=normalizeSecretInputString(e);if(t)return t;const n=coerceSecretRef(e);return n?resolveNonEnvSecretRefApiKeyMarker(n.source):void 0}function resolveFallbackXaiAuth(e){const t=readConfiguredOrManagedApiKey(resolveProviderWebSearchPluginConfig(e,`xai`)?.apiKey);if(t)return{apiKey:t,source:`plugins.entries.xai.config.webSearch.apiKey`}}
 //!extensions/xai/provider-discovery.ts

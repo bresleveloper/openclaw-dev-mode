@@ -1,0 +1,2 @@
+//!src/shared/ssh-nodes.ts
+function sshNodeId(e){return`ssh:${encodeURIComponent(e)}`}function visibleNodes(e,t){return e.filter(({nodeId:e,displayName:n})=>!e.startsWith(`ssh:`)||t&&n&&Object.hasOwn(t,n)&&e===sshNodeId(n))}export{visibleNodes as n,sshNodeId as t};

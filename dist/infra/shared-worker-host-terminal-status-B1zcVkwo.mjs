@@ -1,0 +1,1 @@
+function matchesPersistedClientRunId(e,t){return e===t||e===t.trim()}export{matchesPersistedClientRunId as t};

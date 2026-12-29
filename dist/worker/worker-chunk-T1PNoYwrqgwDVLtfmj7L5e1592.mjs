@@ -1,0 +1,1 @@
+import{n as e,t}from"./worker-chunk-1xXFpUog-5RHEZZC81Y-RH.mjs";t();export{e as verifyOfficialExternalPluginCatalogSignedEnvelope};

@@ -20,6 +20,9 @@ not prompt for embeddings. See [Configure](/cli/configure#memory-section).
 `openclaw setup` opens an interactive OpenClaw chat. On a fresh system, it
 falls through to guided onboarding. Use `-m`/`--message` for one request or
 `--baseline` to initialize config/workspace folders without the wizard.
+For offline help, use `openclaw setup --explain-error "<redacted error>"`.
+It prints local guidance without running setup or calling a model. Add `--json`
+for a single `reply` field; `--message` still requires working inference.
 
 For models that permit local execution, `setup --message` can verify inference
 without a running Gateway. Configurations with a required worker profile still
@@ -37,7 +40,8 @@ Creating the first config, or overriding a value inherited from an included
 config file, still needs the Gateway stopped: stop it through its service
 owner, wait for it to exit, then rerun the command.
 
-Routing order:
+`--terminal-path <launcher>` runs only Tauri desktop terminal integration and rejects
+all other setup options. Otherwise, routing order is:
 
 1. Any onboarding option (`--wizard`, `--baseline`, workspace, reset,
    non-interactive, flow, mode, Gateway, daemon, skip, import, remote, or auth
@@ -116,7 +120,7 @@ Use `setup --team` for the same small-team onboarding as `onboard --team`.
 | `--baseline`                   | Create baseline config/workspace/session folders without onboarding.                                 |
 | `--wizard`                     | Force interactive onboarding.                                                                        |
 | `--classic`                    | Run the classic multi-step onboarding wizard; not valid with `--non-interactive`.                    |
-| `--agent-name <name>`          | Name for the first agent (default: `main`).                                                          |
+| `--agent-name <name>`          | Name for the first agent or team coordinator.                                                        |
 | `--tui`                        | Use the terminal hatch instead of the browser handoff.                                               |
 | `--non-interactive`            | Run onboarding without prompts.                                                                      |
 | `--accept-risk`                | Acknowledge full-system agent access risk; required with `--non-interactive`.                        |
@@ -145,6 +149,21 @@ plaintext or SecretRef storage mode. `--gateway-token`, `--gateway-token-ref-env
 and `--gateway-password` configure a local Gateway and are not valid in remote
 mode. For remote token SecretRefs, set `OPENCLAW_GATEWAY_TOKEN` and use
 `--remote-token` with `--secret-input-mode ref`.
+
+### Desktop terminal PATH integration
+
+The Tauri desktop app automatically runs `setup --terminal-path <launcher>` after
+qualifying its app-managed local CLI, before baseline or Gateway service setup.
+This path-only operation exposes that existing launcher in new terminals; it
+does not create config, workspace, sessions, credentials, or a Gateway service,
+and it does not select a remote connection. It rejects other setup options.
+
+On POSIX systems it appends guarded shell startup integration, including custom
+zsh and fish config locations. On Windows it appends to the current user PATH,
+preserving existing entries, registry string type, and expandable references.
+An existing selected CLI or offline configured profile keeps its terminal
+default. A partial PATH failure is reported without removing the installed CLI;
+repair the named startup file or user PATH and retry the local app setup.
 
 ### Baseline mode
 
@@ -202,6 +221,6 @@ openclaw setup --non-interactive --accept-risk --mode remote --remote-url wss://
 
 - [CLI reference](/cli)
 - [Onboard](/cli/onboard)
-- [Onboarding (CLI)](/start/wizard)
+- [Onboarding](/start/onboarding#cli-onboarding)
 - [Getting started](/start/getting-started)
 - [Install overview](/install)

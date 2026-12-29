@@ -1,0 +1,1 @@
+import{n as resolveSimpleCompletionSelectionRequest,t as resolveSimpleCompletionSelectionForAgent}from"./simple-completion-selection-BHo8nYuc.mjs";export{resolveSimpleCompletionSelectionForAgent,resolveSimpleCompletionSelectionRequest};

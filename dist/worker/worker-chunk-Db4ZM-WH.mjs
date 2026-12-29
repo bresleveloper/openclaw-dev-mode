@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Du4wjDfF.mjs";var t;function init_user_profile_constants(){return(init_user_profile_constants=e((()=>{t=`gateway-owner`})))()}export{init_user_profile_constants as n,t};

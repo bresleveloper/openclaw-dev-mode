@@ -1,0 +1,3 @@
+import{i as callGatewayCli}from"./call-Z1aDyzYH.mjs";import{t as ADMIN_SCOPE}from"./operator-scopes-Drv3kmcj.mjs";import{o as getAsyncWorkSignal}from"./async-work-scope-CRoGerDC.mjs";
+//!src/commands/onboard-welcome.ts
+async function requestOnboardingWelcome(e,t){const n=getAsyncWorkSignal();try{return(await callGatewayCli({config:e,...t,method:`openclaw.setup.welcome`,params:{},scopes:[ADMIN_SCOPE],ignoreEnvUrlOverride:true,signal:n})).sessionKey}catch{n?.throwIfAborted();return null}}export{requestOnboardingWelcome as t};

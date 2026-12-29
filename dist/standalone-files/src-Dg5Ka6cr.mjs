@@ -1,0 +1,1 @@
+import"./number-coercion-BuyR0yTF.mjs";const e=/* @__PURE__ */ new Set([`__proto__`,`prototype`,`constructor`]);function isBlockedObjectKey(t){return e.has(t)}export{isBlockedObjectKey as t};

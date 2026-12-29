@@ -1,6 +1,7 @@
+import { n as resolveAnthropicVertexClientRegion, t as resolveAnthropicVertexBaseUrl } from "./.setup/region-endpoint-H7pB4ZXG.mjs";
 import { resolveAnthropicVertexRegion } from "./region.js";
-import { resolveAnthropicVertexBaseUrl, resolveAnthropicVertexClientRegion } from "./region-endpoint.js";
 import { modelCostsEqual, resolveClaudeFable5ModelIdentity, resolveClaudeMythos5ModelIdentity, resolveClaudeOpus5ModelIdentity, resolveClaudeSonnet5ModelIdentity } from "openclaw/plugin-sdk/provider-model-shared";
+import { resolveClaudeOpus55ModelIdentity, resolveClaudeOpusSonnet56ModelIdentity, resolveClaudeSonnet55ModelIdentity } from "openclaw/plugin-sdk/claude-model-runtime";
 import { normalizeLowercaseStringOrEmpty, normalizeOptionalString } from "openclaw/plugin-sdk/string-coerce-runtime";
 // extensions/anthropic-vertex/provider-catalog.ts
 const ANTHROPIC_VERTEX_DEFAULT_MODEL_ID = "claude-sonnet-4-6";
@@ -64,7 +65,11 @@ function buildRegionalClaude5Models(region, id, name, costs) {
 			preferredSidePx: 2576,
 			tokenMode: "provider"
 		} },
-		thinkingLevelMap: {
+		thinkingLevelMap: resolveClaudeOpusSonnet56ModelIdentity({ id }) ? {
+			minimal: "low",
+			xhigh: "xhigh",
+			max: "max"
+		} : {
 			xhigh: "xhigh",
 			max: "max"
 		}
@@ -86,6 +91,34 @@ function buildAnthropicVertexCatalog(region) {
 				minimal: "low",
 				xhigh: "xhigh",
 				max: "max"
+			}
+		}),
+		...buildRegionalClaude5Models(region, "claude-opus-5-6", "Claude Opus 5.6", {
+			global: {
+				input: 4,
+				output: 20,
+				cacheRead: .2,
+				cacheWrite: 5
+			},
+			multiRegion: {
+				input: 4.4,
+				output: 22,
+				cacheRead: .22,
+				cacheWrite: 5.5
+			}
+		}),
+		...buildRegionalClaude5Models(region, "claude-sonnet-5-6", "Claude Sonnet 5.6", {
+			global: {
+				input: 2,
+				output: 10,
+				cacheRead: .1,
+				cacheWrite: 2.5
+			},
+			multiRegion: {
+				input: 2.2,
+				output: 11,
+				cacheRead: .11,
+				cacheWrite: 2.75
 			}
 		}),
 		...buildRegionalClaude5Models(region, "claude-opus-5", "Claude Opus 5", OPUS_5_COST),
@@ -150,7 +183,6 @@ function buildAnthropicVertexCatalog(region) {
 		})
 	];
 }
-/** Resolve a missing runtime row using the same regional inventory as discovery. */
 function resolveAnthropicVertexDynamicModel(modelId, baseUrl) {
 	const endpoint = normalizeOptionalString(baseUrl) ?? resolveAnthropicVertexBaseUrl();
 	const model = buildAnthropicVertexCatalog(resolveAnthropicVertexClientRegion({ baseUrl: endpoint })).find((entry) => entry.id === modelId);
@@ -161,7 +193,6 @@ function resolveAnthropicVertexDynamicModel(modelId, baseUrl) {
 		baseUrl: endpoint
 	} : void 0;
 }
-/** Restore required generation metadata after explicit models replace an implicit row. */
 function normalizeAnthropicVertexResolvedModel(modelId, model) {
 	const ref = {
 		id: modelId,
@@ -184,7 +215,7 @@ function normalizeAnthropicVertexResolvedModel(modelId, model) {
 	};
 	const nativeThinkingLevelsMatch = model.thinkingLevelMap?.xhigh === "xhigh" && model.thinkingLevelMap.max === "max" && (!(fable5 || mythos5) || model.thinkingLevelMap.off === "low" && model.thinkingLevelMap.minimal === "low");
 	const region = resolveAnthropicVertexClientRegion({ baseUrl: model.baseUrl });
-	const cost = opus5 ? resolveClaude5Cost(region, OPUS_5_COST) : sonnet5 ? resolveClaude5Cost(region, SONNET_5_COST) : void 0;
+	const cost = resolveClaudeOpusSonnet56ModelIdentity(ref) ? void 0 : opus5 && !resolveClaudeOpus55ModelIdentity(ref) ? resolveClaude5Cost(region, OPUS_5_COST) : sonnet5 && !resolveClaudeSonnet55ModelIdentity(ref) ? resolveClaude5Cost(region, SONNET_5_COST) : void 0;
 	const costMatches = !cost || modelCostsEqual(model.cost, cost);
 	if (model.reasoning && input === model.input && model.contextWindow === ANTHROPIC_VERTEX_DEFAULT_CONTEXT_WINDOW && model.contextTokens === ANTHROPIC_VERTEX_DEFAULT_CONTEXT_WINDOW && model.maxTokens >= ANTHROPIC_VERTEX_CLAUDE_5_MAX_TOKENS && nativeThinkingLevelsMatch && costMatches) return;
 	return {

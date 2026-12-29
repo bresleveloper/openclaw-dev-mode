@@ -1,2 +1,2 @@
-import { CC as StorageProviderOpenParams, bC as StorageBackend } from "../../config-contracts-BcsHtjyP.js";
+import { SD as StorageProviderOpenParams, yD as StorageBackend } from "../../config-contracts-BcohV1Cu.js";
 export declare function openR2Backend(params: StorageProviderOpenParams): Promise<StorageBackend>;

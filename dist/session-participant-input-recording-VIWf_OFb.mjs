@@ -1,0 +1,3 @@
+import{s as sessionParticipantInput}from"./session-participant-input-CTS0QDpD.mjs";import{t as recordSessionParticipantBestEffort}from"./session-participant-recording-CecwBn9f.mjs";
+//!src/sessions/session-participant-input-recording.ts
+function recordAcceptedSessionParticipantInput(e,t){for(const n of e[sessionParticipantInput]??[])if(!n.recorded){n.recorded=true;recordSessionParticipantBestEffort({...t,identity:n.identity,promptedAt:n.promptedAt})}}export{recordAcceptedSessionParticipantInput as t};

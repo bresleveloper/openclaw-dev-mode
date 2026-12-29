@@ -1,1 +1,1 @@
-import{n as resolveOpenRouterVideoUrl,t as fetchOpenRouterVideoGet}from"../../video-http-BPbQMV40.mjs";export{fetchOpenRouterVideoGet,resolveOpenRouterVideoUrl};
+import{n as resolveOpenRouterVideoUrl,r as usesOpenRouterVideoAuth,t as fetchOpenRouterVideoGet}from"../../video-http-S1UUGYqF.mjs";export{fetchOpenRouterVideoGet,resolveOpenRouterVideoUrl,usesOpenRouterVideoAuth};

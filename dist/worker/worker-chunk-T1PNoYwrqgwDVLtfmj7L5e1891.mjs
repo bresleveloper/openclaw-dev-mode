@@ -1,0 +1,1 @@
+import{n as e,t}from"./worker-chunk-OWmGJm2REiHUrMKf8YnYv2.mjs";t();export{e as talkHandlers};

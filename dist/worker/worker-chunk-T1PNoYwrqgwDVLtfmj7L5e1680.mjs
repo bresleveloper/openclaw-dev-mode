@@ -1,0 +1,1 @@
+import{n as e,t}from"./worker-chunk-v2T36i83gXFzy1KdjduGga.mjs";e();export{t as configurePluginConfig};

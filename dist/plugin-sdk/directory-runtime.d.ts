@@ -1,9 +1,8 @@
-import { $m as createRuntimeDirectoryLiveAdapter, TA as ChannelDirectoryAdapter, dj as ChannelDirectoryEntryKind, uj as ChannelDirectoryEntry } from "../config-contracts-BcsHtjyP.js";
-import { r as OpenClawConfig } from "../types.openclaw-A0y1x1SF.js";
-import { m as ChannelId } from "../manifest-registry-DEOm-7AJ.js";
-import { a as listDirectoryEntriesFromSources, c as listDirectoryUserEntriesFromAllowFrom, d as listResolvedDirectoryEntriesFromSources, f as listResolvedDirectoryGroupEntriesFromMapKeys, h as DirectoryConfigParams, i as createResolvedDirectoryEntriesLister, l as listDirectoryUserEntriesFromAllowFromAndMapKeys, m as toDirectoryEntries, n as collectNormalizedDirectoryIds, o as listDirectoryGroupEntriesFromMapKeys, p as listResolvedDirectoryUserEntriesFromAllowFrom, r as createInspectedDirectoryEntriesLister, s as listDirectoryGroupEntriesFromMapKeysAndAllowFrom, t as applyDirectoryQueryAndLimit, u as listInspectedDirectoryEntriesFromSources } from "../directory-config-helpers-DhXF6mDC.js";
+import { a as listDirectoryEntriesFromSources, c as listDirectoryUserEntriesFromAllowFrom, d as listResolvedDirectoryEntriesFromSources, f as listResolvedDirectoryGroupEntriesFromMapKeys, h as DirectoryConfigParams, i as createResolvedDirectoryEntriesLister, l as listDirectoryUserEntriesFromAllowFromAndMapKeys, m as toDirectoryEntries, n as collectNormalizedDirectoryIds, o as listDirectoryGroupEntriesFromMapKeys, p as listResolvedDirectoryUserEntriesFromAllowFrom, r as createInspectedDirectoryEntriesLister, s as listDirectoryGroupEntriesFromMapKeysAndAllowFrom, t as applyDirectoryQueryAndLimit, u as listInspectedDirectoryEntriesFromSources } from "../directory-config-helpers-B6e5EpvO.js";
+import { Dj as ChannelDirectoryAdapter, c as ChannelDirectoryEntry, l as ChannelDirectoryEntryKind, pv as createRuntimeDirectoryLiveAdapter } from "../config-contracts-BcohV1Cu.js";
+import { g as ChannelId } from "../manifest-registry.types-BNm0oa0q.js";
+import { r as OpenClawConfig } from "../types.openclaw-aZt8pS9q.js";
 type ReadOnlyInspectedAccount = Record<string, unknown>;
-/** Inspects channel account config without loading mutable runtime surfaces. */
 export declare function inspectReadOnlyChannelAccount(params: {
   channelId: ChannelId;
   cfg: OpenClawConfig;
@@ -11,7 +10,6 @@ export declare function inspectReadOnlyChannelAccount(params: {
 }): Promise<ReadOnlyInspectedAccount | null>;
 export declare const nullChannelDirectorySelf: NonNullable<ChannelDirectoryAdapter["self"]>;
 export declare const emptyChannelDirectoryList: NonNullable<ChannelDirectoryAdapter["listPeers"]>;
-/** Build a channel directory adapter with a null self resolver by default. */
 export declare function createChannelDirectoryAdapter(params?: Omit<ChannelDirectoryAdapter, "self"> & {
   self?: ChannelDirectoryAdapter["self"];
 }): ChannelDirectoryAdapter;

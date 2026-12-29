@@ -1,0 +1,3 @@
+import{l as normalizeOptionalString}from"./string-coerce-CpTFcSwY.mjs";import{n as normalizeAgentId}from"./agent-id-BX7sh8pe.mjs";import{_ as parseAgentSessionKey}from"./session-key-utils-DVh6Cg8W.mjs";import"./session-key-DAfp-xN5.mjs";
+//!src/gateway/chat-run-owner.ts
+function resolveChatRunOwnerAgentId(e){const t=normalizeOptionalString(e.agentId)??parseAgentSessionKey(e.sessionKey)?.agentId??normalizeOptionalString(e.defaultAgentId);return t?normalizeAgentId(t):void 0}function chatRunBelongsToAgent(e,t){return resolveChatRunOwnerAgentId(e)===normalizeAgentId(t)}export{resolveChatRunOwnerAgentId as n,chatRunBelongsToAgent as t};

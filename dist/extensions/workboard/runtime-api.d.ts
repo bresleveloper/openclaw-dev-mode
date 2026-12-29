@@ -1,9 +1,11 @@
-import { Kt as OpenClawPluginApi, R as OpenClawPluginService } from "../../config-contracts-BcsHtjyP.js";
-import { A as WorkboardSessionsBoardSpec, C as WorkboardStaleState, D as WorkboardSessionPlacement, E as WorkboardWorkspaceAccess, O as WorkboardSessionsBoard, S as WorkboardRunAttempt, T as WorkboardWorkspace, _ as WorkboardNotification, a as WorkboardCard, b as WorkboardPriority, c as WorkboardClaim, d as WorkboardEvent, f as WorkboardExecution, g as WorkboardMetadata, h as WorkboardListResult, i as WorkboardBoardSummary, j as WorkboardSessionsBoardView, k as WorkboardSessionsBoardRead, l as WorkboardDeleteResult, m as WorkboardLaunchState, n as WorkboardAttachment, o as WorkboardCardCursor, p as WorkboardExecutionStatus, r as WorkboardBoardMetadata, s as WorkboardChange, u as WorkboardDiagnostic, v as WorkboardNotificationSubscription, w as WorkboardStatus, x as WorkboardResultEvidence, y as WorkboardObservationOutcome } from "../../api-DH8dZ30p.js";
-/**
- * Guard the first accepted write (including CAS retries), then allow its settlement.
- * Independently authorized effects need separate scopes; settled scopes cannot be reused.
- */
+import { Z as OpenClawPluginService, ht as OpenClawPluginApi } from "../../config-contracts-BcohV1Cu.js";
+import { A as WorkboardSessionsBoardRead, C as WorkboardVerification, D as WorkboardSessionPlacement, E as WorkboardSessionFacts, M as WorkboardSessionsBoardView, O as WorkboardSessionsBoard, S as WorkboardStatus, T as WorkboardWorkspaceAccess, _ as WorkboardNotification, a as WorkboardCard, b as WorkboardRunAttempt, c as WorkboardClaim, d as WorkboardEvent, f as WorkboardExecution, g as WorkboardMetadata, h as WorkboardListResult, i as WorkboardBoardSummary, j as WorkboardSessionsBoardSpec, k as WorkboardSessionsBoardMoveResult, l as WorkboardDeleteResult, m as WorkboardLaunchState, n as WorkboardAttachment, o as WorkboardCardCursor, p as WorkboardExecutionStatus, r as WorkboardBoardMetadata, s as WorkboardChange, u as WorkboardDiagnostic, v as WorkboardNotificationSubscription, w as WorkboardWorkspace, x as WorkboardStaleState, y as WorkboardPriority } from "../../api-D_7O5FGb.js";
+type SessionReferenceReader = (row: WorkboardSessionFacts) => boolean | Promise<boolean>;
+declare const SESSION_REFERENCE_FIELDS: readonly ["includeSessionKeys", "hiddenSessionKeys"];
+type SessionReferenceEdits = {
+  added: readonly string[];
+  removable: Partial<Record<(typeof SESSION_REFERENCE_FIELDS)[number], readonly string[]>>;
+};
 type WorkboardWriteAuthority = <T>(assertCurrent: () => void, run: () => Promise<T>) => Promise<T>;
 type PersistedWorkboardCard = {
   version: 1;
@@ -33,12 +35,11 @@ type WorkboardKeyedStore<T = PersistedWorkboardCard> = {
 };
 type WorkboardSessionPlacementWrite = WorkboardSessionPlacement & {
   source: "operator";
-  /** Undefined requires an absent row; otherwise compare the last observed revision. */
   expectedUpdatedAt?: number;
 };
 type WorkboardSessionsBoardStore = {
   get(boardId: string): Promise<WorkboardSessionsBoard>;
-  update(boardId: string, patch: unknown): Promise<WorkboardSessionsBoard>;
+  update(boardId: string, patch: unknown, referenceEdits?: SessionReferenceEdits): Promise<WorkboardSessionsBoard>;
   listPlacements(boardId: string): Promise<WorkboardSessionPlacement[]>;
   repairPlacements(): Promise<{
     placements: number;
@@ -70,7 +71,6 @@ type WorkboardCardStatsAggregate = {
   updatedAt: number;
   oldestReadyAt: number | undefined;
 };
-/** Claim succeeds only while `ownerId` holds fewer than `limit` running or claimed cards. */
 type WorkboardOwnerSlot = {
   ownerId: string;
   now: number;
@@ -109,6 +109,7 @@ type WorkboardCardStore = Omit<WorkboardKeyedStore, "entries"> & {
   registerIfUpdatedAt(key: string, value: PersistedWorkboardCard, expectedUpdatedAt: number): Promise<boolean>;
   deleteIfUpdatedAt(key: string, expectedUpdatedAt: number): Promise<boolean>;
   claimIfOwnerAvailable(key: string, value: PersistedWorkboardCard, expectedUpdatedAt: number, ownerSlot: WorkboardOwnerSlot): Promise<WorkboardOwnerClaimResult>;
+  findCardIdsByPrefix(prefix: string): Promise<string[]>;
   listCardStatuses(ids: readonly string[]): Promise<Array<{
     id: string;
     status: string;
@@ -137,7 +138,6 @@ type WorkboardCardInput = {
   idempotencyKey?: unknown;
   skills?: unknown;
   workspace?: unknown;
-  /** Trusted mutation provenance; not accepted from public tool schemas. */
   workspaceAccess?: unknown;
   maxRuntimeSeconds?: unknown;
   maxRetries?: unknown;
@@ -147,15 +147,12 @@ type WorkboardCardInput = {
   parents?: unknown;
 };
 type WorkboardCardPatch = WorkboardCardInput;
-/** Internal builders carry launch state separately from untrusted metadata. */
 type WorkboardOwnedCardPatch = WorkboardCardPatch & {
   ownedLaunch?: WorkboardLaunchState;
-  ownedEvidence?: WorkboardResultEvidence[];
 };
 type WorkboardUpdateCardOptions = {
   automationLaunch?: WorkboardLaunchState;
-  /** Replaces automation.evidence; built only by Workboard's evidence writers. */
-  automationEvidence?: WorkboardResultEvidence[];
+  automationVerifications?: WorkboardVerification[];
   allowMetadataDependencyLinks?: boolean;
   enforceStatusHolds?: boolean;
   event?: Omit<WorkboardEvent, "id" | "at">;
@@ -206,7 +203,6 @@ type WorkboardClaimInput = WorkboardMutationScope & {
 };
 type WorkboardClaimOptions = {
   assertOwnerCurrent?: () => void;
-  /** Trusted dispatcher guard; never accepted from public tool or gateway input. */
   expectedAuthority?: {
     boardId: string;
     status: WorkboardCard["status"];
@@ -214,7 +210,6 @@ type WorkboardClaimOptions = {
     workspace?: WorkboardWorkspace;
     workspaceAccess?: WorkboardWorkspaceAccess;
   };
-  /** Trusted legacy-card adoption; applied only while expectedAuthority still matches. */
   adoptWorkspaceAccess?: WorkboardWorkspaceAccess;
 };
 type WorkboardHeartbeatInput = WorkboardMutationScope & {
@@ -231,13 +226,10 @@ type WorkboardCompleteInput = WorkboardMutationScope & {
   proofId?: unknown;
   artifacts?: unknown;
   createdCardIds?: unknown;
-  /** Optional worker claims; never required and never checked before completion. */
-  claims?: unknown;
 };
 type WorkboardVerifyInput = {
   scope?: unknown;
   outcome?: unknown;
-  claimId?: unknown;
   proofId?: unknown;
   artifactId?: unknown;
   runId?: unknown;
@@ -279,6 +271,7 @@ type WorkboardReclaimInput = Pick<WorkboardReassignInput, "status" | "reason">;
 type WorkboardBoardInput = {
   id?: unknown;
   kind?: unknown;
+  scope?: unknown;
   name?: unknown;
   description?: unknown;
   icon?: unknown;
@@ -314,7 +307,6 @@ type WorkboardNotificationEventsInput = WorkboardNotificationListOptions & {
 type WorkboardMutationScope = {
   ownerId?: unknown;
   token?: unknown;
-  /** Host run id of the calling agent turn; refuses writes from a superseded attempt. */
   runId?: unknown;
 };
 type WorkboardDiagnosticsResult = {
@@ -397,9 +389,9 @@ declare class WorkboardBoardStore extends WorkboardStoreRuntime {
     boards: WorkboardBoardSummary[];
   }>;
   private readBoardSummaries;
-  upsertBoard(input: WorkboardBoardInput): Promise<WorkboardBoardMetadata>;
+  upsertBoard(input: WorkboardBoardInput, checkNewReferences?: (keys: readonly string[]) => Promise<void>): Promise<WorkboardBoardMetadata>;
   getSessionsBoard(boardId: string): Promise<WorkboardSessionsBoard>;
-  updateSessionsBoard(boardId: string, patch: unknown, assertCurrent?: () => void): Promise<WorkboardSessionsBoard>;
+  updateSessionsBoard(boardId: string, patch: unknown, assertCurrent?: () => void, referenceEdits?: SessionReferenceEdits): Promise<WorkboardSessionsBoard>;
   listSessionPlacements(boardId: string): Promise<WorkboardSessionPlacement[]>;
   repairSessionPlacements(): Promise<{
     placements: number;
@@ -417,11 +409,12 @@ declare class WorkboardBoardStore extends WorkboardStoreRuntime {
 }
 type CallerAuthority = {
   assertCurrent: () => void;
+  canRead?: SessionReferenceReader;
 };
 type Operations = {
   read: (boardId: string, view?: WorkboardSessionsBoardView, caller?: CallerAuthority) => Promise<WorkboardSessionsBoardRead>;
   update: (boardId: string, patch: unknown, caller?: CallerAuthority) => Promise<WorkboardSessionsBoard>;
-  move: (boardId: string, sessionKey: string, columnId: string, caller?: CallerAuthority) => Promise<WorkboardSessionsBoardRead>;
+  move: (boardId: string, sessionKey: string, columnId: string, caller?: CallerAuthority) => Promise<WorkboardSessionsBoardMoveResult>;
 };
 type WorkboardSessionsBoardService = OpenClawPluginService & Operations & {
   stop: () => Promise<void>;
@@ -441,6 +434,7 @@ declare class WorkboardCoreStore extends WorkboardBoardStore {
   protected nextNotificationSequence(now: number): number;
   stats(input?: WorkboardListOptions, now?: number): Promise<WorkboardStatsResult>;
   get(id: string): Promise<WorkboardCard | undefined>;
+  requireCardByIdOrPrefix(id: string): Promise<WorkboardCard>;
   protected requireCard(id: string): Promise<WorkboardCard>;
   private removeReferencesToCard;
   create(input: WorkboardLinkedCreateInput, scope?: WorkboardMutationScope, assertOwnerCurrent?: () => void): Promise<WorkboardCard>;
@@ -504,10 +498,6 @@ declare class WorkboardWorkflowStore extends WorkboardPromoteStore {
   }): Promise<WorkboardCard>;
   complete(id: string, input?: WorkboardCompleteInput, scope?: WorkboardMutationScope | null | undefined): Promise<WorkboardCard>;
   private completeDirect;
-  /**
-   * Records a checker's verdict. Evidence only: status, claim, proof, and dependency
-   * scheduling are untouched, so it works the same before or after completion.
-   */
   verify(id: string, input: WorkboardVerifyInput, scope: WorkboardMutationScope): Promise<WorkboardCard>;
   protected buildBlockedCardPatch(existing: WorkboardCard, reason: string, now: number, options?: {
     clearExecutionAssociation?: boolean;
@@ -586,8 +576,6 @@ export declare class WorkboardStore extends WorkboardNotificationStore {
     stale: WorkboardStaleState | undefined;
     now: number;
     association?: WorkboardLifecycleAssociation;
-    /** Terminal run outcome the session lifecycle reported; recorded as an observation. */
-    observedOutcome?: WorkboardObservationOutcome;
   }): Promise<boolean>;
   prepareStart(id: string, now?: number, assertOwnerCurrent?: () => void): Promise<WorkboardCard>;
   private getAutoOrchestrationBoard;
@@ -606,7 +594,9 @@ export declare class WorkboardStore extends WorkboardNotificationStore {
   diagnostics(now?: number): Promise<WorkboardDiagnosticsResult>;
   refreshDiagnostics(now?: number): Promise<WorkboardDiagnosticsResult>;
   buildWorkerContext(id: string): Promise<string>;
-  readWithWorkerContext(id: string): Promise<{
+  readWithWorkerContext(id: string, options?: {
+    allowPrefix?: boolean;
+  }): Promise<{
     card: WorkboardCard;
     workerContext: string;
   }>;

@@ -1,5 +1,5 @@
-import { hasAnthropicVertexAvailableAuth } from "./region.js";
 import { buildAnthropicVertexProvider } from "./provider-catalog.js";
+import { hasAnthropicVertexAvailableAuth } from "./region.js";
 // extensions/anthropic-vertex/provider-catalog-runtime.ts
 function mergeImplicitAnthropicVertexProvider(params) {
 	const { existing, implicit } = params;

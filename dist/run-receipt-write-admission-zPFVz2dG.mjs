@@ -1,0 +1,3 @@
+import{a as tableExists}from"./openclaw-state-db-schema-helpers-C9u0ZZnL.mjs";
+//!src/cron/store/run-receipt-write-admission.ts
+function prepareCronRunReceiptWriteSchema(e){if(!e.isTransaction)throw new Error(`Cron receipt schema admission requires the owning write transaction`);return{executionOwnerLifecycleBindings:tableExists(e,`execution_owner_lifecycle_bindings`),cronRunReceipts:tableExists(e,`cron_run_receipts`)}}export{prepareCronRunReceiptWriteSchema as t};

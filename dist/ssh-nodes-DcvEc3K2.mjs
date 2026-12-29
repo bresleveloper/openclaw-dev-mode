@@ -1,0 +1,3 @@
+import{p as tryResolveSoleAgentId}from"./agent-roster-BzM_0Uwr.mjs";import{r as readAgentConfigEntry}from"./agent-scope-config-Qar6YT9W.mjs";
+//!src/agents/tools/ssh-nodes.ts
+function resolveAgentSshNodes(e,t){const n=e?.gateway?.nodes?.ssh;if(!n||!e?.agents?.entries)return n;const r=t??tryResolveSoleAgentId(e);const i=r&&readAgentConfigEntry(e,r);if(!i)return;const a=i.tools?.exec?.allowMachines;return a?Object.fromEntries(Object.entries(n).filter(([e])=>a.includes(e))):n}export{resolveAgentSshNodes as t};

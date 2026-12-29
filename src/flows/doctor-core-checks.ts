@@ -1,3 +1,4 @@
+import { formatRecoveryCommand } from "../cli/command-format.js";
 import {
   maybeRepairOwnedChromeExtensionNativeHosts,
   collectBrowserReadinessFindings,
@@ -27,7 +28,7 @@ import type { SkillStatusEntry } from "../skills/discovery/status.js";
 import { acpAgentModelCheck } from "./doctor-acp-agent-model-check.js";
 import { finalConfigValidationCheck } from "./doctor-config-validation-check.js";
 import { bootstrapSizeCheck } from "./doctor-core-bootstrap-size-check.js";
-import { cronInferenceCheck, legacyCronStoreCheck } from "./doctor-cron-checks.js";
+import { legacyCronStoreCheck } from "./doctor-cron-checks.js";
 import { detectGatewayAuthHealth } from "./doctor-gateway-auth.js";
 import { gatewayServicesExtraCheck } from "./doctor-gateway-services-check.js";
 import type { DoctorHealthCheckContext } from "./doctor-health-contribution-types.js";
@@ -63,8 +64,7 @@ const gatewayConfigCheck: CoreHealthCheck = {
         severity: "warning",
         message: "gateway.mode is unset; gateway start will be blocked.",
         path: "gateway.mode",
-        fixHint:
-          "Run `openclaw configure` and set Gateway mode (local/remote), or `openclaw config set gateway.mode local`.",
+        fixHint: `Run \`${formatRecoveryCommand("openclaw configure", ctx.env)}\` and set Gateway mode (local/remote), or \`${formatRecoveryCommand("openclaw config set gateway.mode local", ctx.env)}\`.`,
       });
     }
     if (ctx.cfg.gateway?.mode !== "remote" && hasAmbiguousGatewayAuthModeConfig(ctx.cfg)) {
@@ -628,7 +628,6 @@ export function createCoreHealthChecks(): readonly DoctorHealthCheck[] {
     sessionArchiveCacheCheck,
     legacyWhatsAppCrontabCheck,
     legacyCronStoreCheck,
-    cronInferenceCheck,
     staleRuntimeBuildCheck,
     codexSessionRoutesCheck,
     telegramGeneralTopicConversationsCheck,

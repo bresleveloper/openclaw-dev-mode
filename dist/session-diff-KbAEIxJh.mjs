@@ -1,0 +1,3 @@
+import{t as runGitReadOperation}from"./git-read-cache-CfDU8MPM.mjs";
+//!src/sessions/session-diff.ts
+async function loadCheckoutDiff(e,t){const{sessionKey:n,poll:r,...i}=e;return{...await runGitReadOperation({type:`checkout.diff`,input:i},{diffTiming:t,poll:r}),sessionKey:n}}async function captureSessionDiffBaseline({sessionId:e,...t}){const n=await runGitReadOperation({type:`checkout.baseline`,input:t});return n?{...n,sessionId:e}:void 0}export{loadCheckoutDiff as n,captureSessionDiffBaseline as t};

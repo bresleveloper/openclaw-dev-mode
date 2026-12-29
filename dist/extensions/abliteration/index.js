@@ -1,4 +1,4 @@
-import { n as buildAbliterationProvider, r as openclaw_plugin_default, t as ABLITERATION_DEFAULT_MODEL_REF } from "./.setup/models-Dafp2suY.mjs";
+import { n as buildAbliterationProvider, r as openclaw_plugin_default, t as ABLITERATION_DEFAULT_MODEL_REF } from "./.setup/models-DBMLgzy7.mjs";
 import { readConfiguredProviderCatalogEntries } from "openclaw/plugin-sdk/provider-catalog-shared";
 import { defineSingleProviderPluginEntry } from "openclaw/plugin-sdk/provider-entry";
 import { buildProviderReplayFamilyHooks } from "openclaw/plugin-sdk/provider-model-shared";

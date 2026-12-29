@@ -7,7 +7,6 @@ function normalizeArceeOpenRouterBaseUrl(baseUrl) {
 	const normalized = (baseUrl ?? "").trim().replace(/\/+$/, "");
 	if (normalized === "https://openrouter.ai/api/v1" || normalized === OPENROUTER_LEGACY_BASE_URL) return OPENROUTER_BASE_URL;
 }
-/** Convert a bare or legacy Arcee model id to OpenRouter's `arcee-ai/*` id. */
 function toArceeOpenRouterModelId(modelId) {
 	const normalized = modelId.trim();
 	if (!normalized || normalized.startsWith("arcee-ai/")) return normalized;

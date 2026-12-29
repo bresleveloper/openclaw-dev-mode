@@ -10,6 +10,9 @@
   "providers": [
     "lmstudio"
   ],
+  "providerNames": {
+    "lmstudio": "LM Studio"
+  },
   "providerCatalogEntry": "./provider-discovery.js",
   "modelCatalog": {
     "discovery": {

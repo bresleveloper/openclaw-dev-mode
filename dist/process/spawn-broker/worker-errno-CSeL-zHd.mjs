@@ -1,0 +1,1 @@
+import{hasNodeErrorCode as e,isNodeError as t}from"@openclaw/fs-safe/path";function isMissingPathError(t){return e(t,`ENOENT`)||e(t,`ENOTDIR`)||e(t,`not-found`)}export{t as n,isMissingPathError as r,e as t};

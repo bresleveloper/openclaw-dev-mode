@@ -1,1 +1,1 @@
-export { n as createIMessageConversationBindingManagerV2 } from "./.setup/conversation-bindings-8DjxoIYU.mjs";
+export { n as createIMessageConversationBindingManagerV2 } from "./.setup/conversation-bindings-B3IJdCqK.mjs";

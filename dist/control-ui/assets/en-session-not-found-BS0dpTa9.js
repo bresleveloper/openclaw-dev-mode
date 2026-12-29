@@ -1,0 +1,2 @@
+import{n as e}from"./rolldown-runtime-BWaJ3C7D.js";import{$r as t,ei as n}from"./_3____________________________.js";import{eL as r}from"./_1_____________________________.js";var i,a;function o(){return(o=e((()=>{n(),i={chat:{sessionRoute:{notFoundTitle:`Session not found`,notFoundExplanation:`OpenClaw couldn’t find a session for this link.`,goToMain:`Go to main session`,viewSessions:`View sessions`}}},a=Object.assign(()=>r(t,i),{catalog:i})})))()}o();export{a as registerSessionNotFoundEnglish};
+//# sourceMappingURL=en-session-not-found-BS0dpTa9.js.map

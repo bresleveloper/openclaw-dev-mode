@@ -1,8 +1,8 @@
-import { aA as ChannelPlugin } from "../../config-contracts-BcsHtjyP.js";
 import { t as DEFAULT_ACCOUNT_ID } from "../../account-id-Dn0dJeta.js";
-import { r as OpenClawConfig } from "../../types.openclaw-A0y1x1SF.js";
-import "../../zod-schema.implicit-mentions-C4-S3AOR.js";
-import { n as setA2aChannelRuntime, t as getA2aChannelRuntime } from "../../runtime-DBxtNEZp.js";
+import { r as OpenClawConfig } from "../../types.openclaw-aZt8pS9q.js";
+import { BA as ChannelPlugin } from "../../config-contracts-BcohV1Cu.js";
+import "../../zod-schema.implicit-mentions-BaCldYtW.js";
+import { n as setA2aChannelRuntime, t as getA2aChannelRuntime } from "../../runtime-BpWTHwGI.js";
 import { z } from "zod";
 declare const a2aPeerConfigSchema: z.ZodObject<{
   token: z.ZodString;
@@ -34,9 +34,7 @@ type ResolvedA2aChannelAccount = {
   enabled: boolean;
   configured: boolean;
   config: A2aChannelConfig;
-  /** Peers withheld from `config` because their inbound token reference did not resolve. */
   unresolvedPeers: string[];
-  /** Peers kept for inbound auth whose authored `outboundToken` reference did not resolve. */
   unresolvedOutboundPeers: string[];
 };
 export declare function listA2aChannelAccountIds(cfg: OpenClawConfig): string[];

@@ -1,0 +1,3 @@
+import{r as createLazyRuntimeModule}from"./lazy-runtime-Ds6M7vp4.mjs";import{n as RERANK_PROVIDER_ID}from"./decision-metadata-CyGr-6r9.mjs";
+//!extensions/rerank/decision-provider.ts
+const loadRuntime=createLazyRuntimeModule(()=>import(`./extensions/rerank/decision-provider.runtime.js`));function buildRerankDecisionProvider(){return{id:RERANK_PROVIDER_ID,contractVersion:2,async evaluate(e,t){t.signal.throwIfAborted();const{evaluateRerankDecision:n}=await loadRuntime();t.signal.throwIfAborted();return n(e,t)}}}export{buildRerankDecisionProvider as t};

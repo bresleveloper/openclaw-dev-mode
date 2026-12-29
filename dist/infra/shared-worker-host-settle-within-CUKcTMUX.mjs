@@ -1,0 +1,1 @@
+import{n as e}from"./shared-worker-host-rolldown-runtime-DeXwQ7rC.mjs";import{Vt as t,zt as n}from"./shared-worker-host-error-graph-internal-Df3yOYim.mjs";async function settlesWithin(e,n){return await t(e.then(()=>!0),n,()=>!1,{ref:!1})}var r=e((()=>{n()}));export{settlesWithin as n,r as t};

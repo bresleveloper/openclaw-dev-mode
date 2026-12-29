@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Du4wjDfF.mjs";function createDeferredCore(){return t.withResolvers()}var t;function init_deferred(){return(init_deferred=e((()=>{t=Promise})))()}export{init_deferred as n,createDeferredCore as t};

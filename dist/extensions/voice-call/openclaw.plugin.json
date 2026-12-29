@@ -4,6 +4,7 @@
     "voice"
   ],
   "doctorContract": {
+    "configRepair": true,
     "resolveSessionStoreAgentIds": true,
     "stateMigrations": [
       {
@@ -85,6 +86,11 @@
     "telnyx.publicKey": {
       "label": "Telnyx Public Key",
       "sensitive": true
+    },
+    "telnyx.noiseSuppression": {
+      "label": "Telnyx Noise Suppression",
+      "help": "Cleans the caller's audio on inbound realtime calls with Telnyx's Krisp telephony voice isolation, so background noise and nearby voices are reduced before the realtime model hears them. Telnyx bills noise suppression per minute on top of the call. Off unless set to true.",
+      "advanced": true
     },
     "twilio.accountSid": {
       "label": "Twilio Account SID"
@@ -427,6 +433,9 @@
           },
           "publicKey": {
             "type": "string"
+          },
+          "noiseSuppression": {
+            "type": "boolean"
           }
         }
       },
@@ -1392,6 +1401,12 @@
   "configContracts": {
     "compatibilityMigrationPaths": [
       "plugins.entries.voice-call.config"
+    ],
+    "dangerousFlags": [
+      {
+        "path": "skipSignatureVerification",
+        "equals": true
+      }
     ],
     "secretInputs": {
       "paths": [

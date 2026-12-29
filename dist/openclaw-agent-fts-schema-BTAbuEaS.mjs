@@ -1,0 +1,3 @@
+import{a as getSqliteMemorySearchFtsSchemas}from"./sqlite-memory-search-fragments-q3ZiTUSX.mjs";import{t as OPENCLAW_AGENT_SCHEMA_SQL}from"./openclaw-agent-schema-DHMhZgZg.mjs";
+//!src/state/openclaw-agent-fts-schema.ts
+const AGENT_FTS_SCHEMAS=[OPENCLAW_AGENT_SCHEMA_SQL,...getSqliteMemorySearchFtsSchemas()];export{AGENT_FTS_SCHEMAS as t};

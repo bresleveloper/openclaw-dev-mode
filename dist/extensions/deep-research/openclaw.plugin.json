@@ -26,9 +26,9 @@
     "additionalProperties": false
   },
   "controlUi": {
-    "entry": "dist/control-ui/2f62f4e8d11e13c8566567472b803998aa28dc31af2ff7eb3c32bfae95d34528/index.js",
+    "entry": "dist/control-ui/68c434df36a16faf43e33016275df6f7c405f975647a1ad3765ef1ab4448a026/index.js",
     "styles": [
-      "dist/control-ui/2f62f4e8d11e13c8566567472b803998aa28dc31af2ff7eb3c32bfae95d34528/index.css"
+      "dist/control-ui/68c434df36a16faf43e33016275df6f7c405f975647a1ad3765ef1ab4448a026/index.css"
     ]
   }
 }

@@ -1,0 +1,1 @@
+import"./model-config-vocabulary-CEBFx8fe.mjs";export{};

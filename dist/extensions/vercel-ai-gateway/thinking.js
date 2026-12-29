@@ -1,5 +1,7 @@
-import { normalizeLowercaseStringOrEmpty } from "openclaw/plugin-sdk/string-coerce-runtime";
 import { matchesExactOrPrefix, resolveClaudeThinkingProfile } from "openclaw/plugin-sdk/provider-model-shared";
+import { normalizeLowercaseStringOrEmpty } from "openclaw/plugin-sdk/string-coerce-runtime";
+import { resolveVendorModelRow } from "openclaw/plugin-sdk/vendor-model-row-runtime";
+import { resolveEffortThinkingProfile } from "openclaw/plugin-sdk/provider-thinking-runtime";
 // extensions/vercel-ai-gateway/thinking.ts
 const UPSTREAM_OPENAI_PREFIX = "openai/";
 const UPSTREAM_ANTHROPIC_PREFIX = "anthropic/";
@@ -27,12 +29,22 @@ function stripTrustedUpstreamPrefix(modelId, prefix) {
 	if (!normalized.startsWith(prefix)) return null;
 	return normalized.slice(prefix.length).trim() || null;
 }
-function resolveVercelAiGatewayThinkingProfile(modelId) {
+function resolveVercelAiGatewayThinkingProfile(modelId, params) {
 	const openAiModelId = stripTrustedUpstreamPrefix(modelId, UPSTREAM_OPENAI_PREFIX);
-	if (openAiModelId) return matchesExactOrPrefix(openAiModelId, VERCEL_OPENAI_XHIGH_MODEL_IDS) ? { levels: [...BASE_OPENAI_THINKING_LEVELS, { id: "xhigh" }] } : void 0;
+	if (openAiModelId) {
+		const vendorProfile = resolveEffortThinkingProfile(resolveVendorModelRow({
+			provider: "vercel-ai-gateway",
+			modelId
+		})?.compat?.supportedReasoningEfforts);
+		if (vendorProfile) return {
+			...vendorProfile,
+			levels: vendorProfile.levels.filter((level) => level.id !== "max")
+		};
+		return matchesExactOrPrefix(openAiModelId, VERCEL_OPENAI_XHIGH_MODEL_IDS) ? { levels: [...BASE_OPENAI_THINKING_LEVELS, { id: "xhigh" }] } : void 0;
+	}
 	const anthropicModelId = stripTrustedUpstreamPrefix(modelId, UPSTREAM_ANTHROPIC_PREFIX);
 	if (anthropicModelId) {
-		const profile = resolveClaudeThinkingProfile(anthropicModelId);
+		const profile = resolveClaudeThinkingProfile(anthropicModelId, params);
 		return profile.defaultLevel || profile.levels.some((level) => level.id === "adaptive" || level.id === "xhigh" || level.id === "max") ? profile : void 0;
 	}
 }

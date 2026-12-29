@@ -1,6 +1,5 @@
 type JsonSchemaObject = Record<string, unknown>;
 type JsonSchemaValue = JsonSchemaObject | boolean;
-/** Validation details shared by the TypeBox schema and value compilers. */
 type TypeBoxValidationError = {
   keyword?: string;
   instancePath?: string;
@@ -20,13 +19,10 @@ type JsonSchemaValidator = {
 type JsonSchemaValidatorProvider = {
   getValidator(schema: JsonSchemaValue): JsonSchemaValidator;
 };
-/** Owns dialect preparation, reference registration, and cached codegen-free checks. */
 export declare function createJsonSchemaValidatorProvider(options: {
   dialect: "draft7" | "2020-12";
   formats: ReadonlyMap<string, JsonSchemaRefinement>;
-  /** Validate schema documents against their registered metaschema at admission. */
   validateSchema?: boolean;
-  /** Preserve each caller's policy for repeated root schema identifiers. */
   duplicateIds?: "reuse" | "reject";
 }): JsonSchemaValidatorProvider;
 export type { JsonSchemaValidatorProvider };

@@ -8,13 +8,11 @@ import {
   readAgentRuntimeRestrictionErrorDetails,
   type ErrorShape,
 } from "../../../packages/gateway-protocol/src/index.js";
-import { getRegisteredAgentHarness } from "../../agents/harness/registry.js";
-import { resolveProviderIdForAuth } from "../../agents/provider-auth-aliases.js";
+import { resolveSessionRuntimeExecutionMetadata } from "../../agents/cli-runtime-execution.js";
 import {
   prepareSessionCapabilityRead,
   withPreparedSessionCapabilityRead,
 } from "../../agents/subagents/spawn/subagent-session-store.js";
-import { resolveEffectiveAgentRuntime } from "../../agents/thinking-runtime.js";
 import { resolveAgentTimeoutMs } from "../../agents/timeout.js";
 import { resolveTextCommand } from "../../auto-reply/commands-registry.js";
 import {
@@ -44,6 +42,7 @@ import {
   resolveRequestedSessionAgentId,
 } from "../session-request-agent.js";
 import { captureSessionMutationRouting } from "../session-sharing-preparation.js";
+import type { GatewayTurnModel } from "../session-turn-model.types.js";
 import { resolveGatewaySessionTurnModelRef } from "../session-utils-store-lineage.js";
 import {
   withGatewaySessionEntry,
@@ -56,6 +55,7 @@ import {
 } from "../session-utils.js";
 import { prepareSkillLibrarySessionCreation } from "../skill-library-session.js";
 import { readIncognitoActivePath } from "./chat-send-active-leaf.js";
+import { chatSendIncarnationChangedError } from "./chat-send-admission-errors.js";
 import { chatSendPreparationConfig } from "./chat-send-preparation-config.js";
 import type { NormalizedChatSendRequest } from "./chat-send-request.js";
 import { roundedChatSendTimingMs } from "./chat-server-timing.js";
@@ -63,7 +63,6 @@ import { emitSessionsChanged } from "./session-change-event.js";
 import { resolveSessionNativeRuntimeRestriction } from "./sessions-patch-model-selection.js";
 import type { GatewayRequestHandlerOptions } from "./types.js";
 
-// Preparing the canonical creator defaults does not itself persist a session.
 export async function prepareChatSendSessionEntry(params: {
   cfg: OpenClawConfig;
   client: GatewayRequestHandlerOptions["client"];
@@ -83,8 +82,7 @@ export async function prepareChatSendSessionEntry(params: {
   const assertSkillSelection = () =>
     assertPreparedSkillLibrarySelection(creation.skillLibrarySelections);
   const createdAt = Date.now();
-  // A caller's retry ID must never revive a retained transcript window.
-  const sessionId = randomUUID();
+  const freshSessionId = randomUUID();
   return {
     entry: {
       ...buildSessionCreationStamp({
@@ -92,7 +90,7 @@ export async function prepareChatSendSessionEntry(params: {
         sandbox: resolveCreatorSandbox(cfg, creation),
         now: createdAt,
       }),
-      sessionId,
+      sessionId: freshSessionId,
       lifecycleRevision: randomUUID(),
       updatedAt: createdAt,
       sessionStartedAt: createdAt,
@@ -137,6 +135,7 @@ async function loadChatSendSessionContext(params: {
       cfg: runtimeConfig,
       sessionKey: sessionLoadKey,
       owner: context.agentDatabaseStartup,
+      rejectWhileAccessUnavailable: true,
     });
   }
   const sessionLoadStartedAtMs = performance.now();
@@ -219,7 +218,6 @@ async function loadChatSendSessionContext(params: {
   };
 }
 
-/** Load and validate the session/model facts shared by later admission and dispatch phases. */
 export async function prepareChatSendSession(params: {
   request: NormalizedChatSendRequest;
   context: GatewayRequestHandlerOptions["context"];
@@ -234,6 +232,9 @@ export async function prepareChatSendSession(params: {
   const { request, client } = params;
   const { p } = request;
   const { cfg, agentId, sessionKey, entry, legacyKey } = loadedValue;
+  if (request.targetPrecondition?.matches(entry) === false) {
+    return { ok: false as const, error: chatSendIncarnationChangedError() };
+  }
   if (isIncognitoSessionKey(sessionKey) && !entry) {
     return { ok: false as const, error: `Incognito session "${sessionKey}" was not found.` };
   }
@@ -272,32 +273,9 @@ export async function prepareChatSendSession(params: {
       return { ok: false as const, error: creationError };
     }
   }
-  // Stop does not start a turn or depend on the parent session being readable.
-  const lineageSelection = request.stopCommand
-    ? undefined
+  const resolvedSessionModel: GatewayTurnModel | undefined = request.stopCommand
+    ? resolveSessionModelRef(cfg, entry, agentId)
     : await resolveGatewaySessionTurnModelRef({ cfg, agentId, sessionKey, entry });
-  const resolvedSessionModel =
-    lineageSelection?.modelRef ?? resolveSessionModelRef(cfg, entry, agentId);
-  const inheritedModel = lineageSelection?.inherited ? lineageSelection.modelRef : undefined;
-  if (
-    inheritedModel &&
-    !isDeepStrictEqual(
-      chatSendPreparationConfig(cfg, agentId, entry, request, sessionKey, inheritedModel),
-      chatSendPreparationConfig(
-        params.context.getRuntimeConfig(),
-        agentId,
-        entry,
-        request,
-        sessionKey,
-        inheritedModel,
-      ),
-    )
-  ) {
-    throw new Error("Session preparation changed; retry.");
-  }
-  const resolvedSessionAuthProvider = resolveProviderIdForAuth(resolvedSessionModel.provider, {
-    config: cfg,
-  });
   const timeoutMs = resolveAgentTimeoutMs({ cfg, overrideMs: p.timeoutMs });
   const now = Date.now();
 
@@ -308,8 +286,6 @@ export async function prepareChatSendSession(params: {
       requestedSessionId,
       backingSessionId,
       resolvedSessionModel,
-      ...(inheritedModel ? { inheritedModel } : {}),
-      resolvedSessionAuthProvider,
       timeoutMs,
       now,
     },
@@ -323,6 +299,7 @@ export type LoadedChatSendSession = Extract<
 
 export type PreparedChatSendSession = LoadedChatSendSession & {
   sessionTarget: QualifiedSessionEntryAccessTarget;
+  physicalStorePath: string | undefined;
   releaseSessionStorage?: () => void;
   activeRunScopeKey: string;
   readSource?: CapturedSessionEntryReadSource;
@@ -345,13 +322,14 @@ export async function qualifyChatSendSession(
   return {
     ...loaded,
     sessionTarget: qualified,
+    // The captured source is absent until the agent database exists; the loader still names its path.
+    physicalStorePath: loaded.readSource?.path,
     releaseSessionStorage,
     activeRunScopeKey: qualified.canonicalKey,
     readSource: qualified.readSource,
   };
 }
 
-/** Validate a worker-prepared admission row against the qualified session source. */
 function assertCurrentChatSendSession(
   session: PreparedChatSendSession,
   latest: Awaited<ReturnType<typeof loadGatewaySessionEntryReadOnlyInWorker>>,
@@ -385,7 +363,6 @@ export function withCurrentChatSendSession<T>(params: {
     session.entry,
     preparationRequest,
     session.sessionKey,
-    session.inheritedModel,
   );
   const assertConfigCurrent = () => {
     const currentConfig = params.getRuntimeConfig();
@@ -402,7 +379,6 @@ export function withCurrentChatSendSession<T>(params: {
           session.entry,
           preparationRequest,
           session.sessionKey,
-          session.inheritedModel,
         ),
       )
     ) {
@@ -421,7 +397,6 @@ export function withCurrentChatSendSession<T>(params: {
         { ...session.sessionLoadOptions, includeMembership: params.includeMembership },
         transcript
           ? (latest, membership, assertSourceCurrent) => {
-              // Matches the facts qualified worker reads attach to their entry snapshot.
               const current = { ...latest, transcript };
               return consume(current, membership, assertSourceCurrent);
             }
@@ -461,7 +436,6 @@ export function withCurrentChatSendSession<T>(params: {
     assertConfigCurrent,
   }).catch((error: unknown) => {
     if (isSessionTranscriptProjectionUnavailableError(error)) {
-      // Read workers report readiness; the host owns deferred repair and retry.
       startSessionTranscriptIndexReconcile({
         agentId: session.agentId,
         path: session.sessionTarget.storePath,
@@ -472,7 +446,6 @@ export function withCurrentChatSendSession<T>(params: {
   });
 }
 
-/** Refuse before send admission so confirmation can retain the unsent composer. */
 export async function prepareChatSendNativeRuntimeRestriction(params: {
   request: NormalizedChatSendRequest;
   session: PreparedChatSendSession;
@@ -484,6 +457,7 @@ export async function prepareChatSendNativeRuntimeRestriction(params: {
   const { request, session, client, context } = params;
   const { entry, cfg, agentId, sessionKey, resolvedSessionModel } = session;
   if (
+    !resolvedSessionModel ||
     request.turnKind !== "main" ||
     request.stopCommand ||
     (!entry && session.requestedSessionId) ||
@@ -491,7 +465,7 @@ export async function prepareChatSendNativeRuntimeRestriction(params: {
   ) {
     return undefined;
   }
-  const runtime = resolveEffectiveAgentRuntime({
+  const harness = resolveSessionRuntimeExecutionMetadata({
     cfg,
     agentId,
     sessionKey,
@@ -499,18 +473,13 @@ export async function prepareChatSendNativeRuntimeRestriction(params: {
     provider: resolvedSessionModel.provider,
     modelId: resolvedSessionModel.model,
   });
-  if (runtime === "openclaw") {
-    return undefined;
-  }
-  // Availability and implicit-runtime fallback belong to the execution selector.
-  const harness = getRegisteredAgentHarness(runtime)?.harness;
   if (!harness || harness.executionEnvironment !== "host-only") {
     return undefined;
   }
   const restrictionFor = (
     config: OpenClawConfig,
     selectedEntry: Parameters<typeof resolveSessionNativeRuntimeRestriction>[0]["entry"],
-    model: typeof resolvedSessionModel,
+    model: NonNullable<typeof resolvedSessionModel>,
     persistedEntry?: SessionEntry,
   ) =>
     resolveSessionNativeRuntimeRestriction({
@@ -549,8 +518,6 @@ export async function prepareChatSendNativeRuntimeRestriction(params: {
     return restriction;
   }
 
-  // The original authorized send initializes its real row, not its input or a run.
-  // Reuse reply initialization so consent can bind the existing incarnation contract.
   const [
     { loadReplySessionInitializationSnapshot, commitReplySessionInitialization },
     { recordSessionCreated },
@@ -573,14 +540,20 @@ export async function prepareChatSendNativeRuntimeRestriction(params: {
     agentId,
     getRuntimeConfig: context.getRuntimeConfig,
   });
+  const configuredModel = resolveSessionModelRef(cfg, undefined, agentId);
+  const inheritsParentModel =
+    configuredModel?.provider !== resolvedSessionModel.provider ||
+    configuredModel.model !== resolvedSessionModel.model;
   const currentModelFor = (config: OpenClawConfig) =>
-    session.inheritedModel ?? resolveSessionModelRef(config, undefined, agentId);
+    inheritsParentModel ? resolvedSessionModel : resolveSessionModelRef(config, undefined, agentId);
   const preparedRestriction = await prepareSessionCapabilityRead(() => {
     const currentConfig = context.getRuntimeConfig();
     const currentModel = currentModelFor(currentConfig);
-    return readAgentRuntimeRestrictionErrorDetails(
-      restrictionFor(currentConfig, prepared.entry, currentModel)?.details,
-    );
+    return currentModel
+      ? readAgentRuntimeRestrictionErrorDetails(
+          restrictionFor(currentConfig, prepared.entry, currentModel)?.details,
+        )
+      : undefined;
   });
   let committed: Awaited<ReturnType<typeof commitReplySessionInitialization>>;
   try {
@@ -608,16 +581,17 @@ export async function prepareChatSendNativeRuntimeRestriction(params: {
           session.sessionRoutingChanged(currentConfig) ||
           currentCreation.actor?.id !== prepared.entry.createdActor?.id ||
           resolveCreatorSandbox(currentConfig, currentCreation) !== prepared.entry.sandbox ||
+          !currentModel ||
           currentModel.provider !== resolvedSessionModel.provider ||
           currentModel.model !== resolvedSessionModel.model ||
           currentRestriction?.reason !== details.reason ||
-          resolveEffectiveAgentRuntime({
+          resolveSessionRuntimeExecutionMetadata({
             cfg: currentConfig,
             agentId,
             sessionKey,
             provider: currentModel.provider,
             modelId: currentModel.model,
-          }) !== runtime
+          })?.id !== harness.id
         ) {
           throw new Error(
             creationError?.message ?? "Native session creation changed before commit.",

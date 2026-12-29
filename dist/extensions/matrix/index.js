@@ -1,4 +1,4 @@
-import { n as registerMatrixCliMetadata } from "./.setup/cli-metadata-BPPZL1cZ.mjs";
+import { n as registerMatrixCliMetadata } from "./.setup/cli-metadata-ChQZp6ZN.mjs";
 import { a as setMatrixRuntimeLifecycle } from "./.setup/runtime-Ck8TjD7L.mjs";
 import "./runtime-setter-api.js";
 import { registerMatrixSubagentHooks } from "./subagent-hooks-api.js";

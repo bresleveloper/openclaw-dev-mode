@@ -1,17 +1,8 @@
-import { Oj as ChannelToolSend } from "../config-contracts-BcsHtjyP.js";
-/** Extract the canonical send target fields from tool arguments when the action matches. */
-export declare function extractToolSend(
-/** Raw model tool arguments supplied to a channel action. */
-args: Record<string, unknown>,
-/** Action name that should be treated as a send action. */
-expectedAction?: string): {
-  /** Canonical destination id used by core send routing. */
+import { E as ChannelToolSend } from "../config-contracts-BcohV1Cu.js";
+export declare function extractToolSend(args: Record<string, unknown>, expectedAction?: string): {
   to: string;
-  /** Optional channel account/profile id when the action includes one. */
   accountId?: string;
-  /** Optional thread/topic id, normalized to string for channel send adapters. */
   threadId?: string;
-  /** True when the send explicitly opts out of ambient thread inheritance. */
   threadSuppressed?: boolean;
 } | null;
 export type { ChannelToolSend };

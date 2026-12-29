@@ -1,0 +1,3 @@
+import{o as resolveRequesterPrincipalKey}from"./requester-origin-DDtf1rJe.mjs";
+//!src/agents/cli-runner/input-attribution.ts
+const mixedInputs=/* @__PURE__ */ new WeakSet;function recordCliSubmittedInput(e,t,n){if(mixedInputs.has(e))return;if(!t||n?.inputProvenance?.kind!==`external_user`||!n.inputSenderIsOwner||resolveRequesterPrincipalKey({requesterOrigin:n.requesterOrigin()})!==t)mixedInputs.add(e)}function hasMixedCliInput(e){return e!==void 0&&mixedInputs.has(e)}export{recordCliSubmittedInput as n,hasMixedCliInput as t};

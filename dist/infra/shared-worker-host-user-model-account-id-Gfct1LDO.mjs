@@ -1,0 +1,1 @@
+import{t as e}from"./shared-worker-host-user-profile-constants-DC9CyEfK.mjs";const t=`[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}`,n=RegExp(`^personal:(${t}|${e}):${t}$`,`u`);function parseUserModelAuthProfileId(e){let t=n.exec(e)?.[1];return t?{ownerProfileId:t}:void 0}export{parseUserModelAuthProfileId as t};

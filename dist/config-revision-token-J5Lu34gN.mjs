@@ -1,0 +1,1 @@
+import{t as loadGatewayConfigRevisionProjector}from"./config-revision-token-BDpY4Vi8.mjs";export{loadGatewayConfigRevisionProjector};

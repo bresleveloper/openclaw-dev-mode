@@ -1,4 +1,4 @@
-import { a as FIREWORKS_DEFAULT_MODEL_REF, i as FIREWORKS_DEFAULT_MODEL_ID, o as buildFireworksCatalogModels, s as buildFireworksProvider } from "./.setup/provider-catalog-BVZMHYyD.mjs";
+import { a as FIREWORKS_DEFAULT_MODEL_REF, i as FIREWORKS_DEFAULT_MODEL_ID, o as buildFireworksCatalogModels, s as buildFireworksProvider } from "./.setup/provider-catalog-BHTN9nFM.mjs";
 import { createDefaultModelsConnectionPresetAppliers } from "openclaw/plugin-sdk/provider-onboard";
 // extensions/fireworks/onboard.ts
 const { applyConfig: applyFireworksConfig } = createDefaultModelsConnectionPresetAppliers({

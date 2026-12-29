@@ -1,1 +1,1 @@
-export { t as buzzPlugin } from "./.setup/channel-Cvh9ZRIt.mjs";
+export { t as buzzPlugin } from "./.setup/channel-CWvSrquA.mjs";

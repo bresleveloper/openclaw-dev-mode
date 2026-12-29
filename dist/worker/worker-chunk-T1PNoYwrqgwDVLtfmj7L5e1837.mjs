@@ -1,0 +1,1 @@
+import{n as e,t}from"./worker-chunk-3D13TKM55p17OnAlr5pBr2.mjs";t();export{e as mcpAppExtensionHandlers};

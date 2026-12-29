@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";import{$f as t,ep as n}from"./worker-chunk-YmDQBUhbpV6TJYyn5t1-B3.mjs";function reportSlowIdleWorkerGc(e){r.warn(`slow idle worker garbage collection`,e)}var r,i=e((()=>{n(),r=t(`worker/idle-gc`)}));export{reportSlowIdleWorkerGc as n,i as t};

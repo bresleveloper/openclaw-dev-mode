@@ -1,0 +1,1 @@
+import{a as e,n as t}from"./worker-chunk-8dfFc5z4a6eTgm7ObZblSF.mjs";t();export{e as templatesAddHandlers};

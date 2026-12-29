@@ -1,5 +1,5 @@
-import { n as runTavilySearch, t as runTavilyExtract } from "./.setup/tavily-client-DAgXl9B2.mjs";
-import { t as createTavilyWebSearchProvider } from "./.setup/tavily-search-provider-H2x8xSUd.mjs";
+import { n as runTavilySearch, t as runTavilyExtract } from "./.setup/tavily-client-Cmf3yc2o.mjs";
+import { t as createTavilyWebSearchProvider } from "./.setup/tavily-search-provider-CYekSyCP.mjs";
 import { optionalStringEnum } from "openclaw/plugin-sdk/channel-actions";
 import { definePluginEntry } from "openclaw/plugin-sdk/plugin-entry";
 import { jsonResult, readPositiveIntegerParam, readStringArrayParam, readStringParam } from "openclaw/plugin-sdk/provider-web-search";

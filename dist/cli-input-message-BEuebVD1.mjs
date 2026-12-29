@@ -1,0 +1,2 @@
+//!extensions/anthropic/cli-input-message.ts
+function createClaudeUserInput(e){const t=e.images??[];return{type:`user`,message:{role:`user`,content:t.length?[...e.text?[{type:`text`,text:e.text}]:[],...t.map(({data:e,mimeType:t})=>({type:`image`,source:{type:`base64`,media_type:t,data:e}}))]:e.text},parent_tool_use_id:null,uuid:e.uuid,...e.hostGenerated?{isSynthetic:true}:{},...e.sessionId?{session_id:e.sessionId}:{}}}export{createClaudeUserInput as t};

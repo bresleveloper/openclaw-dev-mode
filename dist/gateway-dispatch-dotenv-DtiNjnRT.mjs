@@ -1,0 +1,3 @@
+import"./paths-DOTJeWVv.mjs";import{r as resolveStateDir}from"./state-dir-BQota40b.mjs";import{t as loadGlobalRuntimeDotEnvFiles}from"./dotenv-global-Yq9az3mO.mjs";import{d as tryProcessCwd}from"./home-dir-BAiQqZgz.mjs";import fs from"node:fs";import path from"node:path";
+//!src/cli/gateway-dispatch-dotenv.ts
+async function loadGatewayDispatchCliDotEnv(){const e=tryProcessCwd();if(e&&fs.existsSync(path.join(e,`.env`))){const{loadCliDotEnv:e}=await import(`./dotenv-D3lx3xDM.mjs`);e();return}loadGlobalRuntimeDotEnvFiles({stateEnvPath:path.join(resolveStateDir(process.env),`.env`)})}export{loadGatewayDispatchCliDotEnv};

@@ -1,4 +1,3 @@
-/** Read-only inspection of engine-owned container identities, state, labels and ports. */
 import { get, type IncomingMessage } from "node:http";
 import { text } from "node:stream/consumers";
 import { isRecord } from "@openclaw/normalization-core/record-coerce";
@@ -7,12 +6,12 @@ import {
   execContainer,
   type SandboxContainerEngine,
 } from "./container-engine.js";
+import { parseInspectedSandboxMounts } from "./docker-mount-source.js";
 
 function isStoppedContainerState(state: unknown): boolean {
   return isRecord(state) && state.Running === false && state.Paused === false && state.Pid === 0;
 }
 
-/** Check for a stopped sandbox without changing its Docker target. */
 export async function dockerSandboxIsStopped(
   engine: SandboxContainerEngine,
   id: string,
@@ -25,7 +24,6 @@ export async function dockerSandboxIsStopped(
     });
     return isStoppedContainerState(JSON.parse(result.stdout));
   }
-  // The captured Unix endpoint lets the warm path use Docker's inspect API directly.
   const response = await new Promise<IncomingMessage>((resolve, reject) => {
     get(
       {
@@ -48,7 +46,6 @@ export async function dockerSandboxIsStopped(
   return isStoppedContainerState(inspected.State);
 }
 
-/** Termination proof is stricter than provisioning's best-effort existence probe. */
 export async function containerHasTerminated(
   engine: SandboxContainerEngine,
   id: string,
@@ -147,18 +144,17 @@ export async function dockerContainerState(name: string) {
 export async function containerState(
   engine: SandboxContainerEngine,
   name: string,
-  options: { strict?: boolean; includePaused?: boolean } = {},
+  options: { strict?: boolean; includePaused?: boolean; signal?: AbortSignal } = {},
 ) {
   const result = await execContainer(
     engine,
     [
       "inspect",
       "-f",
-      '{{.Id}}\n{{.State.Running}}\n{{.HostConfig.ReadonlyRootfs}}\n{{ index .Config.Labels "openclaw.configHash" }}' +
-        (options.includePaused ? "\n{{.State.Paused}}" : ""),
+      '{"Id":{{json .ID}},"State":{{json .State}},"Labels":{{json .Config.Labels}},"ReadonlyRootfs":{{json .HostConfig.ReadonlyRootfs}},"Mounts":{{json .Mounts}},"Tmpfs":{{json .HostConfig.Tmpfs}}}',
       name,
     ],
-    { allowFailure: true },
+    { allowFailure: true, signal: options.signal },
   );
   if (result.code !== 0) {
     if (
@@ -173,25 +169,30 @@ export async function containerState(
     }
     return { exists: false as const, running: false };
   }
-  const [id, running, readOnlyRoot, ...label] = result.stdout.trim().split(/\r?\n/u);
-  if (!id || !/^[a-f0-9]{64}$/u.test(id)) {
+  const data: unknown = JSON.parse(result.stdout);
+  if (!isRecord(data) || typeof data.Id !== "string" || !/^[a-f0-9]{64}$/u.test(data.Id)) {
     throw new Error("Container inspect did not return an immutable container ID.");
   }
-  const paused = options.includePaused ? label.pop() === "true" : undefined;
-  const configHash = label.join("\n").trim();
+  if (
+    !isRecord(data.State) ||
+    typeof data.State.Running !== "boolean" ||
+    typeof data.State.Paused !== "boolean"
+  ) {
+    throw new Error("Container inspect did not return runtime state.");
+  }
+  const configHash = isRecord(data.Labels) ? data.Labels["openclaw.configHash"] : null;
   return {
     exists: true as const,
-    running: running === "true",
-    ...(options.includePaused ? { paused } : {}),
-    id,
-    readOnlyRoot: readOnlyRoot === "true",
-    configHash: configHash && configHash !== "<no value>" ? configHash : null,
+    running: data.State.Running,
+    ...(options.includePaused ? { paused: data.State.Paused } : {}),
+    id: data.Id,
+    readOnlyRoot: data.ReadonlyRootfs === true,
+    configHash: typeof configHash === "string" && configHash ? configHash : null,
+    mounts: parseInspectedSandboxMounts(data.Mounts, data.Tmpfs),
   };
 }
 
 function isPodmanContainerNotFound(stderr: string): boolean {
-  // Target changes are destructive only after Podman confirms absence. Treat
-  // connection and authorization failures as unknown so the old runtime stays registered.
   return (
     /no such container/iu.test(stderr) ||
     /no container with name or id .* found/iu.test(stderr) ||

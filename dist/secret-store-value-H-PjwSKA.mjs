@@ -1,0 +1,3 @@
+import{a as SECRET_STORE_VALUE_MAX_BYTES,o as SecretStoreValidationError}from"./openclaw-state-worker-error-Dnd3mUDp.mjs";
+//!src/secrets/store/secret-store-value.ts
+function assertSecretStoreValueLength(e,t){if(Buffer.byteLength(e,`utf8`)>65536)throw new SecretStoreValidationError(`SECRET_STORE_VALUE_TOO_LARGE`,`Secret store value exceeds ${SECRET_STORE_VALUE_MAX_BYTES} UTF-8 bytes.`);if(t===`secret`&&e.length===0)throw new SecretStoreValidationError(`SECRET_STORE_VALUE_EMPTY`,`Secret store value is empty. Secret entries require a value; check the command that produced it.`)}export{assertSecretStoreValueLength as t};

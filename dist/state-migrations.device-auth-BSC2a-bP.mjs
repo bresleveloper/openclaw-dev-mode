@@ -1,0 +1,1 @@
+import{i as prepareLegacyDeviceAuth,n as detectPendingLegacyDeviceAuth,r as migrateLegacyDeviceAuth,t as detectLegacyDeviceAuth}from"./state-migrations.device-auth-D1jf_EbU.mjs";export{detectLegacyDeviceAuth,detectPendingLegacyDeviceAuth,migrateLegacyDeviceAuth,prepareLegacyDeviceAuth};

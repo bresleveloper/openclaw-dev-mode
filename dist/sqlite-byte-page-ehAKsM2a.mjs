@@ -1,0 +1,2 @@
+//!src/infra/sqlite-byte-page.ts
+const SQLITE_BYTE_PAGE_BYTES=8388608;function takeSqliteBytePage(e,t,n=SQLITE_BYTE_PAGE_BYTES){const r=[];let i=SQLITE_BYTE_PAGE_BYTES;for(const a of e){if(r.length===0&&a.bytes>n)throw t();if(a.bytes>n||a.bytes>i)return{rows:r,deferred:true};i-=a.bytes;r.push(a)}return{rows:r,deferred:false}}export{takeSqliteBytePage as t};

@@ -1,8 +1,4 @@
-import { Aw as readSessionTranscriptVisibleMessageDelta, Dw as SessionTranscriptVisibleMessageDeltaParams, Ew as SessionTranscriptReplayGroupsParams, Ow as SessionTranscriptVisibleMessageDeltaResult, Tw as SessionTranscriptMessageEntry, ZT as SessionTranscriptReplayGroup, kw as readSessionTranscriptReplayGroups } from "../config-contracts-BcsHtjyP.js";
-/**
- * Thrown when a transcript read crosses the current-turn admission fence, such as a
- * stored cursor that already passed the admitted user message during bootstrap or assembly.
- */
+import { DS as SessionTranscriptVisibleMessageDeltaResult, ES as SessionTranscriptVisibleMessageDeltaParams, OS as readSessionTranscriptReplayGroups, TS as SessionTranscriptReplayGroupsParams, VE as SessionTranscriptReplayGroup, kS as readSessionTranscriptVisibleMessageDelta, wS as SessionTranscriptMessageEntry } from "../config-contracts-BcohV1Cu.js";
 export declare class SessionTranscriptReadFenceError extends Error {
   constructor(message: string);
 }

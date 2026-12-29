@@ -1,0 +1,2 @@
+//!src/config/sessions/session-delivery-generation.types.ts
+function matchesSessionGeneration(e,t){if(!t||e.sessionId===null)return Boolean(t)!==(e.sessionId===null);return!e.exact||(e.exact===`lifecycle`||t.sessionId===e.sessionId)&&(t.lifecycleRevision??null)===(e.lifecycleRevision??null)}export{matchesSessionGeneration as t};

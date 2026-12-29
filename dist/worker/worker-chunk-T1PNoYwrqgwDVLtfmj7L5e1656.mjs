@@ -1,0 +1,1 @@
+import{n as e,t}from"./worker-chunk-No5XBYOSxFvgon8IkmrR2B.mjs";t();export{e as setupNativeRuntime};

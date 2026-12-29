@@ -1,0 +1,1 @@
+import{n as e,t}from"./worker-chunk-LnutBRLNAVE5QYdmO1whvS.mjs";t();export{e as validateTriageDoctor};

@@ -1,0 +1,1 @@
+import{i as e,t}from"./worker-chunk-lBSFTnbo4eGHSs_mUhGzhy.mjs";e();export{t as USER_BOOTSTRAP_MAX_CHARS};

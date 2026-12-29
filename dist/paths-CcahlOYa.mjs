@@ -1,0 +1,3 @@
+import{r as resolveStateDir}from"./state-dir-BQota40b.mjs";import{t as SkillLibraryError}from"./skill-library-error-a_VGIvJ8.mjs";import path from"node:path";
+//!src/skills/library/paths.ts
+function resolveSkillLibraryRoot(e){return path.join(resolveStateDir(e),`skill-library`)}function skillLibraryRevisionDir(e,t,n){if(!/^[a-f0-9-]{36}$/u.test(e)||!/^[a-f0-9]{64}$/u.test(t))throw new SkillLibraryError(`INVALID_BUNDLE`,`Invalid skill revision reference.`);return path.join(resolveSkillLibraryRoot(n),e,`revisions`,t)}export{skillLibraryRevisionDir as n,resolveSkillLibraryRoot as t};

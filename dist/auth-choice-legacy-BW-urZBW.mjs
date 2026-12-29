@@ -1,0 +1,1 @@
+import{t as resolveLegacyOnboardAuthChoice}from"./auth-choice-legacy-DqrgxHNr.mjs";export{resolveLegacyOnboardAuthChoice};

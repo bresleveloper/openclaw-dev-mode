@@ -1,6 +1,6 @@
-import { u as resolveZaiBaseUrl } from "./.setup/model-definitions-D07h1DKB.mjs";
+import { t as provider_http_exports } from "./.setup/provider-http-BDiowO__.mjs";
+import { u as resolveZaiBaseUrl } from "./.setup/model-definitions-D0pa6LfG.mjs";
 import { isRecord, normalizeOptionalString } from "openclaw/plugin-sdk/string-coerce-runtime";
-import { createProviderOperationDeadline, createProviderOperationTimeoutResolver, pollProviderOperationJson, postJsonResponse, resolveProviderApiKeyHttpRequestConfig, sanitizeConfiguredModelProviderRequest } from "openclaw/plugin-sdk/provider-http";
 import { toImageDataUrl } from "openclaw/plugin-sdk/image-generation";
 import { downloadGeneratedVideoAsset, resolveClosestSize, resolveGeneratedMediaMaxBytes } from "openclaw/plugin-sdk/media-generation-runtime";
 import { isProviderApiKeyConfiguredAsync } from "openclaw/plugin-sdk/provider-auth";
@@ -58,13 +58,13 @@ function buildZaiVideoGenerationProvider() {
 			imageToVideo: {
 				...MODE_CAPABILITIES,
 				enabled: true,
-				maxInputImages: 1
+				maxInputImages: 1,
+				supportedImageRoles: ["first_frame"]
 			},
 			videoToVideo: { enabled: false }
 		},
 		async generateVideo(req) {
 			const model = normalizeOptionalString(req.model) ?? DEFAULT_MODEL;
-			if (model !== DEFAULT_MODEL) throw new Error(`Z.AI video generation does not support model ${model}. Use ${DEFAULT_MODEL}.`);
 			if ((req.inputVideos?.length ?? 0) > 0 || (req.inputAudios?.length ?? 0) > 0) throw new Error("Z.AI video generation does not support video or audio reference inputs.");
 			if ((req.inputImages?.length ?? 0) > 1) throw new Error("Z.AI video generation supports at most one input image.");
 			const quality = req.providerOptions?.quality ?? "speed";
@@ -104,24 +104,24 @@ function buildZaiVideoGenerationProvider() {
 			let videoBaseUrl = normalizeOptionalString(providerConfig?.baseUrl)?.replace(/\/+$/u, "") ?? resolveZaiBaseUrl();
 			if (videoBaseUrl === "https://open.bigmodel.cn/api/coding/paas/v4") videoBaseUrl = resolveZaiBaseUrl("cn");
 			else if (videoBaseUrl === "https://api.z.ai/api/coding/paas/v4") videoBaseUrl = resolveZaiBaseUrl("global");
-			const { baseUrl, headers, allowPrivateNetwork, dispatcherPolicy } = await resolveProviderApiKeyHttpRequestConfig({
+			const { baseUrl, headers, allowPrivateNetwork, dispatcherPolicy } = await (0, provider_http_exports.resolveProviderApiKeyHttpRequestConfig)({
 				req,
 				missingApiKeyMessage: "Z.AI API key missing",
 				baseUrl: videoBaseUrl,
 				defaultBaseUrl: resolveZaiBaseUrl(),
 				provider: "zai",
 				capability: "video",
-				request: sanitizeConfiguredModelProviderRequest(providerConfig?.request)
+				request: (0, provider_http_exports.sanitizeConfiguredModelProviderRequest)(providerConfig?.request)
 			});
-			const deadline = createProviderOperationDeadline({
+			const deadline = (0, provider_http_exports.createProviderOperationDeadline)({
 				timeoutMs: req.timeoutMs ?? DEFAULT_TIMEOUT_MS,
 				label: "Z.AI video generation"
 			});
-			const timeoutMs = createProviderOperationTimeoutResolver({
+			const timeoutMs = (0, provider_http_exports.createProviderOperationTimeoutResolver)({
 				deadline,
 				defaultTimeoutMs: DEFAULT_TIMEOUT_MS
 			});
-			const submitted = await postJsonResponse({
+			const submitted = await (0, provider_http_exports.postJsonResponse)({
 				url: `${baseUrl}/videos/generations`,
 				headers,
 				body,
@@ -140,7 +140,8 @@ function buildZaiVideoGenerationProvider() {
 			});
 			const taskId = normalizeOptionalString(submitted.id);
 			if (!taskId) throw new Error("Z.AI video generation response missing task id");
-			const completed = await pollProviderOperationJson({
+			deadline.label = `Z.AI video generation task ${taskId}`;
+			const completed = await (0, provider_http_exports.pollProviderOperationJson)({
 				url: `${baseUrl}/async-result/${encodeURIComponent(taskId)}`,
 				headers,
 				deadline,
@@ -170,7 +171,7 @@ function buildZaiVideoGenerationProvider() {
 					validateBinaryResponse: true,
 					metadata: { sourceUrl: videoUrl }
 				})],
-				model: DEFAULT_MODEL,
+				model,
 				metadata: {
 					taskId,
 					status: completed.task_status,

@@ -1,0 +1,3 @@
+import{createHash}from"node:crypto";
+//!src/agents/worktrees/template-registry.ts
+const managedWorktreeTemplateCacheKey=e=>createHash(`sha256`).update(`${e.commonDir}\n${e.worktreeRoot}\n${e.sourceOnly===true}`).digest(`hex`);const retainedWorktreeTemplateKey=(e,t)=>`retained:${e}:${t}`;function worktreeTemplateMutationKey(e){return e.startsWith(`retained:`)?e.slice(9,e.lastIndexOf(`:`)):e}export{retainedWorktreeTemplateKey as n,worktreeTemplateMutationKey as r,managedWorktreeTemplateCacheKey as t};

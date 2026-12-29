@@ -1,0 +1,1 @@
+function captureEffectAuthority(){return{active:!1,run(e){return e()},async initiate(e){return e()}}}export{captureEffectAuthority as t};

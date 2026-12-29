@@ -1,6 +1,6 @@
 import { o as __toESM } from "./.setup/rolldown-runtime-C1I3wEg2.mjs";
-import { a as resolveDefaultDbPath, o as resolveEnvVars } from "./.setup/config-C3bRv7Yn.mjs";
-import { n as resolveLocalTablePath, t as acquireMemoryTableUsage } from "./.setup/lancedb-custody-Wcg3BRS8.mjs";
+import { i as resolveStorageOptions, n as resolveDefaultDbPath } from "./.setup/config-BVL3v_87.mjs";
+import { n as resolveLocalTablePath, t as acquireMemoryTableUsage } from "./.setup/lancedb-custody-DF-FS2RU.mjs";
 import { i as hasAgentScopeColumn, o as memoryAgentPredicate, r as MEMORY_TABLE_NAME, s as quoteLanceSqlString, t as MEMORY_AGENT_ID_COLUMN } from "./.setup/lancedb-schema-Cn7oifJZ.mjs";
 import { resolveDefaultAgentId } from "openclaw/plugin-sdk/agent-scope-runtime";
 import { normalizeAgentId } from "openclaw/plugin-sdk/routing";
@@ -64,15 +64,6 @@ function resolveConfiguredDbPath(config, env, pluginRoot, stateDir) {
 	if (configured.startsWith("~")) return path.resolve(configured.replace(/^~(?=$|[\\/])/, () => resolveHome(env)));
 	return path.resolve(pluginRoot, configured);
 }
-function resolveStorageOptions(config, env) {
-	const pluginConfig = asOptionalRecord(config.plugins?.entries?.["memory-lancedb"]?.config);
-	const rawOptions = asOptionalRecord(pluginConfig?.storageOptions);
-	if (!rawOptions) return;
-	return Object.fromEntries(Object.entries(rawOptions).map(([key, value]) => {
-		if (typeof value !== "string") throw new Error(`memory-lancedb storageOptions.${key} must be a string`);
-		return [key, resolveEnvVars(value, env)];
-	}));
-}
 async function openMemoryTable(params) {
 	const dbPath = resolveConfiguredDbPath(params.config, params.env, params.pluginRoot, params.stateDir);
 	const localPath = resolveLocalTablePath(dbPath);
@@ -84,7 +75,7 @@ async function openMemoryTable(params) {
 	const usage = params.custody ? await acquireMemoryTableUsage(dbPath) : null;
 	let connection = null;
 	try {
-		const lancedb = await import("./.setup/dist-DJT3wNEe.mjs").then((m) => /* @__PURE__ */ __toESM(m.default, 1));
+		const lancedb = await import("./.setup/dist-tQe39OYC.mjs").then((m) => /* @__PURE__ */ __toESM(m.default, 1));
 		const storageOptions = resolveStorageOptions(params.config, params.env);
 		connection = await lancedb.connect(dbPath, storageOptions ? { storageOptions } : {});
 		const table = (await connection.tableNames()).includes("memories") ? await connection.openTable(MEMORY_TABLE_NAME) : null;

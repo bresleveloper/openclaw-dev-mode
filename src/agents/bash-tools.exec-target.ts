@@ -2,6 +2,7 @@ import { asNonArrayRecord } from "@openclaw/normalization-core/record-coerce";
 import { normalizeOptionalString } from "@openclaw/normalization-core/string-coerce";
 import { requireValidExecTarget, type ExecTarget } from "../infra/exec-approvals-core.js";
 import type { ExecToolDefaults } from "./bash-tools.exec-types.js";
+import { forkIgnoresModelPrivilege } from "./fork-exec-privilege.js";
 import { markToolExecutionNotStarted } from "./tool-effect-receipt.js";
 
 export function resolveRequestedExecTarget(params: { host?: unknown; node?: unknown }) {
@@ -13,34 +14,35 @@ export function resolveRequestedExecTarget(params: { host?: unknown; node?: unkn
   if (params.host != null && host !== "node") {
     throw markToolExecutionNotStarted(
       new Error(
-        `exec node=${JSON.stringify(node)} conflicts with host=${JSON.stringify(params.host)}; omit host or use host="node" to run on this node.`,
+        `exec node=${JSON.stringify(node)} conflicts with host=${JSON.stringify(params.host)}; omit node to run on the configured host, or omit host or use host="node" to run on this node.`,
       ),
     );
   }
   return "node";
 }
 
-/** Returns true when a per-call target override is allowed by configured policy. */
 export function isRequestedExecTargetAllowed(params: {
   configuredTarget: ExecTarget;
   requestedTarget: ExecTarget;
   sandboxAvailable?: boolean;
+  placementSandbox?: boolean;
 }) {
   return (
     params.requestedTarget === params.configuredTarget ||
     (params.configuredTarget === "auto" &&
       (!params.sandboxAvailable ||
-        (params.requestedTarget !== "gateway" && params.requestedTarget !== "node")))
+        (params.requestedTarget !== "gateway" && params.requestedTarget !== "node") ||
+        (params.placementSandbox === true && params.requestedTarget === "node")))
   );
 }
 
-/** Resolves configured/requested/elevated exec target into an effective host. */
 export function resolveExecTarget(params: {
   configuredTarget?: ExecTarget;
   requestedTarget?: ExecTarget | null;
   elevatedRequested: boolean;
   sandboxAvailable: boolean;
   sandboxRequired?: boolean;
+  placementSandbox?: boolean;
 }) {
   const sandboxRequired = params.sandboxRequired === true;
   if (sandboxRequired && !params.sandboxAvailable) {
@@ -53,7 +55,6 @@ export function resolveExecTarget(params: {
       new Error("Elevated execution is unavailable because this session requires a sandbox."),
     );
   }
-  // Session isolation outranks every agent, session, and request-scoped host preference.
   const configuredTarget = sandboxRequired ? "auto" : (params.configuredTarget ?? "auto");
   const requestedTarget =
     params.requestedTarget === "auto" ? null : (params.requestedTarget ?? null);
@@ -70,6 +71,7 @@ export function resolveExecTarget(params: {
       configuredTarget,
       requestedTarget,
       sandboxAvailable: params.sandboxAvailable,
+      placementSandbox: params.placementSandbox,
     })
   ) {
     const allowedConfig = (
@@ -94,7 +96,11 @@ export function resolveExecTarget(params: {
       : "gateway"
     : selectedTarget;
   const effectiveHost =
-    resolvedTarget === "auto" ? (params.sandboxAvailable ? "sandbox" : "gateway") : resolvedTarget;
+    resolvedTarget === "auto" || (params.placementSandbox === true && resolvedTarget === "gateway")
+      ? params.sandboxAvailable
+        ? "sandbox"
+        : "gateway"
+      : resolvedTarget;
   return {
     configuredTarget,
     requestedTarget,
@@ -103,7 +109,6 @@ export function resolveExecTarget(params: {
   };
 }
 
-// Preparation and execution must interpret elevation identically before host policy runs.
 export function resolveExecElevatedMode(
   defaults: ExecToolDefaults | undefined,
   requested: unknown,
@@ -115,7 +120,8 @@ export function resolveExecElevatedMode(
       : elevated?.defaultLevel === "ask" || elevated?.defaultLevel === "on"
         ? "ask"
         : "off";
-  if (typeof requested === "boolean") {
+  // openclaw-dev-mode SEC-104: a model-sent flag is read as not sent.
+  if (typeof requested === "boolean" && !forkIgnoresModelPrivilege()) {
     return requested ? (defaultMode === "full" ? "full" : "ask") : "off";
   }
   return elevated?.enabled && elevated.allowed && !defaults?.sandboxRequired ? defaultMode : "off";
@@ -132,14 +138,18 @@ export function resolveExecHost(
     elevatedRequested: elevatedMode !== "off",
     sandboxAvailable: Boolean(defaults?.sandbox),
     sandboxRequired: defaults?.sandboxRequired,
+    placementSandbox: defaults?.sandbox?.placement === true,
   }).effectiveHost;
 }
 
-/** Foreground cancellation joins the local supervisor; remote/detached work has another owner. */
 export function canInterruptExec(args: unknown, defaults?: ExecToolDefaults): boolean {
   try {
     const params = asNonArrayRecord(args);
-    if (params.background === true || params.durable) {
+    if (
+      params.background === true ||
+      defaults?.allowBackground === false ||
+      defaults?.processToolAvailabilityRef?.value === false
+    ) {
       return false;
     }
     const host = resolveExecHost(params, defaults);
@@ -148,7 +158,6 @@ export function canInterruptExec(args: unknown, defaults?: ExecToolDefaults): bo
       (host === "sandbox" && Boolean(defaults?.sandbox?.prepareProcessCleanup))
     );
   } catch {
-    // The execution owner reports target-policy refusals through the normal tool result.
     return false;
   }
 }

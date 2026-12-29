@@ -1,0 +1,1 @@
+import{n as withPluginRuntimeGenerationScope,t as runOutsidePluginRuntimeGenerationScope}from"./generation-scope-B2NEpjS_.mjs";export{runOutsidePluginRuntimeGenerationScope,withPluginRuntimeGenerationScope};

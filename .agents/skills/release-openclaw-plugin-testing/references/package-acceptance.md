@@ -1,5 +1,7 @@
 # Package Acceptance proof
 
+## Package Acceptance Plan
+
 Full Release Validation owns final candidate qualification with admitted Q
 (default Q=C, or an explicit reviewed exact Q) and the
 exact publication tarballs. Use standalone Package Acceptance for diagnostics

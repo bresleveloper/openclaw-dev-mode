@@ -1,1 +1,1 @@
-import{n as createSqliteWorkerBackend,r as openExistingSqliteWorkerBackend,t as bindSqliteWorkerBackend}from"../../manager-publication.worker-uF3dnZ_7.mjs";export{bindSqliteWorkerBackend,createSqliteWorkerBackend,openExistingSqliteWorkerBackend};
+import{n as createSqliteWorkerBackend,r as openExistingSqliteWorkerBackend,t as bindSqliteWorkerBackend}from"../../manager-publication.worker-epdoRiHC.mjs";export{bindSqliteWorkerBackend,createSqliteWorkerBackend,openExistingSqliteWorkerBackend};

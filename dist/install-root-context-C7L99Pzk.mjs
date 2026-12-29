@@ -1,0 +1,1 @@
+import{a as withPluginInstallRoots,i as resolvePluginInstallRoots,n as resolveActivePluginInstallDir,r as resolveActivePluginInstallRoots,t as hasActivePluginInstallRoots}from"./install-root-context-DVp_uE_5.mjs";export{hasActivePluginInstallRoots,resolveActivePluginInstallDir,resolveActivePluginInstallRoots,resolvePluginInstallRoots,withPluginInstallRoots};

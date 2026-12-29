@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";import{aH as t}from"./worker-chunk-PjhBOMQfkvSgxNF7qO5VtU.mjs";function resolveAttendedSessionPermissionDefault(e,t){return e===`full`&&!t.includes(`operator.admin`)&&t.includes(`operator.write`)?`workspace`:e}var n=e((()=>{t()}));export{resolveAttendedSessionPermissionDefault as n,n as t};

@@ -1,0 +1,1 @@
+import{n as e,r as t,t as n}from"./config-page-CzPbvxLg.js";import"./view-CVX0Acqt.js";e();export{n as ConfigRoute,t as preloadConfigPage};

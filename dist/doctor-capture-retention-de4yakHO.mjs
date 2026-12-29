@@ -1,0 +1,1 @@
+import{n as retireExpiredStandaloneDoctorCaptures,t as collectStandaloneDoctorCaptures}from"./doctor-capture-retention-CVK69p3g.mjs";export{retireExpiredStandaloneDoctorCaptures};

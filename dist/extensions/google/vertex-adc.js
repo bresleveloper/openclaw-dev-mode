@@ -1,1 +1,1 @@
-import{t as resolveGoogleVertexAuthorizedUserHeaders}from"../../vertex-adc-XwvxFJs2.mjs";export{resolveGoogleVertexAuthorizedUserHeaders};
+import{n as resolveGoogleVertexAuthorizedUserHeaders,t as clearGoogleVertexAdcTokenCache}from"../../vertex-adc-BTk2YEIK.mjs";export{clearGoogleVertexAdcTokenCache,resolveGoogleVertexAuthorizedUserHeaders};

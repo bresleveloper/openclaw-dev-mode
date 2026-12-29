@@ -1,0 +1,3 @@
+import{n as parseNonNegativeByteSize}from"./byte-size-DnoL45ia.mjs";
+//!src/context-engine/transcript-byte-limit.ts
+const BOUNDED_CONTEXT_NOTICE=`⚠️ Continuing with bounded recent context. Older history outside that window is omitted for this turn; resend any earlier details needed for your request. Full history remains saved.`;function resolveMaxActiveTranscriptBytes(e){const t=parseNonNegativeByteSize(e?.agents?.defaults?.compaction?.maxActiveTranscriptBytes);return typeof t===`number`&&t>0?t:void 0}export{resolveMaxActiveTranscriptBytes as n,BOUNDED_CONTEXT_NOTICE as t};

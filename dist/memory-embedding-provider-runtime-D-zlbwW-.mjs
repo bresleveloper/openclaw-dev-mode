@@ -1,0 +1,3 @@
+import{n as listEmbeddingProviders,t as getEmbeddingProvider}from"./embedding-provider-runtime-D2umeZXs.mjs";import{T as listRegisteredEmbeddingProviders}from"./gateway-startup-plugin-config-Ie8fZqYo.mjs";
+//!src/plugins/memory-embedding-provider-runtime.ts
+function listRegisteredMemoryEmbeddingProviderAdapters(){return listRegisteredEmbeddingProviders().map(e=>e.adapter)}function listMemoryEmbeddingProviders(e){return listEmbeddingProviders(e)}function getMemoryEmbeddingProvider(e,t){return getEmbeddingProvider(e,t)}export{listMemoryEmbeddingProviders as n,listRegisteredMemoryEmbeddingProviderAdapters as r,getMemoryEmbeddingProvider as t};

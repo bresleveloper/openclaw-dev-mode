@@ -1,0 +1,3 @@
+import{s as isLoopbackHost}from"./net-DOh0usFp.mjs";
+//!src/pairing/join-url.ts
+function resolveDevicePairingJoinBaseUrl(e){for(const t of e.urls??[e.url]){const e=new URL(t);if(e.protocol===`wss:`||e.protocol===`ws:`&&isLoopbackHost(e.hostname)){e.protocol=e.protocol===`wss:`?`https:`:`http:`;return e}}throw new Error(`Join URLs require a TLS gateway endpoint, except for loopback. Use the setup code directly for plaintext LAN pairing.`)}export{resolveDevicePairingJoinBaseUrl as t};

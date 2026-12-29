@@ -1,0 +1,3 @@
+import{l as normalizeOptionalString}from"./string-coerce-CpTFcSwY.mjs";import{v as normalizeUniqueTrimmedStringList}from"./string-normalization-Cv4p8aZD.mjs";
+//!src/gateway/operator-approval-reviewer-binding.ts
+function matchesOperatorApprovalReviewerBinding(e,t){const n=normalizeOptionalString(t);const r=normalizeUniqueTrimmedStringList([...e.reviewerDeviceIds??[]]);if(r.length>0)return Boolean(n&&r.includes(n));return true}function matchesOperatorApprovalSelection(e,t,n){if(n){if(n.exclude.includes(e.id))return false;if(n.include.includes(e.id))return true;if(!n.ordinary)return false}return t===void 0||matchesOperatorApprovalReviewerBinding(e,t)}export{matchesOperatorApprovalSelection as n,matchesOperatorApprovalReviewerBinding as t};

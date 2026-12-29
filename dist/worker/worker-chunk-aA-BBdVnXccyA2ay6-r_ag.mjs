@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";var DispatchSessionRefreshRequiredError,t=e((()=>{DispatchSessionRefreshRequiredError=class extends Error{constructor(e){super(e.message,{cause:e}),this.name=`DispatchSessionRefreshRequiredError`}}}));export{t as n,DispatchSessionRefreshRequiredError as t};

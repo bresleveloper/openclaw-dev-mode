@@ -1,0 +1,2 @@
+//!src/shared/question-composer-replacement.ts
+const QUESTION_COMPOSER_REPLACEMENT=`chat-composer-replacement`;const QUESTION_COMPOSER_REPLACEMENT_GUIDANCE=`The user sent a new message instead. Follow the new message.`;export{QUESTION_COMPOSER_REPLACEMENT_GUIDANCE as n,QUESTION_COMPOSER_REPLACEMENT as t};

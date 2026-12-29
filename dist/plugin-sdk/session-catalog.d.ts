@@ -1,8 +1,8 @@
-import { Au as SessionCatalogEntrySnapshot, Bu as isExternalUserText, Du as SessionCatalogArchiveProviderParams, Fu as SessionCatalogStartTerminalProviderParams, Gu as sessionCatalogAdoptedSourceKey, Hu as listSessionCatalogEntries, Iu as SessionCatalogTerminalPlan, J as PluginRuntime, Ju as SessionUpstreamKind, Ku as SessionUpstreamLink, Lu as SessionUpstreamActivity, M as OpenClawPluginNodeInvokePolicy, Mu as SessionCatalogListProviderParams, Nu as SessionCatalogProvider, Ou as SessionCatalogContinueProviderParams, Pu as SessionCatalogReadProviderParams, Ru as SessionUpstreamProbe, Uu as normalizeUserText, Vu as listAdoptedSessionCatalogSessions, Wu as sessionCatalogAdoptedSessionKey, cN as OpenClawStateDatabaseOptions, ju as SessionCatalogEntrySummary, ku as SessionCatalogContinueProviderResult, qu as SessionUpstreamLinkInput, zu as createSessionCatalogAdoptionCoordinator } from "../config-contracts-BcsHtjyP.js";
-import { r as OpenClawConfig } from "../types.openclaw-A0y1x1SF.js";
-import { Ct as SessionsCatalogStartTerminalParams, St as SessionsCatalogReadResult, _t as SessionsCatalogContinueParams, bt as SessionsCatalogListResult, ct as SessionCatalogDescriptor, dt as SessionCatalogPullRequestSummary, ft as SessionCatalogSession, g as TerminalUploadPathStyle, gt as SessionsCatalogArchiveResult, ht as SessionsCatalogArchiveParams, lt as SessionCatalogHost, mt as SessionCatalogTranscriptItem, ot as SessionCatalog, st as SessionCatalogCapabilities, ut as SessionCatalogLocator, vt as SessionsCatalogContinueResult, wt as SessionsCatalogStartTerminalResult, xt as SessionsCatalogReadParams, yt as SessionsCatalogListParams } from "../index-DSy-_0fC.js";
-import { t as PluginJsonValue } from "../host-hook-json-B1L3lIHs.js";
-import { n as OpenClawPluginNodeHostCommandAvailabilityContext, t as OpenClawPluginNodeHostCommand } from "../types.node-host-CvvCOmVu.js";
+import { $b as SessionUpstreamProbe, Ay as SessionUpstreamLink, G as OpenClawPluginNodeInvokePolicy, Gb as SessionCatalogEntrySnapshot, Hb as SessionCatalogArchiveProviderParams, Jb as SessionCatalogProvider, Kb as SessionCatalogEntrySummary, Qb as SessionUpstreamActivity, Ub as SessionCatalogContinueProviderParams, Wb as SessionCatalogContinueProviderResult, Xb as SessionCatalogStartTerminalProviderParams, Yb as SessionCatalogReadProviderParams, Zb as SessionCatalogTerminalPlan, ax as sessionCatalogAdoptedSessionKey, cl as PluginRuntime, ct as PluginServiceCatalogExports, ex as createSessionCatalogAdoptionCoordinator, ix as normalizeUserText, jy as SessionUpstreamLinkInput, lt as PluginServiceExportCatalog, nx as listAdoptedSessionCatalogSessions, ox as sessionCatalogAdoptedSourceKey, qb as SessionCatalogListProviderParams, rx as listSessionCatalogEntries, st as CatalogExportItem, sx as SessionUpstreamKind, tN as OpenClawStateDatabaseOptions, tx as isExternalUserText } from "../config-contracts-BcohV1Cu.js";
+import { t as PluginJsonValue } from "../host-hook-json-e79vApQG.js";
+import { At as SessionsCatalogReadResult, Ct as SessionsCatalogArchiveParams, Dt as SessionsCatalogListParams, Et as SessionsCatalogContinueResult, Ft as SessionsCatalogStartTerminalResult, It as SessionCatalogProfileRelation, Lt as SessionCatalogSourceProfileRelation, Mt as SessionsCatalogRouteParams, Nt as SessionsCatalogRouteResult, Ot as SessionsCatalogListResult, Pt as SessionsCatalogStartTerminalParams, St as SessionCatalogTranscriptItem, Tt as SessionsCatalogContinueParams, _t as SessionCatalogLocator, bt as SessionCatalogSession, c as TerminalUploadPathStyle, gt as SessionCatalogHost, ht as SessionCatalogDescriptor, jt as SessionsCatalogResolveResult, kt as SessionsCatalogReadParams, mt as SessionCatalogCapabilities, pt as SessionCatalog, vt as SessionCatalogPullRequestSummary, wt as SessionsCatalogArchiveResult, yt as SessionCatalogRouteMethods } from "../index-gmRP04kK.js";
+import { r as OpenClawConfig } from "../types.openclaw-aZt8pS9q.js";
+import { n as OpenClawPluginNodeHostCommandAvailabilityContext, t as OpenClawPluginNodeHostCommand } from "../types.node-host-BWwoIbsu.js";
 export declare function importSessionCatalogHistory(params: {
   catalogId: string;
   threadId: string;
@@ -44,13 +44,11 @@ type ClaudeCliHistoryLineClassification = {
   occurredAt?: number;
   userText?: string;
 };
-/** Classifies one native JSONL row through the same filters used by history import. */
 export declare function classifyClaudeCliHistoryLine(params: {
   line: string;
   cliSessionId: string;
   sourceLineNumber: number;
 }): ClaudeCliHistoryLineClassification;
-/** Applies native history filters to an already-decoded catalog user message. */
 export declare function classifyClaudeCliHistoryMessage(params: {
   content: unknown;
   timestamp?: unknown;
@@ -139,7 +137,6 @@ type SessionCatalogFamilyOptions<TResult extends SessionCatalogContinueProviderR
   terminal: SessionCatalogTerminalOptions;
   checkUpstreamActivity: NonNullable<SessionCatalogProvider["checkUpstreamActivity"]>;
 };
-/** Compose the shared local-plus-paired-node runtime for one CLI session-catalog family. */
 export declare function createSessionCatalogFamily(options: SessionCatalogFamilyOptions, isExactCursor: (value: unknown) => value is string): Required<Pick<SessionCatalogProvider, "list" | "read" | "continueSession" | "checkUpstreamActivity" | "openTerminal">>;
 type SessionCatalogNodeHostBindingsOptions = {
   capability: string;
@@ -155,18 +152,15 @@ type SessionCatalogNodeHostBindingsOptions = {
   list: (params: unknown) => Promise<SessionCatalogPage>;
   read: (params: unknown) => Promise<SessionsCatalogReadResult>;
   requireSession: (threadId: string) => Promise<SessionCatalogSession>;
-  /** Explicitly account for work that can outlive any of the catalog handlers. */
   hasActiveWork?: () => boolean;
   terminalIoRequiredMessage: string;
   terminalUnavailableMessage: string;
   invalidThreadIdMessage: string;
 };
-/** Build the three node-host commands and their explicit terminal-only invoke policy. */
 export declare function createSessionCatalogNodeHostBindings(options: SessionCatalogNodeHostBindingsOptions): {
   commands: OpenClawPluginNodeHostCommand[];
   policies: OpenClawPluginNodeInvokePolicy[];
 };
-/** Keep a host's publication owned until its callback finishes, even after a fail-soft list. */
 export declare function publishSessionCatalogHost<T>(params: {
   onHost?: (host: T) => void;
   waitUntil?: (completion: Promise<void>) => void;
@@ -180,37 +174,43 @@ type SessionCatalogParameterMessages = {
   invalidThreadId: string;
 };
 type SessionCatalogListParams = {
+  profileRelation?: SessionCatalogSourceProfileRelation;
   searchTerm?: string;
   limit: number;
   cursor?: string;
 };
 type SessionCatalogReadParams = {
+  profileRelation?: SessionCatalogSourceProfileRelation;
   threadId: string;
   limit: number;
   cursor?: string;
 };
 declare function boundedSessionCatalogLimit(value: unknown, fallback?: number): number;
-declare function encodeSessionCatalogCursor(offset: number): string;
+declare function encodeSessionCatalogCursor(offset: number, query?: SessionCatalogSourceProfileRelation): string;
 declare function optionalSessionCatalogCursor(value: unknown, maxLength?: number): string | undefined;
 declare function parseSessionCatalogListParams(value: unknown, options: {
   searchMaxLength: number;
+  supportsProfileRelation?: boolean;
   messages: SessionCatalogParameterMessages;
 }): SessionCatalogListParams;
 declare function parseSessionCatalogReadParams(value: unknown, options: {
   threadIdMaxLength: number;
+  supportsProfileRelation?: boolean;
   threadIdPattern: RegExp;
   cursorMaxLength?: number;
   messages: SessionCatalogParameterMessages;
 }): SessionCatalogReadParams;
-declare function decodeSessionCatalogCursor(value: unknown): number;
-declare function isExactSessionCatalogCursor(value: unknown): value is string;
-/** Page chronological source items newest-first, bounding per-item and per-page byte budgets. */
+declare function decodeSessionCatalogCursor(value: unknown, query?: SessionCatalogSourceProfileRelation): number;
+declare function encodeScopedCursor(cursor: string, query?: SessionCatalogSourceProfileRelation): string;
+declare function decodeScopedCursor(cursor: string | undefined, query?: SessionCatalogSourceProfileRelation): string | undefined;
+declare function isExactSessionCatalogCursor(value: unknown, query?: SessionCatalogSourceProfileRelation): value is string;
 declare function boundSessionCatalogTranscriptPage(items: SessionCatalogTranscriptItem[], limit: number, offset: number): {
   items: SessionCatalogTranscriptItem[];
   nextCursor?: string;
 };
-/** Canonical bounded parameter, base64url cursor, and UTF-8 transcript paging contract. */
 export declare const sessionCatalogPaging: {
+  readonly encodeScopedCursor: typeof encodeScopedCursor;
+  readonly decodeScopedCursor: typeof decodeScopedCursor;
   readonly boundedLimit: typeof boundedSessionCatalogLimit;
   readonly encodeCursor: typeof encodeSessionCatalogCursor;
   readonly optionalCursor: typeof optionalSessionCatalogCursor;
@@ -220,4 +220,4 @@ export declare const sessionCatalogPaging: {
   readonly isExactCursor: typeof isExactSessionCatalogCursor;
   readonly boundTranscriptPage: typeof boundSessionCatalogTranscriptPage;
 };
-export { type ClaudeCliHistoryLineClassification, type SessionCatalog, type SessionCatalogArchiveProviderParams, type SessionCatalogCapabilities, type SessionCatalogContinueProviderParams, type SessionCatalogContinueProviderResult, type SessionCatalogDescriptor, type SessionCatalogEntrySnapshot, type SessionCatalogEntrySummary, type SessionCatalogFamilyOptions, type SessionCatalogHost, type SessionCatalogListProviderParams, type SessionCatalogLocator, type SessionCatalogNodeHostBindingsOptions, type SessionCatalogProvider, type SessionCatalogPullRequestSummary, type SessionCatalogReadProviderParams, type SessionCatalogSession, type SessionCatalogStartTerminalProviderParams, type SessionCatalogTerminalPlan, type SessionCatalogTranscriptItem, type SessionUpstreamActivity, type PluginJsonValue as SessionUpstreamJsonValue, type SessionUpstreamKind, type SessionUpstreamProbe, type SessionsCatalogArchiveParams, type SessionsCatalogArchiveResult, type SessionsCatalogContinueParams, type SessionsCatalogContinueResult, type SessionsCatalogListParams, type SessionsCatalogListResult, type SessionsCatalogReadParams, type SessionsCatalogReadResult, type SessionsCatalogStartTerminalParams, type SessionsCatalogStartTerminalResult, createSessionCatalogAdoptionCoordinator, isExternalUserText, listAdoptedSessionCatalogSessions, listSessionCatalogEntries, normalizeUserText, sessionCatalogAdoptedSessionKey, sessionCatalogAdoptedSourceKey };
+export { type CatalogExportItem, type ClaudeCliHistoryLineClassification, type PluginServiceCatalogExports, type PluginServiceExportCatalog, type SessionCatalog, type SessionCatalogArchiveProviderParams, type SessionCatalogCapabilities, type SessionCatalogContinueProviderParams, type SessionCatalogContinueProviderResult, type SessionCatalogDescriptor, type SessionCatalogEntrySnapshot, type SessionCatalogEntrySummary, type SessionCatalogFamilyOptions, type SessionCatalogHost, type SessionCatalogListProviderParams, type SessionCatalogLocator, type SessionCatalogNodeHostBindingsOptions, type SessionCatalogProfileRelation, type SessionCatalogProvider, type SessionCatalogPullRequestSummary, type SessionCatalogReadProviderParams, type SessionCatalogRouteMethods, type SessionCatalogSession, type SessionCatalogSourceProfileRelation, type SessionCatalogStartTerminalProviderParams, type SessionCatalogTerminalPlan, type SessionCatalogTranscriptItem, type SessionUpstreamActivity, type PluginJsonValue as SessionUpstreamJsonValue, type SessionUpstreamKind, type SessionUpstreamProbe, type SessionsCatalogArchiveParams, type SessionsCatalogArchiveResult, type SessionsCatalogContinueParams, type SessionsCatalogContinueResult, type SessionsCatalogListParams, type SessionsCatalogListResult, type SessionsCatalogReadParams, type SessionsCatalogReadResult, type SessionsCatalogResolveResult, type SessionsCatalogRouteParams, type SessionsCatalogRouteResult, type SessionsCatalogStartTerminalParams, type SessionsCatalogStartTerminalResult, createSessionCatalogAdoptionCoordinator, isExternalUserText, listAdoptedSessionCatalogSessions, listSessionCatalogEntries, normalizeUserText, sessionCatalogAdoptedSessionKey, sessionCatalogAdoptedSourceKey };

@@ -1,0 +1,3 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";import{HPt as t,VPt as n}from"./worker-chunk-GV3TKSpvveh4FI9dIONVKl.mjs";var r,i=e((()=>{t(),r=n({table:`meeting_transcript_sessions`,additionalTables:[`meeting_transcript_utterances`,`meeting_transcript_summaries`],indexes:[`idx_meeting_transcript_sessions_started`,`idx_meeting_transcript_sessions_chronology`,`idx_meeting_transcript_sessions_id`,`idx_meeting_transcript_sessions_slug`,`idx_meeting_transcript_sessions_export_key`,`idx_meeting_transcript_utterances_id`],endMarker:`  CHECK (summary_json IS NOT NULL OR markdown IS NOT NULL)
+) STRICT;
+`,operationLabel:`meeting-transcripts.schema.ensure`})}));export{i as n,r as t};

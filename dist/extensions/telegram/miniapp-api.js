@@ -1,1 +1,1 @@
-import{t as registerTelegramMiniApp}from"../../miniapp-api-VyBhnTxH.mjs";export{registerTelegramMiniApp};
+import{t as registerTelegramMiniApp}from"../../miniapp-api-B97V_DrE.mjs";export{registerTelegramMiniApp};

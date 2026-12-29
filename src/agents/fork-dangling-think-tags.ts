@@ -33,9 +33,8 @@
 // - If upstream's promotion starts handling a missing partner tag itself, drop FIX-12.
 // - Test: src/agents/fork-dangling-think-tags.test.ts (its final-reply cases fail when the
 //   hook runs behind the snapshot).
-import { stripCompactionReplayCheckpointInPlace } from "@openclaw/ai/transports";
 import { isDevMode } from "../globals.js";
-import type { AssistantMessage } from "../llm/types.js";
+import type { AssistantHistoryMessage } from "../llm/types.js";
 import { findCodeRegions, isInsideCode } from "../shared/text/code-regions.js";
 
 const THINK_TAG_RE = /<\s*(\/?)\s*(?:(?:antml:|mm:)?(?:think(?:ing)?|thought)|antthinking)\s*>/giu;
@@ -66,7 +65,7 @@ export function splitDanglingThinkTag(
 }
 
 /** Dev-mode: splits text blocks with a dangling think tag into thinking + text (see header). */
-export function promoteDanglingThinkTags(message: AssistantMessage): void {
+export function promoteDanglingThinkTags(message: AssistantHistoryMessage): void {
   if (!isDevMode() || !Array.isArray(message.content)) {
     return;
   }
@@ -75,7 +74,7 @@ export function promoteDanglingThinkTags(message: AssistantMessage): void {
   ) {
     return;
   }
-  const next: AssistantMessage["content"] = [];
+  const next: AssistantHistoryMessage["content"] = [];
   let changed = false;
   for (const block of message.content) {
     if (
@@ -105,5 +104,4 @@ export function promoteDanglingThinkTags(message: AssistantMessage): void {
     return;
   }
   message.content = next;
-  stripCompactionReplayCheckpointInPlace(message);
 }

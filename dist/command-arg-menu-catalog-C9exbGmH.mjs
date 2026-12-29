@@ -1,0 +1,3 @@
+import{o as resolveAgentDir}from"./agent-scope-config-Qar6YT9W.mjs";import"./agent-scope-DO1zAwOL.mjs";
+//!src/auto-reply/command-arg-menu-catalog.ts
+async function loadCommandArgMenuModelCatalog(e){const{loadPublishedPreparedModelCatalog:t}=await import(`./prepared-model-catalog-B8O3nwAK.mjs`);return await t({config:e.cfg,...e.agentId?{agentId:e.agentId,agentDir:resolveAgentDir(e.cfg,e.agentId)}:{},readOnly:true})}export{loadCommandArgMenuModelCatalog as t};

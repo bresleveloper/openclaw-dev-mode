@@ -47,12 +47,6 @@ function hasSameCost(left, right) {
 function isPreviousBundledMetadataSnapshot(raw) {
 	return raw.contextWindow === 1e6 && raw.maxTokens === 384e3 && (PREVIOUS_BUNDLED_COSTS[raw.id]?.some((cost) => hasSameCost(raw.cost, cost)) ?? false);
 }
-/**
-* Provider policy surface for DeepSeek.
-*
-* Hydrates missing `contextWindow`, `cost`, and `maxTokens` from the bundled
-* catalog for matching model ids. Explicit user overrides are preserved.
-*/
 function normalizeConfig(params) {
 	const { providerConfig } = params;
 	if (!Array.isArray(providerConfig.models) || providerConfig.models.length === 0) return providerConfig;

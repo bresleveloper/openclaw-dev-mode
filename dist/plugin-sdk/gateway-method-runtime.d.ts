@@ -1,13 +1,22 @@
-import { BE as ReplyExpectation, Cn as GatewayContextResolver, Dn as AgentTurnStartOwner, En as GatewayRequestOptions, LE as SubagentCompletionToolHandoffRegistration, On as RequesterSettleWakeReplay, Qj as SubagentCompletion, XT as SessionControllerInput, X_ as PluginSubagentRequesterContext, _u as TrustedSessionCreation, dE as RuntimePluginToolGrant, gu as TrustedAgentToolCaller, hu as GatewayNodeInvokeStream, kn as GatewayMethodDispatchResponse$1, pu as GatewayAgentRunTaskOwner } from "../config-contracts-BcsHtjyP.js";
-import "../types.openclaw-A0y1x1SF.js";
-import { t as SchemaContract } from "../schema-contract-c2sTcmgZ.js";
-import { o as GatewayOperatorRoleActor } from "../origin-check-Dpm9dFwr.js";
-import "../config-activation-shared-C6_T2gC4.js";
+import { t as SchemaContract } from "../schema-contract-CVY-c1S7.js";
+import { Ad as RequesterSettleWakeReplay, Fm as TrustedSessionCreation, NM as SubagentCompletionToolHandoffRegistration, Od as GatewayRequestOptions, PM as ReplyExpectation, Pn as ExpectedSessionMutationTarget, Td as GatewayContextResolver, XE as PluginSubagentRequesterContext, YE as RuntimePluginToolGrant, dx as PluginRuntimeGatewayRequestScope, gd as TrustedAgentToolCaller, hd as GatewayNodeInvokeStream, jS as SessionControllerInput, jd as GatewayMethodDispatchResponse$1, kd as AgentTurnStartOwner, pd as GatewayAgentRunTaskOwner } from "../config-contracts-BcohV1Cu.js";
+import "../types.openclaw-aZt8pS9q.js";
+import "../config-state-CpOP8yt-.js";
+import { s as GatewayOperatorRoleActor } from "../origin-check-CmrQAyho.js";
+import "../types.gateway-D8S21s0v.js";
+import { v as SubagentCompletion } from "../channel-actions-CjOWK64R.js";
+type ResolvedSessionSendInput = {
+  target: {
+    sessionKey: string;
+    sessionId: string;
+  };
+  message: string;
+  idempotencyKey: string;
+};
 type DispatchGatewayMethodInProcessOptions = {
-  /** Exact host-owned source reference for an in-process agent continuation. */
+  sessionSendCompletionOwner?: PluginRuntimeGatewayRequestScope["sessionSendCompletionOwner"];
   controllerInput?: SessionControllerInput;
   privateCompletion?: true;
-  /** Trusted input-owner policy; not accepted from the wire request. */
   replyExpectation?: ReplyExpectation;
   settleWakeReplay?: RequesterSettleWakeReplay;
   subagentCompletions?: readonly SubagentCompletion[];
@@ -18,7 +27,6 @@ type DispatchGatewayMethodInProcessOptions = {
   disableSyntheticClient?: boolean;
   expectFinal?: boolean;
   forceSyntheticClient?: boolean;
-  /** Host-only, request-scoped bridge for a plugin approval prompt. */
   allowHostPluginApprovalRequest?: boolean;
   nodeInvokeStream?: GatewayNodeInvokeStream;
   nodeInvokeApprovalSessionKey?: string;
@@ -36,7 +44,6 @@ type DispatchGatewayMethodInProcessOptions = {
   sessionCreation?: TrustedSessionCreation;
   requireScopedClient?: boolean;
   syntheticScopes?: string[];
-  /** Built-in adapters distinguish method minima from explicit or retained scope ceilings. */
   syntheticScopeMode?: "minimum" | "exact";
   timeoutMs?: number;
   signal?: AbortSignal;
@@ -44,27 +51,15 @@ type DispatchGatewayMethodInProcessOptions = {
   resolveGatewayContext?: GatewayContextResolver;
   prepareDispatchCurrent?: () => Promise<void>;
   sessionMutationCommitGuard?: () => void;
+  expectedSessionMutationTarget?: ExpectedSessionMutationTarget;
 };
 declare function dispatchGatewayMethodInProcessRaw(method: string, params: unknown, options?: DispatchGatewayMethodInProcessOptions): Promise<GatewayMethodDispatchResponse$1>;
-/** Error envelope returned by in-process Gateway method dispatch. */
 export type GatewayMethodDispatchError = NonNullable<GatewayMethodDispatchResponse["error"]>;
-/** Response envelope returned to plugins after dispatching a Gateway method. */
 export type GatewayMethodDispatchResponse = SchemaContract<Awaited<ReturnType<typeof dispatchGatewayMethodInProcessRaw>>>;
-/** Dispatch controls for plugin-initiated Gateway method calls. */
 export type GatewayMethodDispatchOptions = {
-  /** Wait for the Gateway's final response instead of returning the first response frame. */
   expectFinal?: boolean;
-  /** Maximum time to wait for Gateway dispatch before the runtime reports a timeout. */
   timeoutMs?: number;
 };
-/**
- * Dispatch a Gateway control-plane method from an authenticated plugin request scope.
- */
-export declare function dispatchGatewayMethod(
-/** Gateway method name, validated by the Gateway method router. */
-method: string,
-/** Method-specific params forwarded without SDK-side normalization. */
-params?: unknown,
-/** Dispatch behavior controls for response timing and timeout handling. */
-options?: GatewayMethodDispatchOptions): Promise<GatewayMethodDispatchResponse>;
+export declare function dispatchGatewayMethod(method: string, params?: unknown, options?: GatewayMethodDispatchOptions): Promise<GatewayMethodDispatchResponse>;
+export declare function sendToResolvedSession(input: ResolvedSessionSendInput): Promise<"accepted" | "forbidden" | "unconfirmed">;
 export {};

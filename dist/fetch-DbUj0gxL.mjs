@@ -1,0 +1,3 @@
+import{s as resolveEffectiveDebugProxyUrl}from"./env-CbpBaKx8.mjs";import{n as captureHttpExchangeAsync}from"./runtime-C0sAoHZ7.mjs";import"./proxy-capture-E9gn3V6J.mjs";import{t as createTelegramTransport}from"./fetch-transport-DZOY_xcn.mjs";
+//!extensions/telegram/src/fetch.ts
+function resolveTelegramTransport(e,t){return createTelegramTransport(e,{...t,debugProxyCapture:{captureHttpExchangeAsync,resolveEffectiveDebugProxyUrl}})}function resolveTelegramFetch(e,t){return resolveTelegramTransport(e,t).fetch}export{resolveTelegramTransport as n,resolveTelegramFetch as t};

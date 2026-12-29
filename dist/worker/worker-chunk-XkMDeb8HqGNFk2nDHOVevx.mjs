@@ -1,0 +1,43 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";import{SD as t,xD as n}from"./worker-chunk-IzF82AFkPp5cprhpDjfNoa.mjs";import{B as r,G as i,L as a}from"./worker-chunk-iDWd1O57GMsk8Yul1jc1DT.mjs";import{n as o,t as s}from"./worker-chunk-uUUr6tSwwFixv5faESszWS.mjs";import c from"node:os";import l from"node:path";import u from"node:fs/promises";function checkoutRelativePath(e){let t=l.posix.normalize(e.replaceAll(`\\`,`/`)).replace(/\/+$/u,``);if(!t||t===`.`||t.includes(`\0`)||l.posix.isAbsolute(t)||t===`..`||t.startsWith(`../`))throw new CarryWorkRefusedError(`Checkout ${JSON.stringify(e)} must be a folder inside this conversation's workspace; nothing was moved.`);return t}async function bundleInSandbox(e,t,n,r,i){let a=await e.backend.runShellCommand({script:g,args:[l.posix.join(e.containerWorkdir,t)],stdin:n,allowFailure:!0,signal:i});if(a.code===75)throw notCheckout(t);if(a.code===76)return!1;if(a.code!==0||a.stdout.length===0)throw Error(`The work in ${t} could not be read; nothing was moved.`);return await u.writeFile(r,a.stdout),!0}async function ownsGitData(e,n,i){let[a,o]=await Promise.all([r(e,[`rev-parse`,`--absolute-git-dir`],i),r(e,[`rev-parse`,`--path-format=absolute`,`--git-common-dir`],i)]);for(let e of/* @__PURE__ */ new Set([a,o])){let r=await u.realpath(e),i=l.relative(n,r);if(i.startsWith(`..`)||l.isAbsolute(i))return!1;let a=await t(r).catch(()=>void 0);if(!a||a.some(({dirent:e})=>e.isSymbolicLink()))return!1}return!await u.stat(l.join(o,`objects`,`info`,`alternates`)).catch(()=>void 0)}async function bundleOnHost(e,t,n,r,a){let[s,d]=await Promise.all([u.realpath(e),u.realpath(l.join(e,t)).catch(()=>void 0)]),g=d&&l.relative(s,d);if(!g||g.startsWith(`..`)||l.isAbsolute(g))throw notCheckout(t);let _=await i(d,[`rev-parse`,`--show-toplevel`],a);if(_.code!==0||await u.realpath(_.stdout.trim())!==d)throw notCheckout(t);if(!await ownsGitData(d,s,a))throw new CarryWorkRefusedError(`${t} keeps Git data outside this conversation's workspace, or too large or unreadable to check; nothing was moved.`);let v=await u.mkdtemp(l.join(c.tmpdir(),`openclaw-carry-index-`));try{return await o(d,!0,a,async e=>{let i=await e.run(d,[`rev-parse`,`--verify`,`-q`,`HEAD^{commit}`]);if(i.code!==0)throw notCheckout(t);let a=i.stdout.trim(),o=await e.require(d,[...p,a],{input:n,maxOutputBytes:m,terminateOnOutputLimit:!0}),s=o?o.split(/\r?\n/u).flatMap(e=>e.startsWith(`-`)?[`^${e.slice(1)}`]:[]):[`^${a}`];if(s.length===0)return!1;let c={...h,GIT_INDEX_FILE:l.join(v,`index`)};await e.require(d,[`read-tree`,a],{env:c}),await e.require(d,[`add`,`-A`],{env:c});let u=await e.require(d,[`write-tree`],{env:c}),g=await e.require(d,[`commit-tree`,`-p`,a,`-m`,`Unsaved work`,u],{env:c});await e.require(d,[`update-ref`,f,g]);try{await e.require(d,[`bundle`,`create`,r,f,`--stdin`],{input:`${s.join(`
+`)}\n`})}finally{await e.run(d,[`update-ref`,`-d`,f])}return!0})}finally{await u.rm(v,{recursive:!0,force:!0})}}async function importCarriedWork(e){let{projectRoot:t,refName:n,signal:i,source:a}=e,o=checkoutRelativePath(e.checkout),s={signal:i,beforeRun:e.assertCurrent},p=await r(t,[`for-each-ref`,`--count=200`,`--format=%(objectname)`,`refs/heads`,`refs/remotes`],s);if(!p)throw new CarryWorkRefusedError(unrelated(o),`carry-destination`);let h=p.split(/\r?\n/u).filter(e=>d.test(e)),g=await u.mkdtemp(l.join(c.tmpdir(),`openclaw-carry-`));try{let c=l.join(g,`work.bundle`),bundle=e=>{let t=`^${e.replace(/\r?\n/gu,`
+^`)}\n`;return a.kind===`sandbox`?bundleInSandbox(a.sandbox,o,t,c,i):bundleOnHost(a.workspaceDir,o,t,c,s)};if(h.length===0)throw Error(unrelated(o));if(!await bundle(h.join(`
+`))&&!await bundle(await r(t,[`rev-list`,...h],{...s,env:{GIT_NO_LAZY_FETCH:`1`,GIT_NO_REPLACE_OBJECTS:`1`},maxOutputBytes:m,terminateOnOutputLimit:!0})))throw new CarryWorkRefusedError(unrelated(o));e.assertCurrent(),await r(t,[`fetch`,`--no-tags`,`--no-write-fetch-head`,c,`${f}:${n}`],s)}finally{await u.rm(g,{recursive:!0,force:!0})}let[_,v,y]=(await r(t,[`rev-list`,`--parents`,`-n`,`1`,n],s)).split(` `);if(!_||!v||y!==void 0)throw await deleteCarryRef(t,n),Error(`The work in ${o} could not be read; nothing was moved.`);return{refName:n,work:_,commit:v,unsavedFiles:(await r(t,[`diff`,`--no-renames`,`--name-only`,`-z`,v,_],s)).split(`\0`).filter(Boolean).length}}async function deleteCarryRef(e,t){await i(e,[`update-ref`,`-d`,t])}async function applyUnsavedWork(e,t,n){await o(t,!0,{signal:n.signal,beforeRun:n.commitGuard},n=>n.require(t,[`restore`,`--source=${e}`,`--worktree`,`--`,`.`]))}async function listOnHost(e,t){let n=await u.realpath(e),folders=async e=>(await u.readdir(l.join(n,e),{withFileTypes:!0}).catch(()=>[])).filter(e=>e.isDirectory()&&!e.name.startsWith(`.`)).map(t=>l.join(e,t.name)),a=[];for(let e of await folders(``))a.push(e,...await folders(e));let s=[];for(let e of a){if(s.length>=y)break;let a=l.join(n,e),c=await u.lstat(l.join(a,`.git`)).catch(()=>void 0)&&await i(a,[`rev-parse`,`--show-toplevel`],{signal:t});if(!c||c.code!==0||c.stdout.trim()!==a||!await ownsGitData(a,n,{signal:t}))continue;let f=await r(a,[`rev-parse`,`--absolute-git-dir`],{signal:t}),p=await i(a,[`config`,`--file`,l.join(f,`config`),`--get`,`remote.origin.url`],{signal:t}),m=await i(a,[`rev-parse`,`--verify`,`-q`,`HEAD^{commit}`],{signal:t});if(m.code===0&&d.test(m.stdout.trim())){let n=await o(a,!0,{signal:t},e=>e.run(a,_));if(n.code!==0)continue;s.push({path:e.split(l.sep).join(`/`),originUrl:p.code===0?p.stdout.trim():``,commit:m.stdout.trim(),unsavedFiles:n.stdout.split(`\0`).filter(Boolean).length})}}return s}async function listCarryCheckouts(e,t){if(e.kind===`host`)return await listOnHost(e.workspaceDir,t);let n=await e.sandbox.backend.runShellCommand({script:v,args:[e.sandbox.containerWorkdir],allowFailure:!0,signal:t}),r=n.code===0?n.stdout.toString().split(`\0`):[],i=[];for(let e=0;e+3<r.length;e+=4){let t=r[e],n=r[e+1],a=r[e+2],o=Number(r[e+3]);d.test(a)&&Number.isSafeInteger(o)&&o>=0&&i.push({path:t,originUrl:n,commit:a,unsavedFiles:o})}return i.slice(0,y)}var CarryWorkRefusedError,d,f,p,m,h,g,notCheckout,unrelated,_,v,y,b=e((()=>{s(),a(),n(),CarryWorkRefusedError=class extends Error{constructor(e,t=`carry-checkout`){super(e),this.reason=t}},d=/^[a-f0-9]{40}(?:[a-f0-9]{24})?$/u,f=`refs/openclaw/carry`,p=[`rev-list`,`--boundary`,`--ignore-missing`,`--stdin`],m=16777216,h={GIT_AUTHOR_NAME:`OpenClaw`,GIT_AUTHOR_EMAIL:`openclaw@localhost`,GIT_COMMITTER_NAME:`OpenClaw`,GIT_COMMITTER_EMAIL:`openclaw@localhost`},g=String.raw`set -eu
+export GIT_NO_LAZY_FETCH=1 GIT_NO_REPLACE_OBJECTS=1 GIT_TERMINAL_PROMPT=0
+git() { command git -c core.hooksPath=/dev/null -c core.fsmonitor=false "$@"; }
+cd "$1" 2>/dev/null || exit 75
+test "$(git rev-parse --show-toplevel 2>/dev/null)" = "$(pwd -P)" || exit 75
+head=$(git rev-parse --verify -q 'HEAD^{commit}') || exit 75
+boundary=$(git ${p.join(` `)} "$head")
+if [ -z "$boundary" ]; then
+  exclusions="^$head"
+else
+  exclusions=$(printf '%s\n' "$boundary" | sed -n 's/^-/^/p')
+fi
+test -n "$exclusions" || exit 76
+dir=$(mktemp -d)
+trap 'git update-ref -d ${f} 2>/dev/null || true; rm -rf "$dir"' EXIT
+export GIT_INDEX_FILE="$dir/index"
+git read-tree "$head"
+git add -A
+tree=$(git write-tree)
+work=$(GIT_AUTHOR_NAME=OpenClaw GIT_AUTHOR_EMAIL=openclaw@localhost \
+  GIT_COMMITTER_NAME=OpenClaw GIT_COMMITTER_EMAIL=openclaw@localhost \
+  git commit-tree --no-gpg-sign -p "$head" -m "Unsaved work" "$tree")
+git update-ref ${f} "$work"
+printf '%s\n' "$exclusions" | git bundle create - ${f} --stdin
+`,notCheckout=e=>new CarryWorkRefusedError(`${e} is not a Git checkout with a commit in this conversation's workspace; nothing was moved.`),unrelated=e=>`${e} shares no history with this project; nothing was moved.`,_=[`--no-optional-locks`,`status`,`--porcelain=v1`,`-z`,`--untracked-files=all`,`--no-renames`],v=String.raw`set -u
+export GIT_NO_LAZY_FETCH=1 GIT_NO_REPLACE_OBJECTS=1 GIT_TERMINAL_PROMPT=0
+git() { command git -c core.hooksPath=/dev/null -c core.fsmonitor=false "$@"; }
+cd "$1" || exit 0
+status=$(mktemp) || exit 1
+trap 'rm -f "$status"' EXIT
+for marker in */.git */*/.git; do
+  dir=$(dirname "$marker")
+  test "$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null)" = "$(cd "$dir" && pwd -P)" || continue
+  commit=$(git -C "$dir" rev-parse --verify -q 'HEAD^{commit}') || continue
+  git -C "$dir" ${_.join(` `)} > "$status" || continue
+  origin=$(git -C "$dir" config --get remote.origin.url || true)
+  count=$(tr -cd '\000' < "$status" | wc -c)
+  printf '%s\0%s\0%s\0%s\0' "$dir" "$origin" "$commit" "$count"
+done
+`,y=32}));export{b as a,importCarriedWork as i,applyUnsavedWork as n,listCarryCheckouts as o,deleteCarryRef as r,CarryWorkRefusedError as t};

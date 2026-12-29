@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";function assertAllowedJsonFields(e,t,n,r={}){let i=Object.keys(e).find(e=>!t.has(e));if(i!==void 0){let e=i===``?`""`:i,t=r.reportField===!1?`an unexpected field`:`unexpected field ${r.fieldPrefix??``}${e}`;throw Error(`${n} has ${t}`)}}var t=e((()=>{}));export{t as n,assertAllowedJsonFields as t};

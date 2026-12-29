@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";import{n as t,o as n}from"./worker-chunk-gto4m3XT21U9FgFpvV2Yd3.mjs";var r,i=e((()=>{n(),r={id:`openclaw`,label:`OpenClaw embedded agent`,contextEngineHostCapabilities:t.capabilities,promptProjection:`captures`,supports:()=>({supported:!0,priority:0})}}));export{i as n,r as t};

@@ -1,0 +1,2 @@
+//!extensions/telegram/src/markdown-fence.ts
+function longestBacktickRun(e){let t=0;for(const n of e.matchAll(/`+/g))t=Math.max(t,n[0].length);return t}function markdownCodeFence(e){return"`".repeat(Math.max(3,longestBacktickRun(e)+1))}export{markdownCodeFence as n,longestBacktickRun as t};

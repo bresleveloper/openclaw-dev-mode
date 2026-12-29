@@ -16,6 +16,11 @@ var openclaw_plugin_default = {
 		"gmi-cloud",
 		"gmicloud"
 	],
+	providerNames: {
+		"gmi": "GMI Cloud",
+		"gmi-cloud": "GMI Cloud",
+		"gmicloud": "GMI Cloud"
+	},
 	providerAuthAliases: {
 		"gmi-cloud": "gmi",
 		"gmicloud": "gmi"
@@ -226,6 +231,7 @@ var gmi_default = defineSingleProviderPluginEntry({
 			dropReasoningFromHistory: false
 		}),
 		...buildProviderToolCompatFamilyHooks("openai"),
+		resolveRequestOutputTokens: (_model, _options, transportLimit) => transportLimit,
 		wrapStreamFn: wrapGmiOpenAIToolReasoning,
 		wrapSimpleCompletionStreamFn: wrapGmiOpenAIToolReasoning
 	}

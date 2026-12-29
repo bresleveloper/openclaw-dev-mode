@@ -1,4 +1,4 @@
-import { t as isMemoryMachineOutput } from "./.setup/cli-output-mode-VwoYL2-H.mjs";
+import { t as isMemoryMachineOutput } from "./.setup/cli-output-mode-X24G3MzI.mjs";
 import { definePluginEntry } from "openclaw/plugin-sdk/core";
 // extensions/memory-lancedb/cli-metadata.ts
 var cli_metadata_default = definePluginEntry({

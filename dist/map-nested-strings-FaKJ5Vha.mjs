@@ -1,0 +1,2 @@
+//!src/shared/map-nested-strings.ts
+function mapNestedStrings(e,t){if(typeof e===`string`)return t(e);if(Array.isArray(e))return e.map(e=>mapNestedStrings(e,t));if(!e||typeof e!==`object`)return e;return Object.fromEntries(Object.entries(e).map(([e,n])=>[e,mapNestedStrings(n,t)]))}export{mapNestedStrings as t};

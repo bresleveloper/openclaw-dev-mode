@@ -1,0 +1,2 @@
+//!src/update/launcher-usage-error.ts
+function reportLauncherUsageError(e){if(e!==0&&process.env.OPENCLAW_LAUNCHER_IPC===`1`&&process.connected)process.send?.({type:`openclaw.usage-error`,exitCode:e},()=>{})}export{reportLauncherUsageError as t};

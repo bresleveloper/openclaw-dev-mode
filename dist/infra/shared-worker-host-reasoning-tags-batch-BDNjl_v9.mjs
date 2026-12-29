@@ -1,0 +1,1 @@
+import{o as e,r as t}from"./shared-worker-host-tagged-reply-control-81BdJm8d.mjs";function stripReasoningTagsFromMarkdown(n,r){return t(n,e(n),{depth:0,visibleEver:!1},{final:!0,mode:r.recoverUnclosed===!1?`hide`:r.mode===`preserve`?`static-preserve`:`static-strict`,scope:r.scope}).filter(e=>e.kind===`text`).map(e=>e.text).join(``)}export{stripReasoningTagsFromMarkdown as t};

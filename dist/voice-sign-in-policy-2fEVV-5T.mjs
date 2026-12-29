@@ -1,0 +1,3 @@
+import{u as listProfilesForProvider}from"./order-YaleLhxy.mjs";import{o as resolveProviderModelAuthPolicy}from"./model-runtime-policy-bn6YOYHM.mjs";import{c as profileTypeToAuthMode}from"./model-auth-provider-config-C3q-o8J5.mjs";
+//!src/agents/voice-sign-in-policy.ts
+function signInNeedsApiKeyForVoice(e,t){return listProfilesForProvider(e,t).some(n=>{const r=e.profiles[n];if(!r||r.type===`api_key`)return false;const i=resolveProviderModelAuthPolicy({provider:t,mode:profileTypeToAuthMode(r.type),authFlow:r.type===`oauth`?r.authFlow:void 0,capability:`audio-transcription`});return!i.compatible&&i.authRequirement===`api-key`})}export{signInNeedsApiKeyForVoice as t};

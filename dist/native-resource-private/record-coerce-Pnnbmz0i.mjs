@@ -1,0 +1,2 @@
+//!packages/normalization-core/src/record-coerce.ts
+function isRecord(e){return e!==null&&typeof e===`object`&&!Array.isArray(e)}function readStringField(e,t){const n=e?.[t];return typeof n===`string`?n:void 0}function asOptionalRecord(e){return isRecord(e)?e:void 0}function asNullableRecord(e){return isRecord(e)?e:null}function asOptionalObjectRecord(e){return e&&typeof e===`object`?e:void 0}export{readStringField as a,isRecord as i,asOptionalObjectRecord as n,asOptionalRecord as r,asNullableRecord as t};

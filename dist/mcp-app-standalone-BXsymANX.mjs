@@ -1,0 +1,1 @@
+import{n as handleMcpAppStandaloneHttpRequest,t as createMcpAppStandaloneTicket}from"./mcp-app-standalone-BJMR_1r1.mjs";export{createMcpAppStandaloneTicket,handleMcpAppStandaloneHttpRequest};

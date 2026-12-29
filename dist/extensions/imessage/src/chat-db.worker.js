@@ -19,8 +19,8 @@ function openExistingSqliteWorkerBackend(_input, context) {
 				const row = executeSqliteQueryTakeFirstSync(db, query.selectFrom("message").select("guid").where("ROWID", "=", command.input.messageId));
 				return typeof row?.guid === "string" ? row.guid : null;
 			}
-			if (command.type === "messageChats") return executeSqliteQuerySync(db, query.selectFrom("message as m").innerJoin("chat_message_join as cmj", "cmj.message_id", "m.ROWID").innerJoin("chat as c", "c.ROWID", "cmj.chat_id").select([
-				"cmj.chat_id as chatId",
+			if (command.type === "messageChats") return executeSqliteQuerySync(db, query.selectFrom("message as m").leftJoin("chat_message_join as cmj", "cmj.message_id", "m.ROWID").leftJoin("chat as c", "c.ROWID", "cmj.chat_id").select([
+				"c.ROWID as chatId",
 				"c.guid as chatGuid",
 				"c.chat_identifier as chatIdentifier"
 			]).where("m.guid", "=", command.input.messageGuid)).rows;

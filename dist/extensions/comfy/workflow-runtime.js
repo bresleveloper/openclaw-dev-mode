@@ -1,4 +1,4 @@
-import { createComfyTimeoutError, readJsonResponse, resolveComfyRemainingMs } from "./workflow-http.js";
+import { i as provider_http_exports, n as readJsonResponse, r as resolveComfyRemainingMs, t as createComfyTimeoutError } from "./.setup/workflow-http-y8VvGDo-.mjs";
 import { randomInt } from "node:crypto";
 import fs from "node:fs/promises";
 import { bufferToBlobPart } from "openclaw/plugin-sdk/blob-runtime";
@@ -7,7 +7,6 @@ import { extensionForMime } from "openclaw/plugin-sdk/media-mime";
 import { resolvePositiveTimerTimeoutMs } from "openclaw/plugin-sdk/number-runtime";
 import { isProviderApiKeyConfigured, isProviderApiKeyConfiguredAsync } from "openclaw/plugin-sdk/provider-auth";
 import { resolveApiKeyForProvider } from "openclaw/plugin-sdk/provider-auth-runtime";
-import { assertOkOrThrowHttpError, readProviderBinaryResponse, redactProviderResponseErrorText, resolveProviderHttpRequestConfig } from "openclaw/plugin-sdk/provider-http";
 import { sleepWithAbort } from "openclaw/plugin-sdk/retry-runtime";
 import { normalizeSecretInputString, resolveConfiguredSecretInputString, resolveSecretInputString } from "openclaw/plugin-sdk/secret-input-runtime";
 import { canResolveEnvSecretRefInReadOnlyPath } from "openclaw/plugin-sdk/secret-ref-readonly";
@@ -20,7 +19,7 @@ function isTerminalComfyHistory(entry, headers) {
 		const messages = entry.status.messages;
 		const errorDetails = (Array.isArray(messages) ? messages.findLast((message) => Array.isArray(message) && message[0] === "execution_error") : void 0)?.[1];
 		const detail = isRecord(errorDetails) ? normalizeOptionalString(errorDetails.exception_message) : void 0;
-		throw new Error(`Comfy workflow failed${detail ? `: ${redactProviderResponseErrorText(detail, headers)}` : ""}`);
+		throw new Error(`Comfy workflow failed${detail ? `: ${(0, provider_http_exports.redactProviderResponseErrorText)(detail, headers)}` : ""}`);
 	}
 	return entry.status?.completed === true || Boolean(entry.outputs && Object.keys(entry.outputs).length);
 }
@@ -97,7 +96,7 @@ async function loadComfyWorkflow(config) {
 	if (!workflowPath) throw new Error("plugins.entries.comfy.config.<capability>.workflow or workflowPath is required");
 	const resolvedPath = resolveUserPath(workflowPath);
 	const raw = await fs.readFile(resolvedPath, "utf8");
-	const parsed = JSON.parse(raw);
+	const parsed = JSON.parse(raw.replace(/^\uFEFF/u, ""));
 	if (!isRecord(parsed)) throw new Error(`Comfy workflow at ${resolvedPath} must be a JSON object`);
 	return parsed;
 }
@@ -179,7 +178,6 @@ function resolveComfyConfigurationReadiness(params) {
 	if (configuredApiKey.status === "available") return true;
 	if (configuredApiKey.status === "configured_unavailable") return false;
 }
-/** The released resolveCapabilityModelCandidates SDK needs this hook through 2026-12-31. */
 function isComfyCapabilityConfigured(params) {
 	return resolveComfyConfigurationReadiness(params) ?? isProviderApiKeyConfigured({
 		provider: "comfy",
@@ -221,7 +219,7 @@ async function runComfyWorkflow(params) {
 	})).apiKey : void 0;
 	if (mode === "cloud" && !apiKey) throw new Error("Comfy Cloud API key missing");
 	const explicitAllowPrivateNetwork = asBoolean(capabilityConfig.allowPrivateNetwork) === true;
-	const { baseUrl, allowPrivateNetwork, headers, dispatcherPolicy } = resolveProviderHttpRequestConfig({
+	const { baseUrl, allowPrivateNetwork, headers, dispatcherPolicy } = (0, provider_http_exports.resolveProviderHttpRequestConfig)({
 		baseUrl: normalizeOptionalString(capabilityConfig.baseUrl),
 		defaultBaseUrl: mode === "cloud" ? DEFAULT_COMFY_CLOUD_BASE_URL : DEFAULT_COMFY_LOCAL_BASE_URL,
 		allowPrivateNetwork: mode === "local" || explicitAllowPrivateNetwork,
@@ -310,7 +308,7 @@ async function runComfyWorkflow(params) {
 				const status = await read(`/api/job/${promptId}/status`, "status");
 				if (status.status === "completed") return await read(`/api/history_v2/${promptId}`, "history");
 				if (status.status === "failed" || status.status === "cancelled") {
-					const detail = redactProviderResponseErrorText(status.error ?? status.message ?? promptId, headers);
+					const detail = (0, provider_http_exports.redactProviderResponseErrorText)(status.error ?? status.message ?? promptId, headers);
 					throw new Error(`Comfy workflow ${status.status}: ${detail}`);
 				}
 			} else {
@@ -375,7 +373,7 @@ async function runComfyWorkflow(params) {
 			auditContext
 		});
 		try {
-			await assertOkOrThrowHttpError(firstResponse.response, "Comfy output download failed", {
+			await (0, provider_http_exports.assertOkOrThrowHttpError)(firstResponse.response, "Comfy output download failed", {
 				requestHeaders: headers,
 				bodyTimeoutMs: remainingMs,
 				onBodyTimeout: () => createComfyTimeoutError(timeoutMs)
@@ -383,7 +381,7 @@ async function runComfyWorkflow(params) {
 			const mimeType = normalizeOptionalString(firstResponse.response.headers.get("content-type")) || "application/octet-stream";
 			const downloadLabel = `Comfy ${params.capability} output download`;
 			return {
-				buffer: await readProviderBinaryResponse(firstResponse.response, downloadLabel, params.capability === "music" ? "audio" : params.capability, {
+				buffer: await (0, provider_http_exports.readProviderBinaryResponse)(firstResponse.response, downloadLabel, params.capability === "music" ? "audio" : params.capability, {
 					maxBytes,
 					chunkTimeoutMs: remainingMs(),
 					timeoutMs: remainingMs,

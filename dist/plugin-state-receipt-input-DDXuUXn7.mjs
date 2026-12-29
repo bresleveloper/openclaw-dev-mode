@@ -1,0 +1,3 @@
+import{F as pluginStatePublicationKey}from"./plugin-state-store.kernel-BQlDedSZ.mjs";
+//!src/plugin-state/plugin-state-receipt-input.ts
+function preparePluginStateReceiptInput(e){switch(e.type){case`pluginState.register`:case`pluginState.registerIfAbsent`:case`pluginState.replaceEntry`:case`pluginState.compareUpdate`:case`pluginState.replace`:{const t=e.input;const n=`entries`in t?t.entries:`valueJson`in t?[t]:[];return new Map(n.map(e=>[pluginStatePublicationKey({plugin_id:t.pluginId,namespace:t.namespace,entry_key:e.key}),e.valueJson]))}default:return}}export{preparePluginStateReceiptInput as t};

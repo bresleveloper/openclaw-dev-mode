@@ -78,7 +78,9 @@ route to a per-model edit endpoint with per-model reference limits:
 | Krea 2                    | `krea/v2/{medium,large}/text-to-image`                | none (style refs) | 10 style references  |
 
 <Warning>
-Flux image-to-image requests do **not** support `aspectRatio` overrides. GPT
+FLUX dev image-to-image requests reject `size`, `aspectRatio`, and `resolution`
+overrides; the edit endpoint has no `image_size` field. Text-to-image geometry
+remains supported. GPT
 Image and Nano Banana 2 edit requests use fal's `/edit` endpoint and accept
 aspect-ratio hints. Nano Banana 2 also accepts extra-native wide/tall ratios
 such as `4:1`, `1:4`, `8:1`, and `1:8`; Krea 2 validates its own smaller
@@ -194,22 +196,51 @@ The bundled `fal` video-generation provider defaults to
     - `fal/fal-ai/wan/v2.2-a14b/text-to-video`
     - `fal/fal-ai/wan/v2.2-a14b/image-to-video`
 
-    **Seedance 2.0:**
+    **Seedance:** `fal/bytedance/seedance-<version>/<mode>`, for example
+    `fal/bytedance/seedance-2.6/flash/text-to-video`
 
-    - `fal/bytedance/seedance-2.0/fast/text-to-video`
-    - `fal/bytedance/seedance-2.0/fast/image-to-video`
-    - `fal/bytedance/seedance-2.0/fast/reference-to-video`
-    - `fal/bytedance/seedance-2.0/text-to-video`
-    - `fal/bytedance/seedance-2.0/image-to-video`
-    - `fal/bytedance/seedance-2.0/reference-to-video`
+    - `<version>`: `2.0`, `2.0/fast`, `2.0/mini`, `2.0/us`, `2.5`, `2.5/flash`, `2.5/us`, `2.6`, or `2.6/flash`
+    - `<mode>`: `text-to-video`, `image-to-video`, or `reference-to-video`
 
-    MiniMax Live and HeyGen requests send only the prompt plus an optional
-    single reference image; other overrides are not forwarded. Seedance models
-    accept `aspectRatio`, `size`, `resolution`, durations of 4-15 seconds, and
-    an audio toggle.
-    Unsupported geometry and audio hints for MiniMax Live and HeyGen appear in
-    the CLI's `ignoredOverrides` output. Kling and Wan also report the audio
-    toggle as ignored; Seedance 2.0 supports it.
+    Use a listed `text-to-video` endpoint for a prompt alone. The listed
+    `image-to-video` endpoints require one starting image. For a video reference,
+    choose a Seedance `reference-to-video` endpoint. OpenClaw skips incompatible
+    endpoints before submission and tries the next configured fallback.
+
+    HeyGen Video Agent requests send only the prompt. Reference images are
+    rejected before a job is submitted: remove the image or choose a video model
+    that supports images. The [published fal input schema](https://fal.ai/api/openapi/queue/openapi.json?endpoint_id=fal-ai/heygen/v2/video-agent)
+    has no image input (checked December 8, 2026).
+
+    MiniMax Live requests still send the prompt plus an optional single reference
+    image. Other overrides for MiniMax Live and HeyGen are not forwarded and appear
+    in `ignoredOverrides`, including `durationSeconds`.
+
+    Each listed endpoint has its own controls. OpenClaw selects the nearest
+    supported duration and reports the adjustment. Resolution hints are matched
+    against each model's choices; hints that cannot be matched are reported as
+    ignored. The endpoint schemas below were checked on December 18, 2026.
+
+    | Family | OpenClaw duration choices | Resolutions | Audio toggle |
+    | --- | --- | --- | --- |
+    | [Kling v2.1 master](https://fal.ai/api/openapi/queue/openapi.json?endpoint_id=fal-ai/kling-video/v2.1/master/text-to-video) | 5 or 10 seconds | Ignored | Ignored |
+    | [Wan v2.2 a14b](https://fal.ai/api/openapi/queue/openapi.json?endpoint_id=fal-ai/wan/v2.2-a14b/text-to-video) | Whole seconds from 2 to 10 | `480p`, `580p`, `720p` | Ignored |
+    | [Seedance 2.0](https://fal.ai/api/openapi/queue/openapi.json?endpoint_id=bytedance/seedance-2.0/text-to-video), 2.0 US | Whole seconds from 4 to 15 | `480p`, `720p`, `1080p`, `4k` | Supported |
+    | [Seedance 2.0 fast](https://fal.ai/api/openapi/queue/openapi.json?endpoint_id=bytedance/seedance-2.0/fast/text-to-video), 2.0 mini | Whole seconds from 4 to 15 | `480p`, `720p` | Supported |
+    | [Seedance 2.5](https://fal.ai/api/openapi/queue/openapi.json?endpoint_id=bytedance/seedance-2.5/text-to-video), 2.5 US | Whole seconds from 4 to 30 | `480p`, `720p`, `1080p`, `4k` | Supported |
+    | [Seedance 2.5 Flash](https://fal.ai/api/openapi/queue/openapi.json?endpoint_id=bytedance/seedance-2.5/flash/text-to-video) | Whole seconds from 4 to 30 | `480p`, `720p` | Supported |
+    | [Seedance 2.6](https://fal.ai/api/openapi/queue/openapi.json?endpoint_id=bytedance/seedance-2.6/text-to-video) | Whole seconds from 4 to 30 | `720p`, `1080p`, `4k` | Supported |
+    | [Seedance 2.6 Flash](https://fal.ai/api/openapi/queue/openapi.json?endpoint_id=bytedance/seedance-2.6/flash/text-to-video) | Whole seconds from 4 to 30 | `720p`, `1080p` | Supported |
+
+    Seedance 2.5 and 2.6 `image-to-video` ignore `aspectRatio`.
+
+    Wan duration requests use a nominal frame budget at 16 fps, not a measured
+    output duration. Omitting duration keeps the endpoint default.
+
+    No listed endpoint accepts a raw `size`. OpenClaw uses it as an aspect-ratio
+    hint when possible; otherwise it reports it as ignored. Unlisted custom
+    endpoints preserve forwarding of `size`, `aspectRatio`, `resolution`, and
+    `durationSeconds`. Their control schemas are not validated by OpenClaw.
 
   </Accordion>
 
@@ -273,12 +304,20 @@ The bundled `fal` video-generation provider defaults to
 The bundled `fal` plugin also registers a music-generation provider for the
 shared `music_generate` tool.
 
-| Capability    | Value                                                                                                                    |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Default model | `fal/fal-ai/minimax-music/v2.6`                                                                                          |
-| Models        | `fal-ai/minimax-music/v2.6` (mp3), `fal-ai/ace-step/prompt-to-audio` (wav), `fal-ai/stable-audio-25/text-to-audio` (wav) |
-| Max duration  | 240 seconds                                                                                                              |
-| Runtime       | Synchronous request plus generated audio download                                                                        |
+Generated audio downloads, including redirects, use public-network destination
+checks. Custom relays must return public audio URLs; private or internal asset
+URLs are rejected. If your relay serves audio from private storage, return a
+short-lived signed HTTPS URL on a public host instead. The downloader does not
+forward the fal API key.
+
+| Capability    | Value                                                                                                                         |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Default model | `fal/fal-ai/minimax-music/v2.6`                                                                                               |
+| Models        | `fal-ai/minimax-music/v2.6` (mp3, wav), `fal-ai/ace-step/prompt-to-audio` (wav), `fal-ai/stable-audio-25/text-to-audio` (wav) |
+| Duration      | MiniMax: automatic; ACE-Step: 5–240 seconds; Stable Audio: integer seconds from 1–190                                         |
+| Runtime       | Synchronous request plus generated audio download                                                                             |
+
+The [MiniMax Music 2.6 schema](https://fal.ai/api/openapi/queue/openapi.json?endpoint_id=fal-ai/minimax-music/v2.6) lists MP3 as the default (checked December 2, 2026).
 
 Use fal as the default music provider:
 
@@ -301,6 +340,13 @@ but not both in the same request. ACE-Step and Stable Audio are
 prompt-to-audio endpoints; choose them with the `model` override when you want
 those model families. ACE-Step rejects explicit lyrics; Stable Audio rejects
 both lyrics and instrumental mode.
+
+MiniMax Music 2.6 rejects `durationSeconds`; fal does not document a duration
+input for that endpoint. Stable Audio rejects fractional durations and values
+outside 1–190 seconds. The SDK and music runtime accept fractional ACE-Step
+durations from 5–240 seconds; the `music_generate` tool accepts only integer
+seconds. These constraints are checked before submission, without rounding or
+clamping.
 
 <Tip>
 The tables and accordions above cover the model families the bundled fal

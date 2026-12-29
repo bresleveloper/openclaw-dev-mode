@@ -1,12 +1,11 @@
+import type { Model, ToolCall } from "@openclaw/llm-core";
 import type { ChatCompletionMessageParam } from "openai/resources/chat/completions.js";
-import { isGoogleGemini3ThinkingLevelModel } from "../internal/google-model-family.js";
-import type { ProviderModel } from "../provider-types.js";
-import type { AssistantMessage } from "../types.js";
+import { isGoogleThinkingLevelModel } from "../internal/google-model-family.js";
+import { isNativeOpenAIEndpoint } from "./openai-completions-compat.js";
 import {
-  detectOpenAICompletionsCompat,
-  isNativeOpenAIEndpoint,
-} from "./openai-completions-compat.js";
-import { requiresReasoningContentReplay } from "./openai-completions-reasoning-replay.js";
+  observesStreamedReasoning,
+  requiresReasoningContentReplay,
+} from "./openai-completions-reasoning-replay.js";
 import {
   GEMINI_THOUGHT_SIGNATURE_VALIDATOR_SKIP,
   type OpenAIModeModel,
@@ -22,39 +21,46 @@ function hasGoogleCompatThoughtSignatureTruncationFootprint(value: string): bool
   );
 }
 
-// Resolve against the exact source occurrence, before IDs can alias another turn.
-export function toolCallThoughtSignatureReplay(
-  model: Pick<ProviderModel, "api" | "provider" | "id" | "baseUrl" | "reasoning" | "compat">,
-  message: Pick<AssistantMessage, "api" | "provider" | "model">,
-  thoughtSignature: string | undefined,
+export function replayCompletionsToolCall(
+  tool: ToolCall,
+  model: Pick<Model, "id" | "thinkingLevelMap">,
+  google: boolean,
+  sameRoute: boolean,
 ) {
-  const endpointClass = detectOpenAICompletionsCompat(model).capabilities.endpointClass;
-  const google =
-    model.provider === "google" ||
-    endpointClass === "google-generative-ai" ||
-    endpointClass === "google-vertex";
-  const fallback =
-    google && isGoogleGemini3ThinkingLevelModel(model.id)
-      ? GEMINI_THOUGHT_SIGNATURE_VALIDATOR_SKIP
-      : undefined;
-  const sameRoute =
-    message.api === model.api && message.provider === model.provider && message.model === model.id;
-  let signature = sameRoute ? thoughtSignature : undefined;
-  // Encrypted reasoning details (JSON) replay through reasoning_details instead.
-  if (!google && signature?.trimStart().startsWith("{")) {
-    signature = undefined;
+  const call = {
+    id: tool.id,
+    type: "function" as const,
+    function: { name: tool.name, arguments: JSON.stringify(tool.arguments) },
+  };
+  const signature = sameRoute && tool.thoughtSignature;
+  if (
+    !signature ||
+    (!tool.thoughtSignatureFormat &&
+      hasGoogleCompatThoughtSignatureTruncationFootprint(signature.trim()))
+  ) {
+    return google && isGoogleThinkingLevelModel(model)
+      ? {
+          ...call,
+          extra_content: { google: { thought_signature: GEMINI_THOUGHT_SIGNATURE_VALIDATOR_SKIP } },
+        }
+      : call;
   }
-  signature ||= fallback;
-  if (signature && hasGoogleCompatThoughtSignatureTruncationFootprint(signature.trim())) {
-    signature = fallback;
+  if (!tool.thoughtSignatureFormat && signature.trimStart().startsWith("{")) {
+    return call;
   }
-  if (!signature) {
-    return undefined;
+  const field = { thought_signature: signature };
+  switch (tool.thoughtSignatureFormat ?? (google ? "google" : "provider_specific_fields")) {
+    case "google":
+      return { ...call, extra_content: { google: field } };
+    case "function":
+      return { ...call, function: { ...call.function, ...field } };
+    case "tool_call":
+      return { ...call, ...field };
+    case "provider_specific_fields":
+      return { ...call, provider_specific_fields: field };
+    default:
+      return call;
   }
-  // Compatible proxies get only signatures issued on this route; adapters may move them.
-  return google
-    ? { extra_content: { google: { thought_signature: signature } } }
-    : { provider_specific_fields: { thought_signature: signature } };
 }
 
 export const COMPLETIONS_REASONING_REPLAY_FIELDS = [
@@ -79,7 +85,6 @@ function sanitizeOpenRouterReasoningReplayFields(record: ReasoningReplayMessage)
     delete record.reasoning_details;
   }
 
-  // Empty reasoning artifacts are rejected by OpenRouter/DeepSeek replay.
   for (const field of ["reasoning", "reasoning_content"] as const) {
     if (field in record && (typeof record[field] !== "string" || record[field] === "")) {
       delete record[field];
@@ -106,10 +111,6 @@ function shouldPreserveOpenRouterReasoningReplay(model: OpenAIModeModel): boolea
   return !(normalizedModelId.startsWith("anthropic/") || normalizedModelId.startsWith("x-ai/"));
 }
 
-// OpenAI Chat Completions assistant-message input does not define reasoning
-// replay fields, while OpenRouter and DeepSeek-style providers document
-// compatible pass-back contracts. Keep valid provider-owned replay fields, but
-// strip them for stock OpenAI before a follow-up request hits the wire.
 export function applyCompletionsReplay(
   outgoingMessages: ChatCompletionMessageParam[],
   model: OpenAIModeModel,
@@ -124,7 +125,7 @@ export function applyCompletionsReplay(
     compat.requiresReasoningContentOnAssistantMessages ||
     compat.thinkingFormat === "deepseek" ||
     compat.thinkingFormat === "zai" ||
-    (model.reasoning &&
+    ((model.reasoning || observesStreamedReasoning(model)) &&
       !isNativeOpenAIEndpoint(model) &&
       shouldPreserveOpenRouterReasoningReplay(model)) ||
     requiresReasoningContentReplay(model.id);
@@ -139,7 +140,6 @@ export function applyCompletionsReplay(
       const requiresReasoningContent =
         model.compat?.requiresReasoningContentOnAssistantMessages === true;
       if (preserveReasoningContent && requiresReasoningContent) {
-        // Only an explicit endpoint contract overrides the server's emitted field name.
         for (const field of ["reasoning_content", "reasoning", "reasoning_text"] as const) {
           if (typeof record[field] === "string" && record[field].length > 0) {
             record.reasoning_content = record[field];

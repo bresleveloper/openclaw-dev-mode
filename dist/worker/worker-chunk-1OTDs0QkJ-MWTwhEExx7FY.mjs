@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";import{t}from"./worker-chunk-Vci7HhunDgEM94SZLecNhJ.mjs";import{i as n}from"./worker-chunk-JDWmRq1JrVHZKGyR6QRFJ4.mjs";import{t as r}from"./worker-chunk-8WmE7osificc4Nh4YtpAXS.mjs";function init_browser_config(){return(init_browser_config=e((()=>{n(),t(),r()})))()}export{init_browser_config as t};

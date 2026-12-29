@@ -1,46 +1,14 @@
-import { Fi as InternalHookEventType, IT as MessageHookMediaFact, Ii as InternalHookHandler, J_ as initializeGlobalHookRunner, MT as PluginHookMessageContext, NT as PluginHookMessageReceivedEvent, PT as PluginHookMessageSentEvent, Pi as InternalHookEvent, Y_ as resetGlobalHookRunner, i as FinalizedMsgContext, kT as PluginHookInboundMessageMetadata, o as OriginatingChannelType } from "../config-contracts-BcsHtjyP.js";
-import "../types.openclaw-A0y1x1SF.js";
-import "../index-DSy-_0fC.js";
+import { Jd as InternalHookEventType, NT as initializeGlobalHookRunner, PT as resetGlobalHookRunner, Xd as MessageReceivedHookContext, Yd as InternalHookHandler, Zd as MessageSentHookContext, _E as PluginHookMessageReceivedEvent, bE as MessageHookMediaFact, gE as PluginHookMessageContext, gM as FinalizedMsgContext, pE as PluginHookInboundMessageMetadata, qd as InternalHookEvent, vE as PluginHookMessageSentEvent, vM as OriginatingChannelType } from "../config-contracts-BcohV1Cu.js";
+import "../types.openclaw-aZt8pS9q.js";
 type FireAndForgetBoundedHookOptions = {
   maxConcurrency?: number;
   maxQueue?: number;
   timeoutMs?: number;
 };
 export declare function fireAndForgetHook(task: Promise<unknown>, label: string, logger?: (message: string) => void): void;
-/** Queue a fire-and-forget hook with bounded concurrency, queue depth, and timeout logs. */
 export declare function fireAndForgetBoundedHook(task: () => Promise<unknown>, label: string, logger?: (message: string) => void, options?: FireAndForgetBoundedHookOptions): void;
-type MessageReceivedHookContext = {
-  /** Sender identifier (e.g., phone number, user ID) */
-  from: string;
-  content: string;
-  /** Unix timestamp when the message was received */
-  timestamp?: number;
-  channelId: string;
-  /** Provider account ID for multi-account setups */
-  accountId?: string;
-  conversationId?: string;
-  /** Message ID from the provider */
-  messageId?: string;
-  /** Staged, locally usable attachments in stable source order. */
-  media?: MessageHookMediaFact[];
-  /** Original attachment facts when local staging has not completed yet. */
-  originalMedia?: MessageHookMediaFact[];
-  /** True when originalMedia is present but media is withheld pending staging. */
-  mediaStagingPending?: boolean;
-  /** Additional provider-specific metadata */
-  metadata?: Record<string, unknown>;
-};
-type MessageSentHookContext = Pick<MessageReceivedHookContext, "content" | "channelId" | "accountId" | "conversationId" | "messageId"> & {
-  to: string;
-  success: boolean;
-  error?: string;
-  isGroup?: boolean;
-  groupId?: string;
-};
-/** Register for a family (e.g. "command") or an exact action (e.g. "command:new"). */
 export declare function registerInternalHook(eventKey: string, handler: InternalHookHandler): void;
 export declare function clearInternalHooks(): void;
-/** Dispatch family handlers before exact-action handlers, in registration order; isolate errors. */
 export declare function triggerInternalHook(event: InternalHookEvent): Promise<void>;
 export declare function createInternalHookEvent(type: InternalHookEventType, action: string, sessionKey: string, context?: Record<string, unknown>): InternalHookEvent;
 type CanonicalSentMessageHookContext = MessageSentHookContext & Pick<PluginHookMessageContext, "sessionKey" | "runId" | "trace" | "callDepth">;

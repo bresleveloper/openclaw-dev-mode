@@ -1,8 +1,8 @@
-import { oA as ChannelSetupDmPolicy } from "../config-contracts-BcsHtjyP.js";
-import { r as OpenClawConfig } from "../types.openclaw-A0y1x1SF.js";
-import { d as DmPolicy } from "../types.base-BJujKINr.js";
-import "../types-BlIxQ8NP.js";
-import { d as ChannelSetupAdapter, m as ChannelId } from "../manifest-registry-DEOm-7AJ.js";
+import { VA as ChannelSetupDmPolicy } from "../config-contracts-BcohV1Cu.js";
+import { d as DmPolicy } from "../types.base-DWJfwH7G.js";
+import "../types-DL8oiY2y.js";
+import { r as OpenClawConfig } from "../types.openclaw-aZt8pS9q.js";
+import { g as ChannelId, p as ChannelSetupAdapter } from "../manifest-registry.types-BNm0oa0q.js";
 type DmPolicyAccountConfig = {
   dmPolicy?: DmPolicy;
   allowFrom?: ReadonlyArray<string | number> | null;
@@ -40,7 +40,6 @@ type CreateChannelDmPolicyParams<TConfig extends DmPolicyAccountConfig> = {
   setupSurface?: ChannelSetupAdapter | (() => ChannelSetupAdapter);
   promptAllowFrom: NonNullable<ChannelSetupDmPolicy["promptAllowFrom"]>;
 };
-/** Build an account-aware DM policy descriptor for channel setup flows. */
 export declare function createChannelDmPolicy<TConfig extends DmPolicyAccountConfig>(params: CreateChannelDmPolicyParams<TConfig>): ChannelSetupDmPolicy & {
   promptAllowFrom: NonNullable<ChannelSetupDmPolicy["promptAllowFrom"]>;
 };

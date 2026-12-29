@@ -1,1 +1,0 @@
-import{n as e,t}from"./worker-chunk-BS7bDBGR.mjs";t();export{e as sendMessage};

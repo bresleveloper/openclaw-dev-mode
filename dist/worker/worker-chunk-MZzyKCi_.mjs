@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Du4wjDfF.mjs";import{n as t,r as n}from"./worker-chunk-CcSk6KWb.mjs";import{v as r,y as i}from"./worker-chunk-B0T3GYqf.mjs";function engineUnboundedRowLimit(e){return n(e)?i`all`:i.lit(-1)}function init_row_limit(){return(init_row_limit=e((()=>{r(),t()})))()}export{init_row_limit as n,engineUnboundedRowLimit as t};

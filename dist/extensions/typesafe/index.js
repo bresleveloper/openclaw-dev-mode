@@ -1,13 +1,36 @@
-import { a as ConfigSchema, c as providerBaseUrl, i as translateTypeSafeDecisionBatch, l as runtimeConfig, s as hasCredentials } from "./.setup/decision-codec-BJkpuJSs.mjs";
+import { a as ConfigSchema, c as providerBaseUrl, i as translateTypeSafeDecisionBatch, l as runtimeConfig, s as hasCredentials } from "./.setup/decision-codec-B1WGlrhh.mjs";
 import { definePluginEntry } from "openclaw/plugin-sdk/plugin-entry";
 import { findNormalizedProviderValue } from "openclaw/plugin-sdk/model-ref-parse";
 import { resolveSecretInputString } from "openclaw/plugin-sdk/secret-input";
 import { getPreparedPluginSecretInput } from "openclaw/plugin-sdk/secret-input-runtime";
 import { createLazyRuntimeModule } from "openclaw/plugin-sdk/lazy-runtime";
-import { resolveProviderRequestHeaders } from "openclaw/plugin-sdk/provider-http";
 import { omitNullRequestHeaders } from "openclaw/plugin-sdk/provider-request-headers";
+// \0rolldown/runtime.js
+var __defProp = Object.defineProperty;
+var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __exportAll = (all, no_symbols) => {
+	let target = {};
+	for (var name in all) __defProp(target, name, {
+		get: all[name],
+		enumerable: true
+	});
+	if (!no_symbols) __defProp(target, Symbol.toStringTag, { value: "Module" });
+	return target;
+};
+var __copyProps = (to, from, except, desc) => {
+	if (from && typeof from === "object" || typeof from === "function") for (var keys = __getOwnPropNames(from), i = 0, n = keys.length, key; i < n; i++) {
+		key = keys[i];
+		if (!__hasOwnProp.call(to, key) && key !== except) __defProp(to, key, {
+			get: ((k) => from[k]).bind(null, key),
+			enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable
+		});
+	}
+	return to;
+};
+var __reExport = (target, mod, secondTarget) => (__copyProps(target, mod, "default"), secondTarget && __copyProps(secondTarget, mod, "default"));
 // extensions/typesafe/src/credentials.ts
-/** Read the active host snapshot only; never resolve refs or discover fallback credentials. */
 function resolveRuntimeConfig(snapshot) {
 	const configured = snapshot.plugins?.entries?.typesafe?.config;
 	const provider = findNormalizedProviderValue(snapshot.models?.providers, "typesafe");
@@ -35,6 +58,21 @@ function resolveRuntimeConfig(snapshot) {
 		apiKey: prepared.value
 	};
 }
+// packages/ai/src/providers/google-vertex-endpoint.ts
+const fixedHosts = /* @__PURE__ */ new Map([
+	["global", "aiplatform.googleapis.com"],
+	["us", "aiplatform.us.rep.googleapis.com"],
+	["eu", "aiplatform.eu.rep.googleapis.com"]
+]);
+const regionalSuffix = "-aiplatform.googleapis.com";
+new Set(fixedHosts.values());
+function resolveGoogleVertexOrigin(region) {
+	return "https://" + (fixedHosts.get(region) ?? region + regionalSuffix);
+}
+// \0openclaw:bundled-sdk:openclaw/plugin-sdk/provider-http
+var provider_http_exports = /* @__PURE__ */ __exportAll({ resolveGoogleVertexOrigin: () => resolveGoogleVertexOrigin });
+import * as import_openclaw_plugin_sdk_provider_http from "openclaw/plugin-sdk/provider-http";
+__reExport(provider_http_exports, import_openclaw_plugin_sdk_provider_http);
 // extensions/typesafe/openclaw.plugin.json
 var modelCatalog = { "providers": { "typesafe": {
 	"models": [
@@ -197,7 +235,7 @@ var modelCatalog = { "providers": { "typesafe": {
 	"authScope": "plugin"
 } } };
 // extensions/typesafe/src/decisions.ts
-const loadClient = createLazyRuntimeModule(() => import("./.setup/client-S5DvfIJa.mjs"));
+const loadClient = createLazyRuntimeModule(() => import("./.setup/client-B7l5EG3Z.mjs"));
 const models = modelCatalog.providers.typesafe.models;
 const hostedBaseUrl = providerBaseUrl(models[0].baseUrl);
 function effectiveBaseUrl(config) {
@@ -217,14 +255,14 @@ function bindHostedFacts(inference, id, config) {
 		const header = resolved.status === "configured_unavailable" ? "unavailable" : resolved.value;
 		return header === void 0 ? [] : [[name, header]];
 	}));
-	const mergedHeaders = resolveProviderRequestHeaders({
+	const mergedHeaders = (0, provider_http_exports.resolveProviderRequestHeaders)({
 		provider: "typesafe",
 		baseUrl: effectiveBaseUrl(config),
 		defaultHeaders: headers(configured?.headers),
 		callerHeaders: headers(configuredModel?.headers),
 		precedence: "caller-wins"
 	});
-	const effectiveHeaders = resolveProviderRequestHeaders({
+	const effectiveHeaders = (0, provider_http_exports.resolveProviderRequestHeaders)({
 		provider: "typesafe",
 		baseUrl: effectiveBaseUrl(config),
 		defaultHeaders: mergedHeaders,
@@ -258,7 +296,6 @@ function bindHostedFacts(inference, id, config) {
 		}
 	};
 }
-/** The shared provider owns the same credential and full configured route as V1. */
 function createPreparedDecisionProvider(getConfig) {
 	const common = models[0].inference.decision;
 	const inference = {

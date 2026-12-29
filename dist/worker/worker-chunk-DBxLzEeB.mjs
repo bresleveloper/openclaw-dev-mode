@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Du4wjDfF.mjs";function isTranscriptArtifactProvider(e){return e===t}var t;function init_transcript_model(){return(init_transcript_model=e((()=>{t=`openclaw`})))()}export{init_transcript_model as n,isTranscriptArtifactProvider as r,t};

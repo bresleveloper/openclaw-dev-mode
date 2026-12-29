@@ -1,1 +1,1 @@
-import{t as discoverClaudeCliModels}from"../../cli-model-discovery-CarILjVj.mjs";export{discoverClaudeCliModels};
+import{t as discoverClaudeCliModels}from"../../cli-model-discovery-BQfx3zKs.mjs";export{discoverClaudeCliModels};

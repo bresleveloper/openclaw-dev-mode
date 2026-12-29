@@ -1,0 +1,23 @@
+type SecretTargetConfigFile = "openclaw.json" | "auth-profile-store";
+type SecretTargetShape = "secret_input" | "sibling_ref";
+type SecretTargetExpected = "string" | "string-or-object";
+type AuthProfileType = "api_key" | "token";
+type SecretTargetRegistryEntry = {
+  id: string;
+  targetType: string;
+  targetTypeAliases?: string[];
+  configFile: SecretTargetConfigFile;
+  pathPattern: string;
+  pathPatternSegments?: string[];
+  refPathPattern?: string;
+  secretShape: SecretTargetShape;
+  expectedResolvedValue: SecretTargetExpected;
+  includeInPlan: boolean;
+  includeInConfigure: boolean;
+  includeInAudit: boolean;
+  providerIdPathSegmentIndex?: number;
+  accountIdPathSegmentIndex?: number;
+  authProfileType?: AuthProfileType;
+  trackProviderShadowing?: boolean;
+};
+export { SecretTargetRegistryEntry as n, SecretTargetShape as r, SecretTargetExpected as t };

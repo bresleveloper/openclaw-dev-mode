@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";var t,n=e((()=>{t=`Reply with the single word OK. Do not use tools.`}));export{n,t};

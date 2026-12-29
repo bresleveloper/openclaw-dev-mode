@@ -1,0 +1,2 @@
+//!src/agents/tool-contract-error.ts
+const failures=/* @__PURE__ */ new WeakMap;function markToolContractFailure(e,t,n){failures.set(e,{code:t,input:n});return e}function getToolContractFailure(e){return e instanceof Error?failures.get(e):void 0}export{markToolContractFailure as n,getToolContractFailure as t};

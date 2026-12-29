@@ -1,0 +1,1 @@
+import{n as registerCoreCliByName,r as registerCoreCliCommands,t as getCoreCliCompletionGroups}from"./command-registry-core-IC1qTpiB.mjs";export{registerCoreCliByName};

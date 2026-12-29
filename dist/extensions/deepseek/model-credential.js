@@ -1,4 +1,4 @@
-import { t as openclaw_plugin_default } from "./.setup/openclaw.plugin-CE_cMy1x.mjs";
+import { t as openclaw_plugin_default } from "./.setup/openclaw.plugin-CCGDdN5C.mjs";
 import { normalizeProviderId } from "openclaw/plugin-sdk/provider-model-shared";
 // extensions/deepseek/model-credential.ts
 const DEEPSEEK_API_ORIGIN = new URL(openclaw_plugin_default.modelCatalog.providers.deepseek.baseUrl).origin;
@@ -10,7 +10,6 @@ function isDeepSeekApiUrl(value) {
 	url.hostname = url.hostname.replace(/\.$/, "");
 	return url.origin === DEEPSEEK_API_ORIGIN;
 }
-/** Raw model-provider key (SecretRefs intact) when DeepSeek search may reuse it. */
 function resolveDeepSeekModelKeyFallback(config) {
 	const value = config?.models?.providers?.deepseek?.apiKey;
 	if (value === void 0) return;
@@ -19,4 +18,4 @@ function resolveDeepSeekModelKeyFallback(config) {
 		value
 	} : void 0;
 }
-export { resolveDeepSeekModelKeyFallback };
+export { isDeepSeekApiUrl, resolveDeepSeekModelKeyFallback };

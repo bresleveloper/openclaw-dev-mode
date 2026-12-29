@@ -1,0 +1,2 @@
+import{n as e}from"./rolldown-runtime-BWaJ3C7D.js";import{Bt as t,Wt as n,qt as r}from"./deferred-ui-support-CAcLCFEL.js";function i(e){return!e.resetAt||!Number.isFinite(e.resetAt)||e.resetAt<=Date.now()?{}:{date:t(e.resetAt,{month:`short`,day:`numeric`,hour:`numeric`,minute:`2-digit`}),relative:n(e.resetAt)}}function a(){return(a=e((()=>{r()})))()}export{i as n,a as t};
+//# sourceMappingURL=provider-usage-format-BL89bOze.js.map

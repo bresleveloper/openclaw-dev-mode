@@ -1,0 +1,1 @@
+import{r as e}from"./shared-worker-host-internal-runtime-context-BlsBXC0p.mjs";function isVisibleHistoryNonMessageEvent(t){return t.type===`reset`||t.type===`compaction`||t.type===`custom_message`&&t.display===!0&&t.customType!==e}export{isVisibleHistoryNonMessageEvent as t};

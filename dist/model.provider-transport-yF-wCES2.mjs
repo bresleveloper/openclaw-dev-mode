@@ -1,0 +1,3 @@
+import{u as normalizeProviderTransportWithPlugin}from"./provider-runtime-ClovVyww.mjs";import{r as normalizeResolvedTransportApi}from"./model.inline-provider-B4xQYWqL.mjs";
+//!src/agents/embedded-agent-runner/model.provider-transport.ts
+function resolveProviderTransport(e){const t=(e.runtimeHooks??{normalizeProviderTransportWithPlugin}).normalizeProviderTransportWithPlugin({provider:e.provider,...e.modelId?{modelId:e.modelId}:{},config:e.cfg,workspaceDir:e.workspaceDir,context:{config:e.cfg,workspaceDir:e.workspaceDir,provider:e.provider,...e.modelId?{modelId:e.modelId}:{},api:e.api,baseUrl:e.baseUrl}});return{api:normalizeResolvedTransportApi(t?.api??e.api),baseUrl:t?.baseUrl??e.baseUrl}}export{resolveProviderTransport as t};

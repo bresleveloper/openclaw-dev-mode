@@ -1,0 +1,1 @@
+import"./config-compat-DL2P2uXE.mjs";export{};

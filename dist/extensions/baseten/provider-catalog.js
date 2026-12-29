@@ -1,4 +1,4 @@
-import { s as buildStaticBasetenModels, t as BASETEN_BASE_URL } from "./.setup/models-B0xCZcxx.mjs";
+import { c as buildStaticBasetenModels, t as BASETEN_BASE_URL } from "./.setup/models-DS51kacd.mjs";
 // extensions/baseten/provider-catalog.ts
 function buildStaticBasetenProvider() {
 	return {

@@ -1,0 +1,2 @@
+import{n as e}from"./rolldown-runtime-BWaJ3C7D.js";function t(e,t,n){let r=t.replaceAll(`\\`,`/`),i=(r.startsWith(`/`)?r:`/${r}`).split(`/`).map((e,t)=>t===1&&/^[a-z]:$/i.test(e)?e:encodeURIComponent(e)).join(`/`);return window.open(`${e}://file${i}${n?`:${n}`:``}`)}var n,r;function i(){return(i=e((()=>{n=[`cursor`,`vscode`,`windsurf`,`zed`],r={cursor:`Cursor`,vscode:`VS Code`,windsurf:`Windsurf`,zed:`Zed`}})))()}export{t as i,r as n,i as r,n as t};
+//# sourceMappingURL=editor-links-D0uXVZxF.js.map

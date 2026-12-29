@@ -1,0 +1,1 @@
+import{t as assertDoctorRetiredStateAdmission}from"./doctor-retired-state-admission-BUFI9a6Q.mjs";export{assertDoctorRetiredStateAdmission};

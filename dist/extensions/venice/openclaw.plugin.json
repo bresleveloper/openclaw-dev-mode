@@ -10,6 +10,9 @@
   "providers": [
     "venice"
   ],
+  "providerNames": {
+    "venice": "Venice"
+  },
   "contracts": {
     "usageProviders": [
       "venice"

@@ -1,0 +1,2 @@
+import{n as e}from"./rolldown-runtime-BWaJ3C7D.js";function t(){let e=globalThis,t=e[r];if(t instanceof Map)return t;let n=new Map;return e[r]=n,n}function n(e,n,r,i=`close-and-restart`){let a=globalThis,o;return Object.hasOwn(a,e)?o=a[e]:(o=n(),a[e]=o),r&&t().set(e,{lifecycle:i,reset:()=>r(o)}),o}var r;function i(){return(i=e((()=>{r=Symbol.for(`openclaw.globalSingletonLifecycleResets`)})))()}export{n,i as t};
+//# sourceMappingURL=global-singleton-qkPg3gS0.js.map

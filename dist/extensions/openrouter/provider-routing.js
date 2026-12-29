@@ -1,1 +1,1 @@
-import{n as resolveOpenRouterExtraParamsForTransport,t as resolveOpenRouterConfiguredExtraParams}from"../../provider-routing-BXKyc-X5.mjs";export{resolveOpenRouterConfiguredExtraParams,resolveOpenRouterExtraParamsForTransport};
+import{n as resolveOpenRouterExtraParamsForTransport,t as resolveOpenRouterConfiguredExtraParams}from"../../provider-routing-BeKPtfhE.mjs";export{resolveOpenRouterConfiguredExtraParams,resolveOpenRouterExtraParamsForTransport};

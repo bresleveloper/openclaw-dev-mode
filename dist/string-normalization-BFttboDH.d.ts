@@ -1,0 +1,33 @@
+declare function asFiniteNumber(value: unknown): number | undefined;
+declare function asFiniteNumberInRange(value: unknown, range: {
+  min?: number;
+  max?: number;
+  minExclusive?: boolean;
+  maxExclusive?: boolean;
+}): number | undefined;
+declare function asSafeIntegerInRange(value: unknown, range: {
+  min?: number;
+  max?: number;
+}): number | undefined;
+declare function parseFiniteNumber(value: unknown): number | undefined;
+declare function parseStrictInteger(value: unknown): number | undefined;
+declare function parseStrictFiniteNumber(value: unknown): number | undefined;
+declare function asPositiveSafeInteger(value: unknown): number | undefined;
+declare function asDateTimestampMs(value: unknown): number | undefined;
+declare function parseStrictPositiveInteger(value: unknown): number | undefined;
+declare function parseStrictNonNegativeInteger(value: unknown): number | undefined;
+declare function filterStringEntries(value: unknown): string[];
+declare function normalizeStringEntries(list?: ReadonlyArray<unknown>): string[];
+declare function normalizeStringEntriesLower(list?: ReadonlyArray<unknown>): string[];
+declare function uniqueValues<T>(values: Iterable<T>): T[];
+declare function uniqueStrings(values: Iterable<string>): string[];
+declare function sortUniqueStrings(values: Iterable<string>): string[];
+declare function normalizeUniqueStringEntries(values?: Iterable<unknown>): string[];
+declare function normalizeTrimmedStringList(value: unknown): string[];
+declare function normalizeUniqueTrimmedStringList(value: unknown): string[];
+declare function normalizeSortedUniqueTrimmedStringList(value: unknown): string[];
+declare function normalizeOptionalTrimmedStringList(value: unknown): string[] | undefined;
+declare function normalizeSingleOrTrimmedStringList(value: unknown): string[];
+declare function normalizeHyphenSlug(raw?: string | null): string;
+declare function normalizeAtHashSlug(raw?: string | null): string;
+export { parseStrictNonNegativeInteger as C, parseStrictInteger as S, asFiniteNumberInRange as _, normalizeSingleOrTrimmedStringList as a, parseFiniteNumber as b, normalizeStringEntriesLower as c, normalizeUniqueTrimmedStringList as d, sortUniqueStrings as f, asFiniteNumber as g, asDateTimestampMs as h, normalizeOptionalTrimmedStringList as i, normalizeTrimmedStringList as l, uniqueValues as m, normalizeAtHashSlug as n, normalizeSortedUniqueTrimmedStringList as o, uniqueStrings as p, normalizeHyphenSlug as r, normalizeStringEntries as s, filterStringEntries as t, normalizeUniqueStringEntries as u, asPositiveSafeInteger as v, parseStrictPositiveInteger as w, parseStrictFiniteNumber as x, asSafeIntegerInRange as y };

@@ -1,0 +1,1 @@
+import{n as e,t}from"./native-config-B8Ke015E.mjs";async function withWorkerFsSafeNativeMode(n,r){let i=e();t({mode:n});try{return await r()}finally{t(i)}}export{withWorkerFsSafeNativeMode};

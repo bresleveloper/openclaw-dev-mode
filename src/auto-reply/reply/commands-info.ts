@@ -1,5 +1,6 @@
 import { readAcpSessionMetaForEntryAsync } from "../../acp/runtime/session-meta-readonly.js";
 import { agentHarnessExposesOpenClawTools } from "../../agents/harness/tool-surface.js";
+import { NO_MODEL_CONFIGURED_MESSAGE } from "../../agents/model-selection-config.js";
 import { resolveEffectiveAgentRuntime } from "../../agents/thinking-runtime.js";
 import {
   resolveEffectiveToolInventory,
@@ -91,8 +92,6 @@ export const handleSkillCommandUsage: CommandHandler = defineAuthorizedTextComma
   },
   async (params) => {
     const normalized = params.command.commandBodyNormalized;
-    // Bare or unknown /skill commands are deterministic help responses; handling
-    // them here avoids falling through into a full agent/model turn.
     const [, rawName] = normalized.match(/^\/skill(?:\s+([^\s]+))?/u) ?? [];
     const skillCommands = await resolveSkillCommands(params, true);
     if (
@@ -134,6 +133,10 @@ export const handleToolsCommand: CommandHandler = async (params, allowTextComman
   if (rejectUnauthorizedCommand(params, "/tools")) {
     return { shouldContinue: false };
   }
+  const model = params.model;
+  if (!model) {
+    return commandReply(NO_MODEL_CONFIGURED_MESSAGE);
+  }
 
   try {
     const effectiveAccountId = resolveChannelAccountId(params);
@@ -150,7 +153,7 @@ export const handleToolsCommand: CommandHandler = async (params, allowTextComman
       agentDir: sessionBound ? undefined : params.agentDir,
       workspaceDir: params.workspaceDir,
       modelProvider: params.provider,
-      modelId: params.model,
+      modelId: model,
     });
     await using acquired =
       await acquireEffectiveToolInventoryRuntimeModelContext(inventoryModelContext());
@@ -161,7 +164,7 @@ export const handleToolsCommand: CommandHandler = async (params, allowTextComman
       const agentRuntime = resolveEffectiveAgentRuntime({
         cfg: params.cfg,
         provider: params.provider,
-        modelId: params.model,
+        modelId: model,
         modelApi: runtimeModelContext.modelApi,
         modelBaseUrl: runtimeModelContext.runtimeModel?.baseUrl,
         agentScope: { kind: "prepared", agentId: params.agentId },
@@ -192,6 +195,7 @@ export const handleToolsCommand: CommandHandler = async (params, allowTextComman
           sessionKey: params.sessionKey,
           sessionEntry: targetSessionEntry,
           context: gateway,
+          agentRuntime,
         }),
         modelApi: runtimeModelContext.modelApi,
         runtimeModel: runtimeModelContext.runtimeModel,
@@ -219,8 +223,6 @@ export const handleToolsCommand: CommandHandler = async (params, allowTextComman
       return commandReply(buildToolsMessage(result, { verbose }));
     });
   } catch {
-    // Inventory resolves in-process after sender authorization; this path cannot receive
-    // gateway RPC scope errors, so failures here are local discovery failures.
     return commandReply("Couldn't load available tools right now. Try again in a moment.");
   }
 };

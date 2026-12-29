@@ -1,7 +1,7 @@
-import { s as resolveNostrAccount } from "./.setup/setup-surface-fC0kex9d.mjs";
 import { getPluginRuntimeGatewayRequestScope } from "./runtime-api.js";
-import { n as NostrProfileSchema } from "./.setup/channel.setup-DeVyQy6t.mjs";
-import { a as getNostrRuntime, i as contentToProfile, n as nostrPlugin, o as setNostrRuntime, r as publishNostrProfile, t as getNostrProfileState } from "./.setup/channel-B4fpUOPw.mjs";
+import { a as getNostrRuntime, i as contentToProfile, n as nostrPlugin, o as setNostrRuntime, r as publishNostrProfile, t as getNostrProfileState } from "./.setup/channel-B3VauBoj.mjs";
+import { n as NostrProfileSchema } from "./.setup/channel.setup-DgnlwQYz.mjs";
+import { s as resolveNostrAccount } from "./.setup/setup-surface-BrGD0deQ.mjs";
 import { getPluginRuntimeGatewayRequestScope as getPluginRuntimeGatewayRequestScope$1 } from "openclaw/plugin-sdk/plugin-runtime";
 import { isRecord, normalizeLowercaseStringOrEmpty, normalizeOptionalLowercaseString } from "openclaw/plugin-sdk/string-coerce-runtime";
 import { z } from "zod";
@@ -48,7 +48,6 @@ function validateUrlSafety(urlStr) {
 	}
 }
 // extensions/nostr/src/nostr-profile-import.ts
-/** Import the latest verified kind:0 profile across the configured relays. */
 async function importProfileFromRelays(opts) {
 	const { pubkey, relays } = opts;
 	if (!pubkey || !/^[0-9a-fA-F]{64}$/.test(pubkey)) return {
@@ -148,7 +147,6 @@ async function importProfileFromRelays(opts) {
 		pool.close(relays);
 	}
 }
-/** Preserve local customizations while filling missing fields from the imported profile. */
 function mergeProfiles(local, imported) {
 	if (!imported) return local ?? {};
 	if (!local) return imported;
@@ -358,11 +356,11 @@ async function handleUpdateProfile(accountId, ctx, req, res) {
 	for (const field of PROFILE_URL_FIELDS) {
 		const url = profile[field];
 		if (!url) continue;
-		const check = validateUrlSafety(url);
-		if (!check.ok) {
+		if (!validateUrlSafety(url).ok) {
 			sendJson(res, 400, {
 				ok: false,
-				error: `${field}: ${check.error}`
+				error: "Validation failed",
+				details: [`${field}: Enter an HTTPS URL on a public host.`]
 			});
 			return true;
 		}

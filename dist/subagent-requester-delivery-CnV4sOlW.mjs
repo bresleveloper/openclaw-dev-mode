@@ -1,0 +1,3 @@
+import{O as trackSessionControllerSourceWork}from"./session-controller.lifecycle-L3KM2npS.mjs";import"./session-controller.mailbox-Ct7K-X6T.mjs";
+//!src/agents/subagents/registry/subagent-requester-delivery.ts
+function observeSubagentRequesterDelivery(e,t){let n;e.onTranscriptCommitted=r=>{n??=t({state:`consumed`,runId:r,at:Date.now()});trackSessionControllerSourceWork(e,n);return n};return()=>n?.catch(()=>void 0)}export{observeSubagentRequesterDelivery as t};

@@ -1,1 +1,1 @@
-export { t as googlechatPlugin } from "./.setup/channel-7JGVps7z.mjs";
+export { t as googlechatPlugin } from "./.setup/channel-CUGxiQ39.mjs";

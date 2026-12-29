@@ -1,0 +1,2 @@
+//!src/agents/tool-terminal-presentation.ts
+const terminalPresentationByTool=/* @__PURE__ */ new WeakMap;function setToolTerminalPresentation(e,t){terminalPresentationByTool.set(e,t);return e}function getToolTerminalPresentation(e){return terminalPresentationByTool.get(e)}function copyToolTerminalPresentation(e,t){const n=terminalPresentationByTool.get(e);if(n)terminalPresentationByTool.set(t,n)}export{getToolTerminalPresentation as n,setToolTerminalPresentation as r,copyToolTerminalPresentation as t};

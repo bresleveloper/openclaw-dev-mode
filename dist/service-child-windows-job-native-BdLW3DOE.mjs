@@ -1,0 +1,3 @@
+import{r as spawnProcess}from"./spawn-utils-BD2p3nzV.mjs";import{WindowsJob,retainCurrentProcessJobUntilExit,spawnWindowsProcess}from"@openclaw/proc-safe/windows-job";
+//!src/process/supervisor/service-child-windows-job-native.ts
+let retainedProcessJob=false;function retainWindowsProcessJobUntilExit(e){if(retainedProcessJob)return;const t=WindowsJob.create({allowBreakaway:true});try{retainCurrentProcessJobUntilExit(t);retainedProcessJob=true}finally{t.close()}}const spawnOutsideRetainedProcessJob=(e,t,n,...r)=>retainedProcessJob?spawnWindowsProcess(e,t,{...n,breakawayFromJob:true}):spawnProcess(e,t,n,...r);export{spawnOutsideRetainedProcessJob as n,retainWindowsProcessJobUntilExit as t};

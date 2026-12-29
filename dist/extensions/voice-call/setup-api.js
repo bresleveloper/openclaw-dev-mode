@@ -97,7 +97,6 @@ function migrateVoiceCallLegacyConfigInput(params) {
 	};
 }
 // extensions/voice-call/setup-api.ts
-/** Migrate voice-call plugin config inside the full OpenClaw config object. */
 function migrateVoiceCallPluginConfig(config) {
 	const rawVoiceCallConfig = config.plugins?.entries?.["voice-call"]?.config;
 	if (!isRecord(rawVoiceCallConfig)) return null;
@@ -122,7 +121,6 @@ function migrateVoiceCallPluginConfig(config) {
 		changes: migration.changes
 	};
 }
-/** Setup plugin entry that registers voice-call config migrations. */
 var setup_api_default = definePluginEntry({
 	id: "voice-call",
 	name: "Voice Call Setup",

@@ -1,10 +1,72 @@
 import { isInternalDiagnosticEventMetadata, redactSensitiveText } from "./api.js";
-import { definePluginEntry } from "openclaw/plugin-sdk/plugin-entry";
 import { isDiagnosticsEnabled, normalizeDiagnosticLane, normalizeDiagnosticValue } from "openclaw/plugin-sdk/diagnostic-runtime";
+import { definePluginEntry } from "openclaw/plugin-sdk/plugin-entry";
+import { getGatewayRequestAuthorityV1 } from "openclaw/plugin-sdk/gateway-request-authority";
 import { asNonNegativeFiniteNumber } from "openclaw/plugin-sdk/number-runtime";
-import { getPluginRuntimeGatewayRequestScope } from "openclaw/plugin-sdk/plugin-runtime";
 import { truncateUtf16Safe } from "openclaw/plugin-sdk/text-utility-runtime";
 import { expectDefined } from "openclaw/plugin-sdk/expect-runtime";
+// extensions/diagnostics-prometheus/src/service-control-ui-interactions.ts
+const CONTROL_UI_INTERACTIONS_METHOD = "diagnostics.prometheus.controlUi.interactions";
+const CONTROL_UI_INTERACTION_BUCKETS = [
+	.025,
+	.05,
+	.1,
+	.2,
+	.5,
+	1,
+	2,
+	5
+];
+const MAX_SAMPLES_PER_BATCH = 256;
+const MAX_DURATION_SECONDS = 600;
+const ALLOWED_INTERACTIONS = /* @__PURE__ */ new Set([
+	"app_open",
+	"reconnect",
+	"switch_session",
+	"send",
+	"stop",
+	"create_session",
+	"search_palette",
+	"search_session",
+	"session_edit",
+	"sidebar_update",
+	"settings_open",
+	"approval_resolve",
+	"other"
+]);
+const ALLOWED_OUTCOMES = /* @__PURE__ */ new Set([
+	"ok",
+	"error",
+	"timeout",
+	"abandoned"
+]);
+var ControlUiInteractionInputError = class extends Error {};
+function createControlUiInteractionRecorder(store) {
+	const labels = {
+		interaction: "",
+		outcome: ""
+	};
+	return (params) => {
+		if (typeof params !== "object" || params === null) throw new ControlUiInteractionInputError("Expected object parameters.");
+		const samples = "samples" in params ? params.samples : void 0;
+		if (!Array.isArray(samples)) throw new ControlUiInteractionInputError("Expected samples array.");
+		if (samples.length > MAX_SAMPLES_PER_BATCH) throw new ControlUiInteractionInputError(`Send at most ${MAX_SAMPLES_PER_BATCH} interaction samples per batch.`);
+		let accepted = 0;
+		for (const entry of samples) {
+			if (typeof entry !== "object" || entry === null) continue;
+			const interaction = "interaction" in entry ? entry.interaction : void 0;
+			const outcome = "outcome" in entry ? entry.outcome : void 0;
+			const durationMs = "durationMs" in entry ? entry.durationMs : void 0;
+			if (typeof interaction !== "string" || !ALLOWED_INTERACTIONS.has(interaction) || typeof outcome !== "string" || !ALLOWED_OUTCOMES.has(outcome) || typeof durationMs !== "number" || !Number.isFinite(durationMs) || durationMs < 0) continue;
+			const seconds = Math.min(durationMs / 1e3, MAX_DURATION_SECONDS);
+			labels.interaction = interaction;
+			labels.outcome = outcome;
+			store.histogram("openclaw_control_ui_interaction_seconds", "Control UI interaction latency from user input to visible paint in seconds.", labels, seconds, CONTROL_UI_INTERACTION_BUCKETS);
+			accepted += 1;
+		}
+		return { accepted };
+	};
+}
 // extensions/diagnostics-prometheus/src/prometheus-format.ts
 function sortedLabels(labels) {
 	const entries = Object.entries(labels);
@@ -36,17 +98,33 @@ function seconds(ms) {
 // extensions/diagnostics-prometheus/src/prometheus-family-budget.ts
 const PROMETHEUS_FAMILY_LIMITS = {
 	openclaw_chat_history_requests_total: 128,
+	openclaw_chat_history_resets_total: 128,
 	openclaw_chat_history_response_bytes_total: 128,
 	openclaw_chat_send_phase_seconds: 128,
 	openclaw_child_process_spawn_total: 128,
 	openclaw_code_mode_worker_heap_bytes: 128,
 	openclaw_code_mode_worker_memory_bytes: 128,
 	openclaw_control_ui_document_duration_seconds: 128,
+	openclaw_control_ui_interaction_seconds: 64,
 	openclaw_cron_list_requests_total: 128,
 	openclaw_diagnostic_async_queue_dropped_total: 128,
 	openclaw_diagnostic_async_queue_length: 128,
 	openclaw_diff_cache_misses_total: 128,
 	openclaw_diff_stage_seconds: 128,
+	openclaw_agent_cleanup_pending: 11,
+	openclaw_agent_cleanup_oldest_pending_seconds: 11,
+	openclaw_agent_cleanup_timeouts_total: 11,
+	openclaw_agent_cleanup_late_settlements_total: 22,
+	openclaw_agent_cleanup_waiting_sessions: 2,
+	openclaw_agent_cleanup_waiting_messages: 2,
+	openclaw_agent_run_registry_contexts: 1,
+	openclaw_agent_run_registry_claims: 1,
+	openclaw_agent_run_registry_queued_leases: 1,
+	openclaw_agent_run_registry_deferred_clears: 1,
+	openclaw_agent_run_registry_oldest_deferred_clear_seconds: 1,
+	openclaw_agent_run_registry_installs_total: 1,
+	openclaw_agent_run_registry_replacements_total: 1,
+	openclaw_agent_run_registry_removals_total: 2,
 	openclaw_gateway_active_work: 128,
 	openclaw_gateway_build_info: 128,
 	openclaw_gateway_event_loop_delay_max_seconds: 128,
@@ -111,6 +189,9 @@ const PROMETHEUS_FAMILY_LIMITS = {
 	openclaw_model_tokens_total: 128,
 	openclaw_model_usage_duration_seconds: 128,
 	openclaw_models_list_requests_total: 128,
+	openclaw_outbound_http_body_bytes_total: 6,
+	openclaw_outbound_http_body_chunks_total: 6,
+	openclaw_outbound_http_requests_total: 6,
 	openclaw_payload_large_bytes: 128,
 	openclaw_payload_large_total: 128,
 	openclaw_process_anonymous_memory_bytes: 128,
@@ -119,6 +200,8 @@ const PROMETHEUS_FAMILY_LIMITS = {
 	openclaw_run_completed_total: 128,
 	openclaw_run_duration_seconds: 128,
 	openclaw_secret_egress_requests_total: 128,
+	openclaw_session_actor_replica_entries: 1,
+	openclaw_session_actor_replica_estimated_bytes: 1,
 	openclaw_session_event_rows_reset_total: 128,
 	openclaw_session_event_rows_retained_bytes: 128,
 	openclaw_session_event_rows_retained_entries: 128,
@@ -138,6 +221,10 @@ const PROMETHEUS_FAMILY_LIMITS = {
 	openclaw_session_stuck_age_seconds: 128,
 	openclaw_session_stuck_total: 128,
 	openclaw_session_turn_created_total: 128,
+	openclaw_turn_objects_created: 864,
+	openclaw_turn_objects_finalized: 864,
+	openclaw_turn_objects_live: 864,
+	openclaw_turn_objects_live_settled: 864,
 	openclaw_sessions_active: 128,
 	openclaw_sessions_list_base_misses_total: 128,
 	openclaw_sessions_list_baseline_retirements_total: 128,
@@ -147,6 +234,7 @@ const PROMETHEUS_FAMILY_LIMITS = {
 	openclaw_sessions_list_retained_refs: 128,
 	openclaw_sessions_list_retained_views: 128,
 	openclaw_skill_used_total: 128,
+	openclaw_sqlite_cached_statements: 1,
 	openclaw_sqlite_reader_operations_total: 257,
 	openclaw_sqlite_reader_read_bytes_total: 257,
 	openclaw_talk_audio_bytes: 128,
@@ -176,6 +264,8 @@ const PROMETHEUS_FAMILY_LIMITS = {
 	openclaw_worker_authority_component_samples_total: 128,
 	openclaw_worker_message_unmeasured_total: 128,
 	openclaw_worker_messages_total: 128,
+	openclaw_worker_pool_admitted_input_bytes: 128,
+	openclaw_worker_pool_admitted_tasks: 128,
 	openclaw_worker_queue_depth: 512,
 	openclaw_worker_queue_wait_seconds: 512,
 	openclaw_worker_request_phase_seconds: 1024,
@@ -226,7 +316,12 @@ const AGENT_DURATION_BUCKETS_SECONDS = [
 ];
 const DROPPED_SERIES_COUNTER_NAME = "openclaw_prometheus_series_dropped_total";
 const DROPPED_FAMILY_COUNTER_NAME = "openclaw_prometheus_family_series_dropped_total";
+const RESPONSE_BLOCK_BYTES = 4096;
+const SERIES_GROWTH_BYTES = 64;
+const EMPTY_BLOCK = Buffer.alloc(0);
 const warnedFamilies = /* @__PURE__ */ new Set();
+const isCoreFamily = (name) => Object.hasOwn(PROMETHEUS_FAMILY_LIMITS, name);
+const limitFor = (name) => isCoreFamily(name) ? PROMETHEUS_FAMILY_LIMITS[name] : 128;
 function createPrometheusMetricStore(onSeriesDropped) {
 	const counters = createSeries();
 	const gauges = createSeries();
@@ -235,6 +330,8 @@ function createPrometheusMetricStore(onSeriesDropped) {
 	let retainedSeries = 0;
 	const familyCounts = /* @__PURE__ */ new Map();
 	const familyDrops = /* @__PURE__ */ new Map();
+	let droppedPrefix;
+	let replacedGauges;
 	const headers = /* @__PURE__ */ new Map();
 	let prefixBuffer = Buffer.alloc(0);
 	let prefixOffset = 0;
@@ -253,27 +350,35 @@ function createPrometheusMetricStore(onSeriesDropped) {
 		prefixOffset += prefixBuffer.write(text, prefixOffset);
 		return prefixBuffer.subarray(start, prefixOffset);
 	};
-	let scratch = Buffer.alloc(0);
-	const series = (map, name, labels) => {
+	let responseCapacity = 0;
+	const series = (shapesByName, name, labels, admit = true) => {
+		const shapes = shapesByName.get(name);
+		if (!shapes && !admit) return;
 		let labelCount = 0;
 		for (const key in labels) if (Object.hasOwn(labels, key)) labelCount++;
 		let shape;
-		shapes: for (const candidate of map.shapes.get(name) ?? []) {
+		candidates: for (const candidate of shapes ?? []) {
 			if (candidate.keys.length !== labelCount) continue;
 			let node = candidate.root;
 			for (const key of candidate.keys) {
 				const value = labels[key];
-				if (value === void 0 || !Object.prototype.propertyIsEnumerable.call(labels, key)) continue shapes;
+				if (value === void 0 || !Object.prototype.propertyIsEnumerable.call(labels, key)) continue candidates;
 				node = node?.values?.get(value);
 			}
 			shape = candidate;
 			if (node?.sample) return node;
 			break;
 		}
+		if (!admit) return;
 		const count = familyCounts.get(name) ?? 0;
-		if (count >= PROMETHEUS_FAMILY_LIMITS[name] || retainedSeries >= 16576) {
+		if (count >= limitFor(name) || retainedSeries >= 16576) {
 			droppedSeries++;
-			familyDrops.set(name, (familyDrops.get(name) ?? 0) + 1);
+			const drop = familyDrops.get(name);
+			if (drop) drop.count++;
+			else familyDrops.set(name, {
+				count: 1,
+				prefix: encodePrefix(`${DROPPED_FAMILY_COUNTER_NAME}${formatLabels({ family: name })} `)
+			});
 			if (onSeriesDropped && !warnedFamilies.has(name)) {
 				warnedFamilies.add(name);
 				onSeriesDropped(name);
@@ -287,9 +392,8 @@ function createPrometheusMetricStore(onSeriesDropped) {
 				keys: Object.keys(labels).toSorted((left, right) => left.localeCompare(right)),
 				root: {}
 			};
-			const shapes = map.shapes.get(name);
 			if (shapes) shapes.push(shape);
-			else map.shapes.set(name, [shape]);
+			else shapesByName.set(name, [shape]);
 		}
 		let node = shape.root;
 		for (const key of shape.keys) {
@@ -306,7 +410,7 @@ function createPrometheusMetricStore(onSeriesDropped) {
 	};
 	const scalar = (map, name, help, labels, value, mode) => {
 		if (value === void 0 || !Number.isFinite(value) || mode !== "set" && value < 0 || mode === "add" && value === 0) return;
-		const node = series(map, name, labels);
+		const node = series(map.shapes, name, labels);
 		if (!node) return;
 		if (node.sample) {
 			const next = mode === "add" ? node.sample.value + value : mode === "max" ? Math.max(node.sample.value, value) : value;
@@ -315,7 +419,8 @@ function createPrometheusMetricStore(onSeriesDropped) {
 				node.sample.renderedDirty = true;
 			}
 		} else {
-			node.sample = {
+			const previous = replacedGauges && map === gauges ? series(replacedGauges, name, labels, false)?.sample : void 0;
+			node.sample = previous ?? {
 				help,
 				key: metricKey(name, labels),
 				name,
@@ -323,6 +428,11 @@ function createPrometheusMetricStore(onSeriesDropped) {
 				value,
 				renderedDirty: true
 			};
+			if (previous) {
+				previous.help = help;
+				previous.renderedDirty ||= previous.value !== value;
+				previous.value = value;
+			}
 			map.samples.push(node.sample);
 			map.sorted = false;
 		}
@@ -331,20 +441,31 @@ function createPrometheusMetricStore(onSeriesDropped) {
 	const counterValue = (name, help, labels, value) => scalar(counters, name, help, labels, value, "max");
 	const gauge = (name, help, labels, value) => scalar(gauges, name, help, labels, value, "set");
 	const clearGauges = (name) => {
+		const shapes = gauges.shapes.get(name);
+		if (!shapes) return;
+		replacedGauges?.set(name, shapes);
 		headers.delete(name);
 		const previousLength = gauges.samples.length;
 		gauges.shapes.delete(name);
 		gauges.samples = gauges.samples.filter((sample) => sample.name !== name);
-		const count = familyCounts.get(name) ?? 0;
-		const remaining = count - (previousLength - gauges.samples.length);
-		retainedSeries -= count - remaining;
-		familyCounts.set(name, remaining);
+		const removed = previousLength - gauges.samples.length;
+		retainedSeries -= removed;
+		familyCounts.set(name, (familyCounts.get(name) ?? 0) - removed);
+	};
+	const replaceGaugeSnapshot = (record) => {
+		replacedGauges = /* @__PURE__ */ new Map();
+		try {
+			record();
+		} finally {
+			replacedGauges = void 0;
+		}
 	};
 	const getHistogram = (name, help, labels, buckets = DURATION_BUCKETS_SECONDS) => {
-		const node = series(histograms, name, labels);
+		const node = series(histograms.shapes, name, labels);
 		if (!node) return;
 		let sample = node.sample;
 		if (!sample) {
+			const labelText = formatLabels(labels);
 			sample = {
 				buckets,
 				bucketPrefixes: [...buckets, "+Inf"].map((le) => encodePrefix(`${name}_bucket${formatLabels({
@@ -356,8 +477,8 @@ function createPrometheusMetricStore(onSeriesDropped) {
 				help,
 				key: metricKey(name, labels),
 				name,
-				sumPrefix: encodePrefix(`${name}_sum${formatLabels(labels)} `),
-				countPrefix: encodePrefix(`${name}_count${formatLabels(labels)} `),
+				sumPrefix: encodePrefix(`${name}_sum${labelText} `),
+				countPrefix: encodePrefix(`${name}_count${labelText} `),
 				sum: 0,
 				renderedDirty: true
 			};
@@ -370,7 +491,7 @@ function createPrometheusMetricStore(onSeriesDropped) {
 	const reserveHistogram = (name, help, labels) => {
 		getHistogram(name, help, labels);
 	};
-	const histogram = (name, help, labels, value, buckets = DURATION_BUCKETS_SECONDS) => {
+	const recordHistogram = (name, help, labels, value, buckets = DURATION_BUCKETS_SECONDS) => {
 		if (value === void 0 || !Number.isFinite(value)) return;
 		const sample = getHistogram(name, help, labels, buckets);
 		if (!sample) return;
@@ -385,33 +506,62 @@ function createPrometheusMetricStore(onSeriesDropped) {
 			}
 		}
 	};
+	const histogram = (name, help, labels, value, buckets) => recordHistogram(name, help, labels, value, buckets);
+	const plugin = (family, labels, value) => {
+		if (family.type === "histogram") recordHistogram(family.name, family.help, labels, value, family.buckets);
+		else scalar(family.type === "counter" ? counters : gauges, family.name, family.help, labels, value, family.type === "counter" ? value === 0 ? "max" : "add" : "set");
+	};
+	const retire = (names) => {
+		const retired = new Set(names);
+		const drop = (map) => {
+			if (map.samples.some((sample) => retired.has(sample.name))) map.samples = map.samples.filter((sample) => !retired.has(sample.name));
+			for (const name of retired) map.shapes.delete(name);
+		};
+		drop(counters);
+		drop(gauges);
+		drop(histograms);
+		for (const name of retired) {
+			headers.delete(name);
+			retainedSeries -= familyCounts.get(name) ?? 0;
+			familyCounts.delete(name);
+		}
+	};
 	const render = () => {
-		let scratchOffset = 0;
-		let totalBytes = 0;
-		const chunks = [];
+		let block = EMPTY_BLOCK;
+		let blockOffset = 0;
+		let offset = 0;
+		let output = Buffer.alloc(responseCapacity);
 		const append = (chunk) => {
-			chunks.push(chunk);
-			totalBytes += chunk.length;
+			const end = offset + chunk.length;
+			if (end > output.length) {
+				const grown = Buffer.alloc(Math.max(end, output.length * 2));
+				grown.set(output.subarray(0, offset));
+				output = grown;
+			}
+			output.set(chunk, offset);
+			offset = end;
+		};
+		const begin = (storage) => {
+			block = storage;
+			blockOffset = 0;
 		};
 		const write = (prefix, value) => {
 			const number = formatPrometheusNumber(value);
-			const required = scratchOffset + prefix.length + number.length + 1;
-			if (required > scratch.length) {
-				const grown = Buffer.allocUnsafeSlow(Math.max(required, scratch.length * 2));
-				grown.set(scratch.subarray(0, scratchOffset));
-				scratch = grown;
+			const required = blockOffset + prefix.length + number.length + 1;
+			if (required > block.length) {
+				if (required <= block.buffer.byteLength) block = Buffer.from(block.buffer);
+				else {
+					const grown = Buffer.allocUnsafeSlow(Math.max(required, block.buffer.byteLength + SERIES_GROWTH_BYTES));
+					if (blockOffset > 0) grown.set(block.subarray(0, blockOffset));
+					block = grown;
+				}
 			}
-			scratch.set(prefix, scratchOffset);
-			scratchOffset += prefix.length;
-			scratchOffset += scratch.write(number, scratchOffset, "ascii");
-			scratch[scratchOffset++] = 10;
+			block.set(prefix, blockOffset);
+			blockOffset += prefix.length;
+			blockOffset += block.write(number, blockOffset, "ascii");
+			block[blockOffset++] = 10;
 		};
-		const finish = (previous) => {
-			const output = previous?.length === scratchOffset ? previous : new Uint8Array(scratchOffset);
-			scratch.copy(output, 0, 0, scratchOffset);
-			scratchOffset = 0;
-			return output;
-		};
+		const finish = () => blockOffset === block.length ? block : block.subarray(0, blockOffset);
 		const emitted = /* @__PURE__ */ new Set();
 		let previousName;
 		const header = (name, type, help) => {
@@ -435,25 +585,31 @@ function createPrometheusMetricStore(onSeriesDropped) {
 			for (const sample of sortedSamples(map)) {
 				header(sample.name, type, sample.help);
 				if (!sample.rendered || sample.renderedDirty) {
+					begin(sample.rendered ?? EMPTY_BLOCK);
 					write(sample.prefix, sample.value);
-					sample.rendered = finish(sample.rendered);
+					sample.rendered = finish();
 					sample.renderedDirty = false;
 				}
 				append(sample.rendered);
 			}
 			if (type === "counter" && droppedSeries > 0) {
 				header(DROPPED_SERIES_COUNTER_NAME, type, "New-series observations dropped because an exporter series budget was reached.");
-				write(Buffer.from(`${DROPPED_SERIES_COUNTER_NAME} `), droppedSeries);
+				begin(EMPTY_BLOCK);
+				write(droppedPrefix ??= encodePrefix(`${DROPPED_SERIES_COUNTER_NAME} `), droppedSeries);
 				append(finish());
 				header(DROPPED_FAMILY_COUNTER_NAME, type, "New-series observations dropped by bounded metric family.");
-				for (const [family, count] of familyDrops) write(Buffer.from(`${DROPPED_FAMILY_COUNTER_NAME}${formatLabels({ family })} `), count);
-				append(finish());
+				for (const { prefix, count } of familyDrops.values()) {
+					blockOffset = 0;
+					write(prefix, count);
+					append(finish());
+				}
 			}
 		}
 		for (const sample of sortedSamples(histograms)) {
 			if (sample.count === 0) continue;
 			header(sample.name, "histogram", sample.help);
 			if (!sample.rendered || sample.renderedDirty) {
+				begin(sample.rendered ?? Buffer.allocUnsafeSlow(sample.bucketPrefixes.reduce((size, prefix) => size + prefix.length + 2, sample.sumPrefix.length + sample.countPrefix.length + 4 + SERIES_GROWTH_BYTES)));
 				let cumulative = 0;
 				for (let bucketIndex = 0; bucketIndex < sample.counts.length; bucketIndex++) {
 					cumulative += sample.counts[bucketIndex];
@@ -462,18 +618,14 @@ function createPrometheusMetricStore(onSeriesDropped) {
 				write(sample.bucketPrefixes[sample.counts.length], sample.count);
 				write(sample.sumPrefix, sample.sum);
 				write(sample.countPrefix, sample.count);
-				sample.rendered = finish(sample.rendered);
+				sample.rendered = finish();
 				sample.renderedDirty = false;
 			}
 			append(sample.rendered);
 		}
-		const output = Buffer.from(new ArrayBuffer(totalBytes));
-		let offset = 0;
-		for (const chunk of chunks) {
-			output.set(chunk, offset);
-			offset += chunk.length;
-		}
-		return output;
+		responseCapacity = Math.ceil(offset / RESPONSE_BLOCK_BYTES) * RESPONSE_BLOCK_BYTES;
+		if (output.length !== responseCapacity) output = Buffer.from(output.buffer.transfer(responseCapacity));
+		return output.subarray(0, offset);
 	};
 	const reset = () => {
 		for (const map of [
@@ -488,8 +640,9 @@ function createPrometheusMetricStore(onSeriesDropped) {
 		retainedSeries = 0;
 		familyCounts.clear();
 		familyDrops.clear();
+		droppedPrefix = void 0;
 		headers.clear();
-		scratch = Buffer.alloc(0);
+		responseCapacity = 0;
 		prefixBuffer = Buffer.alloc(0);
 		prefixOffset = 0;
 	};
@@ -498,8 +651,11 @@ function createPrometheusMetricStore(onSeriesDropped) {
 		counterValue,
 		gauge,
 		clearGauges,
+		replaceGaugeSnapshot,
 		histogram,
+		plugin,
 		reserveHistogram,
+		retire,
 		reset,
 		render
 	};
@@ -599,12 +755,24 @@ function recordHeapHeadroom(store, thread, headroom) {
 	for (const [field, name, description] of HEAP_HEADROOM_METRICS) store.gauge(name, description, { thread }, headroom[field]);
 }
 function recordMemorySample(store, memory, byteBuckets) {
+	store.replaceGaugeSnapshot(() => recordMemoryMetrics(store, memory, byteBuckets));
+}
+function recordMemoryMetrics(store, memory, byteBuckets) {
 	for (const [, name] of HEAP_HEADROOM_METRICS) store.clearGauges(name);
 	const mainHeadroom = {};
 	collectHeapHeadroom(mainHeadroom, memory.heapUsedBytes, memory.heapSizeLimitBytes, memory.oldGenerationAfterGcBytes);
 	recordHeapHeadroom(store, "main", mainHeadroom);
 	store.clearGauges("openclaw_process_anonymous_memory_bytes");
 	for (const [kind, field] of [["rss", "anonymousRssBytes"], ["swap", "anonymousSwapBytes"]]) store.gauge("openclaw_process_anonymous_memory_bytes", "Latest Linux process anonymous RSS and swap; includes managed heaps and buffers, not allocator totals.", { kind }, asNonNegativeFiniteNumber(memory[field]));
+	store.clearGauges("openclaw_worker_pool_admitted_tasks");
+	store.clearGauges("openclaw_worker_pool_admitted_input_bytes");
+	for (const { kind, tasks, inputBytes } of memory.workerPoolAdmission ?? []) {
+		store.gauge("openclaw_worker_pool_admitted_tasks", "Tasks charged to live main-isolate worker pool admission budgets, by worker kind.", { kind }, tasks);
+		store.gauge("openclaw_worker_pool_admitted_input_bytes", "Caller-supplied input bytes charged to live main-isolate worker pool admission budgets.", { kind }, inputBytes);
+	}
+	store.gauge("openclaw_session_actor_replica_entries", "Main-isolate session actor replica cells holding session or transcript data.", {}, memory.sessionActorReplica?.entries);
+	store.gauge("openclaw_session_actor_replica_estimated_bytes", "Estimated bytes charged to the main-isolate session actor replica cache budget.", {}, memory.sessionActorReplica?.estimatedBytes);
+	store.gauge("openclaw_sqlite_cached_statements", "Prepared statements held in main-isolate SQLite Kysely statement caches.", {}, memory.sqliteCachedStatements);
 	for (const message of memory.workerMessages ?? []) {
 		const labels = {
 			kind: message.kind,
@@ -673,6 +841,7 @@ function recordMemorySample(store, memory, byteBuckets) {
 			store.counterValue("openclaw_worker_gc_reclaimed_bytes_total", "Sum of positive heap usage decreases across observed worker garbage collections.", gcLabels, gc.reclaimedBytes);
 		}
 	}
+	if (memory.workerHeapTotalBytes === void 0 || memory.workerHeapUsedBytes === void 0) store.clearGauges("openclaw_memory_bytes");
 	for (const [kind, field] of [
 		["rss", "rssBytes"],
 		["heap_total", "heapTotalBytes"],
@@ -807,6 +976,11 @@ function reserveMainGcHistograms(store) {
 		reason: "other",
 		thread: "main"
 	});
+	store.reserveHistogram(GC_DURATION_NAME, GC_DURATION_HELP, {
+		kind: "mark_sweep_compact",
+		reason: "all_external_memory",
+		thread: "main"
+	});
 }
 const RPC_DURATION_BUCKETS_SECONDS = [
 	.005,
@@ -907,6 +1081,13 @@ const CHAT_SEND_PHASE = /^chat\.send\.(authority|admission|preparation|attachmen
 const CONTROL_UI_DOCUMENT_STAGE = /^control-ui\.document\.(auth_grants|identity_avatar|plugin_catalog|git_branch|preferences|render|total)$/;
 function recordOperationTimingEvent(store, evt, metadata) {
 	switch (evt.type) {
+		case "queue.lane.enqueue":
+		case "queue.lane.dequeue": {
+			const labels = { lane: /^(main|system-agent|system-agent-inference|cron|cron-nested|hook-dispatch|background|restart-recovery|subagent|active-memory|nested|session|cli|context-engine-turn-maintenance|voice|talk|workboard|facetime)(?=:|$)/.exec(evt.lane.trim())?.[1] ?? "unknown" };
+			store.gauge("openclaw_queue_lane_size", "Current diagnostic queue lane size.", labels, asNonNegativeFiniteNumber(evt.queueSize));
+			if (evt.type === "queue.lane.dequeue") store.histogram("openclaw_queue_lane_wait_seconds", "Queue lane wait time in seconds.", labels, seconds(evt.waitMs));
+			return;
+		}
 		case "sessions.list.baseline.retired":
 			if (metadata.trusted) store.counter("openclaw_sessions_list_baseline_retirements_total", "Session list baseline retirement events by cause, not rows or views retired.", { cause: evt.cause });
 			return;
@@ -1052,13 +1233,10 @@ function recordOperationTimingEvent(store, evt, metadata) {
 				});
 				if (evt.method === "models.list" && evt.modelsList) {
 					const catalog = evt.modelsList;
-					store.counter("openclaw_models_list_requests_total", "Model catalog requests by client kind and bounded request shape.", {
-						client_kind: catalog.clientKind,
+					store.counter("openclaw_models_list_requests_total", "Model catalog requests by source, view, and scope.", {
 						source: catalog.source,
 						view: catalog.view,
-						scope: catalog.scope,
-						refresh: String(catalog.refresh),
-						prepared_only: String(catalog.preparedOnly)
+						scope: catalog.scope
 					});
 				}
 				if (evt.method === "sessions.list" && evt.sessionsList) {
@@ -1073,8 +1251,7 @@ function recordOperationTimingEvent(store, evt, metadata) {
 				}
 				if (evt.method === "cron.list" && evt.cronList) {
 					const cron = evt.cronList;
-					store.counter("openclaw_cron_list_requests_total", "Cron list requests by client kind and bounded request shape.", {
-						client_kind: cron.clientKind,
+					store.counter("openclaw_cron_list_requests_total", "Cron list requests by source and bounded request shape.", {
 						source: cron.source,
 						scope: cron.scope,
 						compact: String(cron.compact),
@@ -1106,7 +1283,13 @@ function recordOperationTimingEvent(store, evt, metadata) {
 						limit_bucket: history.limitBucket,
 						outcome: history.outcome
 					};
-					if (evt.firstResponse !== false) store.counter("openclaw_chat_history_requests_total", "Successful chat history requests by request shape and response outcome.", historyLabels);
+					if (evt.firstResponse !== false) {
+						store.counter("openclaw_chat_history_requests_total", "Successful chat history requests by request shape and response outcome.", historyLabels);
+						if (history.resetReason) store.counter("openclaw_chat_history_resets_total", "Successful chat history replies that made the client reload, by request shape and reason.", {
+							shape: history.shape,
+							reason: history.resetReason
+						});
+					}
 					if (evt.responseBytes !== void 0) store.counter("openclaw_chat_history_response_bytes_total", "Encoded successful chat history response bytes by request shape and response outcome.", historyLabels, evt.responseBytes);
 				}
 				if (evt.firstResponse === false) return;
@@ -1314,6 +1497,8 @@ function recordDiagnosticEvent(store, evt, metadata) {
 		case "diagnostic.phase.completed":
 		case "secret.egress":
 		case "tool.catalog":
+		case "queue.lane.enqueue":
+		case "queue.lane.dequeue":
 		case "gateway.rpc":
 		case "sessions.list.baseline.retired":
 		case "gateway.http.cancelled":
@@ -1405,7 +1590,7 @@ function recordDiagnosticEvent(store, evt, metadata) {
 		case "harness.run.error": {
 			const labels = {
 				channel: normalizeDiagnosticValue(evt.channel),
-				error_category: evt.type === "harness.run.error" ? normalizeDiagnosticValue(evt.errorCategory, "other") : "none",
+				error_category: evt.type === "harness.run.error" || evt.outcome === "error" ? normalizeDiagnosticValue(evt.errorCategory, "other") : "none",
 				harness: normalizeDiagnosticValue(evt.harnessId),
 				model: normalizeDiagnosticValue(evt.model),
 				outcome: evt.type === "harness.run.error" ? "error" : normalizeDiagnosticValue(evt.outcome),
@@ -1494,13 +1679,6 @@ function recordDiagnosticEvent(store, evt, metadata) {
 		case "session.recovery.completed":
 			recordSessionDiagnosticEvent(store, evt);
 			return;
-		case "queue.lane.enqueue":
-		case "queue.lane.dequeue": {
-			const labels = { lane: normalizeDiagnosticLane(evt.lane) };
-			store.gauge("openclaw_queue_lane_size", "Current diagnostic queue lane size.", labels, asNonNegativeFiniteNumber(evt.queueSize));
-			if (evt.type === "queue.lane.dequeue") store.histogram("openclaw_queue_lane_wait_seconds", "Queue lane wait time in seconds.", labels, seconds(evt.waitMs));
-			return;
-		}
 		case "session.state":
 		case "session.stuck":
 		case "session.turn.created":
@@ -1509,7 +1687,9 @@ function recordDiagnosticEvent(store, evt, metadata) {
 		case "diagnostic.child_process.spawn":
 			store.counter("openclaw_child_process_spawn_total", "Successful child launches through the shared spawn and exec owners.", {
 				family: normalizeDiagnosticValue(evt.family),
-				operation: normalizeDiagnosticValue(evt.operation ?? (evt.family === "git" ? "unknown" : "none"))
+				operation: normalizeDiagnosticValue(evt.operation ?? (evt.family === "git" ? "unknown" : "none")),
+				transport: normalizeDiagnosticValue(evt.transport),
+				thread: normalizeDiagnosticValue(evt.thread)
 			}, asNonNegativeFiniteNumber(evt.count) ?? 0);
 			return;
 		case "diagnostic.memory.sample":
@@ -1576,11 +1756,11 @@ const METRICS_READ_IMPLYING_SCOPES = [
 	"operator.admin"
 ];
 function hasMetricsReadScope() {
-	const runtimeScopes = getPluginRuntimeGatewayRequestScope()?.client?.connect?.scopes;
+	const runtimeScopes = getGatewayRequestAuthorityV1()?.scopes;
 	const scopes = Array.isArray(runtimeScopes) ? runtimeScopes : [];
 	return METRICS_READ_IMPLYING_SCOPES.some((scope) => scopes.includes(scope));
 }
-function createMetricsHandler(store) {
+function createMetricsHandler(store, beforeRender) {
 	return (req, res) => {
 		if (!hasMetricsReadScope()) {
 			res.statusCode = 403;
@@ -1595,6 +1775,7 @@ function createMetricsHandler(store) {
 			res.end("Method Not Allowed");
 			return true;
 		}
+		beforeRender();
 		const body = store.render();
 		res.statusCode = 200;
 		res.setHeader("Cache-Control", "no-store");
@@ -1612,8 +1793,14 @@ function createDiagnosticsPrometheusExporter() {
 	const store = createPrometheusMetricStore((family) => {
 		logger?.warn(`diagnostics-prometheus: series budget reached for ${family}; new label sets are being dropped. See openclaw_prometheus_family_series_dropped_total.`);
 	});
+	const recordInteractions = createControlUiInteractionRecorder(store);
+	let acceptingInteractions = false;
 	let subscriptions = [];
 	let internalDiagnostics;
+	let readTurnObjectCensus;
+	let cleanup;
+	let registry;
+	let outboundHttp;
 	const reportExporterStatus = (update) => {
 		try {
 			internalDiagnostics?.reportExporterHealth?.(update);
@@ -1626,7 +1813,61 @@ function createDiagnosticsPrometheusExporter() {
 		});
 	};
 	return {
-		handler: createMetricsHandler(store),
+		handler: createMetricsHandler(store, () => {
+			const settlement = cleanup?.read();
+			for (const { step, pending, timeouts, success, rejection, oldestSeconds } of settlement?.steps ?? []) {
+				store.gauge("openclaw_agent_cleanup_pending", "Unsettled cleanup operations, including those past deadline.", { step }, pending);
+				store.gauge("openclaw_agent_cleanup_oldest_pending_seconds", "Oldest pending cleanup age in seconds (upper bound at overflow).", { step }, oldestSeconds);
+				store.counterValue("openclaw_agent_cleanup_timeouts_total", "Cleanup deadlines reached before settlement.", { step }, timeouts);
+				const help = "Cleanup operations settled after their deadline.";
+				store.counterValue("openclaw_agent_cleanup_late_settlements_total", help, {
+					step,
+					outcome: "success"
+				}, success);
+				store.counterValue("openclaw_agent_cleanup_late_settlements_total", help, {
+					step,
+					outcome: "rejection"
+				}, rejection);
+			}
+			for (const { reason, sessions, messages } of settlement?.waits ?? []) {
+				store.gauge("openclaw_agent_cleanup_waiting_sessions", "Sessions awaiting deferred transcript release.", { reason }, sessions);
+				store.gauge("openclaw_agent_cleanup_waiting_messages", "Messages at entry to current transcript release waits.", { reason }, messages);
+			}
+			const snapshot = registry?.read();
+			if (snapshot) {
+				store.gauge("openclaw_agent_run_registry_contexts", "Resident agent run registry contexts, including unowned entries.", {}, snapshot.contexts);
+				store.gauge("openclaw_agent_run_registry_claims", "Outstanding tracked agent run context claims.", {}, snapshot.claims);
+				store.gauge("openclaw_agent_run_registry_queued_leases", "Queued leases on resident agent run contexts.", {}, snapshot.queuedLeases);
+				store.gauge("openclaw_agent_run_registry_deferred_clears", "Resident agent run contexts awaiting claim release after a clear request.", {}, snapshot.deferred);
+				store.gauge("openclaw_agent_run_registry_oldest_deferred_clear_seconds", "Oldest pending clear age observed during collection, or zero when none.", {}, snapshot.oldestDeferredSeconds);
+				store.counterValue("openclaw_agent_run_registry_installs_total", "Agent run contexts installed, including replacements.", {}, snapshot.installs);
+				store.counterValue("openclaw_agent_run_registry_replacements_total", "Agent run contexts displaced by a new installation.", {}, snapshot.replacements);
+				store.counterValue("openclaw_agent_run_registry_removals_total", "Agent run contexts removed by clear or stale sweep.", { reason: "clear" }, snapshot.clears);
+				store.counterValue("openclaw_agent_run_registry_removals_total", "Agent run contexts removed by clear or stale sweep.", { reason: "sweep" }, snapshot.sweeps);
+			}
+			for (const { kind, harness, trigger, outcome, created, finalized, live, liveSettled } of readTurnObjectCensus?.() ?? []) {
+				const labels = {
+					kind,
+					trigger,
+					...harness ? { harness } : {},
+					...outcome ? { outcome } : {}
+				};
+				store.gauge("openclaw_turn_objects_created", "Turn objects registered in this process.", labels, created);
+				store.gauge("openclaw_turn_objects_finalized", "Registered turn objects reported collected by the JavaScript runtime.", labels, finalized);
+				store.gauge("openclaw_turn_objects_live", "Registered turn objects awaiting finalization.", labels, live);
+				store.gauge("openclaw_turn_objects_live_settled", "Registered turn objects awaiting finalization more than ten minutes after settlement.", labels, liveSettled);
+			}
+			for (const row of outboundHttp?.read() ?? []) {
+				const labels = { family: row.family };
+				store.counterValue("openclaw_outbound_http_requests_total", "Outbound Undici HTTP requests started, including redirect hops.", labels, row.requests);
+				store.counterValue("openclaw_outbound_http_body_bytes_total", "Outbound Undici HTTP response body bytes received before content decoding.", labels, row.bytes);
+				store.counterValue("openclaw_outbound_http_body_chunks_total", "Outbound Undici HTTP response body chunks delivered by the HTTP parser.", labels, row.chunks);
+			}
+		}),
+		recordControlUiInteractions(params) {
+			if (!acceptingInteractions) return;
+			return recordInteractions(params);
+		},
 		service: {
 			id: "diagnostics-prometheus",
 			start(ctx) {
@@ -1637,12 +1878,21 @@ function createDiagnosticsPrometheusExporter() {
 				}
 				logger = ctx.logger;
 				reserveMainGcHistograms(store);
-				const identity = isDiagnosticsEnabled(ctx.config) ? ctx.internalDiagnostics?.getRuntimeIdentity?.() : void 0;
+				const enabled = isDiagnosticsEnabled(ctx.config);
+				acceptingInteractions = enabled;
+				readTurnObjectCensus = enabled ? ctx.internalDiagnostics?.readTurnObjectCensus : void 0;
+				cleanup = enabled ? ctx.internalDiagnostics?.collectAgentCleanupMetrics?.() : void 0;
+				registry = enabled ? ctx.internalDiagnostics?.collectAgentRunRegistryMetrics?.() : void 0;
+				outboundHttp = enabled ? ctx.internalDiagnostics?.collectOutboundHttpBodyMetrics?.() : void 0;
+				const identity = enabled ? ctx.internalDiagnostics?.getRuntimeIdentity?.() : void 0;
 				if (identity) store.gauge("openclaw_gateway_build_info", "Identity of the hosting process and its loaded build; not a health or exporter epoch.", {
 					process_instance_id: identity.processInstanceId,
 					...identity.buildId ? { build_id: identity.buildId } : {}
 				}, 1);
 				subscriptions = [
+					cleanup?.stop,
+					registry?.stop,
+					outboundHttp?.stop,
 					ctx.internalDiagnostics?.onGatewayWorkMetrics?.((snapshot) => {
 						if (!snapshot) {
 							store.clearGauges("openclaw_sessions_active");
@@ -1658,6 +1908,10 @@ function createDiagnosticsPrometheusExporter() {
 					}),
 					ctx.internalDiagnostics?.onGatewayWsMetrics?.(createGatewayWsMetricsRecorder(store)),
 					ctx.internalDiagnostics?.onWorkerRequestMetrics?.(createWorkerRequestMetricsRecorder(store)),
+					ctx.internalDiagnostics?.onPluginMetrics?.({
+						record: store.plugin,
+						retire: store.retire
+					}),
 					subscribe((event, metadata) => {
 						try {
 							recordDiagnosticEvent(store, event, metadata);
@@ -1690,6 +1944,11 @@ function createDiagnosticsPrometheusExporter() {
 					status: "dropped"
 				});
 				internalDiagnostics = void 0;
+				cleanup = void 0;
+				registry = void 0;
+				outboundHttp = void 0;
+				acceptingInteractions = false;
+				readTurnObjectCensus = void 0;
 				store.reset();
 				logger = void 0;
 			}
@@ -1711,6 +1970,26 @@ var diagnostics_prometheus_default = definePluginEntry({
 			gatewayRuntimeScopeSurface: "trusted-operator",
 			handler: exporter.handler
 		});
+		if (isDiagnosticsEnabled(api.config)) api.registerGatewayMethod(CONTROL_UI_INTERACTIONS_METHOD, ({ params, respond }) => {
+			try {
+				const result = exporter.recordControlUiInteractions(params);
+				if (!result) {
+					respond(false, void 0, {
+						code: "UNAVAILABLE",
+						message: "Diagnostics metrics are off. Enable diagnostics.enabled.",
+						details: { reason: "diagnostics-disabled" }
+					});
+					return;
+				}
+				respond(true, result);
+			} catch (error) {
+				if (!(error instanceof ControlUiInteractionInputError)) throw error;
+				respond(false, void 0, {
+					code: "INVALID_REQUEST",
+					message: error.message
+				});
+			}
+		}, { scope: "operator.write" });
 	}
 });
 export { diagnostics_prometheus_default as default };

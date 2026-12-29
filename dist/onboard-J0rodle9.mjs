@@ -1,0 +1,3 @@
+import{c as resolveAgentModelPrimaryValue}from"./model-input-DUldv0F-.mjs";import{r as applyAgentDefaultModelPrimary}from"./provider-onboard-Cq0KnnEi.mjs";
+//!extensions/google/onboard.ts
+const GOOGLE_GEMINI_DEFAULT_MODEL=`google/gemini-4-carbon`;function applyGoogleGeminiModelDefault(e){if(resolveAgentModelPrimaryValue(e.agents?.defaults?.model)===`google/gemini-4-carbon`)return{next:e,changed:false};return{next:applyAgentDefaultModelPrimary(e,GOOGLE_GEMINI_DEFAULT_MODEL),changed:true}}export{applyGoogleGeminiModelDefault as n,GOOGLE_GEMINI_DEFAULT_MODEL as t};

@@ -1,1 +1,1 @@
-import{i as resolveProviderIdForAuth}from"../provider-auth-aliases-BX8utX5b.mjs";export{resolveProviderIdForAuth};
+import{a as resolveProviderIdForAuth}from"../provider-auth-aliases-BDqsGOU8.mjs";export{resolveProviderIdForAuth};

@@ -1,0 +1,3 @@
+import{t as configFailureHeading}from"./io.invalid-config-CTJpFu66.mjs";import{a as normalizeConfigIssues}from"./issue-format-yvvnDsAy.mjs";import{o as writeRuntimeJson}from"./runtime-Bqo3Lsc9.mjs";import{l as shortenHomePath}from"./utils-DKY_9CHs.mjs";import{r as formatInvalidConfigRepairHint}from"./config-recovery-hints-a2cXm771.mjs";import{r as formatCliJsonFailure}from"./failure-output-CYONPEwn.mjs";
+//!src/cli/config-validation-output.ts
+function writeInvalidConfigCliJson(e,t){writeRuntimeJson(e,{...formatCliJsonFailure(`${configFailureHeading(t)}: ${shortenHomePath(t.path)}`),repairHint:formatInvalidConfigRepairHint(t,`to repair, then retry.`),issues:normalizeConfigIssues(t.issues)})}export{writeInvalidConfigCliJson as t};

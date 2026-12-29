@@ -1,0 +1,3 @@
+import{t as AsyncContext}from"./async-context-D4i8WbBE.mjs";
+//!src/gateway/operator-tool-gateway-authority.ts
+const authority=new AsyncContext(Symbol.for(`openclaw.operatorToolGatewayAuthority`));function readOperatorToolGatewayAuthority(){return authority.getStore()}function runWithOperatorToolGatewayAuthority(e,t){return authority.run(e,t)}function runOutsideOperatorToolGatewayAuthority(e){return authority.exit(e)}export{runOutsideOperatorToolGatewayAuthority as n,runWithOperatorToolGatewayAuthority as r,readOperatorToolGatewayAuthority as t};

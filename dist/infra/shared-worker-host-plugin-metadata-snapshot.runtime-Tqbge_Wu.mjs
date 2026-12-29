@@ -1,0 +1,1 @@
+import{n as e}from"./shared-worker-host-model-provider-rows-DtWuH_aM.mjs";import{createRequire as t}from"node:module";t(import.meta.url);function getCurrentPluginMetadataSnapshotRuntime(t){return e.getCurrentPluginMetadataSnapshot?.(t)}export{getCurrentPluginMetadataSnapshotRuntime as t};

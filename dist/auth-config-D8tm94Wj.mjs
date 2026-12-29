@@ -1,0 +1,3 @@
+import{y as LLAMA_CPP_PROVIDER_ID}from"./defaults-BijqTxgS.mjs";
+//!extensions/llama-cpp/src/auth-config.ts
+const LLAMA_CPP_DEFAULT_PROFILE_ID=`${LLAMA_CPP_PROVIDER_ID}:default`;function buildLlamaCppAuthProfileRemovalPatch(e,t=LLAMA_CPP_DEFAULT_PROFILE_ID){const n=Boolean(e.auth?.profiles?.[t]);const r=Object.entries(e.auth?.order??{}).filter(([,e])=>e.includes(t));if(!n&&r.length===0)return{};const i={};if(n)Reflect.set(i,`profiles`,{[t]:void 0});if(r.length>0)Reflect.set(i,`order`,Object.fromEntries(r.map(([e,n])=>{const r=n.filter(e=>e!==t);return[e,r.length>0?r:void 0]})));return{auth:i}}export{buildLlamaCppAuthProfileRemovalPatch as t};

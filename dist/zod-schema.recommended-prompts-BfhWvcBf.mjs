@@ -1,0 +1,3 @@
+import{ni as NEVER}from"./json-schema-processors-CZDA5px2.mjs";import{Jn as string,Nt as array}from"./schemas-C_m3kxbk.mjs";import{t as validatePluginRecommendedPrompts}from"./recommended-prompts-HOGnhxPA.mjs";
+//!src/config/zod-schema.recommended-prompts.ts
+const RecommendedPromptsSchema=array(string()).transform((e,t)=>{const n=validatePluginRecommendedPrompts(e);if(!n.ok){t.addIssue({code:`custom`,message:n.error});return NEVER}return n.recommendedPrompts??[]});export{RecommendedPromptsSchema as t};

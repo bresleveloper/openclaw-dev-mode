@@ -1,4 +1,4 @@
-import { loginChutes, refreshChutesOAuthCredential } from "./oauth.js";
+import { n as refreshChutesOAuthCredential, t as loginChutes } from "./.setup/oauth-DstdYvsV.mjs";
 import { CHUTES_DEFAULT_MODEL_REF, applyChutesApiKeyConfig, applyChutesProviderConfig } from "./onboard.js";
 import { buildChutesProvider, buildStaticChutesProvider } from "./provider-catalog.js";
 import { definePluginEntry } from "openclaw/plugin-sdk/plugin-entry";
@@ -9,7 +9,6 @@ import { normalizeOptionalString, readStringValue } from "openclaw/plugin-sdk/st
 // extensions/chutes/index.ts
 const PROVIDER_ID = "chutes";
 async function runChutesOAuth(ctx) {
-	const isRemote = ctx.isRemote;
 	const redirectUri = process.env.CHUTES_OAUTH_REDIRECT_URI?.trim() || "http://127.0.0.1:1456/oauth-callback";
 	const scopes = process.env.CHUTES_OAUTH_SCOPES?.trim() || "openid profile chutes:invoke";
 	const clientId = process.env.CHUTES_CLIENT_ID?.trim() || (await ctx.prompter.text({
@@ -18,22 +17,10 @@ async function runChutesOAuth(ctx) {
 		validate: (value) => value?.trim() ? void 0 : "Required"
 	})).trim();
 	const clientSecret = normalizeOptionalString(process.env.CHUTES_CLIENT_SECRET);
-	await ctx.prompter.note(isRemote ? [
-		"You are running in a remote/VPS environment.",
-		"A URL will be shown for you to open in your LOCAL browser.",
-		"After signing in, paste the redirect URL back here.",
-		"",
-		`Redirect URI: ${redirectUri}`
-	].join("\n") : [
-		"Browser will open for Chutes authentication.",
-		"If the callback doesn't auto-complete, paste the redirect URL.",
-		"",
-		`Redirect URI: ${redirectUri}`
-	].join("\n"), "Chutes OAuth");
 	const progress = ctx.prompter.progress("Starting Chutes OAuth…");
 	try {
 		const { onAuth, onPrompt } = ctx.oauth.createVpsAwareHandlers({
-			isRemote,
+			isRemote: ctx.isRemote,
 			prompter: ctx.prompter,
 			runtime: ctx.runtime,
 			spin: progress,
@@ -47,13 +34,13 @@ async function runChutesOAuth(ctx) {
 				redirectUri,
 				scopes: scopes.split(/\s+/).filter(Boolean)
 			},
-			manual: isRemote,
 			onAuth,
 			onPrompt,
-			onProgress: (message) => progress.update(message),
+			onProgress: (message, reason) => progress.update(message, reason),
 			...ctx.signal ? { signal: ctx.signal } : {}
 		});
-		progress.stop("Chutes OAuth complete");
+		progress.stop();
+		ctx.runtime.log("Chutes OAuth complete");
 		return buildOauthProviderAuthResult({
 			providerId: PROVIDER_ID,
 			defaultModel: CHUTES_DEFAULT_MODEL_REF,
@@ -66,16 +53,10 @@ async function runChutesOAuth(ctx) {
 				..."accountId" in creds && typeof creds.accountId === "string" ? { accountId: creds.accountId } : {}
 			},
 			configPatch: applyChutesProviderConfig({}),
-			notes: ["Chutes OAuth tokens auto-refresh. Re-run login if refresh fails or access is revoked.", `Redirect URI: ${redirectUri}`]
+			notes: ["Chutes OAuth tokens auto-refresh.", `Redirect URI: ${redirectUri}`]
 		});
 	} catch (err) {
-		progress.stop("Chutes OAuth failed");
-		await ctx.prompter.note([
-			"Trouble with OAuth?",
-			"Verify CHUTES_CLIENT_ID (and CHUTES_CLIENT_SECRET if required).",
-			`Verify the OAuth app redirect URI includes: ${redirectUri}`,
-			"Chutes docs: https://chutes.ai/docs/sign-in-with-chutes/overview"
-		].join("\n"), "OAuth help");
+		progress.stop();
 		throw err;
 	}
 }
@@ -94,6 +75,9 @@ var chutes_default = definePluginEntry({
 				label: "Chutes OAuth",
 				hint: "Browser sign-in",
 				kind: "oauth",
+				matchesSharedAccount: (credential, existing) => {
+					return credential.type === "oauth" && existing.type === "oauth" && credential.provider === PROVIDER_ID && existing.provider === PROVIDER_ID && credential.issuer === void 0 && existing.issuer === void 0 && Boolean(credential.accountId?.trim() && credential.accountId === existing.accountId && credential.clientId?.trim() && credential.clientId === existing.clientId);
+				},
 				wizard: {
 					choiceId: "chutes",
 					choiceLabel: "Chutes (OAuth)",

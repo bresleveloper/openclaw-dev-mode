@@ -1,0 +1,1 @@
+function getSealedRuntimeJson5(){}function getSealedRuntimeSecureTempRoot(){}export{getSealedRuntimeSecureTempRoot as n,getSealedRuntimeJson5 as t};

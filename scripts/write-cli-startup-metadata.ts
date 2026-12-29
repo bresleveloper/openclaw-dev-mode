@@ -24,16 +24,9 @@ const distDir = path.join(rootDir, "dist");
 const outputPath = path.join(distDir, "cli-startup-metadata.json");
 const extensionsDir = path.join(rootDir, "extensions");
 const ROOT_HELP_RENDER_TIMEOUT_MS = 120_000;
-const ROOT_HELP_RENDER_PHASES = [
-  "root-help: importing",
-  "root-help: rendering",
-  "root-help: rendered",
-];
 const COMMAND_HELP_RENDER_TIMEOUT_MS = 120_000;
 const COMMAND_HELP_RENDER_MAX_OUTPUT_BYTES = 16 * 1024 * 1024;
 const COMMAND_HELP_RENDER_KILL_GRACE_MS = 5_000;
-// Cold CLI boots compete for the same module graph, so CPU count is not a safe
-// proxy for module-loading throughput on a disk-contended host.
 const COMMAND_HELP_RENDER_CONCURRENCY = 2;
 const CORE_CHANNEL_ORDER = [
   "telegram",
@@ -139,7 +132,6 @@ class CliStartupMetadataRenderSupervisor {
   }
 
   async run<T>(render: (context: RenderTaskContext) => Awaitable<T>): Promise<T> {
-    // Register every sibling before a synchronous renderer can abort the shared group.
     await Promise.resolve();
     if (this.signal.aborted) {
       throw this.signal.reason ?? new Error("CLI startup metadata render aborted");
@@ -317,9 +309,7 @@ function readBundledChannelCatalog(
         order: typeof orderRaw === "number" ? orderRaw : 999,
         label: typeof labelRaw === "string" ? labelRaw : id.trim(),
       });
-    } catch {
-      // Ignore malformed or missing extension package manifests.
-    }
+    } catch {}
   }
   return {
     ids: entries
@@ -460,7 +450,6 @@ async function spawnText(
     onTerminalFailure?: (error: Error) => void;
     signal?: AbortSignal;
     spawnProcess?: typeof spawn;
-    stderrPhases?: readonly string[];
     timeoutMs: number;
   },
 ): Promise<string> {
@@ -495,6 +484,7 @@ async function spawnText(
     let forceKillInFlight = false;
     let childClosedResult: { code: number | null; signal: NodeJS.Signals | null } | null = null;
     let killTimer: ReturnType<typeof setTimeout> | undefined;
+    const processGroupWait = new AbortController();
     const signalChild = (signal: NodeJS.Signals) => {
       terminateManagedChild(child, signal, {
         onProcessGroupSignalError: (error) => {
@@ -507,7 +497,6 @@ async function spawnText(
       if (!useProcessGroup || typeof child.pid !== "number") {
         return false;
       }
-      // Snapshot work belongs to the bounded drain, not this initial presence check.
       return (
         inspectManagedProcessGroup(child, {
           deadlineAt: Date.now(),
@@ -523,6 +512,7 @@ async function spawnText(
         useProcessGroup,
         clampPollToDeadline: true,
         pollIntervalMs: 25,
+        signal: processGroupWait.signal,
       });
     const recordTerminalFailure = (error: Error) => {
       if (terminalFailure) {
@@ -536,17 +526,14 @@ async function spawnText(
       kind: Parameters<typeof createSpawnTextFailure>[0]["kind"],
       detail: string,
       cause?: unknown,
-    ) => {
-      // Report only a caller-owned fixed phase, never arbitrary stderr on a timeout.
-      const phase = options.stderrPhases?.findLast((marker) => stderr.includes(marker));
-      return createSpawnTextFailure({
+    ) =>
+      createSpawnTextFailure({
         cause,
-        detail: phase ? `${detail} (last phase: ${phase})` : detail,
+        detail,
         failureMessage: options.failureMessage,
         kind,
         startedAt,
       });
-    };
     const fail = (
       kind: Parameters<typeof createSpawnTextFailure>[0]["kind"],
       detail: string,
@@ -565,6 +552,7 @@ async function spawnText(
         return;
       }
       settled = true;
+      processGroupWait.abort();
       clearTimeout(timeout);
       if (killTimer) {
         clearTimeout(killTimer);
@@ -605,6 +593,9 @@ async function spawnText(
             ? waitForProcessGroupExit(Date.now() + killGraceMs)
             : Promise.resolve(true);
           void forceDrain.then((drained) => {
+            if (settled) {
+              return;
+            }
             forceKillInFlight = false;
             if (!drained) {
               processTreeCleanupFailure = Object.assign(
@@ -653,8 +644,6 @@ async function spawnText(
       abortListener();
     }
     const failOutputStream = (streamName: "stdout" | "stderr", error: Error) => {
-      // Keep the first stop cause: killing for a timeout or output cap can make
-      // the stdio pipes fail secondarily while the child is shutting down.
       if (terminalFailure) {
         return;
       }
@@ -749,24 +738,19 @@ async function renderBundledRootHelpText(
     env: renderContext.env,
   } satisfies RootHelpRenderOptions;
   const inlineModule = [
-    `process.stderr.write(${JSON.stringify(ROOT_HELP_RENDER_PHASES[0] + "\n")});`,
     `const mod = await import(${JSON.stringify(moduleUrl)});`,
     "if (typeof mod.outputRootHelp !== 'function') {",
     `  throw new Error(${JSON.stringify(`Bundle ${bundleIdentity.bundleName} does not export outputRootHelp.`)});`,
     "}",
-    `process.stderr.write(${JSON.stringify(ROOT_HELP_RENDER_PHASES[1] + "\n")});`,
     `await mod.outputRootHelp(${JSON.stringify(renderOptions)});`,
-    `process.stderr.write(${JSON.stringify(ROOT_HELP_RENDER_PHASES[2] + "\n")});`,
     "process.exit(0);",
   ].join("\n");
   return await spawnText(["--input-type=module", "--eval", inlineModule], {
     cwd: _distDirOverride,
-    // RootHelpRenderOptions marks env optional; spawnText requires one.
     env: renderContext.env ?? process.env,
     failureMessage: `Failed to render bundled root help from ${bundleIdentity.bundleName}`,
     onTerminalFailure: taskContext?.reportFailure,
     signal: taskContext?.signal,
-    stderrPhases: ROOT_HELP_RENDER_PHASES,
     timeoutMs: ROOT_HELP_RENDER_TIMEOUT_MS,
   });
 }
@@ -787,14 +771,11 @@ async function renderSourceRootHelpText(
     env: renderContext.env,
   } satisfies RootHelpRenderOptions;
   const inlineModule = [
-    `process.stderr.write(${JSON.stringify(ROOT_HELP_RENDER_PHASES[0] + "\n")});`,
     `const mod = await import(${JSON.stringify(moduleUrl)});`,
     "if (typeof mod.outputRootHelp !== 'function') {",
     `  throw new Error(${JSON.stringify("Source root-help module does not export outputRootHelp.")});`,
     "}",
-    `process.stderr.write(${JSON.stringify(ROOT_HELP_RENDER_PHASES[1] + "\n")});`,
     `await mod.outputRootHelp(${JSON.stringify(renderOptions)});`,
-    `process.stderr.write(${JSON.stringify(ROOT_HELP_RENDER_PHASES[2] + "\n")});`,
     "process.exit(0);",
   ].join("\n");
   return await spawnText(["--import", "tsx", "--input-type=module", "--eval", inlineModule], {
@@ -803,7 +784,6 @@ async function renderSourceRootHelpText(
     failureMessage: "Failed to render source root help",
     onTerminalFailure: taskContext?.reportFailure,
     signal: taskContext?.signal,
-    stderrPhases: ROOT_HELP_RENDER_PHASES,
     timeoutMs: ROOT_HELP_RENDER_TIMEOUT_MS,
   });
 }
@@ -842,9 +822,7 @@ async function renderSourceCommandHelpTextRecord(
         helpTexts[commandName] = await supervisor.run(async (taskContext) =>
           renderSourceCommandHelpText(commandName, renderContext, taskContext),
         );
-      } catch {
-        // Keep the mapper fulfilled so p-map waits for every active process-tree drain.
-      }
+      } catch {}
     },
     {
       concurrency: COMMAND_HELP_RENDER_CONCURRENCY,
@@ -902,9 +880,7 @@ async function writeCliStartupMetadata(options?: {
   let existing: ExistingCliStartupMetadata | undefined;
   try {
     existing = JSON.parse(readFileSync(resolvedOutputPath, "utf8")) as ExistingCliStartupMetadata;
-  } catch {
-    // Missing or malformed existing metadata means we should regenerate it.
-  }
+  } catch {}
 
   const reusableExisting =
     existing?.generatorSignature === generatorSignature &&
@@ -971,15 +947,11 @@ async function writeCliStartupMetadata(options?: {
               renderContext,
               taskContext,
             )
-          : // Missing built metadata is the only source-fallback contract. A built
-            // renderer failure is terminal and must cancel the whole render group.
-            (options?.renderSourceRootHelpText ?? renderSourceRootHelpText)(
+          : (options?.renderSourceRootHelpText ?? renderSourceRootHelpText)(
               renderContext,
               taskContext,
             ),
       );
-  // Root help traverses the plugin metadata graph too; finish it before command
-  // fan-out so sibling cold boots cannot starve its bounded render.
   const afterRootHelp = <T>(render: () => Awaitable<T>) => rootHelpTextPromise.then(render);
   const runSourceRenderer = <T>(render: SourceHelpRenderer<T>) =>
     afterRootHelp(() => supervisor.run((taskContext) => render(renderContext, taskContext)));
@@ -1087,7 +1059,6 @@ async function writeCliStartupMetadata(options?: {
       null,
       2,
     )}\n`,
-    // Keep build artifact permissions; the atomic helper defaults to private files/directories.
     mode: 0o666 & ~process.umask(),
     dirMode: fs.statSync(outputDir).mode,
     preserveExistingMode: true,

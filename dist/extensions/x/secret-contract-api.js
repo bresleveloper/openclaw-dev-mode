@@ -1,1 +1,1 @@
-import{n as collectRuntimeConfigAssignments,r as secretTargetRegistryEntries,t as channelSecrets}from"../../secret-contract-DeuK4mxq.mjs";export{channelSecrets,collectRuntimeConfigAssignments,secretTargetRegistryEntries};
+import{n as collectRuntimeConfigAssignments,r as secretTargetRegistryEntries,t as channelSecrets}from"../../secret-contract-CjRg8-wN.mjs";export{channelSecrets,collectRuntimeConfigAssignments,secretTargetRegistryEntries};

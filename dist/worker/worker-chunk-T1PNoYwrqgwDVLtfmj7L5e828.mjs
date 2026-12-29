@@ -1,0 +1,1 @@
+import{n as e,r as t}from"./worker-chunk-tB6yUZhhRqHCz00dNBmz3T.mjs";e();export{t as loadConfigForInstall};

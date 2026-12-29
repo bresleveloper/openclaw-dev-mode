@@ -6,7 +6,10 @@
     "models"
   ],
   "activation": {
-    "onStartup": false
+    "onStartup": false,
+    "onConfigPaths": [
+      "models.providers.apple-fm"
+    ]
   },
   "enabledByDefaultOnPlatforms": [
     "darwin"
@@ -17,6 +20,9 @@
   "providers": [
     "apple-fm"
   ],
+  "providerNames": {
+    "apple-fm": "Apple Foundation Models"
+  },
   "syntheticAuthRefs": [
     "apple-fm"
   ],

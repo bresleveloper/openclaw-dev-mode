@@ -1,13 +1,14 @@
-import { n as getDiscordEndpointRuntime } from "./.setup/endpoint-runtime-BM3x-m6O.mjs";
-import { n as resolveDiscordChannelId$1 } from "./.setup/target-parsing-BiuhcK9Q.mjs";
-import { n as buildDiscordPresentationComponents, p as parseDiscordActivityCustomId } from "./.setup/shared-interactive-DKBw4SNV.mjs";
-import { t as fetchDiscordJson } from "./.setup/oauth-http-DdVyzSbo.mjs";
-import { r as setDiscordActivitiesRuntime, t as DiscordActivitiesRuntime } from "./.setup/runtime-DSaHEGJd.mjs";
+import { m as parseDiscordActivityCustomId, n as buildDiscordPresentationComponents } from "./.setup/shared-interactive-l68QJw6G.mjs";
+import { d as getDiscordEndpointRuntime } from "./.setup/rest-errors-DRzhUqce.mjs";
+import { t as fetchDiscordJson } from "./.setup/oauth-http-CsKqSJaC.mjs";
+import { o as resolveDiscordChannelId$1 } from "./.setup/target-parsing-B6Rp9gz0.mjs";
+import { r as setDiscordActivitiesRuntime, t as DiscordActivitiesRuntime } from "./.setup/runtime-1ezC2S78.mjs";
 import { asOptionalRecord, normalizeBoundedOptionalString } from "openclaw/plugin-sdk/string-coerce-runtime";
 import { logError } from "openclaw/plugin-sdk/logging-core";
 import { randomBytes } from "node:crypto";
 import { pruneMapToMaxSize } from "openclaw/plugin-sdk/collection-runtime";
 import fs from "node:fs/promises";
+import path from "node:path";
 import { containsAsciiControlCharacter } from "openclaw/plugin-sdk/string-normalization-runtime";
 import { resolveRequestClientIp } from "openclaw/plugin-sdk/webhook-ingress";
 import { WEBHOOK_BODY_READ_DEFAULTS, readJsonBodyWithLimit, sendHttpRequestRejection } from "openclaw/plugin-sdk/webhook-request-guards";
@@ -380,7 +381,8 @@ function registerDiscordActivities(api) {
 	const store = new DiscordActivityStore(openDiscordActivityStores(api.runtime.state.openKeyedStoreV2.bind(api.runtime.state)));
 	const runtime = new DiscordActivitiesRuntime(store, () => api.runtime.config.current());
 	setDiscordActivitiesRuntime(runtime);
-	const vendorAssetPath = api.resolvePath("assets/embedded-app-sdk.mjs");
+	const sdkAsset = "assets/embedded-app-sdk.mjs";
+	const vendorAssetPath = api.runtimeSource ? path.join(path.dirname(api.runtimeSource), sdkAsset) : api.resolvePath(sdkAsset);
 	const limiter = new TokenRateLimiter();
 	const bodyTimeoutMs = WEBHOOK_BODY_READ_DEFAULTS.preAuth.timeoutMs;
 	let vendorAsset;
@@ -566,7 +568,6 @@ function registerDiscordActivities(api) {
 			return notFound(res);
 		}
 	});
-	/** Presents a canonical core widget document in the active Discord channel. */
 	api.registerWidgetPresenter({
 		target: "current_channel",
 		description: "Post an Activity launch button in the current Discord channel",
@@ -619,7 +620,7 @@ function registerDiscordActivities(api) {
 					}]
 				}] });
 				if (!components) throw new Error("Discord widget launch button could not be rendered");
-				const { sendDiscordComponentMessage } = await import("./.setup/send.components-m3NnuRmS.mjs").then((n) => n.i);
+				const { sendDiscordComponentMessage } = await import("./.setup/send.components-Cq2IbcH0.mjs").then((n) => n.i);
 				result = await sendDiscordComponentMessage(`channel:${route.channelId}`, {
 					...components,
 					text: title

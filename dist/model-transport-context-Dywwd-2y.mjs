@@ -1,0 +1,3 @@
+import{t as AsyncContext}from"./async-context-D4i8WbBE.mjs";
+//!src/llm/model-transport-context.ts
+const modelTransportContext=new AsyncContext(Symbol.for(`openclaw.modelTransportContext`));function withModelTransportContext(e,t){return modelTransportContext.run(e,t)}function getModelTransportContext(){return modelTransportContext.getStore()}function formatModelTransportContext(e=`requestId`){const t=modelTransportContext.getStore();return t?` sessionKey=${JSON.stringify(t.sessionKey??`unknown`)} runId=${JSON.stringify(t.runId??`unknown`)} ${e}=${JSON.stringify(t.requestId)} requestNumber=${t.requestId.slice(t.requestId.lastIndexOf(`:`)+1)}`:``}export{getModelTransportContext as n,withModelTransportContext as r,formatModelTransportContext as t};

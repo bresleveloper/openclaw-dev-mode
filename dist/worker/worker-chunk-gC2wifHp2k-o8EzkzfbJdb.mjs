@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";var SessionCompanionAskError,t=e((()=>{SessionCompanionAskError=class extends Error{constructor(e,t,n){super(t),this.reason=e,this.retryAfterMs=n,this.name=`SessionCompanionAskError`}}}));export{t as n,SessionCompanionAskError as t};

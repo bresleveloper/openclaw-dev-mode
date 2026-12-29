@@ -1,0 +1,3 @@
+import{AsyncLocalStorage}from"node:async_hooks";
+//!src/config/sessions/session-transcript-search-timing.ts
+const sessionSearchTiming=new AsyncLocalStorage;function startSessionSearchPhase(e){const t=sessionSearchTiming.getStore();if(!t)return()=>{};const n=performance.now();return()=>{t[e]=(t[e]??0)+performance.now()-n}}async function measureSessionSearchPhase(e,t){const n=startSessionSearchPhase(e);try{return await t()}finally{n()}}export{sessionSearchTiming as n,startSessionSearchPhase as r,measureSessionSearchPhase as t};

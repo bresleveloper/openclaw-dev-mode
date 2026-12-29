@@ -1,0 +1,2 @@
+import{n as e}from"./rolldown-runtime-BWaJ3C7D.js";import{iI as t,tI as n}from"./_1_____________________________.js";import{a as r,f as i,i as a}from"./lobster-dex-WuRGB0lb.js";function o(){return t({read:a,subscribe:i},{read:e=>e.read(),subscribe:(e,t)=>e.subscribe(t),equality:`revision`})}function s(){return(s=e((()=>{r(),n()})))()}export{o as n,s as t};
+//# sourceMappingURL=events-browser-Cj_dTkH-.js.map

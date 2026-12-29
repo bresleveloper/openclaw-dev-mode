@@ -23,6 +23,7 @@ import {
   isInternalNonDeliveryChannel,
   normalizeMessageChannel,
 } from "../../utils/message-channel.js";
+import { DEVICE_FOLDER_ATTACHMENTS_UNSUPPORTED } from "../../worker/node-workspace-protocol.js";
 import { resolveChatAttachmentMaxBytes } from "../chat-attachment-policy.js";
 import {
   MediaOffloadError,
@@ -182,7 +183,7 @@ export async function prepareAgentContentPhase(params: {
   if (params.normalizedAttachments.length > 0) {
     let session: Awaited<ReturnType<typeof readAcpSessionEntryAsync>> = null;
     let catalogAgentId = agentId;
-    let modelTarget: ReturnType<typeof resolveSessionStoreIdentity> | undefined;
+    let baseModel = resolveSessionModelRef(params.cfg, undefined, agentId);
     const attachmentSessionKey = requestedSessionKey ?? params.requestedSessionKeyRaw;
     if (attachmentSessionKey) {
       const target = resolveSessionStoreIdentity({
@@ -198,27 +199,26 @@ export async function prepareAgentContentPhase(params: {
       });
       params.assertAdmissionCurrent?.();
       catalogAgentId = target.agentId;
-      modelTarget = target;
+      if (!params.providerOverride?.trim() || !params.modelOverride?.trim()) {
+        baseModel = await resolveGatewaySessionTurnModelRef({
+          cfg: session?.cfg ?? params.cfg,
+          agentId: target.agentId,
+          sessionKey: target.canonicalKey,
+          entry: session?.entry,
+        });
+        params.assertAdmissionCurrent?.();
+      }
     }
-    const modelConfig = session?.cfg ?? params.cfg;
-    const baseModel =
-      modelTarget && (!params.providerOverride?.trim() || !params.modelOverride?.trim())
-        ? (
-            await resolveGatewaySessionTurnModelRef({
-              cfg: modelConfig,
-              agentId: modelTarget.agentId,
-              sessionKey: modelTarget.canonicalKey,
-              entry: session?.entry,
-            })
-          ).modelRef
-        : resolveSessionModelRef(modelConfig, session?.entry, catalogAgentId);
     const model = params.modelOverride
       ? (resolvePersistedOverrideModelRef({
-          defaultProvider: params.providerOverride ?? baseModel.provider,
+          defaultProvider: params.providerOverride ?? baseModel?.provider,
           overrideProvider: params.providerOverride,
           overrideModel: params.modelOverride,
         }) ?? baseModel)
-      : { provider: params.providerOverride ?? baseModel.provider, model: baseModel.model };
+      : baseModel && {
+          provider: params.providerOverride ?? baseModel.provider,
+          model: baseModel.model,
+        };
     const isConfirmedAcpSession =
       params.request.acpTurnSource === "manual_spawn" &&
       params.requestedSessionKeyRaw !== undefined &&
@@ -240,6 +240,9 @@ export async function prepareAgentContentPhase(params: {
         log: params.context.logGateway,
         supportsImages,
         acceptNonImage: false,
+        ...(session?.entry?.deviceFolder
+          ? { imagesForModelOnly: { refusal: DEVICE_FOLDER_ATTACHMENTS_UNSUPPORTED } }
+          : {}),
         assertCurrent: params.assertAdmissionCurrent,
       });
       content.message = (
@@ -248,8 +251,6 @@ export async function prepareAgentContentPhase(params: {
           : content.message
       ).trim();
     } catch (err) {
-      // A retired request owns its terminal response even when media parsing
-      // fails while the captured input is being cancelled.
       params.assertAdmissionCurrent?.();
       if (err instanceof AgentRequestReservationEndedError) {
         throw err;

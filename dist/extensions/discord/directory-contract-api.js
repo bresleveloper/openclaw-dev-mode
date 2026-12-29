@@ -1,4 +1,4 @@
-import { n as listDiscordDirectoryGroupsFromConfig, r as listDiscordDirectoryPeersFromConfig } from "./.setup/directory-config-BXJuh9-J.mjs";
+import { n as listDiscordDirectoryGroupsFromConfig, r as listDiscordDirectoryPeersFromConfig } from "./.setup/directory-config-DbdXDlXk.mjs";
 // extensions/discord/directory-contract-api.ts
 const discordDirectoryContractPlugin = {
 	id: "discord",

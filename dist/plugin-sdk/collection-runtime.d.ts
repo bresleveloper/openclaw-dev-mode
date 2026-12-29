@@ -1,4 +1,3 @@
-/** Prunes a Map in insertion order until it fits the requested maximum size. */
 export declare function pruneMapToMaxSize<K, V>(map: Map<K, V>, maxSize: number): void;
 export declare function createStaleWhileRevalidateCache<T>(options: {
   maxEntries: number;
@@ -11,6 +10,7 @@ export declare function createStaleWhileRevalidateCache<T>(options: {
   read(key: string, load: (previous: T | undefined) => Promise<T>, readOptions?: {
     allowStale?: boolean;
     refresh?: boolean;
+    signal?: AbortSignal;
   }): Promise<{
     value: T;
     stale: boolean;

@@ -1,5 +1,5 @@
 import { normalizeResolvedSecretInputString } from "openclaw/plugin-sdk/secret-input";
-import { DEFAULT_GRADIUM_VOICE_ID, buildGradiumSpeechRequestBody, createSpeechDirectiveParser, resolveSpeechProviderApiKey } from "openclaw/plugin-sdk/speech-provider";
+import { DEFAULT_GRADIUM_VOICE_ID, buildGradiumSpeechRequestBody, createSpeechDirectiveParser, resolveGradiumSpeechPlaybackFormat, resolveSpeechProviderApiKey } from "openclaw/plugin-sdk/speech-provider";
 import { asOptionalRecord, normalizeOptionalString } from "openclaw/plugin-sdk/string-coerce-runtime";
 // extensions/gradium/speech-provider.ts
 const DEFAULT_GRADIUM_BASE_URL = "https://api.gradium.ai";
@@ -77,7 +77,7 @@ async function synthesizeGradium(req, outputFormat) {
 	const timeoutMs = req.timeoutMs;
 	const maxBytes = resolveGeneratedMediaMaxBytes(req.cfg, "audio");
 	const url = `${config.baseUrl}/api/post/speech/tts`;
-	const { assertOkOrThrowProviderError, readProviderBinaryResponse } = await import("openclaw/plugin-sdk/provider-http");
+	const { assertOkOrThrowProviderError, readProviderBinaryResponse } = await import("./.setup/provider-http-DgpG4Nkd.mjs");
 	const { fetchWithSsrFGuard } = await import("openclaw/plugin-sdk/ssrf-runtime");
 	const { response, release } = await fetchWithSsrFGuard({
 		url,
@@ -94,6 +94,7 @@ async function synthesizeGradium(req, outputFormat) {
 			}))
 		},
 		timeoutMs,
+		signal: req.signal,
 		requireHttps: true,
 		policy: { hostnameAllowlist: [GRADIUM_API_HOSTNAME] },
 		auditContext: "gradium.tts"
@@ -140,13 +141,12 @@ function buildGradiumSpeechProvider() {
 		isConfigured,
 		isConfiguredAsync: async (ctx) => isConfigured(ctx),
 		synthesize: async (req) => {
-			const wantsVoiceNote = req.target === "voice-note";
-			const outputFormat = wantsVoiceNote ? "opus" : "wav";
+			const outputFormat = resolveGradiumSpeechPlaybackFormat(req.target);
 			return {
 				audioBuffer: await synthesizeGradium(req, outputFormat),
 				outputFormat,
-				fileExtension: wantsVoiceNote ? ".opus" : ".wav",
-				voiceCompatible: wantsVoiceNote
+				fileExtension: `.${outputFormat}`,
+				voiceCompatible: outputFormat === "opus"
 			};
 		},
 		synthesizeTelephony: async (req) => ({

@@ -8,25 +8,17 @@ import {
   scheduleAbsoluteDeadline,
 } from "../../utils/absolute-deadline.js";
 
-/** Cancellation revokes this operation before bounded settlement and caller recovery. */
 export function createUpdateOperationDeadline<E extends Error = Error>(
   onExpired?: (error: E) => void,
 ) {
   const controller = new AbortController();
   let closed = false;
-  let paused = false;
   let cancelDeadline: (() => void) | undefined;
   let admission: { error: E; timeoutMs: number; deadlineAtMs: number } | undefined;
   let failure: E | undefined;
   const expired = createDeferredCore<{ error: E }>();
   const inspectDeadline = () => {
-    if (
-      !closed &&
-      !paused &&
-      !failure &&
-      admission &&
-      performance.now() >= admission.deadlineAtMs
-    ) {
+    if (!closed && !failure && admission && performance.now() >= admission.deadlineAtMs) {
       failure = admission.error;
       try {
         onExpired?.(failure);
@@ -78,7 +70,6 @@ export function createUpdateOperationDeadline<E extends Error = Error>(
         );
       }
     },
-    /** Separately bounded work the budget does not cover: the deadline moves by its duration. */
     async exclude<T>(operation: () => Promise<T>): Promise<T> {
       assertCurrent();
       const started = admission;
@@ -86,13 +77,11 @@ export function createUpdateOperationDeadline<E extends Error = Error>(
         return await operation();
       }
       cancelDeadline?.();
-      paused = true;
       const pausedAtMs = performance.now();
       try {
         return await operation();
       } finally {
         started.deadlineAtMs += performance.now() - pausedAtMs;
-        paused = false;
         if (!closed && !failure) {
           cancelDeadline = scheduleAbsoluteDeadline(started.deadlineAtMs, inspectDeadline, () =>
             performance.now(),
@@ -110,10 +99,8 @@ export function createUpdateOperationDeadline<E extends Error = Error>(
           .then(() =>
             withSqliteDatabaseAdmissionWait(
               {
-                // The relay compares this value against Date.now(), so translate
-                // the monotonic deadline's remaining budget into an epoch timestamp.
                 get deadlineAtMs() {
-                  return admission && !paused
+                  return admission
                     ? Date.now() + Math.max(0, admission.deadlineAtMs - performance.now())
                     : undefined;
                 },

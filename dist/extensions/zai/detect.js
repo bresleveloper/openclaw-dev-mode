@@ -1,6 +1,6 @@
-import { i as ZAI_CODING_GLOBAL_BASE_URL, n as ZAI_CODING_CN_BASE_URL, o as ZAI_DEFAULT_MODEL_ID, r as ZAI_CODING_DEFAULT_MODEL_ID, s as ZAI_GLOBAL_BASE_URL, t as ZAI_CN_BASE_URL } from "./.setup/model-definitions-D07h1DKB.mjs";
+import { t as provider_http_exports } from "./.setup/provider-http-BDiowO__.mjs";
+import { i as ZAI_CODING_GLOBAL_BASE_URL, n as ZAI_CODING_CN_BASE_URL, o as ZAI_DEFAULT_MODEL_ID, r as ZAI_CODING_DEFAULT_MODEL_ID, s as ZAI_GLOBAL_BASE_URL, t as ZAI_CN_BASE_URL } from "./.setup/model-definitions-D0pa6LfG.mjs";
 import { resolveTimerTimeoutMs } from "openclaw/plugin-sdk/number-runtime";
-import { createProviderOperationDeadline, createProviderOperationTimeoutResolver, readProviderJsonResponse } from "openclaw/plugin-sdk/provider-http";
 // extensions/zai/detect.ts
 const PROBE_ENDPOINTS = [{
 	endpoint: "global",
@@ -12,7 +12,6 @@ const PROBE_ENDPOINTS = [{
 	codingBaseUrl: ZAI_CODING_CN_BASE_URL
 }];
 const UNSUPPORTED_MODEL_ERROR_CODES = /* @__PURE__ */ new Set(["1211", "1311"]);
-/** Cap for the Z.AI probe error body; bounds untrusted error responses to avoid unbounded buffering/OOM. */
 const ZAI_DETECT_ERROR_BODY_MAX_BYTES = 16777216;
 function isUnsupportedModelResult(result) {
 	if (result.ok) return false;
@@ -27,11 +26,11 @@ async function detectZaiEndpoint(params) {
 	const timeoutMs = resolveTimerTimeoutMs(params.timeoutMs, 5e3);
 	async function probeZaiChatCompletions(baseUrl, modelId) {
 		const { apiKey, fetchFn: providedFetchFn } = params;
-		const deadline = createProviderOperationDeadline({
+		const deadline = (0, provider_http_exports.createProviderOperationDeadline)({
 			timeoutMs,
 			label: "Z.AI endpoint check"
 		});
-		const resolveTimeoutMs = createProviderOperationTimeoutResolver({
+		const resolveTimeoutMs = (0, provider_http_exports.createProviderOperationTimeoutResolver)({
 			deadline,
 			defaultTimeoutMs: timeoutMs
 		});
@@ -61,7 +60,7 @@ async function detectZaiEndpoint(params) {
 			let errorCode;
 			let errorMessage;
 			try {
-				const json = await readProviderJsonResponse(res, "Z.AI endpoint check", {
+				const json = await (0, provider_http_exports.readProviderJsonResponse)(res, "Z.AI endpoint check", {
 					maxBytes: ZAI_DETECT_ERROR_BODY_MAX_BYTES,
 					timeoutMs: resolveTimeoutMs,
 					chunkTimeoutMs: 0,
@@ -88,35 +87,37 @@ async function detectZaiEndpoint(params) {
 		}
 	}
 	const probeCandidates = (() => {
+		const codingPrimary = PROBE_ENDPOINTS.map(({ endpoint, codingBaseUrl }) => ({
+			endpoint: `coding-${endpoint}`,
+			baseUrl: codingBaseUrl,
+			modelId: ZAI_CODING_DEFAULT_MODEL_ID,
+			note: `Verified GLM-5.4 on coding-${endpoint} endpoint.`
+		}));
 		const general = PROBE_ENDPOINTS.map(({ endpoint, baseUrl }) => ({
 			endpoint,
 			baseUrl,
 			modelId: ZAI_DEFAULT_MODEL_ID,
 			note: `Verified GLM-5.2 on ${endpoint} endpoint.`
 		}));
-		const codingModels = PROBE_ENDPOINTS.flatMap(({ endpoint, codingBaseUrl }) => [{
-			endpoint: `coding-${endpoint}`,
-			baseUrl: codingBaseUrl,
-			modelId: ZAI_CODING_DEFAULT_MODEL_ID,
-			note: `Verified GLM-5.3 on coding-${endpoint} endpoint.`
-		}, {
+		const coding51 = PROBE_ENDPOINTS.map(({ endpoint, codingBaseUrl }) => ({
 			endpoint: `coding-${endpoint}`,
 			baseUrl: codingBaseUrl,
 			modelId: "glm-5.1",
-			note: `Verified GLM-5.1 on coding-${endpoint} endpoint; GLM-5.3 is unavailable.`,
+			note: `Verified GLM-5.1 on coding-${endpoint} endpoint; GLM-5.4 is unavailable.`,
 			fallback: true
-		}]);
-		const codingFallback = PROBE_ENDPOINTS.map(({ endpoint, codingBaseUrl }) => ({
+		}));
+		const coding47 = PROBE_ENDPOINTS.map(({ endpoint, codingBaseUrl }) => ({
 			endpoint: `coding-${endpoint}`,
 			baseUrl: codingBaseUrl,
 			modelId: "glm-4.7",
-			note: `Coding Plan${endpoint === "cn" ? " CN" : ""} endpoint verified, but this key/plan does not expose GLM-5.3 or GLM-5.1 there. Defaulting to GLM-4.7.`,
+			note: `Coding Plan${endpoint === "cn" ? " CN" : ""} endpoint verified, but this key/plan does not expose GLM-5.4 or GLM-5.1 there. Defaulting to GLM-4.7.`,
 			fallback: true
 		}));
 		const candidates = [
+			...codingPrimary,
 			...general,
-			...codingModels,
-			...codingFallback
+			...coding51,
+			...coding47
 		];
 		switch (params.endpoint) {
 			case "global":

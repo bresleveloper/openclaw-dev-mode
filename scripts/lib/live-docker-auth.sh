@@ -73,8 +73,8 @@ openclaw_live_default_profile_file() {
   printf '%s\n' "$HOME/.profile"
 }
 
-# Live Docker wrappers share these host-side directories. Keep their lifecycle
-# here so every lane uses the same CI ownership and cleanup rules.
+
+
 openclaw_live_init_temp_dirs() {
   TEMP_DIRS=()
   cleanup_temp_dirs() {
@@ -398,11 +398,12 @@ openclaw_live_docker_run_resource_args() {
   if [ -z "${OPENCLAW_LIVE_DOCKER_PIDS_LIMIT:-}" ]; then
     pids_limit_env="OPENCLAW_DOCKER_E2E_PIDS_LIMIT"
   fi
+  cpus="$(docker_e2e_resolve_cpus "$cpus" "${OPENCLAW_LIVE_DOCKER_AVAILABLE_CPUS:-${OPENCLAW_DOCKER_E2E_AVAILABLE_CPUS:-}}")"
+
   if ! docker_e2e_resource_value_disabled "$memory"; then
     eval "${target_array}+=(--memory \"\$memory\")"
   fi
   if ! docker_e2e_resource_value_disabled "$cpus"; then
-    cpus="$(docker_e2e_resolve_cpus "$cpus" "${OPENCLAW_LIVE_DOCKER_AVAILABLE_CPUS:-}")" || return $?
     eval "${target_array}+=(--cpus \"\$cpus\")"
   fi
   if ! docker_e2e_resource_value_disabled "$pids_limit"; then
@@ -423,8 +424,8 @@ openclaw_live_init_docker_run_args() {
     return 127
   fi
   quoted_timeout="$(printf '%q' "$timeout_value")"
-  # Provider CLIs can leave orphaned tooling grandchildren; Docker init reaps
-  # them so sequential Vitest process groups can join after teardown.
+
+
   if openclaw_live_timeout_supports_kill_after "$timeout_bin"; then
     eval "${target_array}=(${timeout_bin} --kill-after=30s ${quoted_timeout} docker run --init)"
   else

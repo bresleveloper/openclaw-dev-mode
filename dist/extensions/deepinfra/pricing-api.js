@@ -33,7 +33,6 @@ function normalizeDeepInfraTokenPricing(value) {
 		cacheWrite: 0
 	} : void 0;
 }
-/** Pure native price owner shared by hosted publication and chat discovery. */
 function parseDeepInfraPricingCatalog(payload) {
 	return normalizeModelPricingCatalog(payload, normalizeDeepInfraTokenPricing, {
 		readModelId: (model) => model.model_name,

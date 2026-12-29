@@ -99,8 +99,8 @@ export async function runPublicMessageActionsScenario(context: MatrixQaScenarioC
   };
 
   try {
-    // Creator authority can be implicit (room v12); prove permission through the
-    // actual pin and independent homeserver reads, not duplicated power arithmetic.
+    const creation = await read("state/m.room.create?format=event");
+    assert.equal(creation.sender, context.sutUserId, "the SUT must be the actual room creator");
     assert(await observer.prime(), "Matrix observer needs a pre-action sync cursor");
 
     const sent = await action("send", { to: room.roomId, message: marker });

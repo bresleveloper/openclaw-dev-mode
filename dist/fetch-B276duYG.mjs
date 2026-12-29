@@ -1,0 +1,1 @@
+import{R as normalizeTelegramApiRoot,n as isTelegramDownloadConnectionReset,r as shouldRetryTelegramTransportFallback}from"./fetch-transport-DZOY_xcn.mjs";import{n as resolveTelegramTransport,t as resolveTelegramFetch}from"./fetch-DbUj0gxL.mjs";export{resolveTelegramTransport};

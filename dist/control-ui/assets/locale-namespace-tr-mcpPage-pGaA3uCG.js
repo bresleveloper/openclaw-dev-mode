@@ -1,0 +1,1 @@
+export default ["Sunucular","Ayarlar","MCP Uygulamaları","Henüz MCP sunucusu yok.","MCP sunucusu kurulum kılavuzu","Komut satırı","Durum, tanılama ve çalışma zamanını yeniden yükleme.","MCP sunucuları hakkında","Otomatik yeniden yükleme etkin olduğunda, bağlantılar bir sonraki kullanımda yeniden kurulur.","Araç filtresi","Paralel","TLS doğrulaması kapalı","mTLS"];

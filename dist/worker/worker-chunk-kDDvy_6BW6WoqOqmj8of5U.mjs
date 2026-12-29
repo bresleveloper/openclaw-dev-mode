@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";import{ER as t}from"./worker-chunk-IzF82AFkPp5cprhpDjfNoa.mjs";async function getProcSafeNativeStatus(e){let{readProcSafeNativeStatus:t}=await import(`./worker-chunk-T1PNoYwrqgwDVLtfmj7L5e458.mjs`);return t(e)}var n=e((()=>{t()}));export{n,getProcSafeNativeStatus as t};

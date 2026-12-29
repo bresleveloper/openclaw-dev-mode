@@ -1,0 +1,3 @@
+import{_ as parseAgentSessionKey}from"./session-key-utils-DVh6Cg8W.mjs";import{o as sessionChanges}from"./session-row-changes-a75yZAxQ.mjs";
+//!src/plugins/runtime/session-changes.ts
+const subscribeRuntimeSessionChanges=e=>sessionChanges.subscribeProjection(t=>{if(!(`sessionKey`in t))return;const n=t.agentId??parseAgentSessionKey(t.sessionKey)?.agentId;if(!n)return;const r=t.factsInvalidated??(t.facts?.kind===`category`?`category`:void 0);e({agentId:n,sessionKey:t.sessionKey,...r===void 0?{}:{factsInvalidated:String(r)}})});export{subscribeRuntimeSessionChanges as t};

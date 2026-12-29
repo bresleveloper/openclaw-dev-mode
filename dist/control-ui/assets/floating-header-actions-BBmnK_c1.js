@@ -1,0 +1,2 @@
+import{n as e}from"./rolldown-runtime-BWaJ3C7D.js";import{KF as t,WF as n}from"./_1_____________________________.js";import{A as r,G as i,J as a,N as o,n as s,u as c}from"./_5____________________.js";function l(e){let t=a(n);return o(r,{get when(){return t?.owner.headerActionsSlot()},get fallback(){return e.fallback},children:t=>o(s,{get mount(){return t()},get children(){return e.children}})})}function u(){return(u=e((()=>{c(),i(),t()})))()}export{u as n,l as t};
+//# sourceMappingURL=floating-header-actions-BBmnK_c1.js.map

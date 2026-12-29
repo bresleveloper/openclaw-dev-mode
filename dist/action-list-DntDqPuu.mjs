@@ -1,0 +1,5 @@
+import{r as readSubagentListSessionEntries,t as buildSubagentList}from"./subagent-list-Cu3vahXk.mjs";import{n as commandReply}from"./command-gates-BlaOL1r_.mjs";import{n as formatExecutionObservation}from"./commands-status-subagents-j0WLE4M4.mjs";import"./shared-Xm1N26VD.mjs";
+//!src/auto-reply/reply/commands-subagents/action-list.ts
+async function handleSubagentsListAction(e){const{params:t,readContext:n}=e;const r=buildSubagentList({context:n.list,sessionEntries:await readSubagentListSessionEntries(t.cfg,n.list),taskMaxChars:110});const formatRow=e=>{if(e.endedAt!==void 0)return e.line;const t=formatExecutionObservation(e.execution);return t===e.status?e.line:`${e.line} · activity: ${t}`};const formatRows=e=>e.length?e.map(formatRow).join(`
+`):`(none)`;return commandReply([`active subagents:`,`-----`,formatRows(r.active),``,`recent subagents (last ${30}m):`,`-----`,formatRows(r.recent)].join(`
+`))}export{handleSubagentsListAction};

@@ -12,6 +12,10 @@
     "byteplus",
     "byteplus-plan"
   ],
+  "providerNames": {
+    "byteplus": "BytePlus",
+    "byteplus-plan": "BytePlus Coding Plan"
+  },
   "setup": {
     "providers": [
       {

@@ -1,0 +1,3 @@
+import{T as fitGoogleAudioHistory,n as GOOGLE_VIDEO_SLOT_OMISSION,t as GOOGLE_REQUEST_BYTES_EXCLUSIVE,z as replaceGooglePartWithText}from"./provider-transport-runtime-DiHixrK-.mjs";
+//!extensions/google/transport-request-body.ts
+function serializeGoogleRequest(e,t,n,r){let i=JSON.stringify(e);for(const n of t.toReversed()){if(Buffer.byteLength(i,`utf8`)<GOOGLE_REQUEST_BYTES_EXCLUSIVE)break;replaceGooglePartWithText(n,GOOGLE_VIDEO_SLOT_OMISSION);i=JSON.stringify(e)}const a=Buffer.byteLength(i);if(a<GOOGLE_REQUEST_BYTES_EXCLUSIVE)return i;return fitGoogleAudioHistory(e,a,n,r)}export{serializeGoogleRequest as t};

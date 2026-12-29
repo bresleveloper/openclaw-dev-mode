@@ -1,0 +1,2 @@
+//!extensions/file-transfer/src/tools/directory-text.ts
+function renderDirectoryText(e){const t=[];const render=()=>{const n=e.render(t);return Buffer.byteLength(n,`utf8`)<=8192?n:void 0};let n=render();for(const r of e.entries){t.push(JSON.stringify(e.project(r)));const i=render();if(!i)break;n=i}return n??e.fallback}export{renderDirectoryText as t};

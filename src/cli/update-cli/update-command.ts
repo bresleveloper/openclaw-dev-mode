@@ -1,6 +1,6 @@
 import { theme } from "../../../packages/terminal-core/src/theme.js";
-import { formatErrorMessage } from "../../infra/errors.js";
 import { assertForkUpdateAllowed } from "../../infra/fork-update-block.js";
+import { prepareGitReleaseLayout } from "../../infra/git-release-paths.js";
 import type { PackageActivationRuntime } from "../../infra/package-update-activation-runtime.types.js";
 import { tryProcessCwd } from "../../infra/safe-cwd.js";
 import { UPDATE_RUN_ID_ENV } from "../../infra/update-control-plane-sentinel.js";
@@ -10,18 +10,17 @@ import { DEFAULT_UPDATE_STEP_TIMEOUT_MS } from "../../infra/update-run-timeouts.
 import { reportUpdateStepCompletion } from "../../infra/update-runner-command.js";
 import type { UpdateStepResult } from "../../infra/update-step-result.js";
 import { withSystemPackageOwnershipRun } from "../../infra/update-system-package-ownership.js";
+import { selectInstalledNodeVersion } from "../../node-host/installed-version-selection.js";
 import { resolveDebugProxySettings } from "../../proxy-capture/env.js";
 import { withDeferredDebugProxyCapture } from "../../proxy-capture/runtime-deferral.js";
 import { defaultRuntime } from "../../runtime.js";
+import { tryRunSystemServicePackageUpdate } from "../../update/cli.js";
 import { VERSION } from "../../version.js";
 import type { createUpdateProgress } from "./progress.js";
-import {
-  confirmUpdateDowngrade,
-  resolveGitInstallDir,
-  type UpdateCommandOptions,
-} from "./shared.js";
+import { confirmUpdateDowngrade, type UpdateCommandOptions } from "./shared.js";
 import {
   reportPreMutationUpdateResult,
+  tryRunReleaseUpdateCommand,
   withUpdateAdmissionReporting,
 } from "./update-command-admission-report.js";
 import { runAdmittedUpdate } from "./update-command-admitted.js";
@@ -53,8 +52,6 @@ import { resolveUpdateCommandTarget } from "./update-command-target.js";
 
 type PreparedUpdate = NonNullable<Awaited<ReturnType<typeof prepareUpdateCommand>>>;
 
-const RETAINED_RUNTIME_CLEANUP_BUDGET_MS = 2 * 60_000;
-
 export async function updateCommand(
   inputOpts: UpdateCommandOptions,
   executorOptions?: UpdateCommandExecutorOptions,
@@ -65,6 +62,9 @@ export async function updateCommand(
     withDeferredDebugProxyCapture(async () => {
       const { tryRunImmutableUpdateCommand } = await import("./update-command-immutable.js");
       if (await tryRunImmutableUpdateCommand(inputOpts)) {
+        return;
+      }
+      if (!executorOptions && (await tryRunSystemServicePackageUpdate(inputOpts))) {
         return;
       }
       const { preparePostgresPoolForUpdate } = await import("../../infra/postgres-sync/pool.js");
@@ -86,11 +86,9 @@ async function updateCommandWithRuntime(
   const recoveryState: UpdateCommandRecoveryState = {
     triageTarget: { env: resolveServiceRefreshEnv(process.env, invocationCwd) },
   };
-  // Rejected arguments and handoffs must not open or recover persistent state.
   const prepared = await withUpdateAdmissionReporting(inputOpts, () =>
     withUpdateInProgressEnv(invocationCwd, () => prepareUpdateCommand(inputOpts)),
   );
-  // Post-core children report phase results; the outer updater owns the run ledger.
   if (prepared.postCoreUpdateResume) {
     return await withUpdateAdmissionReporting(inputOpts, () =>
       withUpdateDatabaseEngine(recoveryState.triageTarget.env, () =>
@@ -105,7 +103,6 @@ async function updateCommandWithRuntime(
       ),
     );
   }
-  const reportHints: NonNullable<Parameters<typeof withUpdateAdmissionReporting>[3]> = {};
   return await withUpdateAdmissionReporting(
     inputOpts,
     async () => {
@@ -123,15 +120,22 @@ async function updateCommandWithRuntime(
       return await withUpdateDatabaseEngine(
         env,
         async (configReadable, malformedConfig) => {
-          // Late admission refusals retain the captured malformed-source report decision.
-          reportHints.writeArtifacts = !malformedConfig;
+          const startedAtMs = Date.now();
+          const settleNode = async (owned = false) => {
+            const installed = recoveryState.triageTarget.failureResult ?? { root };
+            if (!inputOpts.dryRun) {
+              await selectInstalledNodeVersion(env, installed.root, startedAtMs, owned);
+            }
+          };
+          if (await tryRunReleaseUpdateCommand(inputOpts, prepared, env)) {
+            return await settleNode(true);
+          }
           if (inputOpts.dryRun && resolveDebugProxySettings(env).enabled) {
             defaultRuntime.error("Warning: Debug HTTP capture is disabled during update dry runs.");
           }
           const { updateStateNeedsInitialization } =
             await import("./update-command-initialization.js");
           assertUpdatePackageActivationAdmission(root, { serviceRoot, dryRun: inputOpts.dryRun });
-          // Unreadable previews reach diagnostics before any writable state inspection.
           const needsInitialization =
             !configReadable || (await updateStateNeedsInitialization(env));
           const captureOriginal =
@@ -178,15 +182,14 @@ async function updateCommandWithRuntime(
                 malformedConfig,
               },
               executorOptions,
-            );
+            ).then(() => settleNode());
           }
-          return await execute();
+          return await execute().then(() => settleNode());
         },
         inputOpts,
       );
     },
     "unknown",
-    reportHints,
   );
 }
 
@@ -325,8 +328,14 @@ async function updateCommandInternal(
       });
     }
 
+    const gitRelease = updateInstallKind === "git";
+    const releaseLayoutWarning = gitRelease ? prepareGitReleaseLayout() : undefined;
+    if (releaseLayoutWarning) {
+      defaultRuntime.error(`Warning: ${releaseLayoutWarning}`);
+    }
     const finalizationContext = {
       opts,
+      gitRelease,
       root,
       previousInstallRoot: discoveredRoot,
       requestedChannel,
@@ -358,40 +367,6 @@ async function updateCommandInternal(
       });
       run.executorFence.assertCurrent();
       assertUpdatePackageActivationAdmission(root, { serviceRoot: managedServiceRoot });
-      // No-op updates never enter runtime retention. Retry older projections before
-      // finalization can change the installed process identity used by the census.
-      // The native process census can take 15 s, so skip it on short explicit timeouts.
-      if (
-        !opts.recovery &&
-        (timeoutMs === undefined || timeoutMs >= 10 * RETAINED_RUNTIME_CLEANUP_BUDGET_MS)
-      ) {
-        const deadline = performance.now() + RETAINED_RUNTIME_CLEANUP_BUDGET_MS;
-        try {
-          const { prepareRetainedUpdateRuntimeMaintenance } =
-            await import("../../commands/doctor-retained-runtime.js");
-          const maintain = await prepareRetainedUpdateRuntimeMaintenance(process.env, {
-            inspectService: false,
-            packageRoots: [root, discoveredRoot],
-          });
-          for (const line of await maintain(true, {
-            assertCurrent: () => {
-              executionGuards.assertCurrent();
-              if (performance.now() >= deadline) {
-                throw new Error("cleanup ran out of time; the next eligible update retries");
-              }
-            },
-          })) {
-            // The owner already logs why it kept a runtime. Keep JSON output machine-readable.
-            if (!line.startsWith("Runtime retained at ")) {
-              (opts.json ? defaultRuntime.error : defaultRuntime.log)(line);
-            }
-          }
-        } catch (error) {
-          defaultRuntime.error(
-            `Could not inspect retained updater runtimes: ${formatErrorMessage(error)}`,
-          );
-        }
-      }
     };
     if (packageAlreadyCurrent) {
       await activateCurrentCore();
@@ -450,7 +425,6 @@ async function updateCommandInternal(
       recoveryState.triageTarget.nodeRunner = packageUpdateNodeRunner;
     }
 
-    // Preload execution and recovery before the package swap can remove these chunks.
     const {
       executeMutableUpdate,
       finishUpdate,
@@ -482,8 +456,6 @@ async function updateCommandInternal(
       }
       const fence = await executor.enter(root, {
         serviceRoot: managedServiceRoot,
-        // Preparation can time out without revoking the owner that must record
-        // its joined failure. Only the activation caller starts this clock.
         activationTimeoutMs,
       });
       admitExecutor(fence);
@@ -498,8 +470,10 @@ async function updateCommandInternal(
       const installKey = captureUpdateCommandExecutorAuthority(fence).installKey;
       assertUpdatePackageActivationAdmission(installKey, { serviceRoot: managedServiceRoot });
       preUpdatePluginInstallRecords = await prepareMutableUpdateRuntime(env, fence);
-      // Retention can walk the full dependency tree before the first staging step.
-      // Record that work so the completed capacity check does not look stalled.
+      if (gitRelease) {
+        mutableUpdatePrepared = true;
+        return;
+      }
       const retentionStep = {
         name: "updater-runtime-retention",
         command: "retain running updater runtime",
@@ -509,7 +483,7 @@ async function updateCommandInternal(
       const retentionStartedAt = Date.now();
       await progress.onStepStart?.(retentionStep);
       const retention = await retainRuntime({
-        mutationRoots: [root, ...(switchToGit ? [resolveGitInstallDir()] : [])],
+        mutationRoots: [root],
         installTarget,
         env,
         timeoutMs: updateStepTimeoutMs,
@@ -553,6 +527,9 @@ async function updateCommandInternal(
       invocationCwd,
       recoveryState,
       prepareMutableUpdate,
+      get retainedRuntimeDurationMs() {
+        return retainedRuntimeStep?.durationMs;
+      },
       onActivation: () => {
         presentation.suspend();
         progress.deferLedgerWrites();
@@ -566,6 +543,16 @@ async function updateCommandInternal(
     const { result } = executionState;
     if (retainedRuntimeStep) {
       result.steps.unshift(retainedRuntimeStep);
+    }
+    if (releaseLayoutWarning) {
+      result.steps.unshift({
+        name: "git-release-layout",
+        command: "select Git release layout",
+        cwd: root,
+        durationMs: 0,
+        exitCode: 0,
+        advisory: { kind: "recoverable-maintenance", message: releaseLayoutWarning },
+      });
     }
     result.runId = run.runId;
     if (result.status === "skipped" && result.reason === "already-current") {
@@ -596,8 +583,6 @@ async function updateCommandInternal(
         ownedManagedUpdateContext?.pluginInstallRecords ?? preUpdatePluginInstallRecords,
       packageUpdateNodeRunner,
     };
-    // Before update mutation, the restored predecessor may already be writing state again.
-    // A post-activation scan would replace the original failure without a mutation to inspect.
     const failedBeforeMutation =
       result.status === "error" &&
       !execution.mutationStarted &&
@@ -609,9 +594,10 @@ async function updateCommandInternal(
             inspectActivatedUpdateState({
               result,
               root,
+              gitRelease,
+              candidateOpenedState: execution.candidateOpenedState,
               packageUpdateNodeRunner,
               schemaVersions: execution.schemaVersions,
-              candidateOpenedState: execution.candidateOpenedState,
               candidateSchemaVersions: execution.candidateSchemaVersions,
               config: finalization.configSnapshot.config,
               env: ownedManagedUpdateContext?.env ?? run.env,
@@ -620,7 +606,6 @@ async function updateCommandInternal(
           );
     run.executorFence?.assertCurrent();
     if (opts.recovery || rollbackBlockedReason) {
-      // Only candidate code may reopen migrated state, including during reporting and cleanup.
       recoveryState.ledgerHandoffOwned = true;
       const assertRollbackCurrent = createUpdateCommandFinalizationFence(finalization);
       const continued = await runMutableUpdateRecovery(() =>

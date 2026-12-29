@@ -1,0 +1,1 @@
+import{n as e,t}from"./worker-chunk-4xU0RgxXA9aBaDWnsOU6iI.mjs";t();export{e as loadDescriptor};

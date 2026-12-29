@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";var t,n,r=e((()=>{t={scope:`core:plugin-lifecycle`,key:`global`},n={prepareCommand:`plugins.metadata.index.refresh`}}));export{r as n,n as r,t};

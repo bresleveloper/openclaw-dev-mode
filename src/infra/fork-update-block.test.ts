@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { updateCommand } from "../cli/update-cli/update-command.js";
 import { maybeOfferUpdateBeforeDoctor } from "../commands/doctor-update.js";
 import type { GatewayRequestHandlerOptions } from "../gateway/server-methods/shared-types.js";
-import { updateHandlers } from "../gateway/server-methods/update.js";
+import { routedUpdateHandlers } from "../gateway/server-methods/update-run.js";
 import {
   assertForkUpdateAllowed,
   FORK_UPDATE_BLOCKED_MESSAGE,
@@ -34,7 +34,7 @@ describe("FIX-09 fork update block", { timeout: 300_000 }, () => {
   });
 
   it("refuses the update.run gateway method before anything else", async () => {
-    const handler = updateHandlers["update.run"];
+    const handler = routedUpdateHandlers["update.run"];
     if (!handler) {
       throw new Error("update.run handler is missing");
     }

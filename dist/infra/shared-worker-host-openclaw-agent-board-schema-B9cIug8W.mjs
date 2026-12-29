@@ -1,0 +1,15 @@
+import{n as e,r as t}from"./shared-worker-host-sql-connection-C7zLCN8f.mjs";import{t as n}from"./shared-worker-host-sqlite-schema-ensure-BvyF48hn.mjs";import{f as r,g as i}from"./shared-worker-host-artifact-preserving-state-reads-DBP3rzz8.mjs";import{At as a,Tt as o}from"./shared-worker-host-node-compile-cache-D35qq0zA.mjs";import{f as s}from"./shared-worker-host-openclaw-agent-schema-history-C_q-y_7K.mjs";e(),i(),a();const c=`board_widgets_plugin_kind_migration_new`,l=/content_kind\s+IN\s*\(\s*'html'\s*,\s*'mcp-app'\s*,\s*'plugin'\s*\)/iu,u=/\s+OR\s+\(content_kind\s*=\s*'plugin'\s+AND\s+html\s+IS\s+NULL\s+AND\s+descriptor_json\s+IS\s+NOT\s+NULL\s+AND\s+view_generation\s+IS\s+NULL\)/iu,d=n(()=>s,{tables:[`board_tabs`,`board_widgets`],indexes:[`idx_agent_board_widgets_tab_position`]});function canonicalBoardWidgetsCreateSql(){return o(s,`board_widgets`,{endMarker:`CREATE INDEX IF NOT EXISTS idx_agent_board_widgets_tab_position`,includeEndMarker:!1,errorMessage:`OpenClaw agent board widget schema markers are missing.`}).trim()}function legacyBoardWidgetsCreateSql(){let e=canonicalBoardWidgetsCreateSql(),t=e.replace(l,`content_kind IN ('html', 'mcp-app')`).replace(u,``);if(t===e)throw Error(`OpenClaw agent board widget legacy schema derivation failed.`);return t}function normalizeBoardWidgetsCreateSql(e){return e.replace(/^CREATE TABLE(?: IF NOT EXISTS)?\s+(?:board_widgets|"board_widgets"|`board_widgets`|\[board_widgets\])\s*\(/iu,`CREATE TABLE board_widgets (`).replace(/\s+/gu,` `).replace(/;\s*$/u,``).trim()}function ensureOpenClawAgentBoardSchemaInTransaction(e){if(!e.isTransaction)throw Error(`board schema ensure requires an active transaction`);if(t(e))return;d(e);let n=r(e)?.tableSql.get(`board_widgets`)??e.prepare(`SELECT sql FROM sqlite_schema WHERE type = 'table' AND name = 'board_widgets'`).get()?.sql;if(typeof n!=`string`)throw Error(`OpenClaw agent board widget schema is missing after ensure.`);let i=normalizeBoardWidgetsCreateSql(n);if(i===normalizeBoardWidgetsCreateSql(canonicalBoardWidgetsCreateSql()))return;if(i!==normalizeBoardWidgetsCreateSql(legacyBoardWidgetsCreateSql()))throw Error(`OpenClaw agent board widget schema has an unsupported content-kind constraint.`);if(e.prepare(`SELECT 1 FROM sqlite_schema WHERE type = 'table' AND name = ?`).get(c))throw Error(`OpenClaw agent board migration table already exists: ${c}`);let a=canonicalBoardWidgetsCreateSql().replace(`CREATE TABLE IF NOT EXISTS board_widgets (`,`CREATE TABLE ${c} (`);e.exec(`
+    ${a}
+    INSERT INTO ${c} (
+      session_key, name, tab_id, title, content_kind, html, descriptor_json, sha256,
+      view_generation, revision, size_w, size_h, position, manifest, grant_state,
+      granted_sha, created_by, created_at, updated_at
+    )
+    SELECT
+      session_key, name, tab_id, title, content_kind, html, descriptor_json, sha256,
+      view_generation, revision, size_w, size_h, position, manifest, grant_state,
+      granted_sha, created_by, created_at, updated_at
+    FROM board_widgets;
+    DROP TABLE board_widgets;
+    ALTER TABLE ${c} RENAME TO board_widgets;
+  `),e.exec(s)}export{ensureOpenClawAgentBoardSchemaInTransaction as t};

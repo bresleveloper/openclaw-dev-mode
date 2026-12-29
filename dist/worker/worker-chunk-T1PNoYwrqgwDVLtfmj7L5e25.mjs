@@ -1,0 +1,1 @@
+import{Jp as e,qp as t}from"./worker-chunk-YmDQBUhbpV6TJYyn5t1-B3.mjs";t();export{e as initializeSqliteRuntimeCapabilities};

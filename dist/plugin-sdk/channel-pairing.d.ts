@@ -1,5 +1,5 @@
-import { Ek as readChannelAllowFromStoreSync, J as PluginRuntime, LA as ChannelPairingAdapter, Ok as readChannelAllowFromStore } from "../config-contracts-BcsHtjyP.js";
-import { m as ChannelId } from "../manifest-registry-DEOm-7AJ.js";
+import { AA as PairingRequestUpsertResult, DA as readChannelAllowFromStore, TA as readChannelAllowFromStoreSync, cl as PluginRuntime, zj as ChannelPairingAdapter } from "../config-contracts-BcohV1Cu.js";
+import { g as ChannelId } from "../manifest-registry.types-BNm0oa0q.js";
 type PairingMeta = Record<string, string | undefined>;
 type PairingChallengeParams = {
   channel: string;
@@ -10,10 +10,7 @@ type PairingChallengeParams = {
   upsertPairingRequest: (params: {
     id: string;
     meta?: PairingMeta;
-  }) => Promise<{
-    code: string;
-    created: boolean;
-  }>;
+  }) => Promise<PairingRequestUpsertResult>;
   sendPairingReply: (text: string) => Promise<void>;
   buildReplyText?: (params: {
     code: string;
@@ -24,41 +21,25 @@ type PairingChallengeParams = {
   }) => void;
   onReplyError?: (err: unknown) => void;
 };
-/**
- * Shared pairing challenge issuance for DM pairing policy pathways.
- * Ensures every channel follows the same create-if-missing + reply flow.
- */
 declare function issuePairingChallenge(params: PairingChallengeParams): Promise<{
   created: boolean;
   code?: string;
 }>;
 type PairingApi = PluginRuntime["channel"]["pairing"];
 type ScopedUpsertInput = Omit<Parameters<PairingApi["upsertPairingRequest"]>[0], "channel" | "accountId">;
-/** Scope pairing store operations to one channel/account pair for plugin-facing helpers. */
 declare function createScopedPairingAccess(params: {
-  /** Plugin runtime that owns the channel pairing store API. */
   core: PluginRuntime;
-  /** Channel id permanently attached to store reads and writes from this helper. */
   channel: ChannelId;
-  /** Channel account id normalized once before store operations. */
   accountId: string;
 }): {
-  /** Normalized account id used by every channel-scoped pairing store operation. */
   accountId: string;
-  /** Read allow-list entries for the scoped channel/account pair. */
   readAllowFromStore: () => Promise<string[]>;
-  /** Delete one approval after the owning channel durably consumes it. */
   removeAllowFromStoreEntry: (entry: string | number) => Promise<{
     changed: boolean;
     allowFrom: string[];
   }>;
-  /** Read another channel/account allow-list for DM policy cross-checks. */
   readStoreForDmPolicy: (provider: ChannelId, accountId: string) => Promise<string[]>;
-  /** Upsert a pairing request with the scoped channel/account injected. */
-  upsertPairingRequest: (input: ScopedUpsertInput) => Promise<{
-    code: string;
-    created: boolean;
-  }>;
+  upsertPairingRequest: (input: ScopedUpsertInput) => Promise<PairingRequestUpsertResult>;
 };
 type PairingNotifyParams = Parameters<NonNullable<ChannelPairingAdapter["notifyApproval"]>>[0];
 export declare function createPairingPrefixStripper(prefixRe: RegExp, map?: (entry: string) => string): NonNullable<ChannelPairingAdapter["normalizeAllowEntry"]>;
@@ -72,32 +53,20 @@ export declare function createTextPairingAdapter(params: {
   }) => Promise<void> | void;
 }): ChannelPairingAdapter;
 type ScopedPairingAccess = ReturnType<typeof createScopedPairingAccess>;
-/** Pairing helpers scoped to one channel account. */
 export type ChannelPairingController = ScopedPairingAccess & {
-  /** Issue a pairing challenge using the controller's channel and scoped store writer. */
   issueChallenge: (params: Omit<Parameters<typeof issuePairingChallenge>[0], "channel" | "accountId" | "upsertPairingRequest">) => ReturnType<typeof issuePairingChallenge>;
 };
-/** Pre-bind the channel id and storage sink for pairing challenges. */
 export declare function createChannelPairingChallengeIssuer(params: {
-  /** Channel id attached to every challenge issued by the returned helper. */
   channel: ChannelId;
-  /** Optional channel account id attached to pairing-request hook payloads. */
   accountId?: string;
-  /** Store writer that persists pending pairing requests for the bound channel. */
   upsertPairingRequest: Parameters<typeof issuePairingChallenge>[0]["upsertPairingRequest"];
-}): (
-/** Challenge details supplied at message handling time. */
-challenge: Omit<Parameters<typeof issuePairingChallenge>[0], "channel" | "accountId" | "upsertPairingRequest">) => Promise<{
+}): (challenge: Omit<Parameters<typeof issuePairingChallenge>[0], "channel" | "accountId" | "upsertPairingRequest">) => Promise<{
   created: boolean;
   code?: string;
 }>;
-/** Build the full scoped pairing controller used by channel runtime code. */
 export declare function createChannelPairingController(params: {
-  /** Plugin runtime that provides pairing store operations. */
   core: PluginRuntime;
-  /** Channel id scoped into reads, writes, and issued challenges. */
   channel: ChannelId;
-  /** Channel account id normalized before pairing store access. */
   accountId: string;
 }): ChannelPairingController;
 export { readChannelAllowFromStore, readChannelAllowFromStoreSync };

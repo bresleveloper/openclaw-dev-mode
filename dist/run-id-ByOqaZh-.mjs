@@ -1,0 +1,2 @@
+//!src/cron/run-id.ts
+const DIRECT_CRON_DELIVERY_COMPLETION_RETENTION={idPrefix:`cron-direct-delivery:v1:`,maxAgeMs:864e5,maxEntries:2e3};function createCronExecutionId(e,t){return`cron:${e}:${t}`}export{createCronExecutionId as n,DIRECT_CRON_DELIVERY_COMPLETION_RETENTION as t};

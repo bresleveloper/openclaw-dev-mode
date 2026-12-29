@@ -18,7 +18,7 @@ var __esmMin = (fn, res, err) => () => {
 };
 var __commonJSMin = (cb, mod) => () => (mod || (cb((mod = { exports: {} }).exports, mod, mod.exports), cb = null), mod.exports);
 var __require = /* #__PURE__ */ (() => createRequire(import.meta.url))();
-// node_modules/.pnpm/@openclaw+fs-safe@0.27.1/node_modules/@openclaw/fs-safe/dist/errors.js
+// node_modules/.pnpm/@openclaw+fs-safe@0.29.1/node_modules/@openclaw/fs-safe/dist/errors.js
 function categorizeFsSafeError(code) {
 	return OPERATIONAL_CODES.has(code) ? "operational" : "policy";
 }
@@ -49,7 +49,7 @@ var init_errors = __esmMin((() => {
 		}
 	};
 }));
-// node_modules/.pnpm/@openclaw+fs-safe@0.27.1/node_modules/@openclaw/fs-safe/dist/native-binding.js
+// node_modules/.pnpm/@openclaw+fs-safe@0.29.1/node_modules/@openclaw/fs-safe/dist/native-binding.js
 function captureNativeFdClose(binding) {
 	if (typeof binding.closeOwnedFd !== "function") throw new FsSafeError("helper-unavailable", "native descriptor ownership is unavailable");
 	return binding.closeOwnedFd.bind(binding);
@@ -57,7 +57,7 @@ function captureNativeFdClose(binding) {
 var init_native_binding = __esmMin((() => {
 	init_errors();
 }));
-// node_modules/.pnpm/@openclaw+fs-safe@0.27.1/node_modules/@openclaw/fs-safe/dist/native-config.js
+// node_modules/.pnpm/@openclaw+fs-safe@0.29.1/node_modules/@openclaw/fs-safe/dist/native-config.js
 function parseMode(value) {
 	if (!value) return;
 	const normalized = value.trim().toLowerCase();
@@ -98,7 +98,11 @@ var overrideConfig;
 var init_native_config = __esmMin((() => {
 	overrideConfig = {};
 }));
-// node_modules/.pnpm/@openclaw+fs-safe@0.27.1/node_modules/@openclaw/fs-safe/dist/native.js
+// node_modules/.pnpm/@openclaw+fs-safe@0.29.1/node_modules/@openclaw/fs-safe/dist/native.js
+function getModuleRequire() {
+	if (!hasFileModuleUrl) throw new TypeError("native addon resolution requires a file-backed module");
+	return moduleRequire ??= createRequire(import.meta.url);
+}
 function loadFailure(error, packageName) {
 	try {
 		return classifyLoadFailure(error, packageName);
@@ -130,6 +134,29 @@ function classifyLoadFailure(error, packageName) {
 		].includes(code) ? code : "UNKNOWN"
 	};
 }
+function nativePackageVersion(packageName) {
+	if (!hasFileModuleUrl || !packageName) return void 0;
+	try {
+		const manifest = {
+			"name": "@openclaw/fs-safe",
+			"optionalDependencies": {
+				"@openclaw/fs-safe-android-arm64": "0.29.1",
+				"@openclaw/fs-safe-darwin-arm64": "0.29.1",
+				"@openclaw/fs-safe-darwin-x64": "0.29.1",
+				"@openclaw/fs-safe-freebsd-arm64": "0.29.1",
+				"@openclaw/fs-safe-freebsd-x64": "0.29.1",
+				"@openclaw/fs-safe-linux-arm64-gnu": "0.29.1",
+				"@openclaw/fs-safe-linux-arm64-musl": "0.29.1",
+				"@openclaw/fs-safe-linux-x64-gnu": "0.29.1",
+				"@openclaw/fs-safe-linux-x64-musl": "0.29.1",
+				"@openclaw/fs-safe-win32-arm64-msvc": "0.29.1",
+				"@openclaw/fs-safe-win32-x64-msvc": "0.29.1",
+				"jszip": "^3.10.2"
+			}
+		};
+		if (manifest?.name === "@openclaw/fs-safe") return manifest.optionalDependencies?.[packageName];
+	} catch {}
+}
 /** Internal view of the cached load; never attempts to load an addon. */
 function getNativeFallbackDiagnostic(...capabilities) {
 	const setting = getNativeModeSetting();
@@ -138,19 +165,7 @@ function getNativeFallbackDiagnostic(...capabilities) {
 	const expected = {
 		target: targetDescription,
 		packageName,
-		packageVersion: packageName === void 0 ? void 0 : { "optionalDependencies": {
-			"@openclaw/fs-safe-darwin-arm64": "0.27.1",
-			"@openclaw/fs-safe-darwin-x64": "0.27.1",
-			"@openclaw/fs-safe-freebsd-arm64": "0.27.1",
-			"@openclaw/fs-safe-freebsd-x64": "0.27.1",
-			"@openclaw/fs-safe-linux-arm64-gnu": "0.27.1",
-			"@openclaw/fs-safe-linux-arm64-musl": "0.27.1",
-			"@openclaw/fs-safe-linux-x64-gnu": "0.27.1",
-			"@openclaw/fs-safe-linux-x64-musl": "0.27.1",
-			"@openclaw/fs-safe-win32-arm64-msvc": "0.27.1",
-			"@openclaw/fs-safe-win32-x64-msvc": "0.27.1",
-			"jszip": "^3.10.2"
-		} }.optionalDependencies[packageName]
+		packageVersion: nativePackageVersion(packageName)
 	};
 	if (setting.mode === "off") return {
 		...expected,
@@ -251,6 +266,7 @@ function targetFor(platform, arch, musl) {
 	if (platform === "win32" && (arch === "x64" || arch === "arm64")) return `win32-${arch}-msvc`;
 	if (platform === "darwin" && arch === "x64") return "darwin-x64";
 	if (platform === "darwin" && arch === "arm64") return "darwin-arm64";
+	if (platform === "android" && arch === "arm64") return "android-arm64";
 	if (platform === "freebsd" && (arch === "x64" || arch === "arm64")) return `freebsd-${arch}`;
 	if (platform === "linux" && (arch === "x64" || arch === "arm64")) return `linux-${arch}-${musl ? "musl" : "gnu"}`;
 }
@@ -269,7 +285,7 @@ function loadBundledBinding() {
 		loadOutcome = { reason: "unsupported-target" };
 		throw new Error(`Unsupported OS or architecture: ${process.platform}-${process.arch}`);
 	}
-	const loaded = runNativeInitialization(() => require$1(nativePackageForTarget(target)));
+	const loaded = runNativeInitialization(() => getModuleRequire()(nativePackageForTarget(target)));
 	if (typeof loaded.closeOwnedFd !== "function") loadOutcome = {
 		reason: "capability-missing",
 		capabilities: ["closeOwnedFd"]
@@ -308,19 +324,20 @@ function getNativeBinding(...capabilities) {
 	if (binding) return selectNativeBinding(binding, ...capabilities);
 	if (mode === "require") throw new FsSafeError("helper-unavailable", "native fs-safe helper is unavailable", { cause: loadError });
 }
-var require$1, runNativeInitialization, binding, loadError, attempted, loadBinding, resolvePackage, loadOutcome, selectedTarget, targetDescription;
+var hasFileModuleUrl, moduleRequire, runNativeInitialization, binding, loadError, attempted, loadBinding, resolveBundledPackage, resolvePackage, loadOutcome, selectedTarget, targetDescription;
 var init_native = __esmMin((() => {
 	init_errors();
 	init_native_binding();
 	init_native_config();
-	require$1 = createRequire(import.meta.url);
+	hasFileModuleUrl = import.meta.url.startsWith("file:") && !(process.versions.bun && import.meta.url.startsWith("file:///data:"));
 	runNativeInitialization = AsyncLocalStorage.snapshot();
 	attempted = false;
 	loadBinding = loadBundledBinding;
-	resolvePackage = (name) => require$1.resolve(name);
+	resolveBundledPackage = (name) => getModuleRequire().resolve(name);
+	resolvePackage = resolveBundledPackage;
 	loadOutcome = { reason: "not-probed" };
 }));
-// node_modules/.pnpm/@openclaw+fs-safe@0.27.1/node_modules/@openclaw/fs-safe/dist/windows-appcontainer.js
+// node_modules/.pnpm/@openclaw+fs-safe@0.29.1/node_modules/@openclaw/fs-safe/dist/windows-appcontainer.js
 /** The native owner caches immutable primary-token membership across Workers. */
 function isWindowsAppContainer(binding) {
 	if (!binding.isWindowsAppContainer) return void 0;
@@ -341,20 +358,24 @@ var init_windows_appcontainer = __esmMin((() => {
 	init_errors();
 	init_native();
 }));
-// node_modules/.pnpm/@openclaw+fs-safe@0.27.1/node_modules/@openclaw/fs-safe/dist/error-detail.js
-const UNSAFE_ERROR_DETAIL_CHARACTERS = /[\u0000-\u001f\u007f-\u009f\u2028\u2029]/gu;
+// node_modules/.pnpm/@openclaw+fs-safe@0.29.1/node_modules/@openclaw/fs-safe/dist/error-detail.js
 function formatErrorDetail(value) {
 	return value.replace(UNSAFE_ERROR_DETAIL_CHARACTERS, (character) => `\\u${character.charCodeAt(0).toString(16).padStart(4, "0")}`);
 }
-// node_modules/.pnpm/@openclaw+fs-safe@0.27.1/node_modules/@openclaw/fs-safe/dist/windows-security-helper.js
+var UNSAFE_ERROR_DETAIL_CHARACTERS;
+var init_error_detail = __esmMin((() => {
+	UNSAFE_ERROR_DETAIL_CHARACTERS = /[\u0000-\u001f\u007f-\u009f\u2028\u2029]/gu;
+}));
+// node_modules/.pnpm/@openclaw+fs-safe@0.29.1/node_modules/@openclaw/fs-safe/dist/windows-security-helper.js
 function windowsSecurityHelperPath() {
 	return fileURLToPath(new URL("./windows-security-helper.exe", import.meta.url));
 }
 function explainWindowsSecurityHelperFailure(error) {
 	error.message += "; Windows security helper could not complete; rebuild with pnpm build:windows-helper or reinstall @openclaw/fs-safe";
 }
-// node_modules/.pnpm/@openclaw+fs-safe@0.27.1/node_modules/@openclaw/fs-safe/dist/permission-exec.js
+// node_modules/.pnpm/@openclaw+fs-safe@0.29.1/node_modules/@openclaw/fs-safe/dist/permission-exec.js
 init_windows_appcontainer();
+init_error_detail();
 const execFileAsync = promisify(execFile);
 const DEFAULT_PERMISSION_EXEC_TIMEOUT_MS = 3e4;
 function formatPermissionErrorDetail(value) {
@@ -518,7 +539,7 @@ async function executePermissionCommand(command, args, timeoutMs = DEFAULT_PERMI
 		throw error;
 	}
 }
-// node_modules/.pnpm/@openclaw+fs-safe@0.27.1/node_modules/@openclaw/fs-safe/dist/string-coerce.js
+// node_modules/.pnpm/@openclaw+fs-safe@0.29.1/node_modules/@openclaw/fs-safe/dist/string-coerce.js
 function normalizeNullableString(value) {
 	if (typeof value !== "string") return null;
 	const trimmed = value.trim();
@@ -534,7 +555,18 @@ function normalizeLowercaseStringOrEmpty(value) {
 	return normalizeOptionalLowercaseString(value) ?? "";
 }
 var init_string_coerce = __esmMin((() => {}));
-// node_modules/.pnpm/@openclaw+fs-safe@0.27.1/node_modules/@openclaw/fs-safe/dist/realpath.js
+// node_modules/.pnpm/@openclaw+fs-safe@0.29.1/node_modules/@openclaw/fs-safe/dist/realpath.js
+function nativeResult(input, result) {
+	if (result.path !== void 0) return result.path;
+	const errno = -result.errno;
+	const code = getSystemErrorName(errno);
+	throw Object.assign(/* @__PURE__ */ new Error(`${code}: realpath '${input}'`), {
+		code,
+		errno,
+		syscall: "realpath",
+		path: input
+	});
+}
 function resolve(input, native) {
 	if (native && process.platform === "win32") try {
 		return fs.realpathSync.native(input);
@@ -560,18 +592,7 @@ function resolve(input, native) {
 	if (bunPosix) {
 		if (input.includes("\0")) throw Object.assign(/* @__PURE__ */ new TypeError("realpath input must not contain null bytes"), { code: "ERR_INVALID_ARG_VALUE" });
 		const binding = getNativeBinding();
-		if (binding?.canonicalizePath) {
-			const result = binding.canonicalizePath(input, !native);
-			if (result.path !== void 0) return result.path;
-			const errno = -result.errno;
-			const code = getSystemErrorName(errno);
-			throw Object.assign(/* @__PURE__ */ new Error(`${code}: realpath '${input}'`), {
-				code,
-				errno,
-				syscall: "realpath",
-				path: input
-			});
-		}
+		if (binding?.canonicalizePath) return nativeResult(input, binding.canonicalizePath(input, !native));
 		if (getFsSafeNativeConfig().mode === "require") throw new FsSafeError("helper-unavailable", "native fs-safe canonicalization is unavailable");
 	}
 	return native ? fs.realpathSync.native(input) : fs.realpathSync(input);
@@ -586,7 +607,7 @@ var init_realpath = __esmMin((() => {
 	bunPosix = runtimePlatform === "darwin" || runtimePlatform === "linux" ? runtimePlatform : void 0;
 	realpathSync = Object.assign((input) => resolve(input, false), { native: (input) => resolve(input, true) });
 }));
-// node_modules/.pnpm/@openclaw+fs-safe@0.27.1/node_modules/@openclaw/fs-safe/dist/windows-path-syntax.js
+// node_modules/.pnpm/@openclaw+fs-safe@0.29.1/node_modules/@openclaw/fs-safe/dist/windows-path-syntax.js
 function isWindowsSeparator(value, offset) {
 	const code = value.charCodeAt(offset);
 	return code === 47 || code === 92;
@@ -639,7 +660,7 @@ function windowsShareOrDeviceRoot(value) {
 	return asciiLowercase(head === "unc" ? `\\\\${authority[1]}\\${authority[2]}` : `${spelled.slice(0, 4)}${authority[0]}`);
 }
 var init_windows_path_syntax = __esmMin((() => {}));
-// node_modules/.pnpm/@openclaw+fs-safe@0.27.1/node_modules/@openclaw/fs-safe/dist/windows-path-alias.js
+// node_modules/.pnpm/@openclaw+fs-safe@0.29.1/node_modules/@openclaw/fs-safe/dist/windows-path-alias.js
 function isExactlyUnderWindowsPath(trusted, value) {
 	const root = trusted.replaceAll("/", "\\").replace(/(?<=.)\\+$/, "");
 	const candidate = value.replaceAll("/", "\\");
@@ -722,7 +743,7 @@ var init_windows_path_alias = __esmMin((() => {
 	init_errors();
 	init_windows_path_syntax();
 }));
-// node_modules/.pnpm/@openclaw+fs-safe@0.27.1/node_modules/@openclaw/fs-safe/dist/windows-security-facts.js
+// node_modules/.pnpm/@openclaw+fs-safe@0.29.1/node_modules/@openclaw/fs-safe/dist/windows-security-facts.js
 init_errors();
 const SID_RE$2 = /^s-\d+-\d+(?:-\d+)+$/;
 const APP_CONTAINER_SID_RE = /^s-1-15-2(?:-\d+){7,}$/;
@@ -760,6 +781,8 @@ function validateAce(value, allowUnknownFlags) {
 		["failedAccess", 128]
 	];
 	const flags = value.flags;
+	if (value.isCallback != null && typeof value.isCallback !== "boolean") return false;
+	if (value.isCallback === true && (value.aceType !== "allow" || (value.mask & 1609432918) !== 0 || (raw & -32) !== 0)) return false;
 	return fields.every(([field, bit]) => typeof flags[field] === "boolean" && flags[field] === ((raw & bit) !== 0));
 }
 function validateDescriptor(value, allowUnknownFlags) {
@@ -822,17 +845,22 @@ function validateSecureWindowsSecurityFacts(value) {
 		"fallbackRequired"
 	].every((field) => typeof facts[field] === "boolean") || typeof facts.ownerClass !== "string") unverified("Windows descriptor ACL facts were malformed");
 	if (facts.ownerClass !== summary.ownerClass) unverified("Windows descriptor owner facts were inconsistent");
-	if (facts.fallbackRequired || !facts.isLocal || !facts.aceListComplete || facts.unsupportedAceTypes.length !== 0) unverified("Windows descriptor ACL facts were incomplete or unsupported");
+	if (facts.fallbackRequired || !facts.isLocal || !facts.aceListComplete || facts.unsupportedAceTypes.length !== 0 || facts.aces.some((ace) => ace.isCallback === true)) unverified("Windows descriptor ACL facts were incomplete or unsupported");
 	if (facts.worldReadable !== summary.worldReadable || facts.worldWritable !== summary.worldWritable || facts.groupReadable !== summary.groupReadable || facts.groupWritable !== summary.groupWritable) unverified("Windows descriptor ACL summary was inconsistent");
 	return facts;
 }
-// node_modules/.pnpm/@openclaw+fs-safe@0.27.1/node_modules/@openclaw/fs-safe/dist/windows-owner.js
+// node_modules/.pnpm/@openclaw+fs-safe@0.29.1/node_modules/@openclaw/fs-safe/dist/windows-owner.js
 init_windows_appcontainer();
 init_errors();
 init_realpath();
 init_windows_path_alias();
 const SID_RE$1 = /^\*?s-\d+-\d+(-\d+)+$/i;
-const TRUSTED_OWNER_SIDS = /* @__PURE__ */ new Set(["s-1-5-18", "s-1-5-32-544"]);
+const TRUSTED_INSTALLER_SID = "s-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464";
+const TRUSTED_OWNER_SIDS = /* @__PURE__ */ new Set([
+	"s-1-5-18",
+	"s-1-5-32-544",
+	TRUSTED_INSTALLER_SID
+]);
 function normalizeSid$1(value) {
 	const normalized = value.trim().toLowerCase();
 	return normalized.startsWith("*") ? normalized.slice(1) : normalized;
@@ -900,7 +928,7 @@ async function inspectWindowsOwner(params) {
 		};
 	}
 }
-// node_modules/.pnpm/@openclaw+fs-safe@0.27.1/node_modules/@openclaw/fs-safe/dist/permissions-windows.js
+// node_modules/.pnpm/@openclaw+fs-safe@0.29.1/node_modules/@openclaw/fs-safe/dist/permissions-windows.js
 init_errors();
 init_native();
 init_string_coerce();
@@ -936,7 +964,7 @@ const SID_RE = /^\*?s-\d+-\d+(-\d+)+$/i;
 const TRUSTED_SIDS = /* @__PURE__ */ new Set([
 	"s-1-5-18",
 	"s-1-5-32-544",
-	"s-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464"
+	TRUSTED_INSTALLER_SID
 ]);
 const WORLD_SIDS = /* @__PURE__ */ new Set([
 	"s-1-1-0",
@@ -959,20 +987,40 @@ function inspectWindowsPermissionsNative(targetPath, unverified) {
 	const native = getNativeBinding("readOwnerAndDacl");
 	if (!native) return void 0;
 	const facts = native.readOwnerAndDacl(targetPath);
-	if (facts.fallbackRequired) {
+	if (facts.fallbackRequired || !facts.isLocal || !facts.aceListComplete || facts.unsupportedAceTypes.length !== 0) {
 		if (facts.currentAppContainerSid) throw new FsSafeError("helper-unavailable", "AppContainer ACL facts require an unavailable external helper");
 		return;
 	}
+	const acl = summarizeWindowsOwnerAcl({
+		sid: facts.ownerSid,
+		daclPresent: facts.daclPresent,
+		currentUserSid: facts.currentUserSid,
+		currentAppContainerSid: facts.currentAppContainerSid ?? void 0,
+		aces: facts.aces.map((ace) => ({
+			sid: ace.sid,
+			mask: ace.mask,
+			deny: ace.aceType === "deny",
+			inheritOnly: ace.flags.inheritOnly
+		}))
+	});
+	if (!acl.ok) return {
+		...unverified,
+		error: acl.error
+	};
+	const worldWritable = acl.untrustedWorld.some((entry) => entry.canWrite);
+	const groupWritable = acl.untrustedGroup.some((entry) => entry.canWrite);
+	const worldReadable = acl.untrustedWorld.some((entry) => entry.canRead);
+	const groupReadable = acl.untrustedGroup.some((entry) => entry.canRead);
 	return {
 		...unverified,
 		source: "windows-acl",
-		worldWritable: facts.worldWritable,
-		groupWritable: facts.groupWritable,
-		worldReadable: facts.worldReadable,
-		groupReadable: facts.groupReadable,
+		worldWritable,
+		groupWritable,
+		worldReadable,
+		groupReadable,
 		ownerSid: facts.ownerSid,
-		ownerTrusted: facts.ownerClass !== "foreign",
-		aclSummary: `native owner=${facts.ownerClass} world=${facts.worldReadable ? "r" : "-"}${facts.worldWritable ? "w" : "-"} group=${facts.groupReadable ? "r" : "-"}${facts.groupWritable ? "w" : "-"}`
+		ownerTrusted: facts.ownerClass !== "foreign" || normalizeSid(facts.ownerSid) === "s-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464",
+		aclSummary: `native owner=${facts.ownerClass} world=${worldReadable ? "r" : "-"}${worldWritable ? "w" : "-"} group=${groupReadable ? "r" : "-"}${groupWritable ? "w" : "-"}`
 	};
 }
 async function inspectWindowsPermissions(targetPath, unverified, opts) {
@@ -1126,6 +1174,14 @@ function summarizeWindowsOwnerAcl(owner) {
 		};
 	});
 	const summary = summarizeWindowsAcl(entries, { USERSID: owner.currentUserSid });
+	const ownerSid = normalizeSid(owner.sid ?? "");
+	const serviceOwned = ownerSid === "s-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464" || ownerSid === "s-1-5-18" || ownerSid === "s-1-5-32-544";
+	const userWritable = entries.some((entry) => entry.canWrite && (entry.sid === owner.currentUserSid || entry.sid === owner.currentAppContainerSid));
+	if (!serviceOwned || userWritable) {
+		const servicing = summary.trusted.filter((entry) => entry.sid === TRUSTED_INSTALLER_SID);
+		summary.untrustedGroup.push(...servicing);
+		summary.trusted = summary.trusted.filter((entry) => entry.sid !== TRUSTED_INSTALLER_SID);
+	}
 	if (owner.currentAppContainerSid) {
 		const own = summary.untrustedGroup.filter((entry) => entry.sid === owner.currentAppContainerSid);
 		summary.trusted.push(...own);
@@ -1142,7 +1198,7 @@ function formatWindowsAclSummary(summary) {
 	const untrusted = [...summary.untrustedWorld, ...summary.untrustedGroup];
 	return untrusted.length === 0 ? "trusted-only" : untrusted.map((entry) => `${entry.principal}:${entry.rawRights}`).join(", ");
 }
-// node_modules/.pnpm/@openclaw+fs-safe@0.27.1/node_modules/@openclaw/fs-safe/dist/permissions.js
+// node_modules/.pnpm/@openclaw+fs-safe@0.29.1/node_modules/@openclaw/fs-safe/dist/permissions.js
 init_windows_path_alias();
 function failedSafeStat(error) {
 	return {
@@ -1223,7 +1279,7 @@ function isWorldReadable(bits) {
 function isGroupReadable(bits) {
 	return bits != null && (bits & 32) !== 0;
 }
-// node_modules/.pnpm/@openclaw+fs-safe@0.27.1/node_modules/@openclaw/fs-safe/dist/native-guidance.js
+// node_modules/.pnpm/@openclaw+fs-safe@0.29.1/node_modules/@openclaw/fs-safe/dist/native-guidance.js
 /** Shared, path-free next steps for status reports and fallback warnings. */
 function nativeGuidance(reason, modeSource) {
 	switch (reason) {
@@ -1235,7 +1291,7 @@ function nativeGuidance(reason, modeSource) {
 		default: return;
 	}
 }
-// node_modules/.pnpm/@openclaw+fs-safe@0.27.1/node_modules/@openclaw/fs-safe/dist/native-fallback-warning.js
+// node_modules/.pnpm/@openclaw+fs-safe@0.29.1/node_modules/@openclaw/fs-safe/dist/native-fallback-warning.js
 init_native();
 init_native_config();
 const warnedFeatures = /* @__PURE__ */ new Set();
@@ -1261,7 +1317,7 @@ function warnNativeFallback(feature, limitation, ...capabilities) {
 		type: "FsSafeWarning"
 	});
 }
-// node_modules/.pnpm/@openclaw+fs-safe@0.27.1/node_modules/@openclaw/fs-safe/dist/windows-security-command.js
+// node_modules/.pnpm/@openclaw+fs-safe@0.29.1/node_modules/@openclaw/fs-safe/dist/windows-security-command.js
 init_windows_appcontainer();
 init_errors();
 const MAX_OUTPUT_BYTES = 1048576;
@@ -1527,7 +1583,6 @@ async function inspectWindowsDescriptorCommand(fd) {
 	};
 }
 // packages/normalization-core/src/record-coerce.ts
-/** Type guard for non-array object records at browser-safe boundaries. */
 function isRecord$1(value) {
 	return value !== null && typeof value === "object" && !Array.isArray(value);
 }
@@ -8114,16 +8169,17 @@ var require_dist = /* @__PURE__ */ __commonJSMin(((exports) => {
 	exports.visit = visit.visit;
 	exports.visitAsync = visit.visitAsync;
 }));
-// node_modules/.pnpm/@openclaw+fs-safe@0.27.1/node_modules/@openclaw/fs-safe/dist/byte-budget.js
+// node_modules/.pnpm/@openclaw+fs-safe@0.29.1/node_modules/@openclaw/fs-safe/dist/byte-budget.js
 function normalizeMaxBytes(value, options = {}) {
 	const selected = value === void 0 ? options.defaultValue : value;
 	if (selected === void 0 || selected === Number.POSITIVE_INFINITY) return selected;
 	if (!Number.isSafeInteger(selected) || selected < 0) throw new RangeError("maxBytes must be a non-negative safe integer or Infinity");
 	return selected;
 }
-// node_modules/.pnpm/@openclaw+fs-safe@0.27.1/node_modules/@openclaw/fs-safe/dist/file-observation.js
+var init_byte_budget = __esmMin((() => {}));
+// node_modules/.pnpm/@openclaw+fs-safe@0.29.1/node_modules/@openclaw/fs-safe/dist/file-observation.js
 function recordFileObservationFailure(error, kind) {
-	const failures = active.getStore();
+	const failures = active.getStore()?.failures;
 	if (!failures) return;
 	let kinds = failures.get(error);
 	if (!kinds) failures.set(error, kinds = /* @__PURE__ */ new Set());
@@ -8133,7 +8189,7 @@ var active;
 var init_file_observation = __esmMin((() => {
 	active = new AsyncLocalStorage();
 }));
-// node_modules/.pnpm/@openclaw+fs-safe@0.27.1/node_modules/@openclaw/fs-safe/dist/strict-file-identity.js
+// node_modules/.pnpm/@openclaw+fs-safe@0.29.1/node_modules/@openclaw/fs-safe/dist/strict-file-identity.js
 function fileIdentityMismatchError() {
 	const error = new FsSafeError("path-mismatch", "file identity changed or could not be verified");
 	recordFileObservationFailure(error, "identity");
@@ -8174,7 +8230,7 @@ var init_strict_file_identity = __esmMin((() => {
 	init_errors();
 	init_file_observation();
 }));
-// node_modules/.pnpm/@openclaw+fs-safe@0.27.1/node_modules/@openclaw/fs-safe/dist/local-file-access.js
+// node_modules/.pnpm/@openclaw+fs-safe@0.29.1/node_modules/@openclaw/fs-safe/dist/local-file-access.js
 function isFileUrl(input) {
 	return FILE_URL_PREFIX_RE.test(input);
 }
@@ -8219,7 +8275,7 @@ var init_local_file_access = __esmMin((() => {
 	ENCODED_FILE_URL_SEPARATOR_RE = /%(?:2f|5c)/i;
 	FILE_URL_PREFIX_RE = /^file:\/\//i;
 }));
-// node_modules/.pnpm/@openclaw+fs-safe@0.27.1/node_modules/@openclaw/fs-safe/dist/device-path.js
+// node_modules/.pnpm/@openclaw+fs-safe@0.29.1/node_modules/@openclaw/fs-safe/dist/device-path.js
 function trimTrailingWindowsSeparators(value) {
 	let end = value.length;
 	while (end > 0 && value.charCodeAt(end - 1) === WINDOWS_SEPARATOR_CHAR_CODE) end -= 1;
@@ -8341,7 +8397,7 @@ var init_device_path = __esmMin((() => {
 	WINDOWS_IGNORED_SPACE_CHAR_CODE = 32;
 	WINDOWS_IGNORED_DOT_CHAR_CODE = 46;
 }));
-// node_modules/.pnpm/@openclaw+fs-safe@0.27.1/node_modules/@openclaw/fs-safe/dist/path.js
+// node_modules/.pnpm/@openclaw+fs-safe@0.29.1/node_modules/@openclaw/fs-safe/dist/path.js
 function normalizeWindowsPathForComparison(input) {
 	let normalized = path.win32.normalize(input);
 	if (normalized.startsWith("\\\\?\\")) {
@@ -8388,10 +8444,7 @@ var init_path = __esmMin((() => {
 	]);
 	POSIX_SEPARATOR_CHAR_CODE = 47;
 }));
-// node_modules/.pnpm/@openclaw+fs-safe@0.27.1/node_modules/@openclaw/fs-safe/dist/bounded-read.js
-init_errors();
-const READ_CHUNK_BYTES = 65536;
-const MAX_INITIAL_READ_BYTES = 16777216;
+// node_modules/.pnpm/@openclaw+fs-safe@0.29.1/node_modules/@openclaw/fs-safe/dist/bounded-read.js
 function createInitialBuffer(maxBytes, size, allocate = Buffer.allocUnsafe) {
 	return allocate(Math.min(maxBytes, size, MAX_INITIAL_READ_BYTES) + 1);
 }
@@ -8425,12 +8478,12 @@ async function readBoundedAsync(maxBytes, readChunk, options = {}) {
 	let total = 0;
 	const { observeRegularFileSize, createLimitError } = options;
 	const allocate = options.unpooled ? Buffer.allocUnsafeSlow : void 0;
-	const size = options.initialSize ?? observeRegularFileSize?.();
+	const size = options.initialSize ?? await observeRegularFileSize?.();
 	let buffer = size === void 0 ? createScratchBuffer(maxBytes, allocate) : createInitialBuffer(maxBytes, size, allocate);
 	if (size !== void 0) {
 		const bytesRead = await readChunk(buffer, buffer.length);
 		if (bytesRead === 0) return finishReadBuffer(buffer, 0, allocate);
-		const currentSize = bytesRead < buffer.length ? observeRegularFileSize?.() : void 0;
+		const currentSize = bytesRead < buffer.length ? await observeRegularFileSize?.() : void 0;
 		total = addReadBytes(total, bytesRead, maxBytes, createLimitError);
 		if (currentSize !== void 0 && currentSize > 0 && bytesRead >= currentSize) return finishReadBuffer(buffer, total, allocate);
 	}
@@ -8452,24 +8505,33 @@ async function readFileHandleBounded(handle, maxBytes) {
 }
 function readFileHandleBoundedWithSize(handle, maxBytes, initialSize) {
 	normalizeMaxBytes(maxBytes);
-	const fd = "fd" in handle && typeof handle.fd === "number" ? handle.fd : void 0;
+	const observedFd = "fd" in handle ? handle.fd : void 0;
+	const fd = typeof observedFd === "number" ? observedFd : void 0;
 	return readBoundedAsync(maxBytes, async (scratch, length) => {
 		return (await handle.read(scratch, 0, length, null)).bytesRead;
 	}, {
 		initialSize,
-		observeRegularFileSize: fd === void 0 ? void 0 : () => regularFileSize(fd)
+		observeRegularFileSize: fd === void 0 ? void 0 : () => regularFileSizeAsync(fd)
 	});
 }
-function regularFileSize(fd) {
+async function regularFileSizeAsync(fd) {
 	try {
-		const stat = fs.fstatSync(fd);
+		const stat = await new Promise((resolve, reject) => {
+			fs.fstat(fd, (error, value) => error ? reject(error) : resolve(value));
+		});
 		return stat.isFile() && Number.isSafeInteger(stat.size) && stat.size >= 0 ? stat.size : void 0;
 	} catch {
 		return;
 	}
 }
-// node_modules/.pnpm/@openclaw+fs-safe@0.27.1/node_modules/@openclaw/fs-safe/dist/timing.js
-const MAX_TIMER_DELAY_MS = 2 ** 31 - 1;
+var READ_CHUNK_BYTES, MAX_INITIAL_READ_BYTES;
+var init_bounded_read = __esmMin((() => {
+	init_byte_budget();
+	init_errors();
+	READ_CHUNK_BYTES = 65536;
+	MAX_INITIAL_READ_BYTES = 16777216;
+}));
+// node_modules/.pnpm/@openclaw+fs-safe@0.29.1/node_modules/@openclaw/fs-safe/dist/timing.js
 function scheduleTimeout(callback, ms) {
 	let timer;
 	if (Number.isFinite(ms) && ms > MAX_TIMER_DELAY_MS) {
@@ -8483,14 +8545,18 @@ function scheduleTimeout(callback, ms) {
 	} else timer = setTimeout(callback, ms);
 	return () => clearTimeout(timer);
 }
-// node_modules/.pnpm/@openclaw+fs-safe@0.27.1/node_modules/@openclaw/fs-safe/dist/read-open-flags.js
+var MAX_TIMER_DELAY_MS;
+var init_timing = __esmMin((() => {
+	MAX_TIMER_DELAY_MS = 2 ** 31 - 1;
+}));
+// node_modules/.pnpm/@openclaw+fs-safe@0.29.1/node_modules/@openclaw/fs-safe/dist/read-open-flags.js
 function resolveReadOpenFlags(options) {
 	const constants = options?.constants ?? fs.constants;
-	const noFollow = process.platform !== "win32" && options?.followSymlinks !== true && typeof constants.O_NOFOLLOW === "number" ? constants.O_NOFOLLOW : 0;
-	const nonBlocking = process.platform !== "win32" && typeof constants.O_NONBLOCK === "number" ? constants.O_NONBLOCK : 0;
-	return constants.O_RDONLY | noFollow | nonBlocking;
+	const noFollow = process.platform !== "win32" && options?.followSymlinks !== true ? constants.O_NOFOLLOW : void 0;
+	const nonBlocking = process.platform !== "win32" ? constants.O_NONBLOCK : void 0;
+	return constants.O_RDONLY | (typeof noFollow === "number" ? noFollow : 0) | (typeof nonBlocking === "number" ? nonBlocking : 0);
 }
-// node_modules/.pnpm/@openclaw+fs-safe@0.27.1/node_modules/@openclaw/fs-safe/dist/exact-identity.js
+// node_modules/.pnpm/@openclaw+fs-safe@0.29.1/node_modules/@openclaw/fs-safe/dist/exact-identity.js
 init_errors();
 /** Copy scalars from one observation; never try to recover rounded identity bits. */
 function exactFileIdentity(stat) {
@@ -8532,7 +8598,7 @@ function numberStats(stat) {
 	}
 	return result;
 }
-// node_modules/.pnpm/@openclaw+fs-safe@0.27.1/node_modules/@openclaw/fs-safe/dist/effective-uid.js
+// node_modules/.pnpm/@openclaw+fs-safe@0.29.1/node_modules/@openclaw/fs-safe/dist/effective-uid.js
 function unavailable(cause) {
 	return new Error("Effective user identity is unavailable.", { ...cause === void 0 ? {} : { cause } });
 }
@@ -8548,7 +8614,7 @@ function resolveEffectiveUid() {
 	if (!(typeof uid === "number" && Number.isSafeInteger(uid) && uid >= 0)) throw unavailable();
 	return uid;
 }
-// node_modules/.pnpm/@openclaw+fs-safe@0.27.1/node_modules/@openclaw/fs-safe/dist/secure-file-windows.js
+// node_modules/.pnpm/@openclaw+fs-safe@0.29.1/node_modules/@openclaw/fs-safe/dist/secure-file-windows.js
 init_strict_file_identity();
 init_native();
 init_native_config();
@@ -8616,13 +8682,16 @@ async function inspectSecureWindowsFile(params) {
 	}
 	return inspectDescriptorResult(params, result, nativeAvailable ? "native" : "system-command");
 }
-// node_modules/.pnpm/@openclaw+fs-safe@0.27.1/node_modules/@openclaw/fs-safe/dist/secure-file.js
+// node_modules/.pnpm/@openclaw+fs-safe@0.29.1/node_modules/@openclaw/fs-safe/dist/secure-file.js
+init_bounded_read();
+init_byte_budget();
 init_device_path();
 init_errors();
 init_local_file_access();
 init_path();
 init_realpath();
 init_strict_file_identity();
+init_timing();
 init_windows_path_alias();
 function snapshotTrustedDirs(dirs) {
 	if (dirs === void 0) return void 0;
@@ -8858,7 +8927,6 @@ async function privateProfileStat(profileDir) {
 	} else if ((stat.mode & 63) !== 0 || stat.uid !== process.getuid?.()) throw new Error(GITHUB_EXEC_CREDENTIAL_UNAVAILABLE);
 	return stat;
 }
-/** Called only inside the local launcher, never by the Gateway or its supervision pipeline. */
 async function readGitHubExecToken(profileDir, host) {
 	try {
 		const githubHost = resolveConfiguredGitHubHost({ gateway: { github: { host } } });

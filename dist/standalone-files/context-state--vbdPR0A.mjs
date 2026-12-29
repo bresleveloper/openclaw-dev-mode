@@ -1,0 +1,1 @@
+import{t as e}from"./async-context-Bbm91hbi.mjs";const t=new e(Symbol(`spawnBroker`)),n={startupDisabled:!1};function runWithSpawnBroker(e,n){return t.run(e??null,n)}function getSpawnBroker(){let e=t.getStore();return n.startupDisabled||e===null?void 0:e??n.host}export{runWithSpawnBroker as n,getSpawnBroker as t};

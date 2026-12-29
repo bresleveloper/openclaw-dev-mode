@@ -1,0 +1,3 @@
+import{r as resolveStateDir}from"./state-dir-BQota40b.mjs";import{c as resolveUserPath}from"./home-dir-BAiQqZgz.mjs";import{n as LEGACY_IMPLICIT_AGENT_ID}from"./session-key-DAfp-xN5.mjs";import path from"node:path";
+//!src/agents/auth-profiles/shared-main-dir.ts
+function resolveSharedMainAuthAgentDir(e=process.env){const t=e.OPENCLAW_AGENT_DIR?.trim();return t?resolveUserPath(t,e):path.join(resolveStateDir(e),`agents`,LEGACY_IMPLICIT_AGENT_ID,`agent`)}export{resolveSharedMainAuthAgentDir as t};

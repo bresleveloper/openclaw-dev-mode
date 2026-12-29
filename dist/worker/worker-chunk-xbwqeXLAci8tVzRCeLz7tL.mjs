@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";function createGatewayLifecycleMutationReporter(e){return t=>{try{e?.({mode:t})}catch{}}}var t=e((()=>{}));export{t as n,createGatewayLifecycleMutationReporter as t};

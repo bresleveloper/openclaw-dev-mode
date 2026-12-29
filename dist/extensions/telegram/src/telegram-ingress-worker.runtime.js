@@ -1,1 +1,1 @@
-import{t as runTelegramIngressWorkerRuntime}from"../../../telegram-ingress-worker.runtime-ahwANSYP.mjs";export{runTelegramIngressWorkerRuntime};
+import{t as runTelegramIngressWorkerRuntime}from"../../../telegram-ingress-worker.runtime-C0M5bWX7.mjs";export{runTelegramIngressWorkerRuntime};

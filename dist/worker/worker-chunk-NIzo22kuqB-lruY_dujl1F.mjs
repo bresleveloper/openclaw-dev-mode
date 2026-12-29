@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";import{I$t as t,N$t as n,aKt as r,oKt as i}from"./worker-chunk-GV3TKSpvveh4FI9dIONVKl.mjs";async function inspectReadOnlyChannelAccount(e){let t=r(e.channelId)?.config.inspectAccount??n(e.channelId);return t?await t(e.cfg,e.accountId):null}var a=e((()=>{t(),i()}));export{inspectReadOnlyChannelAccount as n,a as t};

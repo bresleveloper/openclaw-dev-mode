@@ -1,5 +1,7 @@
 # Plugin npm artifact proof
 
+## Plugin npm Artifact Qualification
+
 For a publication candidate, Full Release Validation owns plugin npm artifact
 qualification. Supply its publication selection at dispatch; the all-group
 parent invokes `plugin-npm-release.yml` in artifact-only mode against the exact

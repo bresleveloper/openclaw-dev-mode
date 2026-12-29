@@ -12,6 +12,9 @@
   "providers": [
     "cohere"
   ],
+  "providerNames": {
+    "cohere": "Cohere"
+  },
   "modelCatalog": {
     "modelsDev": {
       "cohere": "cohere"

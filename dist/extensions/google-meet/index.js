@@ -1,8 +1,10 @@
-import { t as GOOGLE_MEET_CLI_DESCRIPTOR } from "./.setup/cli-output-mode-DztqqVeZ.mjs";
+import { t as GOOGLE_MEET_CLI_DESCRIPTOR } from "./.setup/cli-output-mode-H_yzR5NT.mjs";
 import { n as normalizeMode, r as normalizeTransport, s as readGoogleMeetJoinOptions, t as InvalidGoogleMeetRequest } from "./.setup/join-options-pBeUGBAF.mjs";
-import { n as GOOGLE_MEET_NODE_COMMAND } from "./.setup/google-meet-platform-constants-C83Cdmpd.mjs";
+import { a as formatGoogleMeetGatewayError, c as loadGoogleMeetCreateModule, d as readGoogleMeetParticipationParams, f as resolveMeetingInput, i as createLazyGoogleMeetNodeInvokePolicy, l as loadGoogleMeetNodeHostModule, m as shouldJoinCreatedMeet, n as callGoogleMeetGatewayFromTool, o as keepTrustedToolAgentId, p as sendGoogleMeetGatewayError, r as createGoogleMeetRuntime, s as loadGoogleMeetCliModule, t as assertGoogleMeetAgentToolActionSupported, u as loadGoogleMeetPluginHelpers } from "./.setup/plugin-registration-CfyPT3RK.mjs";
 import { r as resolveGoogleMeetConfig } from "./.setup/config-CMTw0Anh.mjs";
-import { a as formatGoogleMeetGatewayError, c as loadGoogleMeetCreateModule, d as readGoogleMeetParticipationParams, f as resolveMeetingInput, i as createLazyGoogleMeetNodeInvokePolicy, l as loadGoogleMeetNodeHostModule, m as shouldJoinCreatedMeet, n as callGoogleMeetGatewayFromTool, o as keepTrustedToolAgentId, p as sendGoogleMeetGatewayError, r as createGoogleMeetRuntimeAccessor, s as loadGoogleMeetCliModule, t as assertGoogleMeetAgentToolActionSupported, u as loadGoogleMeetPluginHelpers } from "./.setup/plugin-registration-CA2DD6Wd.mjs";
+import { n as GOOGLE_MEET_NODE_COMMAND } from "./.setup/google-meet-platform-constants-C83Cdmpd.mjs";
+import { formatErrorMessage } from "openclaw/plugin-sdk/error-runtime";
+import { registerMeetingPluginRuntime } from "openclaw/plugin-sdk/meeting-plugin-entry";
 import { definePluginEntry } from "openclaw/plugin-sdk/plugin-entry";
 import { asNonArrayRecord, normalizeOptionalString } from "openclaw/plugin-sdk/string-coerce-runtime";
 import { jsonResult } from "openclaw/plugin-sdk/tool-results";
@@ -120,10 +122,22 @@ var google_meet_default = definePluginEntry({
 	configSchema: googleMeetConfigSchema,
 	register(api) {
 		const config = googleMeetConfigSchema.parse(api.pluginConfig);
-		const ensureRuntime = createGoogleMeetRuntimeAccessor({
-			api,
-			config
+		const baseEnsureRuntime = registerMeetingPluginRuntime(api, config, {
+			id: "google-meet",
+			name: "Google Meet",
+			disabledMessage: "Google Meet plugin disabled in plugin config",
+			createRuntime: createGoogleMeetRuntime,
+			transcriptSource: {
+				id: "google-meet",
+				aliases: ["googlemeet", "meet"],
+				name: "Google Meet"
+			}
 		});
+		let initializedRuntime;
+		const ensureRuntime = async () => {
+			initializedRuntime = baseEnsureRuntime();
+			return await initializedRuntime;
+		};
 		const registerGatewayMethod = (method, handler) => {
 			api.registerGatewayMethod(method, async (options) => {
 				try {
@@ -177,14 +191,6 @@ var google_meet_default = definePluginEntry({
 				return helpers.fetchResolvedGoogleMeetAttendance(await helpers.resolveArtifactQueryFromParams(config, raw, api.runtime));
 			}
 		};
-		api.registerTranscriptSourceProvider({
-			id: "google-meet",
-			aliases: ["googlemeet", "meet"],
-			name: "Google Meet",
-			sourceKinds: ["live-caption"],
-			start: async (request) => await (await ensureRuntime()).startTranscriptSource(request),
-			stop: async (request) => await (await ensureRuntime()).stopTranscriptSource(request)
-		});
 		registerGatewayMethod("googlemeet.join", async (options) => {
 			const { raw, url } = resolveTrustedJoinParams(options);
 			const joinOptions = readGoogleMeetJoinOptions(raw);
@@ -348,7 +354,10 @@ var google_meet_default = definePluginEntry({
 						case "attendance": return jsonResult(await queryActions[raw.action](raw));
 						case "export": {
 							const helpers = await loadGoogleMeetPluginHelpers();
-							return jsonResult(await helpers.exportGoogleMeetBundleFromParams(config, raw, api.runtime));
+							const { fsPolicy } = toolContext;
+							const rootDir = fsPolicy?.workspaceOnly ? fsPolicy.root ?? toolContext.workspaceDir : void 0;
+							if (fsPolicy?.workspaceOnly && !rootDir) throw new Error("Google Meet export has no session workspace to write in.");
+							return jsonResult(await helpers.exportGoogleMeetBundleFromParams(config, raw, api.runtime, rootDir));
 						}
 						case "participate":
 							readGoogleMeetParticipationParams(raw);
@@ -383,6 +392,28 @@ var google_meet_default = definePluginEntry({
 			}
 		});
 		api.registerNodeInvokePolicy(createLazyGoogleMeetNodeInvokePolicy(config));
+		api.registerService({
+			id: "google-meet",
+			start: () => {},
+			stop: async () => {
+				const pendingRuntime = initializedRuntime;
+				if (!pendingRuntime) return;
+				let runtime;
+				try {
+					runtime = await pendingRuntime;
+				} catch {
+					return;
+				}
+				for (const session of runtime.list()) {
+					if (session.state !== "active") continue;
+					try {
+						await runtime.leave(session.id);
+					} catch (err) {
+						api.logger.warn(`[google-meet] gateway shutdown failed to leave session ${session.id}: ${formatErrorMessage(err)}`);
+					}
+				}
+			}
+		});
 		api.registerCli(async ({ program }) => {
 			const { registerGoogleMeetCli } = await loadGoogleMeetCliModule();
 			registerGoogleMeetCli({

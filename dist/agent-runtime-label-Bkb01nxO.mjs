@@ -1,0 +1,1 @@
+import{n as resolveAgentRuntimeLabel,t as formatAgentRuntimeName}from"./agent-runtime-label-sgwz-R3y.mjs";export{resolveAgentRuntimeLabel};

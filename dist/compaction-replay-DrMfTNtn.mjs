@@ -1,0 +1,3 @@
+import{t as stripStaleAssistantUsageBeforeLatestCompaction}from"./compaction-usage-CJu3b7Kf.mjs";import{n as dropStaleThinking}from"./thinking-replay-BTpm0PF9.mjs";
+//!src/agents/compaction-replay.ts
+function sanitizeCompactionReplayMessages(e,t){return dropStaleThinking(stripStaleAssistantUsageBeforeLatestCompaction(e),{preserveSigned:t?.preserveSignedThinking})}export{sanitizeCompactionReplayMessages as t};

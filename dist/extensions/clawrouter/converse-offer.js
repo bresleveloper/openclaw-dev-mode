@@ -1,0 +1,1 @@
+import{n as converseBaseUrl,r as selectConverseOffer,t as CONVERSE_MODEL}from"../../converse-offer-vZvm5LPo.mjs";export{CONVERSE_MODEL,converseBaseUrl,selectConverseOffer};

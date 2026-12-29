@@ -1,0 +1,2 @@
+import{n as e}from"./rolldown-runtime-BWaJ3C7D.js";import{n as t,t as n}from"./sheet-dismiss-D9IgSGgW.js";function r(e,t,r){let i=n({surface:e,handle:t,dismiss:r});return()=>{if(i(),e.style.pointerEvents===`none`||e.style.transform){for(let t of e.getAnimations())t.effect?.getTiming().fill===`forwards`&&t.cancel();e.style.removeProperty(`transform`),e.style.removeProperty(`pointer-events`)}}}function i(){return(i=e((()=>{t()})))()}i();export{r as bindPickerSheetSwipe};
+//# sourceMappingURL=select-picker-sheet-swipe-ILUrD6LM.js.map

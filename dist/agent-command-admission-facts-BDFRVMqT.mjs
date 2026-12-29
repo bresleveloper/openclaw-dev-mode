@@ -1,0 +1,2 @@
+//!src/agents/agent-command-admission-facts.ts
+const factsByIngress=/* @__PURE__ */ new WeakMap;function attachAgentCommandAdmissionFacts(e,t){factsByIngress.set(e,t)}function getAgentCommandAdmissionFacts(e){return factsByIngress.get(e)}export{getAgentCommandAdmissionFacts as n,attachAgentCommandAdmissionFacts as t};

@@ -1,1 +1,0 @@
-import{t as isStaticallyChannelConfigured}from"./channel-configured-shared-cM73NS7d.mjs";export{isStaticallyChannelConfigured};

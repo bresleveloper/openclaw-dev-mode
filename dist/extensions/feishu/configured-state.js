@@ -1,6 +1,5 @@
 import { DEFAULT_ACCOUNT_ID, hasConfiguredAccountValue, mergeAccountConfig } from "openclaw/plugin-sdk/account-core";
 // extensions/feishu/configured-state.ts
-/** Feishu owns configured account credentials; ambient variables alone are not an account. */
 function hasConfiguredFeishuChannelState(params) {
 	const channel = params.cfg.channels?.feishu;
 	if (!channel || channel.enabled === false) return false;

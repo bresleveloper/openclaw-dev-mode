@@ -1,4 +1,4 @@
-import { o as resolveOpenAICompletionsCompat } from "../openai-completions-compat-D9tpEwI8.mjs";
-/** Shared by history sanitization and wire replay, including stale model metadata. */
+import { c as resolveOpenAICompletionsCompat, n as clearOpenAICompletionsToolFields } from "../openai-completions-compat-zQ0Ki0Ig.mjs";
 export declare function requiresReasoningContentReplay(modelId: unknown): boolean;
-export { resolveOpenAICompletionsCompat };
+export declare function observesStreamedReasoning(model: object | undefined): boolean;
+export { clearOpenAICompletionsToolFields, resolveOpenAICompletionsCompat };

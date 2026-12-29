@@ -1,0 +1,3 @@
+import{a as listLoadedChannelPlugins}from"./registry-loaded-BSf_RLk-.mjs";
+//!src/channels/plugins/lifecycle-startup.ts
+function listChannelPluginStartupMaintenance(){return listLoadedChannelPlugins().flatMap(e=>{const t=e.lifecycle?.runStartupMaintenance;return t?[{pluginId:e.id,runStartupMaintenance:t}]:[]})}async function runChannelPluginStartupMaintenance(e){for(const{pluginId:t,runStartupMaintenance:n}of listChannelPluginStartupMaintenance())try{await n(e)}catch(n){e.log.warn?.(`${e.logPrefix?.trim()||`gateway`}: ${t} startup maintenance failed; continuing: ${String(n)}`)}}export{runChannelPluginStartupMaintenance as n,listChannelPluginStartupMaintenance as t};

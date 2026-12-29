@@ -1,0 +1,3 @@
+import{t as formatErrorMessage}from"./errors-BUhOuVn1.mjs";import{t as ConfigRuntimeRefreshError}from"./io.types-CpvhKl_D.mjs";import{m as preflightRuntimeSnapshotWrite}from"./runtime-snapshot-Bk7G3QwF.mjs";
+//!src/config/io.write-preflight.ts
+function preflightConfigRuntimeWrite(e,t,n){return preflightRuntimeSnapshotWrite({nextSourceConfig:t,refreshOptions:n,formatRefreshError:e=>formatErrorMessage(e),createRefreshError:(t,n)=>new ConfigRuntimeRefreshError(`Config write blocked before committing ${e}: active SecretRef resolution failed: ${t}`,{cause:n})})}export{preflightConfigRuntimeWrite as t};

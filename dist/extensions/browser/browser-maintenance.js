@@ -1,3 +1,3 @@
-import{t as movePathToTrash}from"../../trash-CN96o6xp.mjs";import{n as closeTrackedBrowserTabsForSessions$1}from"../../session-tab-registry-C7tSjavY.mjs";
+import{n as closeTrackedBrowserTabsForSessions$1}from"../../session-tab-registry-DrnNkPZZ.mjs";import{t as movePathToTrash}from"../../trash-DcxIK2du.mjs";
 //!extensions/browser/browser-maintenance.ts
-const supportsSessionEntryCurrent=true;async function closeTrackedBrowserTabsForSessions(e){return await closeTrackedBrowserTabsForSessions$1({...e,getResolvedBrowserConfig:async()=>{const{getBrowserControlState:e}=await import(`../../browser-control-state-B3WxUKzX.mjs`);return e()?.resolved??null}})}export{closeTrackedBrowserTabsForSessions,movePathToTrash,supportsSessionEntryCurrent};
+const supportsSessionEntryCurrent=true;async function closeTrackedBrowserTabsForSessions(e){return await closeTrackedBrowserTabsForSessions$1({...e,getResolvedBrowserConfig:async()=>{const{getBrowserControlState:e}=await import(`../../browser-control-state-BM5uc0Lo.mjs`);return e()?.resolved??null}})}export{closeTrackedBrowserTabsForSessions,movePathToTrash,supportsSessionEntryCurrent};

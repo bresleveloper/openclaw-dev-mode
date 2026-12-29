@@ -1,0 +1,1 @@
+import{Hr as e}from"./worker-chunk-YmDQBUhbpV6TJYyn5t1-B3.mjs";import{FS as t,IS as n,MS as r,NS as i,PS as a}from"./worker-chunk-7CVRljB5lI-x_9PNZzobX9.mjs";i();export{r as inheritLegacyDefaultAgentId,a as resolveSessionStoreCompatibilityAgentId,t as retainLegacyDefaultAgentId,n as tryGetLegacyDefaultAgentId,e as tryResolveLegacyCompatibilityAgentId};

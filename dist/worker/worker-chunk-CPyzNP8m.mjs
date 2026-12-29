@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Du4wjDfF.mjs";var t;function init_runtime_config_publication(){return(init_runtime_config_publication=e((()=>{t={}})))()}export{t as n,init_runtime_config_publication as t};

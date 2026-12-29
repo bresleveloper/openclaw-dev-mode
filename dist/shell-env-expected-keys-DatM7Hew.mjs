@@ -1,0 +1,3 @@
+import{b as uniqueStrings}from"./string-normalization-Cv4p8aZD.mjs";import{n as listKnownChannelEnvVarNames}from"./channel-env-vars-obUbdSyF.mjs";import{r as listKnownProviderAuthEnvVarNamesCore}from"./provider-env-vars-xkdWVtE5.mjs";
+//!src/config/shell-env-expected-keys.ts
+const CORE_SHELL_ENV_EXPECTED_KEYS=[`OPENCLAW_GATEWAY_TOKEN`,`OPENCLAW_GATEWAY_PASSWORD`];function resolveShellEnvExpectedKeys(e,t){return uniqueStrings([...listKnownProviderAuthEnvVarNamesCore({config:t,env:e}),...listKnownChannelEnvVarNames({config:t,env:e}),...CORE_SHELL_ENV_EXPECTED_KEYS])}export{resolveShellEnvExpectedKeys as t};

@@ -1,0 +1,1 @@
+import{t as loadPluginMetadataRegistrySnapshot}from"./metadata-registry-loader-Ieyl0zKY.mjs";export{loadPluginMetadataRegistrySnapshot};

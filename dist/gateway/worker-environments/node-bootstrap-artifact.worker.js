@@ -1,3 +1,3 @@
-import{n as serveWorkerTasks}from"../../worker-task-server-BeWxX5OH.mjs";
+import{n as serveWorkerTasks}from"../../worker-task-server-Crgswfti.mjs";
 //!src/gateway/worker-environments/node-bootstrap-artifact.worker.ts
-serveWorkerTasks(async({kind:e,input:t})=>{if(e===`bundle`){const{prepareWorkerBundle:e}=await import(`../../bundle-C04IfwPy.mjs`);return await e(t)}const{prepareNodeBootstrapArtifact:n}=await import(`../../node-bootstrap-artifact-build-DctCwf-C.mjs`);const{options:r,temporaryRoot:i}=t;return await n(r,i)});export{};
+serveWorkerTasks(async({kind:e,input:t})=>{if(e===`bundle`){const{prepareWorkerBundle:e}=await import(`../../bundle-Bzk_6_TG.mjs`);return await e(t)}const{prepareNodeBootstrapArtifact:n}=await import(`../../node-bootstrap-artifact-build-h7iiEdiJ.mjs`);const{options:r,temporaryRoot:i}=t;return await n(r,i)});export{};

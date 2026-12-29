@@ -1,1 +1,1 @@
-export { t as tlonPlugin } from "./.setup/channel-DsLUbmul.mjs";
+export { t as tlonPlugin } from "./.setup/channel-DGSek_Hk.mjs";

@@ -1,4 +1,4 @@
-import { t as createCodexWebSearchProviderBase } from "./.setup/web-search-provider.shared-CICsH-KY.mjs";
+import { t as createCodexWebSearchProviderBase } from "./.setup/web-search-provider.shared-DyiOz__F.mjs";
 // extensions/codex/web-search-contract-api.ts
 function createCodexWebSearchProvider() {
 	return {

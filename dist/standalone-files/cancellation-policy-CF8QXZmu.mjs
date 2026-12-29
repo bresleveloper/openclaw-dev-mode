@@ -1,0 +1,1 @@
+const e=5e3;function isTimeoutReason(e){return e===`overall-timeout`||e===`no-output-timeout`}export{isTimeoutReason as n,e as t};

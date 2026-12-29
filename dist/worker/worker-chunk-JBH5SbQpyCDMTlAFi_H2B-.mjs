@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";import{n as t,t as n}from"./worker-chunk-rS660BXvY7pZ6vZLUu8N0N.mjs";var r,i=e((()=>{n(),r={"voicewake.routing.get":async({respond:e})=>{e(!0,{config:await t()})}}}));export{r as n,i as t};

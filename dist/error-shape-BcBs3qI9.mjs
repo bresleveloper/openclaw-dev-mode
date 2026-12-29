@@ -1,0 +1,3 @@
+import{t as closedObject}from"./closed-object-CP71yugl.mjs";import{a as NonEmptyString}from"./primitives-DF-6oFKE.mjs";import{Type}from"typebox";
+//!packages/gateway-protocol/src/schema/error-shape.ts
+const ErrorShapeSchema=closedObject({code:NonEmptyString,message:NonEmptyString,details:Type.Optional(Type.Unknown()),retryable:Type.Optional(Type.Boolean()),retryAfterMs:Type.Optional(Type.Integer({minimum:0}))});export{ErrorShapeSchema as t};

@@ -39,6 +39,7 @@ export type ChronologyProof = {
   pages: { selectors: string[]; hasMore: boolean }[];
   retainedInstant: unknown;
   speakers: string[];
+  liveSequence: number | undefined;
 };
 
 async function runChronologyHost(input: { path: string; connection: string }): Promise<void> {
@@ -130,7 +131,6 @@ if (parentPort) {
     for (const fixture of fixtures) {
       assert.equal(write(fixture, fixture[3]).inserted, true);
     }
-    // Metadata updates must retain the instant fixed by the original admission.
     assert.equal(write(fixtures[2], 0).inserted, false);
     runOpenClawStateWriteTransaction(
       ({ db }) =>
@@ -150,6 +150,7 @@ if (parentPort) {
       sessionId: "speaker-identities",
       startedAt: "2024-01-03T00:00:00.000Z",
     };
+    const nextLiveSequence = 3;
     runOpenClawStateWriteTransaction(({ db }) => {
       writeMeetingTranscriptSessionInDatabase(db, {
         session: speakerSession,
@@ -171,6 +172,10 @@ if (parentPort) {
         { id: "speaker-two", label: "Sam" },
         { id: "speaker-one", label: "Samuel" },
       ]) {
+        assert.equal(
+          readTranscriptSummarySnapshot(db, speakerSession, 2, nextLiveSequence),
+          undefined,
+        );
         appendMeetingTranscriptUtterance({
           database: db,
           metadataJson: null,
@@ -194,7 +199,7 @@ if (parentPort) {
       queryTranscriptReadEntries(postgresDb, { session: speakerSession, limit: 1 }).entries[0]
         ?.participants ?? [];
     assert.deepEqual(speakers, ["Sam", "Sam (2)"]);
-    const snapshot = readTranscriptSummarySnapshot(postgresDb, speakerSession, 2);
+    const snapshot = readTranscriptSummarySnapshot(postgresDb, speakerSession, 2, nextLiveSequence);
     assert.deepEqual(
       snapshot?.turns.map((turn) => turn.speakerLabel),
       ["Sam (2)", "Sam"],
@@ -215,6 +220,7 @@ if (parentPort) {
         .prepare("SELECT started_at_ms FROM meeting_transcript_sessions WHERE selector = ?")
         .get("tie-a-iso")?.started_at_ms,
       speakers,
+      liveSequence: snapshot?.nextSequence,
     } satisfies ChronologyProof);
   } catch (error) {
     port.postMessage({ error: error instanceof Error ? error.stack : String(error) });

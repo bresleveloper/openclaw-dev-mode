@@ -1,0 +1,3 @@
+import{o as normalizeLowercaseStringOrEmpty}from"./string-coerce-CpTFcSwY.mjs";import{n as normalizeAgentId}from"./agent-id-BX7sh8pe.mjs";import"./session-key-DAfp-xN5.mjs";
+//!src/gateway/session-subscription-keys.ts
+function resolveSessionSubscriptionKey(e,t){return normalizeLowercaseStringOrEmpty(e)===`global`?`agent:${normalizeAgentId(t)}:global`:e}function resolveSessionSubscriptionKeys(e,t,n){const r=resolveSessionSubscriptionKey(e,t);return n&&normalizeLowercaseStringOrEmpty(e)===`global`&&normalizeAgentId(t)===normalizeAgentId(n)?[r,`global`]:[r]}export{resolveSessionSubscriptionKeys as n,resolveSessionSubscriptionKey as t};

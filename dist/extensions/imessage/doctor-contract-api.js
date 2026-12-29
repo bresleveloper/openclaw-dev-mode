@@ -2,16 +2,13 @@ import { n as __reExport, t as __exportAll } from "./.setup/rolldown-runtime-782
 import { isRecord } from "openclaw/plugin-sdk/string-coerce-runtime";
 import path from "node:path";
 // packages/normalization-core/src/record-coerce.ts
-/** Type guard for non-array object records at browser-safe boundaries. */
 function isRecord$1(value) {
 	return value !== null && typeof value === "object" && !Array.isArray(value);
 }
-/** Returns a non-array record or null. */
 function asNullableRecord$1(value) {
 	return isRecord$1(value) ? value : null;
 }
 // src/config/channel-config-normalization.ts
-/** Applies one channel-specific doctor migration to every object-shaped account. */
 function normalizeChannelAccounts(params) {
 	const rawAccounts = asNullableRecord$1(params.entry.accounts);
 	if (!rawAccounts) return {
@@ -45,7 +42,6 @@ function normalizeChannelAccounts(params) {
 		changed: false
 	};
 }
-/** Applies the same channel-specific doctor migration at root and account scope. */
 function normalizeChannelConfigEntries$1(params) {
 	const changes = params.changes ?? [];
 	const channels = params.cfg.channels;
@@ -87,7 +83,6 @@ function normalizeChannelConfigEntries$1(params) {
 	};
 }
 // src/plugin-sdk/legacy-webhook-listener-migration.ts
-/** Preserve explicitly configured webhook listeners while moving ingress onto Gateway routes. */
 function createLegacyWebhookListenerDoctorContract(params) {
 	const portKey = params.portKey ?? "webhookPort";
 	const hostKey = params.hostKey === void 0 ? "webhookHost" : params.hostKey;

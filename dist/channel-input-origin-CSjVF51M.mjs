@@ -1,0 +1,3 @@
+import{o as resolveGlobalSingleton}from"./global-singleton-DolL9xGt.mjs";
+//!src/sessions/channel-input-origin.ts
+const directInput=Symbol.for(`openclaw.directChannelInput`);const inputs=resolveGlobalSingleton(directInput,()=>/* @__PURE__ */ new WeakMap);function messageKey(e){return[e.OriginatingChannel,e.AccountId,e.SenderId,e.MessageSid,e.RawBody]}function markDirectChannelUserMessage(e){const t={};inputs.set(t,messageKey(e));e[directInput]=t}function readDirectChannelInputProvenance(e){const t=e[directInput];const n=t&&inputs.get(t);if(!n||e.InternalTurnSource)return;const r=messageKey(e);return n.every((e,t)=>e===r[t])?{kind:`external_user`}:void 0}export{readDirectChannelInputProvenance as n,markDirectChannelUserMessage as t};

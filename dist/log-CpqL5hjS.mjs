@@ -1,0 +1,3 @@
+import"./crypto-digest-T8X5EZni.mjs";import{n as sha256Hex}from"./node-crypto-zysFy6ga.mjs";import{t as createSubsystemLogger}from"./subsystem-BgD8UAsM.mjs";
+//!src/agents/cli-runner/log.ts
+const cliBackendLog=createSubsystemLogger(`agent/cli-backend`);const CLI_BACKEND_LOG_OUTPUT_ENV=`OPENCLAW_CLI_BACKEND_LOG_OUTPUT`;function formatCliBackendOutputDigest(e){return`outBytes=${Buffer.byteLength(e,`utf8`)} outHash=${sha256Hex(e).slice(0,12)}`}export{cliBackendLog as n,formatCliBackendOutputDigest as r,CLI_BACKEND_LOG_OUTPUT_ENV as t};

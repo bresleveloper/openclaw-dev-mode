@@ -1,1 +1,1 @@
-export { t as createCopilotAgentHarness } from "./.setup/harness-Cdt9zq_I.mjs";
+export { t as createCopilotAgentHarness } from "./.setup/harness-DBNzM7Be.mjs";

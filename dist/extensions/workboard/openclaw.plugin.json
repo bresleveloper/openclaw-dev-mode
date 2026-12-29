@@ -27,6 +27,10 @@
     "stateMigrations": [
       {
         "id": "workboard-28-kv-to-sqlite"
+      },
+      {
+        "id": "workboard-card-orphans",
+        "doctorOnly": true
       }
     ]
   },
@@ -77,7 +81,8 @@
   "description": "Dashboard workboard for agent-owned issues and sessions.",
   "catalog": {
     "featured": true,
-    "order": 10
+    "order": 10,
+    "sidebar": true
   },
   "contracts": {
     "tools": [
@@ -243,9 +248,9 @@
     "properties": {}
   },
   "controlUi": {
-    "entry": "dist/control-ui/d90f9c1b3f738feade934e84ca9d240e5b342e3e4feae8f14cca77aaf0a07e79/index.js",
+    "entry": "dist/control-ui/09060a58d65c7d7527a6d5badb870759063ad2de161bbb2179685bbde43f44af/index.js",
     "styles": [
-      "dist/control-ui/d90f9c1b3f738feade934e84ca9d240e5b342e3e4feae8f14cca77aaf0a07e79/index.css"
+      "dist/control-ui/09060a58d65c7d7527a6d5badb870759063ad2de161bbb2179685bbde43f44af/index.css"
     ]
   },
   "recommendedPrompts": [

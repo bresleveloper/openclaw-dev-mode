@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Du4wjDfF.mjs";import{a as t,i as n}from"./worker-chunk-CvH3ahK7.mjs";import r from"node:path";function getMediaDir(e=process.env){return r.join(t(e),`media`)}function init_store_path(){return(init_store_path=e((()=>{n()})))()}export{init_store_path as n,getMediaDir as t};

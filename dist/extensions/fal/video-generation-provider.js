@@ -1,1 +1,1 @@
-import{t as buildFalVideoGenerationProvider}from"../../video-generation-provider-yrI5HN5U.mjs";export{buildFalVideoGenerationProvider};
+import{t as buildFalVideoGenerationProvider}from"../../video-generation-provider-TK01mZk1.mjs";export{buildFalVideoGenerationProvider};

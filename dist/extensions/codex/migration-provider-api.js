@@ -1,5 +1,5 @@
-import { h as setManagedCodexPluginRoot } from "./.setup/managed-binary-DwD4d_yp.mjs";
-import { t as buildCodexMigrationProvider } from "./.setup/provider-CXbY-Dc8.mjs";
+import { h as setManagedCodexPluginRoot } from "./.setup/managed-binary-CL4S-PxI.mjs";
+import { t as buildCodexMigrationProvider } from "./.setup/provider-DRg4n6RX.mjs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 // extensions/codex/migration-provider-api.ts

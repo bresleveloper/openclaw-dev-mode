@@ -2,7 +2,7 @@ import { decodeSystemOneResponse, encodeSystemOneQuestions, validateDecisionBatc
 // extensions/liquid-ai/decision-codec.ts
 const MAX_REQUEST_BYTES = 45e5;
 function supportsLiquidDecisionBatch(batch) {
-	if (!validateDecisionBatchV2(batch) || batch.state.type === "list") return false;
+	if (!validateDecisionBatchV2(batch) || batch.state.type !== "text" && batch.state.type !== "json" && batch.state.type !== "image") return false;
 	if (batch.state.type === "json" && (batch.state.value === null || typeof batch.state.value !== "string" && typeof batch.state.value !== "object")) return false;
 	return Object.values(batch.questions).every((question) => {
 		if (question.type === "boolean") return question.instructions != null || Object.values(question.criteria ?? {}).some((value) => value != null);

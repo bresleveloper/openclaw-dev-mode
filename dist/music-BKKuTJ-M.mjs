@@ -1,0 +1,3 @@
+import{i as providerSummaryText,t as registerLocalProvidersCommand}from"./providers-command-C_BXWAEr.mjs";
+//!src/cli/capability-cli/music.ts
+function registerMusicCapabilityCommands(e){const t=e.command(`music`).description(`Music generation`);registerLocalProvidersCommand(t,`List music generation providers`,async(e,t)=>{const{listGenerationProviders:n}=await import(`./media-providers-CKdj6flg.mjs`);return n(`music`,e,t)},providerSummaryText)}export{registerMusicCapabilityCommands};

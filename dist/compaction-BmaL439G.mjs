@@ -1,0 +1,3 @@
+import{i as prepareCompactionEntries}from"./compaction-preparation-DVfgKaEy.mjs";import"./compaction-cut-point-ALYZdO_c.mjs";
+//!packages/agent-core/src/harness/compaction/compaction.ts
+const DEFAULT_COMPACTION_SETTINGS={enabled:true,reserveTokens:16384,keepRecentTokens:2e4};function prepareCompaction(e,t,n,r){return prepareCompactionEntries(e,t,n,r)}export{prepareCompaction as n,DEFAULT_COMPACTION_SETTINGS as t};

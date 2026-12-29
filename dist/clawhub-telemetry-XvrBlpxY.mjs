@@ -1,0 +1,3 @@
+import{l as normalizeOptionalString}from"./string-coerce-CpTFcSwY.mjs";import{_ as resolveClawHubAuthToken,a as isClawHubTelemetryDisabled,b as withClawHubResponse,n as createClawHubError,v as resolveClawHubBaseUrl}from"./clawhub-client-9lrD1k5y.mjs";
+//!src/infra/clawhub-telemetry.ts
+async function reportClawHubInstallTelemetry(e,t){const n=resolveClawHubBaseUrl(e.baseUrl);const r=normalizeOptionalString(e.token)??await resolveClawHubAuthToken(n);if(!r||isClawHubTelemetryDisabled())return;const i=t();if(!i)return;await withClawHubResponse({...e,baseUrl:n,path:`/api/cli/telemetry/install`,method:`POST`,token:r,json:i},async({response:t,url:n,hasToken:r})=>{if(!t.ok)throw await createClawHubError(t,n,r,e.timeoutMs)})}export{reportClawHubInstallTelemetry as t};

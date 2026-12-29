@@ -1,36 +1,115 @@
 ---
-summary: "Bounded portable research and explicitly enabled provider-managed research"
+summary: "Run multi-source research with cited findings, explicit evidence gaps, and optional Google managed research"
 title: "Deep Research"
 read_when:
-  - Researching a question across sources or supplied documents
-  - Configuring Google managed research
+  - Researching a question across web sources or supplied documents
+  - Comparing sources and checking for conflicting claims or evidence gaps
+  - Configuring Google managed research or portable research budgets
 ---
 
-Deep Research is a bundled, default-enabled plugin with a lazy `deep_research`
-tool. Startup scans bounded local job state and reconstructs due wakes. An empty
-startup does not resolve research credentials or make research network requests. Existing plugin allowlists and agent tool policy
-still apply. Disable it with `plugins.entries.deep-research.enabled: false`.
+Deep Research lets your agent investigate a question across multiple web sources
+or documents you supply, then return a structured Markdown report with inline
+citations, exact supporting quotes, and explicit evidence gaps. It ships as a
+bundled, default-enabled plugin (`deep_research`), so you can ask for deep
+research in chat right away without extra setup.
+
+## What Deep Research does
+
+Instead of answering from a single search snippet, Deep Research plans
+sub-questions, searches and fetches source pages (or reads documents you
+provide), checks each finding against exact quotes in the retrieved text, and
+reports what could not be verified.
+
+You can use it in two modes:
+
+- **`portable` (default):** Works with any model and web search/fetch setup you
+  already have configured. It checks exact quotes mechanically, audits support
+  and contradictions with a separate model pass, and verifies derived arithmetic
+  (sums, differences, ratios, percent changes) against cited values, units, and
+  dates.
+- **`google` (opt-in):** Routes research to Google's managed Deep Research
+  Interactions service (`deep-research-preview-04-2026`) when you explicitly
+  enable it with a pinned Google API-key profile.
+
+In Claude CLI chats, portable research keeps your selected or automatically
+detected search provider. If neither is available, it can use Claude's native
+search.
+Turning off web search also stops new searches in resumed jobs. OpenClaw
+fetches pages separately to check the evidence.
+
+To research only the links you provide, ask the agent to use those links
+without searching the web. For tool calls, set `sources.web` to `false`
+and put the links in `sources.urls`.
+
+Each query Deep Research sends to a search provider uses one search slot.
+Claude may perform several lookups for that query. The model-call budget
+covers planning, extraction, and review.
+
+## How to use it
+
+Because Deep Research is enabled by default, just ask your agent in chat when
+you want a cited, multi-source investigation. Existing plugin allowlists and
+agent tool policy still apply.
+
+Practical prompts:
+
+- **Web comparison:** _"Run deep research comparing the 2026 river restoration
+  totals across state and federal reports, and call out any conflicting numbers."_
+- **Domain-scoped check:** _"Use deep research to summarize OpenClaw's latest
+  release notes, restricting sources to `docs.openclaw.ai` and `github.com`."_
+- **Local document synthesis:** _"Run deep research over these three vendor
+  proposals I'm pasting below and highlight unresolved pricing gaps."_ (When you
+  supply documents, public web search stays off unless you ask to mix in web
+  sources.)
+- **Specific time frame or focus:** _"Do deep research as of 2026 on EU AI Act
+  compliance deadlines for small teams, formatted as an executive summary with
+  open questions."_
+
+Disable the plugin at any time with
+`plugins.entries.deep-research.enabled: false`. On an empty startup, the plugin
+does not resolve research credentials or make research network requests; it only
+scans bounded local job state and reconstructs due wakes.
+
+## What you get
+
+Every completed or partial job returns a structured report and durable job state:
+
+- **Cited findings and exact quotes:** Portable findings require exact,
+  substantive quotations from the retained source text, plus a separate model
+  support and contradiction check so conflicting sources are surfaced rather than
+  glossed over.
+- **Explicit evidence gaps:** Missing data, inaccessible URLs, malformed model
+  responses, or exhausted budgets produce a partial report with an **Unresolved**
+  section instead of silent guesses.
+- **Restart resilience:** Active jobs, operation receipts, and pending
+  cancellations persist in the plugin state store. Eligible jobs recover and
+  reconcile automatically after a Gateway restart without blindly resubmitting
+  unknown requests.
+- **7-day retention:** Jobs, receipts, and saved reports stay available for seven
+  days (up to 32 retained jobs per conversation), and repeated reads return the
+  exact same stored report.
 
 ## Choose an engine
 
-| Engine               | Execution                                                   | Evidence                                                           | Configuration                                             |
-| -------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------ | --------------------------------------------------------- |
-| `portable` (default) | Ordinary API completions plus configured search/fetch tools | Retrieved text, exact quotations, fallible model support audit     | Existing model and web-tool configuration                 |
-| `google`             | Google's managed Deep Research Interactions service         | Provider-attributed report citations; not locally fetched passages | Explicit research enablement and a pinned API-key profile |
+| Engine               | Execution                                                             | Evidence                                                           | Configuration                                             |
+| -------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------ | --------------------------------------------------------- |
+| `portable` (default) | Isolated agent-runtime completions plus configured search/fetch tools | Retrieved text, exact quotations, fallible model support audit     | Existing model and web-tool configuration                 |
+| `google`             | Google's managed Deep Research Interactions service                   | Provider-attributed report citations; not locally fetched passages | Explicit research enablement and a pinned API-key profile |
 
 The portable engine does not require Codex, native function calling, or a
 vendor-specific agent. Foreground and recovered completions use the originating
 agent's configured model and normal credential resolution. Model overrides obey
 existing plugin LLM policy. Recovery does not restore unrecorded session-specific
 model or auth-profile overrides.
-`requiredAuthMode: "oauth"` requires that mode through the existing auth owner;
-it never silently falls back to an API key. This feature does not implement a
-Codex research RPC or a private ChatGPT OAuth client. Codex API-key, Codex OAuth,
-and ChatGPT plan-usage/token-sharing qualification are separate.
+`requiredAuthMode: "oauth"` instead selects the host's `direct-provider` route and
+requires OAuth through the existing auth owner; it never silently falls back to an
+API key. This feature does not implement a Codex research RPC or a private ChatGPT
+OAuth client. Codex API-key, Codex OAuth, and ChatGPT plan-usage/token-sharing
+qualification are separate.
 
 ## Start and inspect research
 
-Call the tool with a stable idempotency key for one request:
+Call the `deep_research` tool with a stable idempotency key for one request:
 
 ```json
 {
@@ -49,8 +128,9 @@ Call the tool with a stable idempotency key for one request:
 
 Keep the returned `jobId`. Subsequent calls use
 `{ "action": "status" | "result" | "resume" | "cancel", "jobId": "..." }`.
-`{ "action": "capabilities" }` reports the portable route and the explicitly
-activated managed adapter; availability is not a live entitlement check.
+`{ "action": "capabilities" }` reports the default portable route
+(`portable.runtime: "isolated-agent-runtime"`) and the explicitly activated managed
+adapter; availability is not a live entitlement check.
 
 A repeated start with the same key returns the existing job without resubmitting.
 Changing the request under that key is rejected. Results are returned as tool
@@ -63,13 +143,16 @@ All exploration branches share the model/search/fetch counters. Defaults are
 8 model calls, 6 searches, 12 fetches, 2 parallel fetches, and a 180-second global
 deadline starting when an execution slot is admitted. Maximums are 30, 20, 40, 4, and 900 seconds. Each model response requests
 at most 4,096 output tokens. Token totals are observed, not a hard token or dollar
-cap. Search and fetch use the originating session's normal tool policy.
+cap. Model calls, including the evidence audit, can use the job's remaining time
+and stop at the same global deadline. Search and fetch use the originating
+session's normal tool policy.
 
 Use `sources.allowDomains` / `denyDomains` to select accepted evidence.
 Denied domains take precedence. These are evidence filters, not a network
 firewall: search and redirect transports retain their own network policies.
-Duplicate source text counts once. The retained corpus is limited to 60,000
-UTF-8 bytes; omitted or unreadable material is reported as a gap.
+Deep Research counts identical text or links that lead to the same final URL
+as one source. Each fetch still counts toward the budget. Deep Research keeps
+up to 60,000 UTF-8 bytes and reports omitted or unreadable material as a gap.
 
 Supply `sources.documents: [{ "title": "...", "text": "..." }]` for local-text
 research. Documents disable public search by default; explicitly set
@@ -184,4 +267,4 @@ Deterministic tests cover the controller, evidence ledger, registered provider
 transport, recovery, and cancellation. They do not establish live provider
 access, cancellation latency, billing, retention compliance, or research quality.
 No native-service or OAuth live qualification is implied. See
-[Research adapters](/plugins/research-adapters) for the versioned provider contract.
+[Research adapters](https://github.com/openclaw/openclaw/blob/main/contributing/plugins/research-adapters.md) for the versioned provider contract.

@@ -1,0 +1,1 @@
+import{t as e}from"./shared-worker-host-string-literal-union-A6jxKQ93.mjs";import{Type as t}from"typebox";const n=t.Union([t.Literal(`shared`),t.Literal(`read-only`),t.Literal(`suggest`),t.Literal(`draft`)]),r=e([`read`,`suggest`,`send`]),i=t.Union([t.Literal(`admin`),t.Literal(`owner`),t.Literal(`member`),t.Literal(`viewer`)]);export{i as n,n as r,r as t};

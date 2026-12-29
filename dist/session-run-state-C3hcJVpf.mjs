@@ -1,0 +1,2 @@
+//!src/shared/session-run-state.ts
+function isSessionRunStateActive(e){if(e.status&&e.status!==`queued`&&e.status!==`running`)return false;if(typeof e.hasActiveRun===`boolean`)return e.hasActiveRun;return e.status===`queued`||e.status===`running`}function isSessionWorking(e){return isSessionRunStateActive(e)||e.waitingForBackgroundProcess===true}function isUnfinishedSubagent(e){return isSessionRunStateActive(e)||e.hasActiveSubagentRun===true||e.subagentRunState===`paused`}export{isSessionWorking as n,isUnfinishedSubagent as r,isSessionRunStateActive as t};

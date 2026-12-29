@@ -135,6 +135,7 @@ var comfy_default = definePluginEntry({
 		api.registerVideoGenerationProvider({
 			...comfyProviderDefaults("video"),
 			capabilities: {
+				supportsDuration: false,
 				generate: {
 					maxVideos: 1,
 					supportsSize: false,

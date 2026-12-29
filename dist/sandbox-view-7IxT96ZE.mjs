@@ -1,0 +1,1 @@
+import{i as usesClawSandbox,n as resolveSandboxOrigin,r as resolveSandboxView,t as MANAGED_TAILSCALE_SANDBOX_UNAVAILABLE}from"./sandbox-view-DWEEje3b.mjs";export{MANAGED_TAILSCALE_SANDBOX_UNAVAILABLE,resolveSandboxOrigin};

@@ -1,0 +1,2 @@
+//!src/memory/memory-artifact-path.ts
+function isCuratedMemoryArtifactPath(e){return[`MEMORY.md`,`memory.md`,`USER.md`].includes(e)||/^users\/[a-zA-Z0-9][a-zA-Z0-9_-]{0,127}\/USER\.md$/.test(e)}function normalizeMemoryArtifactRelativePath(e){const t=e.replaceAll(`\\`,`/`);if(!t||t.startsWith(`/`)||t.split(`/`).some(e=>e===`..`))return;if(isCuratedMemoryArtifactPath(t))return t;if(!t.startsWith(`memory/`)||!t.endsWith(`.md`))return;if(t.startsWith(`memory/dreaming/`)||t.startsWith(`memory/.dreams/`))return;return t}export{normalizeMemoryArtifactRelativePath as t};

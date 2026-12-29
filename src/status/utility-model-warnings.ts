@@ -9,6 +9,7 @@ import {
   isCliRuntimeModelBackendForProvider,
   resolveCliRuntimeProfileAlias,
 } from "../agents/cli-backends.js";
+import { DEFAULT_PROVIDER } from "../agents/defaults.js";
 import { splitTrailingAuthProfile } from "../agents/model-ref-profile.js";
 import { resolveModelRuntimePolicy } from "../agents/model-runtime-policy.js";
 import { resolveDefaultModelForAgent } from "../agents/model-selection-config.js";
@@ -26,7 +27,6 @@ import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot
 import { resolvePluginSetupCliBackend } from "../plugins/setup-registry.js";
 import type { CliBackendPlugin } from "../plugins/types.js";
 
-/** Known descriptor and role-policy mismatches; model quality and live availability remain runtime facts. */
 export function collectUtilityModelWarnings(
   config: OpenClawConfig,
   loadMetadata: () => Pick<PluginMetadataSnapshot, "plugins"> &
@@ -45,8 +45,6 @@ export function collectUtilityModelWarnings(
   }
   const warnings = new Map<string, ConfigValidationIssue>();
   let metadata: ReturnType<typeof loadMetadata> | undefined;
-  // This synchronous validation owns one config and inventory; discard both hits
-  // and misses afterward so the next config generation resolves fresh owners.
   const backends = new Map<string, CliBackendPlugin | undefined>();
   const resolveBackend = (id: string) => {
     const normalized = normalizeProviderId(id);
@@ -64,7 +62,6 @@ export function collectUtilityModelWarnings(
     return metadata.owners ? { owners: metadata.owners } : metadata.plugins;
   };
   withAgentRosterFactsBatch(config, () => {
-    // One prepared policy per role; the role, not the agent, defines it.
     const rolePolicies = restrictedRoles.map(([name, role]) => ({
       name,
       agents: role.agents,
@@ -87,7 +84,6 @@ export function collectUtilityModelWarnings(
           cfg: config,
           agentId,
           metadataSnapshot: metadata,
-          // Configuration facts only: live inventory stays unknown here.
           catalog: { entries: [], authoritative: false },
           modelPolicy: policy,
         });
@@ -103,11 +99,9 @@ export function collectUtilityModelWarnings(
         continue;
       }
       const manifestPlugins = manifest();
-      const defaultProvider = resolveDefaultModelForAgent({
-        cfg: config,
-        agentId,
-        manifestPlugins,
-      }).provider;
+      const defaultProvider =
+        resolveDefaultModelForAgent({ cfg: config, agentId, manifestPlugins })?.provider ??
+        DEFAULT_PROVIDER;
       const aliasIndex = buildModelAliasIndex({
         cfg: config,
         agentId,
@@ -146,7 +140,6 @@ export function collectUtilityModelWarnings(
           provider,
           modelId: model,
         }).policy?.id?.trim();
-        // Utility fallbacks retain the primary profile only within the same provider.
         if ((!runtime || runtime === "auto") && profile && provider === primaryProvider) {
           runtime = resolveCliRuntimeProfileAlias({
             cfg: config,
@@ -156,7 +149,6 @@ export function collectUtilityModelWarnings(
           });
         }
         const direct = resolveBackend(provider);
-        // A CLI alias owns its canonical provider; otherwise respect a mapped runtime pin.
         const backend =
           direct?.modelProvider ||
           !isCliRuntimeModelBackendForProvider({ provider, runtime, config })

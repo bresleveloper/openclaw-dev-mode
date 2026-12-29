@@ -1,0 +1,2 @@
+//!packages/memory-host-sdk/src/host/embeddings-model-normalize.ts
+function normalizeEmbeddingModelWithPrefixes(e){const t=e.model.trim();if(!t)return e.defaultModel;for(const n of e.prefixes)if(t.startsWith(n))return t.slice(n.length);return t}export{normalizeEmbeddingModelWithPrefixes as t};

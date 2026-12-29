@@ -1,11 +1,10 @@
-import { a as WebSocketServer, i as RawData, n as Data, o as createWebSocketStream, t as ClientOptions } from "../websocket-D7KFeEfD.js";
+import { a as WebSocketServer, i as RawData, n as Data, o as createWebSocketStream, t as ClientOptions } from "../websocket-CiKwk27s.js";
 import { Duplex } from "node:stream";
 import { Socket } from "node:net";
 type OneTimeTicketStore<T> = ReturnType<typeof createOneTimeTicketStore<T>>;
 export declare function createOneTimeTicketStore<T>(opts: {
   ttlMs: number;
   now?: () => number;
-  /** Called when an unconsumed ticket expires through its timer, consume() or clear(). */
   onExpire?: (payload: T, token: string) => void;
 }): {
   mint(payload: T, options?: {
@@ -16,9 +15,7 @@ export declare function createOneTimeTicketStore<T>(opts: {
     token: string;
     expiresAtMs: number;
   };
-  /** Single use; a rejected owner check leaves an unexpired ticket available to its owner. */
   consume(token: string, nowMs?: number, accept?: (payload: T) => boolean): T | undefined;
-  /** Drops a ticket without redeeming or expiring it (no `onExpire`). */
   delete(token: string): boolean;
   clear(): void;
   readonly size: number;
@@ -32,15 +29,27 @@ type WebSocketKeepaliveSocket = {
   once(event: "close", listener: () => void): unknown;
   terminate(): void;
 };
+type ControlUiKeepaliveSocket = Omit<WebSocketKeepaliveSocket, "ping" | "on" | "off"> & {
+  ping: (data?: Buffer, mask?: undefined, callback?: (error?: Error) => void) => void;
+  on: (event: "pong" | "ping" | "message", listener: (data?: Buffer) => void) => unknown;
+  off: (event: "pong" | "ping" | "message" | "close", listener: (data?: Buffer) => void) => unknown;
+};
 type PingWrite = {
   pingWriteState: "pending" | "completed" | "failed";
 };
 type WebSocketHeartbeatDiagnostics = PingWrite & {
   lastPongAgeMs: number | undefined;
+  lastInboundAgeMs?: number;
   bufferedBytes: number;
 };
-/** Keep idle transports active; only the connection owner may impose a pong deadline. */
-export declare function startWebSocketKeepalive(socket: WebSocketKeepaliveSocket, onMissedPong?: (diagnostics: WebSocketHeartbeatDiagnostics) => void, transport?: Pick<Socket, "setTimeout" | "on" | "off" | "timeout">): () => void;
+type MissedPongHandler = (diagnostics: WebSocketHeartbeatDiagnostics) => void;
+type KeepaliveTransport = Pick<Socket, "setTimeout" | "on" | "off" | "timeout">;
+export declare function startWebSocketKeepalive(socket: ControlUiKeepaliveSocket, onMissedPong: MissedPongHandler | undefined, transport: KeepaliveTransport | undefined, options: {
+  controlUiOperator?: boolean;
+}): () => void;
+export declare function startWebSocketKeepalive(socket: WebSocketKeepaliveSocket, onMissedPong?: MissedPongHandler, transport?: KeepaliveTransport, options?: {
+  controlUiOperator?: false;
+}): () => void;
 type WebSocketUpgradeRejection = {
   status: 400 | 401 | 403 | 404 | 426 | 429 | 502 | 503 | 504;
   reason?: string;

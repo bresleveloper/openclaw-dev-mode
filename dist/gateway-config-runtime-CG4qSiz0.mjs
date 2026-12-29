@@ -1,0 +1,5 @@
+import"./paths-DOTJeWVv.mjs";import"./path-context-BbBq3IzI.mjs";import{n as formatConcreteConfigPath}from"./dot-path-fubau4Me.mjs";import{d as hasUnresolvedConfigPath}from"./resolution-facts-BpW35Zf1.mjs";
+//!src/config/unresolved-config-value.ts
+function hasUnresolvedConfigValue(e,t){return hasUnresolvedConfigPath(e,formatConcreteConfigPath(t,e))}
+//!src/plugin-sdk/gateway-config-runtime.ts
+async function resolveLocalHostIdentityV1(){const{loadOrCreateProcessDeviceIdentityAsync:e}=await import(`./device-identity-async-wv02jXAZ.mjs`);return(await e()).deviceId}async function resolveAuthenticatedLocalGatewayTargetV1(){const{gatherDaemonStatus:e}=await import(`./status.gather-CeUE6jSA.mjs`);const t=await e({rpc:{timeout:`5000`,json:true},probe:true,requireRpc:true,deep:false});if(!t.rpc?.ok||!t.gateway)return null;return{port:t.gateway.port,url:t.gateway.probeUrl}}export{resolveLocalHostIdentityV1 as n,hasUnresolvedConfigValue as r,resolveAuthenticatedLocalGatewayTargetV1 as t};

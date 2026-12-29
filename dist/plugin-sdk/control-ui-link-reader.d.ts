@@ -1,3 +1,3 @@
-import { a as ControlUiLinkReaderPreview, i as ControlUiLinkReaderMetadata, n as ControlUiLinkReaderDetailParams, o as ControlUiLinkReaderPreviewParams, r as ControlUiLinkReaderDocument, t as ControlUiLinkReaderDescriptor } from "../control-ui-link-reader-DaJ2Fr9p.js";
-import "../control-ui-link-reader-CZZT_gMB.js";
+import { a as ControlUiLinkReaderPreview, i as ControlUiLinkReaderMetadata, n as ControlUiLinkReaderDetailParams, o as ControlUiLinkReaderPreviewParams, r as ControlUiLinkReaderDocument, t as ControlUiLinkReaderDescriptor } from "../control-ui-link-reader-CeKiQIM5.js";
+import "../control-ui-link-reader-B8rfRy12.js";
 export type { ControlUiLinkReaderDescriptor, ControlUiLinkReaderDetailParams, ControlUiLinkReaderDocument, ControlUiLinkReaderMetadata, ControlUiLinkReaderPreview, ControlUiLinkReaderPreviewParams };

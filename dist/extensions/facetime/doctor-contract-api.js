@@ -1,4 +1,6 @@
+import { t as faceTimeSenderId } from "./.setup/call-events-CDxAGzp-.mjs";
 import { normalizeTrimmedStringList } from "openclaw/plugin-sdk/string-coerce-runtime";
+import { resolveToolsBySender } from "openclaw/plugin-sdk/channel-policy";
 // \0rolldown/runtime.js
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -25,16 +27,13 @@ var __copyProps = (to, from, except, desc) => {
 };
 var __reExport = (target, mod, secondTarget) => (__copyProps(target, mod, "default"), secondTarget && __copyProps(secondTarget, mod, "default"));
 // packages/normalization-core/src/record-coerce.ts
-/** Type guard for non-array object records at browser-safe boundaries. */
 function isRecord(value) {
 	return value !== null && typeof value === "object" && !Array.isArray(value);
 }
-/** Returns a non-array record or null. */
 function asNullableRecord(value) {
 	return isRecord(value) ? value : null;
 }
 // src/config/channel-config-normalization.ts
-/** Applies one channel-specific doctor migration to every object-shaped account. */
 function normalizeChannelAccounts(params) {
 	const rawAccounts = asNullableRecord(params.entry.accounts);
 	if (!rawAccounts) return {
@@ -68,7 +67,6 @@ function normalizeChannelAccounts(params) {
 		changed: false
 	};
 }
-/** Applies the same channel-specific doctor migration at root and account scope. */
 function normalizeChannelConfigEntries(params) {
 	const changes = params.changes ?? [];
 	const channels = params.cfg.channels;
@@ -110,7 +108,6 @@ function normalizeChannelConfigEntries(params) {
 	};
 }
 // src/plugin-sdk/legacy-webhook-listener-migration.ts
-/** Preserve explicitly configured webhook listeners while moving ingress onto Gateway routes. */
 function createLegacyWebhookListenerDoctorContract(params) {
 	const portKey = params.portKey ?? "webhookPort";
 	const hostKey = params.hostKey === void 0 ? "webhookHost" : params.hostKey;
@@ -183,6 +180,51 @@ function createLegacyWebhookListenerDoctorContract(params) {
 var runtime_doctor_migrations_exports = /* @__PURE__ */ __exportAll({ createLegacyWebhookListenerDoctorContract: () => createLegacyWebhookListenerDoctorContract });
 import * as import_openclaw_plugin_sdk_runtime_doctor_migrations from "openclaw/plugin-sdk/runtime-doctor-migrations";
 __reExport(runtime_doctor_migrations_exports, import_openclaw_plugin_sdk_runtime_doctor_migrations);
+// extensions/facetime/src/sender-policy-migration.ts
+function collectFaceTimeSenderPolicyRepairs(raw) {
+	const cfg = (0, runtime_doctor_migrations_exports.asObjectRecord)(raw);
+	const entries = (0, runtime_doctor_migrations_exports.asObjectRecord)((0, runtime_doctor_migrations_exports.asObjectRecord)(cfg?.plugins)?.entries);
+	const faceTime = (0, runtime_doctor_migrations_exports.asObjectRecord)((0, runtime_doctor_migrations_exports.asObjectRecord)(entries?.facetime)?.config);
+	const callers = faceTime?.allowedCallers ?? faceTime?.ownerHandles ?? faceTime?.whitelistHandles;
+	if (!Array.isArray(callers)) return [];
+	const senderIds = new Set(normalizeTrimmedStringList(callers).map(faceTimeSenderId));
+	senderIds.delete("facetime:");
+	const scopes = [{
+		tools: cfg?.tools,
+		path: "tools"
+	}];
+	const agents = (0, runtime_doctor_migrations_exports.asObjectRecord)(cfg?.agents);
+	for (const [id, agent] of Object.entries((0, runtime_doctor_migrations_exports.asObjectRecord)(agents?.entries) ?? {})) scopes.push({
+		tools: (0, runtime_doctor_migrations_exports.asObjectRecord)(agent)?.tools,
+		path: `agents.entries.${id}.tools`
+	});
+	const repairs = [];
+	for (const { tools, path } of scopes) {
+		const policies = (0, runtime_doctor_migrations_exports.asObjectRecord)((0, runtime_doctor_migrations_exports.asObjectRecord)(tools)?.toolsBySender);
+		if (!policies) continue;
+		const exact = {};
+		for (const [key, value] of Object.entries(policies)) {
+			const policy = (0, runtime_doctor_migrations_exports.asObjectRecord)(value);
+			if (/^(id|channel):/i.test(key.trim()) && policy) exact[key] = policy;
+		}
+		for (const senderId of senderIds) {
+			const lookup = (id) => resolveToolsBySender({
+				toolsBySender: exact,
+				messageProvider: "voice",
+				senderId: id
+			});
+			if (lookup(senderId)) continue;
+			const policy = lookup(senderId.slice(9));
+			if (policy) repairs.push({
+				policies,
+				key: `channel:voice:${senderId}`,
+				policy,
+				path
+			});
+		}
+	}
+	return repairs;
+}
 // extensions/facetime/doctor-contract-api.ts
 const CONFIG_PATH = [
 	"plugins",
@@ -191,11 +233,17 @@ const CONFIG_PATH = [
 	"config"
 ];
 const RETIRED_CONFIG_KEYS = ["helperHost", "helperPort"];
+const LEGACY_CALLER_KEYS = ["ownerHandles", "whitelistHandles"];
 const legacyConfigRules = [
 	{
-		path: [...CONFIG_PATH, "whitelistHandles"],
-		message: "plugins.entries.facetime.config.whitelistHandles is legacy; use ownerHandles. Run \"openclaw doctor --fix\"."
+		path: [],
+		match: (raw) => collectFaceTimeSenderPolicyRepairs(raw).length > 0,
+		message: "FaceTime sender tool policies need canonical identities. Run \"openclaw doctor --fix\"."
 	},
+	...LEGACY_CALLER_KEYS.map((key) => ({
+		path: [...CONFIG_PATH, key],
+		message: `${[...CONFIG_PATH, key].join(".")} is legacy; use allowedCallers. Run "openclaw doctor --fix".`
+	})),
 	...RETIRED_CONFIG_KEYS.map((key) => ({
 		path: [...CONFIG_PATH, key],
 		message: `${[...CONFIG_PATH, key].join(".")} is retired; FaceTime now uses its local authenticated helper endpoint. Run "openclaw doctor --fix".`
@@ -209,7 +257,6 @@ const legacyConfigRules = [
 		message: "plugins.entries.facetime.config.realtime.brain is retired; FaceTime always consults the configured agent. Run \"openclaw doctor --fix\"."
 	}
 ];
-/** Moves or removes retired prototype keys so runtime sees only the canonical config shape. */
 function normalizeCompatibilityConfig({ cfg }) {
 	const entry = (0, runtime_doctor_migrations_exports.asObjectRecord)(cfg.plugins?.entries?.facetime);
 	const pluginConfig = (0, runtime_doctor_migrations_exports.asObjectRecord)(entry?.config);
@@ -217,11 +264,11 @@ function normalizeCompatibilityConfig({ cfg }) {
 		config: cfg,
 		changes: []
 	};
-	const hasLegacyOwnerHandles = Object.hasOwn(pluginConfig, "whitelistHandles");
+	const legacyCallerKeys = LEGACY_CALLER_KEYS.filter((key) => Object.hasOwn(pluginConfig, key));
 	const retiredKeys = RETIRED_CONFIG_KEYS.filter((key) => Object.hasOwn(pluginConfig, key));
 	const realtime = (0, runtime_doctor_migrations_exports.asObjectRecord)(pluginConfig.realtime);
 	const hasRetiredBrain = Boolean(realtime && Object.hasOwn(realtime, "brain"));
-	if (!hasLegacyOwnerHandles && retiredKeys.length === 0 && !hasRetiredBrain) return {
+	if (legacyCallerKeys.length === 0 && retiredKeys.length === 0 && !hasRetiredBrain && collectFaceTimeSenderPolicyRepairs(cfg).length === 0) return {
 		config: cfg,
 		changes: []
 	};
@@ -233,18 +280,41 @@ function normalizeCompatibilityConfig({ cfg }) {
 		changes: []
 	};
 	const changes = [];
-	if (hasLegacyOwnerHandles) {
-		const sourcePath = [...CONFIG_PATH, "whitelistHandles"].join(".");
-		const targetPath = [...CONFIG_PATH, "ownerHandles"].join(".");
-		if (Object.hasOwn(nextPluginConfig, "ownerHandles")) changes.push(`Removed ${sourcePath}; ${targetPath} is authoritative.`);
-		else {
-			const handles = Array.isArray(nextPluginConfig.whitelistHandles) ? normalizeTrimmedStringList(nextPluginConfig.whitelistHandles) : null;
-			if (handles) {
-				nextPluginConfig.ownerHandles = handles;
-				changes.push(`Moved ${sourcePath} to ${targetPath}.`);
-			} else changes.push(`Removed invalid ${sourcePath}; configure ${targetPath}.`);
+	const targetPath = [...CONFIG_PATH, "allowedCallers"].join(".");
+	const moved = Object.hasOwn(nextPluginConfig, "allowedCallers") ? void 0 : legacyCallerKeys[0];
+	for (const key of legacyCallerKeys) {
+		const sourcePath = [...CONFIG_PATH, key].join(".");
+		const value = nextPluginConfig[key];
+		delete nextPluginConfig[key];
+		if (key !== moved) {
+			changes.push(`Removed ${sourcePath}; ${targetPath} is authoritative.`);
+			continue;
 		}
-		delete nextPluginConfig.whitelistHandles;
+		if (!Array.isArray(value)) {
+			changes.push(`Removed invalid ${sourcePath}; configure ${targetPath}.`);
+			continue;
+		}
+		const handles = normalizeTrimmedStringList(value);
+		nextPluginConfig.allowedCallers = handles;
+		changes.push(`Moved ${sourcePath} to ${targetPath}.`);
+		if (Object.hasOwn(nextConfig.commands ?? {}, "ownerAllowFrom")) {
+			changes.push("Preserved explicit commands.ownerAllowFrom; review FaceTime owners separately.");
+			continue;
+		}
+		const current = nextConfig.commands?.ownerAllowFrom ?? [];
+		const owners = new Set(current.map((owner) => String(owner).trim()));
+		const added = handles.map(faceTimeSenderId).filter((owner) => owner !== "facetime:" && !owners.has(owner) && owners.add(owner));
+		if (added.length > 0) {
+			nextConfig.commands = {
+				...nextConfig.commands,
+				ownerAllowFrom: [...current, ...added]
+			};
+			changes.push(`Added FaceTime callers to commands.ownerAllowFrom (${added.join(", ")}), because ${sourcePath} gave every caller owner tools. ${targetPath} only lists who may call; remove an entry from commands.ownerAllowFrom to take away owner tools.`);
+		}
+	}
+	for (const { policies, key, policy, path } of collectFaceTimeSenderPolicyRepairs(nextConfig)) {
+		policies[key] = structuredClone(policy);
+		changes.push(`Copied ${path}.toolsBySender policy to ${key} for the canonical FaceTime sender.`);
 	}
 	for (const key of retiredKeys) {
 		delete nextPluginConfig[key];

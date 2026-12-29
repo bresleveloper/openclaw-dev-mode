@@ -1,0 +1,1 @@
+import{I as e}from"./skill-library-error-C8WLGmr4.mjs";import{o as t}from"./agent-scope-config-DVqmJd_g.mjs";function resolveSessionStoreCompatibilityAgentId(n){let r=n.agents?.defaults?.sessionStore?.agentId?.trim();return r?e(r):t(n)??`main`}export{resolveSessionStoreCompatibilityAgentId as t};

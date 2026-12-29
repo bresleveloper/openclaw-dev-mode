@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";import{dM as t}from"./worker-chunk-IzF82AFkPp5cprhpDjfNoa.mjs";import{bf as n}from"./worker-chunk-YmDQBUhbpV6TJYyn5t1-B3.mjs";function runtimeMemorySecretOwnerId(e){return`memory-provider:${t(e)}`}var r=e((()=>{n()}));export{runtimeMemorySecretOwnerId as n,r as t};

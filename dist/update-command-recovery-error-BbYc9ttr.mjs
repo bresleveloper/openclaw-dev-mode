@@ -1,0 +1,2 @@
+//!src/cli/update-cli/update-command-recovery-error.ts
+var UpdateCommandRecoveryPendingError=class extends Error{constructor(...e){super(...e);this.name=`UpdateCommandRecoveryPendingError`}};export{UpdateCommandRecoveryPendingError as t};

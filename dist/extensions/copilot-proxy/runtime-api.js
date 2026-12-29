@@ -1,1 +1,1 @@
-import{t as definePluginEntry}from"../../plugin-entry-DhKiQ4Uu.mjs";import"../../runtime-api-DwYNAJpu.mjs";export{definePluginEntry};
+import{t as definePluginEntry}from"../../plugin-entry-BBoKoho0.mjs";import"../../runtime-api-CRX87cMc.mjs";export{definePluginEntry};

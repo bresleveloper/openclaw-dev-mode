@@ -13,14 +13,14 @@ Methods an operator client calls on behalf of a person: helper reads, exec appro
 
 ## Operator helper methods
 
-- `commands.list` (`operator.read`) fetches the runtime command inventory for
-  an agent.
-  - `agentId` is optional; omit it to read the default agent workspace.
-  - `projectId` is optional and only valid without `sessionKey`. It previews
-    the skills of a registered project selected before a session exists. The
-    Gateway reads that project's `skills/` and `.agents/skills/` only when the
-    client could create a session there for the agent, including sandbox
-    containment; otherwise the agent catalog is returned unchanged.
+- `commands.list` (`operator.read`) lists an agent's commands.
+  - Omit `agentId` for the default agent's workspace.
+  - An existing `sessionKey` uses pinned skills. Otherwise the menu previews
+    the authenticated caller's enabled personal and shared Library defaults.
+  - Use `projectId` only without `sessionKey`. It previews a registered
+    project's `skills/` and `.agents/skills/` only if the client can create
+    a session there for this agent under sandbox rules. Otherwise the agent
+    catalog stays unchanged.
   - `scope` controls which surface the primary `name` targets: `text` returns
     the primary text command token without the leading `/`; `native` and the
     default `both` path return provider-aware native names when available.
@@ -36,6 +36,8 @@ Methods an operator client calls on behalf of a person: helper reads, exec appro
   - `pluginId`: plugin owner when `source="plugin"`
   - `optional`: whether a plugin tool is optional
 
+  A tool provided by a plugin can stay in a built-in section, such as Memory. Its `pluginId` identifies the plugin that provides it; the section does not determine ownership.
+
   Plugin discovery yields between registrations so other Gateway requests can
   progress while the catalog loads. An individual synchronous plugin callback
   still blocks for its own duration.
@@ -43,6 +45,7 @@ Methods an operator client calls on behalf of a person: helper reads, exec appro
 - `tools.effective` (`operator.read`) fetches a prospective tool preview for a
   session.
   - `sessionKey` is required.
+  - For an agent's main session that has no messages yet, callers who can start it see the tools its first message would get. Any other session must already exist.
   - The gateway derives trusted runtime context from the session server-side
     instead of accepting caller-supplied auth or delivery context.
   - The response is a session-scoped server-derived projection from saved
@@ -108,7 +111,7 @@ Methods an operator client calls on behalf of a person: helper reads, exec appro
   that skill's directory and use the configured skill-file byte limit. Unknown
   agents, unavailable files, paths outside the installed inventory, and oversized
   files return `INVALID_REQUEST`. The method does not read arbitrary host files.
-- `skills.search` and `skills.detail` (`operator.read`) return ClawHub
+- `skills.categories`, `skills.search`, and `skills.detail` (`operator.read`) return ClawHub
   discovery metadata. `skills.detail({ slug, version? })` accepts the publisher-qualified
   `installRef` from search and reads that release's card and scan summary. See
   [Skill registry details](/gateway/protocol/operator-methods#skill-registry-details).
@@ -148,6 +151,12 @@ Methods an operator client calls on behalf of a person: helper reads, exec appro
     to replace such a skill anyway.
   - Config mode patches `skills.entries.<skillKey>` values such as `enabled`,
     `apiKey`, and `env`.
+- `models.authStatus` (`operator.read`) returns provider sign-in and usage
+  status. `refresh: true` re-reads sign-ins and refetches usage;
+  `refreshUsage: true` waits for due usage.
+- `models.authLogout` (`operator.admin`) removes required `provider` sign-ins,
+  narrowed by `profileIds`. `revoke: true` needs one listed OAuth profile and
+  provider support; failed revocation keeps it.
 
 ### `models.list` views
 
@@ -208,6 +217,9 @@ catalog consumers, retaining cancellation and any explicit request deadline.
 - Rows include `contextWindow` (the model's maximum) and the effective
   `contextTokens` budget when those values are known, so pickers can show the
   active budget without session metadata.
+- Rows omit `available` when model readiness is unknown, in every view. Provider
+  discovery success does not establish model readiness; `available: false`
+  reports known unavailability.
 - `includeDetails: true` also includes available input modalities and a `local`
   endpoint classification. It does not expose endpoint URLs, headers,
   credentials, costs or runtime request parameters.
@@ -264,8 +276,11 @@ remains empty.
 The Gateway advertises `session-scoped-model-catalog` for this contract.
 Before the first prepared metadata publication, `chat.metadata` and passive
 `models.list` reads return `UNAVAILABLE` with `retryable: true` and a starting
-message. Retry after startup progresses. Publication failures and retired metadata
-owners remain errors; conversation startup still omits unavailable optional metadata.
+message. Retry after startup progresses. If command discovery in `chat.metadata`
+overlaps a model credential change, the read can use the newly published owner
+instead of returning retired data. Publication failures, retirement without a
+replacement, and loss of access still return errors. Conversation startup still
+omits unavailable optional metadata.
 `chat.metadata` remains available to legacy clients. Clients that read models
 directly can pass `includeModels: false` to skip the duplicate catalog, account
 selection, and runtime-selection projection. Commands and swarm availability
@@ -334,6 +349,30 @@ or restart, not a silent local fallback. The model CLI uses this contract for
 `models list` and `models list --refresh`.
 
 ## Skill registry details
+
+`skills.categories({})` reads `GET /api/v1/skills/-/categories` from the configured
+ClawHub registry. It returns `{ categories: [{ slug, label, description?, icon? }] }` in registry order.
+A registry without this endpoint (HTTP 404) returns an empty category list; other
+registry failures are errors. Clients can check whether the Gateway advertises
+`skills.categories` before offering category filters.
+
+`skills.search({ query?, category?, cursor?, limit? })` returns
+`{ results, nextCursor? }`. The optional `limit` is 1–100.
+
+| Request                          | Registry read                                                        |
+| -------------------------------- | -------------------------------------------------------------------- |
+| No query or category             | Existing cross-source trending feed (`/api/v1/trending?kind=skills`) |
+| Category only                    | Native skills listed by `/api/v1/skills?category=<slug>`             |
+| Text, optionally with a category | `/api/v1/search?q=<text>` with the selected `category`, if any       |
+
+Trending results can include `categories`, an array of registry category slugs.
+Use `skills.categories` for their display labels. When a row has no membership
+metadata, keep it in the ranked feed without assigning it a category.
+
+Pass the returned opaque `nextCursor` back as `cursor` with the same browse filter
+for the next page. No cursor means there is no next page. Text search is not
+paginated. A failed or unavailable category filter never retries as unfiltered
+discovery.
 
 Use the exact `installRef` from `skills.search` when requesting details. For example:
 

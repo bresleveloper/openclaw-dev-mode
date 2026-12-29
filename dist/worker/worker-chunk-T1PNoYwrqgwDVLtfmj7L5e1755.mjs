@@ -1,0 +1,1 @@
+import{n as e,t}from"./worker-chunk-19v20Wn5FRETVVJ5KDNN4O.mjs";t();export{e as updateCommand};

@@ -1,1 +1,1 @@
-import{t as discoverOpenAIPlatformAccessPrograms}from"../../platform-access-programs-CpSUAP9k.mjs";export{discoverOpenAIPlatformAccessPrograms};
+import{t as discoverOpenAIPlatformModelCapabilities}from"../../platform-access-programs-DSp9dH8X.mjs";export{discoverOpenAIPlatformModelCapabilities};

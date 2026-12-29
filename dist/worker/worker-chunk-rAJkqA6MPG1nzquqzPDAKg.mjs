@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";import{n as t,r as n}from"./worker-chunk-SMRYiwFBIfvYpKGoiBO0NZ.mjs";async function runWithLocalPluginState(e,t){return await n({method:`plugins.${e}`,params:{},target:`openclaw plugins ${e}`,onForeignOwner:`refuse`,runLocal:({assertCurrent:e})=>t(e)})}var r=e((()=>{t()}));export{runWithLocalPluginState as n,r as t};

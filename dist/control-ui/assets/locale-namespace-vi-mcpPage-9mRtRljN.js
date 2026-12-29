@@ -1,0 +1,1 @@
+export default ["Máy chủ","Cài đặt","Ứng dụng MCP","Chưa có máy chủ MCP nào.","Hướng dẫn thiết lập máy chủ MCP","Dòng lệnh","Trạng thái, chẩn đoán và tải lại môi trường thực thi.","Giới thiệu về máy chủ MCP","Khi bật tính năng tự động tải lại, các kết nối sẽ được thiết lập lại vào lần sử dụng tiếp theo.","Bộ lọc công cụ","Song song","Xác minh TLS đã tắt","mTLS"];

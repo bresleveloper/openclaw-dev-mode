@@ -1,0 +1,2 @@
+//!extensions/google/plan-models.ts
+const GOOGLE_PLAN_MODEL_IDS=/* @__PURE__ */ new Set([`gemini-helium`,`gemini-4-hydrogen`,`gemini-4-neon`,`gemini-4-carbon`,`gemini-3.5-flash-lite`,`gemini-flash-lite-latest`]);const GOOGLE_STREAMED_TOOL_ARGUMENT_MODEL_IDS=/* @__PURE__ */ new Set([`gemini-helium`,`gemini-4-hydrogen`,`gemini-4-neon`,`gemini-4-carbon`,`gemini-3.5-flash-lite`]);export{GOOGLE_STREAMED_TOOL_ARGUMENT_MODEL_IDS as n,GOOGLE_PLAN_MODEL_IDS as t};

@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";import{RCt as t,zCt as n}from"./worker-chunk-GV3TKSpvveh4FI9dIONVKl.mjs";import r from"node:fs/promises";async function unlinkIfExists(e){if(!e)return;let n=t();if(n)await n.discardResource(e);else try{await r.unlink(e)}catch{}}var i=e((()=>{n()}));export{unlinkIfExists as n,i as t};

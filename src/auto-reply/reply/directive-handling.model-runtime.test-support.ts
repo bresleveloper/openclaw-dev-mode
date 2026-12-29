@@ -1,5 +1,5 @@
 import { expect, it, vi, type Mock } from "vitest";
-import { createAdmittedRunOperatorAuthority } from "../../agents/admitted-run-context.js";
+import { createTestOperatorAuthority } from "../../agents/admitted-run-context.test-support.js";
 import { preparePublishedModelRuntimeChoice } from "../../agents/model-runtime-choice.js";
 import type { InternalSessionEntry } from "../../config/sessions.js";
 import { MODEL_SELECTION_LOCKED_MESSAGE } from "../../sessions/model-overrides.js";
@@ -45,10 +45,9 @@ export function registerModelRuntimeDirectiveTests({
           sessionEntry,
           provider: "openai",
           model: "gpt-5",
-          operatorAuthority: createAdmittedRunOperatorAuthority({
+          operatorAuthority: createTestOperatorAuthority({
             profileId: "runtime-policy-fixture",
             scopes: ["operator.write"],
-            assertCurrent() {},
             rolePolicy: { sessionAccessCap: "none", sandboxRequired: false, agents: "*" },
           }),
         });
@@ -61,6 +60,25 @@ export function registerModelRuntimeDirectiveTests({
     expect(sessionEntry).toEqual(before);
     expect(refreshQueuedFollowupSession).not.toHaveBeenCalled();
     expect(persistStickyModelSelection).not.toHaveBeenCalled();
+  });
+
+  it("lets an explicit model choice load the native catalog", async () => {
+    const sessionEntry = createSessionEntry({ agentRuntimeOverride: "codex" });
+    const load = vi.fn(async () => undefined);
+    await vi.mocked(preparePublishedModelRuntimeChoice).withImplementation(
+      async ({ prepareNativeCatalog }) => {
+        await prepareNativeCatalog?.(load);
+        return { kind: "ready", runtimeId: "codex", validate: () => undefined };
+      },
+      () =>
+        runHandleCommand("/model openai/gpt-4o", {
+          sessionEntry,
+          provider: "openai",
+          model: "gpt-5",
+        }),
+    );
+    expect(load).toHaveBeenCalledOnce();
+    expect(sessionEntry.modelOverride).toBe("gpt-4o");
   });
 
   it("preserves an explicit runtime pin for a model switch within the same provider", async () => {

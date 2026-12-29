@@ -1,0 +1,1 @@
+import{t as createManagedWorktreeOwnerPolicy}from"./owner-protection-DiZ69rrR.mjs";export{createManagedWorktreeOwnerPolicy};

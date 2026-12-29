@@ -1,0 +1,1 @@
+export default ["Servers","Instellingen","MCP-apps","Nog geen MCP-servers.","Handleiding voor het instellen van een MCP-server","Opdrachtregel","Status, diagnostiek en de runtime opnieuw laden.","Over MCP-servers","Als automatisch opnieuw laden is ingeschakeld, worden verbindingen bij het volgende gebruik opnieuw opgebouwd.","Toolfilter","Parallel","TLS-verificatie uit","mTLS"];

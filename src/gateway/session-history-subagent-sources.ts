@@ -1,5 +1,5 @@
 import { readAcpSessionMetaForEntry } from "../acp/runtime/session-meta-readonly.js";
-import { isPrivateSubagentCoordinationFromEntry } from "../agents/subagents/spawn/subagent-depth-policy.js";
+import { isSubagentSessionFromEntry } from "../agents/subagents/spawn/subagent-depth-policy.js";
 import {
   readExactSessionEntryRow,
   readExactSessionEntryRowValidated,
@@ -18,7 +18,6 @@ type SessionHistorySubagentSource = Pick<CurrentTranscriptProjection, "database"
   resolved: Pick<CurrentTranscriptProjection["resolved"], "agentId">;
 };
 
-/** Auxiliary metadata never chooses one of several matching canonical source rows. */
 function readGatewaySessionEntryFromSources(
   sessionKey: string,
   sources: readonly SessionEntryReadSource[],
@@ -51,7 +50,6 @@ function readGatewaySessionEntryFromSources(
         );
         return result.found && result.value ? { [sessionKey]: result.value } : {};
       } catch {
-        // Preserve the existing unavailable auxiliary store as an unclassified source.
         return {};
       }
     },
@@ -59,7 +57,6 @@ function readGatewaySessionEntryFromSources(
   return selected.canonicalValidationError ? undefined : selected.match?.entry;
 }
 
-/** Source lineage is independent of which live or archived transcript is being displayed. */
 export function createBoundSessionHistorySubagentSource(
   readSnapshot: <T>(read: (source: SessionHistorySubagentSource) => T) => T,
   stateDatabase: PreparedSessionHistoryReadTarget["stateDatabase"],
@@ -74,12 +71,10 @@ export function createBoundSessionHistorySubagentSource(
     if (cached !== undefined) {
       return cached;
     }
-    if (isPrivateSubagentCoordinationFromEntry(sessionKey, undefined)) {
+    if (isSubagentSessionFromEntry(sessionKey, undefined)) {
       sources.set(sessionKey, true);
       return true;
     }
-    // Retired native children retain their canonical key. ACP lineage additionally
-    // requires current metadata from its separately bound shared-state owner.
     const sourceAgentId = parseAgentSessionKey(sessionKey)?.agentId;
     const sourceDatabases = readSourceDatabases();
     const ownSource = { agentId: projection.database.agentId, path: projection.database.path };
@@ -109,7 +104,7 @@ export function createBoundSessionHistorySubagentSource(
       source: ownCandidate ?? ownSource,
       entry: ownEntry,
     });
-    let child = isPrivateSubagentCoordinationFromEntry(sessionKey, entry);
+    let child = isSubagentSessionFromEntry(sessionKey, entry);
     if (!child && entry && (entry.parentSessionKey || entry.spawnedBy) && stateDatabase) {
       const acp = readAcpSessionMetaForEntry({
         sessionKey,
@@ -118,7 +113,7 @@ export function createBoundSessionHistorySubagentSource(
         databasePath: stateDatabase.path,
         env: stateDatabase.environment,
       });
-      child = isPrivateSubagentCoordinationFromEntry(sessionKey, entry, acp);
+      child = isSubagentSessionFromEntry(sessionKey, entry, acp);
     }
     sources.set(sessionKey, child);
     return child;

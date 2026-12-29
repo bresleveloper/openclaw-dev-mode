@@ -86,10 +86,6 @@ function isAbsolutePath(value) {
 	return win32.isAbsolute(value) || posix.isAbsolute(value);
 }
 // extensions/mxc/src/binary-resolver.ts
-/**
-* Resolve the bin/ directory inside the installed @microsoft/mxc-sdk package.
-* Returns the arch-specific subdirectory (x64 or arm64) if available.
-*/
 function resolveSdkBinDir() {
 	try {
 		const sdkPkgPath = createRequire(import.meta.url).resolve("@microsoft/mxc-sdk/package.json");
@@ -833,6 +829,7 @@ function createMxcSandboxBackendHandle(params) {
 						"--payload-file",
 						payloadFile.payloadFile
 					],
+					cwd: path.dirname(process.execPath),
 					env: buildLauncherEnv(),
 					stdinMode: usePty ? "pipe-open" : "pipe-closed",
 					finalizeToken: payloadFile
@@ -889,6 +886,7 @@ function createMxcSandboxBackendHandle(params) {
 				];
 				try {
 					const result = await runCommandBuffered(argv, {
+						cwd: path.dirname(process.execPath),
 						baseEnv: buildLauncherEnv(),
 						input: execInput,
 						maxOutputBytes: {
@@ -927,7 +925,6 @@ function createMxcSandboxBackendHandle(params) {
 		}
 	};
 }
-/** Manager for `openclaw sandbox list` and `openclaw sandbox remove`. */
 const mxcSandboxBackendManager = {
 	async describeRuntime() {
 		return {

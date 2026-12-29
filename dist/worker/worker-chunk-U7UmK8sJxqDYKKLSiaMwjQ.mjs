@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";import{Lg as t}from"./worker-chunk-YmDQBUhbpV6TJYyn5t1-B3.mjs";import{Xc as n,vt as r}from"./worker-chunk-iDWd1O57GMsk8Yul1jc1DT.mjs";var formatTokenK,i=e((()=>{r(),t(),n(),formatTokenK=e=>!e||!Number.isFinite(e)?`-`:e<1e3?`${Math.round(e)}`:`${Math.round(e/1e3)}k`}));export{i as n,formatTokenK as t};

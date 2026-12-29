@@ -1,4 +1,4 @@
-import { t as openclaw_plugin_default } from "./.setup/openclaw.plugin-N7cAUo3f.mjs";
+import { t as openclaw_plugin_default } from "./.setup/openclaw.plugin-Dlju5H9I.mjs";
 import { buildManifestModelProviderConfig } from "openclaw/plugin-sdk/provider-model-metadata";
 // extensions/groq/provider-discovery.ts
 const PROVIDER_ID = "groq";

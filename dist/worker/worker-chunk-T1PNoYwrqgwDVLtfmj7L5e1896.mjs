@@ -1,0 +1,1 @@
+import"./worker-chunk-PjhBOMQfkvSgxNF7qO5VtU.mjs";import{n as e,r as t,t as n}from"./worker-chunk-XNH6SH9yqAnpHL8dfj2Zp4.mjs";n();export{e as prepareLocalWorkspaceProjectionTemplate,t as prepareLocalWorkspaceTemplate};

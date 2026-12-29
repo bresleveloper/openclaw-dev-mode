@@ -1,0 +1,2 @@
+//!src/config/sessions/session-transcript-projection-error.ts
+var SessionTranscriptStorageUnavailableError=class extends Error{constructor(e){super(`Session transcript storage is unavailable; open the source gateway and retry.`);this.reason=e;this.name=`SessionTranscriptStorageUnavailableError`}};export{SessionTranscriptStorageUnavailableError as t};

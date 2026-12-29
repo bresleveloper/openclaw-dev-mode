@@ -1,4 +1,4 @@
-import { n as openclaw_plugin_default, t as applyParticleConfig } from "./.setup/onboard-CVmpAhQ7.mjs";
+import { n as openclaw_plugin_default, t as applyParticleConfig } from "./.setup/onboard-Du7DpKvI.mjs";
 import { defineSingleProviderPluginEntry } from "openclaw/plugin-sdk/provider-entry";
 import { buildProviderReplayFamilyHooks } from "openclaw/plugin-sdk/provider-model-shared";
 // extensions/particle/index.ts

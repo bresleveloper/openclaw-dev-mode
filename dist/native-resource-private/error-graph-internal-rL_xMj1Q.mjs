@@ -1,0 +1,3 @@
+import{r as collectNestedErrorCandidates}from"./error-coercion-C0MNBheZ.mjs";
+//!src/infra/error-graph-internal.ts
+function throwSettledAggregate(e,t){const n=e.flatMap(e=>e.status===`rejected`?[e.reason]:[]);if(n.length)throw new AggregateError(n,t)}function materializeErrorStack(e){try{for(const t of collectNestedErrorCandidates(e))try{if(!(t instanceof Error))continue;try{t.stack=String(t.stack)}catch{t.stack=`Stack trace unavailable: custom formatter failed`}}catch{}}catch{}}function collectSynchronousErrors(e,t){const n=[];for(const r of e)try{t(r)}catch(e){n.push(e)}return n}export{materializeErrorStack as n,throwSettledAggregate as r,collectSynchronousErrors as t};

@@ -1,5 +1,5 @@
 import { DEFAULT_PIXVERSE_REGION, PIXVERSE_BASE_URL_BY_REGION, PIXVERSE_DEFAULT_VIDEO_MODEL_REF, PIXVERSE_PROVIDER_ID, normalizePixVerseRegion } from "./constants.js";
-import { buildPixVerseVideoGenerationProvider } from "./video-generation-provider.js";
+import { t as buildPixVerseVideoGenerationProvider } from "./.setup/video-generation-provider-MH0BGu7n.mjs";
 import { definePluginEntry } from "openclaw/plugin-sdk/plugin-entry";
 import { applyAuthProfileConfig, buildApiKeyCredential, captureProviderApiKey, normalizeOptionalSecretInput, persistProviderApiKey } from "openclaw/plugin-sdk/provider-auth-api-key";
 import { applyAgentDefaultMediaModel } from "openclaw/plugin-sdk/provider-onboard";

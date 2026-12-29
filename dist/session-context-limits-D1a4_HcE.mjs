@@ -1,0 +1,2 @@
+//!src/agents/embedded-agent-runner/run/session-context-limits.ts
+const HISTORY_GUARD_BYTES=16777216;function resolveEmbeddedSessionContextLimits(e){if(e.operation===`settled-tool-finalization`)return{maxBytes:Math.min(HISTORY_GUARD_BYTES,Math.max(1024,(e.contextTokenBudget??128e3)*8)),maxEvents:1e4,toolResultOverflow:`omit`};return{maxBytes:HISTORY_GUARD_BYTES,maxEvents:1e4}}export{resolveEmbeddedSessionContextLimits as t};

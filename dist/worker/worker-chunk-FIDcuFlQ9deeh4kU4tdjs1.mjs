@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";function resolveEmbeddedSessionContextLimits(e){return e.operation===`settled-tool-finalization`?{maxBytes:Math.min(t,Math.max(1024,(e.contextTokenBudget??128e3)*8)),maxEvents:1e4,toolResultOverflow:`omit`}:{maxBytes:t,maxEvents:1e4}}var t,n=e((()=>{t=16777216}));export{resolveEmbeddedSessionContextLimits as n,n as t};

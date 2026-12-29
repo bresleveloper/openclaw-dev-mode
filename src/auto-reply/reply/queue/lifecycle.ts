@@ -1,10 +1,27 @@
-import { isOperatorAuthorityUnavailable } from "../../../infra/operator-authority-error.js";
+import { noteActiveCronJobOperator } from "../../../cron/active-jobs.js";
+import {
+  assertProfileSignInRemains,
+  type OperatorAdmissionContext,
+} from "../../../gateway/operator-admission.js";
+import { captureQueuedOperatorRecoverySource } from "../../../gateway/operator-run-recovery-source.js";
+import {
+  restoreGatewayQueuedOperatorRecovery,
+  restoreScheduledAutomationOperator,
+  restoreTalkConsultOperator,
+} from "../../../gateway/operator-run-recovery.js";
+import {
+  GatewayOperatorAccessUnavailableError,
+  isOperatorAuthorityUnavailable,
+} from "../../../infra/operator-authority-error.js";
+import { GatewayDispatchUnavailableError } from "../../../infra/restart-recovery-errors.js";
 import { defaultRuntime } from "../../../runtime.js";
+import { isExecCompletionInputProvenance } from "../../../sessions/input-provenance.js";
 import { completeSessionControllerSourceLifecycle } from "../../../sessions/session-controller.mailbox-source.js";
 import {
   retireSessionControllerInput,
   submitSessionControllerInput,
 } from "../../../sessions/session-controller.mailbox.js";
+import { REALTIME_VOICE_AGENT_CONSULT_TOOL_NAME } from "../../../talk/agent-consult-tool.js";
 import type { FollowupQueueDisposition } from "../../get-reply-options.types.js";
 import { replyCallbackCustody } from "../reply-callback-custody.js";
 import type { ReplyOperationRunState } from "../reply-operation-run-state.js";
@@ -33,7 +50,6 @@ function custody(run: FollowupRun | FollowupLifecycleSource) {
   return input.custody;
 }
 
-// Native consumption can finish without adoption; disposal alone cannot infer that outcome.
 const abandonedDeliveryCorrelations = new WeakMap<ReturnType<typeof custody>, () => void>();
 
 function retainQueuedDeliveryCorrelations(
@@ -71,7 +87,6 @@ function retainQueuedDeliveryCorrelations(
           return end;
         }
         return (settlement: Parameters<typeof end>[0]) => {
-          // A retry hands ownership back; a final delivery outcome must not be repeated by Stop.
           pending = settlement === undefined;
           end(settlement);
         };
@@ -115,9 +130,7 @@ export function markFollowupRunEnqueued(run: FollowupRun): boolean {
   const state = custody(run);
   const authority = run.operatorAuthority;
   authority?.signal?.throwIfAborted();
-  authority?.assertCurrent();
   if (!state.enqueued) {
-    // Deferral publishes the source and can synchronously wake its RPC waiters.
     state.enqueued = true;
     try {
       state.releaseCallbacks = run[replyCallbackCustody]?.retain();
@@ -133,6 +146,10 @@ export function markFollowupRunEnqueued(run: FollowupRun): boolean {
       completeFollowupRunLifecycle(run);
       throw error;
     }
+    const automation = run.run.scheduledAutomation;
+    if (automation) {
+      noteActiveCronJobOperator(automation.job.id, undefined);
+    }
     retainQueuedDeliveryCorrelations(run, state);
     startFollowupRunPreAdoptionHeartbeat(run);
   }
@@ -146,51 +163,110 @@ export function retireFollowupRunCancellation(run: FollowupRun): void {
   state.cancellationRetired = true;
   run.turnAdoptionLifecycle?.onCancellationRetired?.();
 }
+export async function prepareFollowupRunOperatorAuthority(
+  run: FollowupRun,
+  context: OperatorAdmissionContext,
+): Promise<void> {
+  const state = run.controllerClaim?.custody ?? run.controllerInput?.custody;
+  const { inputProvenance } = run.run;
+  const recoveredWrite =
+    inputProvenance?.sourceTool === "restart" &&
+    run.run.internalEventExecution?.requiredQueuedStartScope === "operator.write";
+  if (!state || state.adopted || !run.operatorAuthority) {
+    return;
+  }
+  const restoresSource = state.enqueued || recoveredWrite;
+  const { roleOnly, authPolicy } = run.operatorAuthority;
+  const checksSignIn = roleOnly
+    ? inputProvenance?.kind === "internal_system" &&
+      inputProvenance.sourceTool !== "cron" &&
+      inputProvenance.sourceTool !== "task"
+    : !restoresSource &&
+      isExecCompletionInputProvenance(inputProvenance) &&
+      authPolicy?.verifiedIdentity &&
+      !authPolicy.delegation;
+  if (!restoresSource && !checksSignIn) {
+    return;
+  }
+  if (state.completed) {
+    throw new Error("Input completed before source adoption");
+  }
+  try {
+    if (checksSignIn) {
+      await assertProfileSignInRemains(run.operatorAuthority.profileId, context);
+    }
+    if (!restoresSource) {
+      return;
+    }
+    const automation = run.run.scheduledAutomation;
+    const restore = automation
+      ? restoreScheduledAutomationOperator
+      : inputProvenance?.sourceTool === REALTIME_VOICE_AGENT_CONSULT_TOOL_NAME
+        ? restoreTalkConsultOperator
+        : restoreGatewayQueuedOperatorRecovery;
+    const restored = await restore({
+      context,
+      requiredQueuedStartScope: run.run.internalEventExecution?.requiredQueuedStartScope,
+      agentId: run.run.agentId,
+      source: captureQueuedOperatorRecoverySource(run.operatorAuthority) ?? { kind: "unavailable" },
+      liveAuthority: run.operatorAuthority,
+      assertCurrent: () => {
+        if (context.resolveGatewayContext && !context.resolveGatewayContext()) {
+          throw new GatewayOperatorAccessUnavailableError();
+        }
+        if (state.completed) {
+          throw new Error("Input completed before source adoption");
+        }
+      },
+    });
+    const release = state.releaseAuthority;
+    run.operatorAuthority = restored.authority;
+    if (automation) {
+      noteActiveCronJobOperator(automation.job.id, restored.authority.profileId);
+    }
+    state.releaseAuthority = restored.release;
+    release?.();
+    state.failure = undefined;
+  } catch (error) {
+    state.failure = error;
+    run.run.internalEventExecution?.onFailed?.(error);
+    const input = run.controllerInput;
+    if (
+      input &&
+      !isOperatorAuthorityUnavailable(error) &&
+      !(error instanceof GatewayDispatchUnavailableError && error.retryable)
+    ) {
+      const recorder = run.userTurnTranscriptRecorder;
+      try {
+        recorder?.markBlocked();
+        recorder?.finishPendingInput?.("cancelled", "policy-refused");
+        await recorder?.waitForPendingInputSettlement?.();
+      } finally {
+        retireSessionControllerInput(input);
+      }
+    }
+    throw error;
+  }
+}
+
 export async function admitFollowupRunLifecycle(
   run: FollowupRun | FollowupLifecycleSource,
-  admitUserTurn?: () => Promise<void>,
 ): Promise<void> {
   const state = custody(run);
-  run.operatorAuthority?.assertCurrent();
   if (state.adopted) {
-    return await admitUserTurn?.();
+    return;
   }
   if (state.adopting) {
-    await state.adopting;
-    return await admitUserTurn?.();
+    return await state.adopting;
   }
   if (state.completed) {
     throw new Error("Input completed before source adoption");
   }
   const admission = Promise.resolve().then(async () => {
-    if (state.enqueued) {
-      try {
-        run.operatorAuthority?.reauthorize?.();
-      } catch (error) {
-        const input = run.controllerInput;
-        if (input && !isOperatorAuthorityUnavailable(error)) {
-          state.failure = error;
-          const recorder = run.userTurnTranscriptRecorder;
-          try {
-            recorder?.markBlocked();
-            recorder?.finishPendingInput?.("cancelled");
-            await recorder?.waitForPendingInputSettlement?.();
-          } finally {
-            retireSessionControllerInput(input);
-          }
-        }
-        throw error;
-      }
-    }
-    // Reject queued authority before consuming its receipt, but acknowledge the
-    // source only after input persistence succeeds.
-    await admitUserTurn?.();
     await run.turnAdoptionLifecycle?.onAdopted();
-    // A successful custody callback commits before the post-await authority check.
     state.adopted = true;
     state.failure = undefined;
     state.stopHeartbeat?.();
-    run.operatorAuthority?.assertCurrent();
   });
   state.adopting = admission;
   try {
@@ -203,7 +279,6 @@ export async function admitFollowupRunLifecycle(
   }
 }
 
-/** Adapter registers source identity before the canonical custody owner settles it. */
 export function completeFollowupRunLifecycle(
   run: FollowupRun | FollowupLifecycleSource,
   disposition?: "consumed" | { kind: "dropped"; reason: FollowupQueueDisposition },
@@ -215,7 +290,6 @@ export function completeFollowupRunLifecycle(
   completeSessionControllerSourceLifecycle(run, state, disposition);
 }
 
-/** A policy refusal consumes transport custody without granting execution custody. */
 export async function refuseCollaborativeSteering(
   run: FollowupRun | FollowupLifecycleSource,
   state: ReplyOperationRunState | undefined,
@@ -227,11 +301,10 @@ export async function refuseCollaborativeSteering(
   const recorder = run.userTurnTranscriptRecorder;
   recorder?.markBlocked();
   try {
-    recorder?.finishPendingInput?.("cancelled");
+    recorder?.finishPendingInput?.("cancelled", "policy-refused");
     await recorder?.waitForPendingInputSettlement?.();
     await admitFollowupRunLifecycle(run);
   } finally {
-    // Abandonment reopens ingress for replay; this input has a terminal policy decision.
     if (consumeParked) {
       consumeParked();
     } else {

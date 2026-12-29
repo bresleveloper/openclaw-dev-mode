@@ -1,0 +1,3 @@
+import"./config-state-FRqv8eVn.mjs";
+//!src/plugins/config-policy.ts
+function configuredPackEntryId(e,t){if(!e.runtimeIdHint)return e.effectivePluginId;const named=e=>{const n=e.toLowerCase();return Object.hasOwn(t.entries,n)||t.allow.includes(n)||t.deny.includes(n)||t.slots.memory===e||t.slots.contextEngine===e};return named(e.runtimeIdHint)&&!named(e.idHint)?e.runtimeIdHint:e.effectivePluginId}export{configuredPackEntryId as t};

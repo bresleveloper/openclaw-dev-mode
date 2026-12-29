@@ -1,6 +1,6 @@
-import { r as resolveDefaultWhatsAppAccountId, t as listAccountIds } from "./.setup/account-ids-ENToBTTq.mjs";
+import { r as runtime_doctor_migrations_exports, t as normalizeCompatibilityConfig$1 } from "./.setup/doctor-Czr5t83e.mjs";
 import { i as isWhatsAppBaileysAuthFileName } from "./.setup/creds-files-CQDqePya.mjs";
-import { r as runtime_doctor_migrations_exports, t as normalizeCompatibilityConfig$1 } from "./.setup/doctor-DXXYmlDn.mjs";
+import { r as resolveDefaultWhatsAppAccountId, t as listAccountIds } from "./.setup/account-ids-ENToBTTq.mjs";
 import path from "node:path";
 import { normalizeOptionalAccountId } from "openclaw/plugin-sdk/account-core";
 import { resolveOAuthDir } from "openclaw/plugin-sdk/state-paths";
@@ -10,10 +10,11 @@ import { extractErrorCode } from "openclaw/plugin-sdk/error-runtime";
 import fs, { realpathSync } from "node:fs";
 import fs$1 from "node:fs/promises";
 import { DEFAULT_ACCOUNT_ID as DEFAULT_ACCOUNT_ID$2 } from "openclaw/plugin-sdk/account-id";
-import { createHash } from "node:crypto";
+import { sha256Hex } from "openclaw/plugin-sdk/node-crypto-runtime";
 // extensions/whatsapp/src/state-migrations.ts
 function credentialSetDigest(files) {
-	return createHash("sha256").update(JSON.stringify([...files].toSorted(([left], [right]) => left < right ? -1 : left > right ? 1 : 0))).digest("hex");
+	const sorted = [...files].toSorted(([left], [right]) => left < right ? -1 : left > right ? 1 : 0);
+	return sha256Hex(JSON.stringify(sorted));
 }
 function comparablePath(value) {
 	try {
@@ -113,7 +114,7 @@ const whatsappLegacyStateMigration = {
 		const targetFiles = /* @__PURE__ */ new Map();
 		for (const name of targetNames.filter(isWhatsAppBaileysAuthFileName)) {
 			const target = await credentials.read(path.join(targetDir, name));
-			targetFiles.set(name, createHash("sha256").update(target.buffer).digest("hex"));
+			targetFiles.set(name, sha256Hex(target.buffer));
 		}
 		const receiptStore = params.context.openPluginStateKeyedStore({
 			namespace: "auth-directory-migrations",

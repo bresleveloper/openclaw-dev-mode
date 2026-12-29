@@ -1,0 +1,4 @@
+//!src/shared/agent-run-status.ts
+const NON_TERMINAL_AGENT_RUN_STATUSES=/* @__PURE__ */ new Set([`accepted`,`started`,`in_flight`]);function isNonTerminalAgentRunStatus(e){return typeof e===`string`&&NON_TERMINAL_AGENT_RUN_STATUSES.has(e)}
+//!src/agents/agent-run-terminal-delivery.ts
+function normalizeAgentRunTerminalDeliverySnapshot(e){if(!e||typeof e!==`object`||Array.isArray(e))return;const t=e;if(typeof t.resultCount!==`number`||!Number.isSafeInteger(t.resultCount)||t.resultCount<0)return;switch(t.status){case`sent`:case`suppressed`:case`partial_failed`:case`failed`:return{status:t.status,resultCount:t.resultCount};default:return}}export{isNonTerminalAgentRunStatus as n,normalizeAgentRunTerminalDeliverySnapshot as t};

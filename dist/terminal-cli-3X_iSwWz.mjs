@@ -1,0 +1,1 @@
+import{n as installGatewayTerminalCli,t as installDesktopTerminalPath}from"./terminal-cli-tILrmXh3.mjs";export{installDesktopTerminalPath};

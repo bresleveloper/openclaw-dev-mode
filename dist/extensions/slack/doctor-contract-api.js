@@ -1,1 +1,1 @@
-export { t as legacyConfigRules, n as normalizeCompatibilityConfig } from "./.setup/doctor-contract-BB2KJ9Ni.mjs";
+export { t as legacyConfigRules, n as normalizeCompatibilityConfig } from "./.setup/doctor-contract-Bc22vyz9.mjs";

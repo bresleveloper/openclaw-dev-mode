@@ -1,0 +1,3 @@
+import{t as startBrowserControlServiceFromConfig}from"./control-service--YlyERnf.mjs";import{t as createBrowserControlContext}from"./browser-control-state-Dtqf432m.mjs";import{t as describeBrowserControlUnavailable}from"./plugin-enabled-DIDjFNX_.mjs";import{t as createBrowserRouteDispatcher}from"./dispatcher-BqRUWgH7.mjs";
+//!extensions/browser/src/browser/local-dispatch.runtime.ts
+async function dispatchBrowserControlRequest(e){if(!await startBrowserControlServiceFromConfig())return{status:503,body:{error:await describeBrowserControlUnavailable()}};const t=createBrowserRouteDispatcher(createBrowserControlContext());await e.assertCurrent?.();return await t.dispatch(e)}export{dispatchBrowserControlRequest};

@@ -1,0 +1,1 @@
+import{t as sendXDelivery}from"./send-BNku3ZII.mjs";export{sendXDelivery};

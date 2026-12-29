@@ -1,0 +1,1 @@
+import{n as planLegacyConfigWithPluginContracts,r as repairLegacyConfigForUpdateChannel,t as planLegacyConfigForUpdateChannel}from"./legacy-config-repair-_SBL6TIV.mjs";export{planLegacyConfigForUpdateChannel,planLegacyConfigWithPluginContracts,repairLegacyConfigForUpdateChannel};

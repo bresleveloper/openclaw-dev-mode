@@ -1,0 +1,1 @@
+import{n as e,t}from"./worker-chunk-g490yTLBJ3Ltz1l_vvswmM.mjs";t();export{e as installPluginFromMarketplace};

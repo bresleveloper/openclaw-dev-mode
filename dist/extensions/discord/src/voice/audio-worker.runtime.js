@@ -1,100 +1,11 @@
-import { _ as setDiscordAudioOutputStatus, a as recoverDaveZeroTransition, c as createDiscordOpusPlaybackStream, d as decodeOpusStreamChunks, g as serializeDiscordAudioError, m as getDiscordAudioOutputStatus, n as analyzeVoiceReceiveError, p as DiscordAudioOutputStatus, r as enableDaveReceivePassthrough, s as DiscordOpusEncodeStream, u as createRealtimePcmToDiscordConverter } from "../../.setup/receive-recovery-DV_v5ROf.mjs";
-import { t as resolveDiscordOutputAudioDelta } from "../../.setup/output-activity-CDgs2s3O.mjs";
-import { createRequire } from "node:module";
+import { _ as setDiscordAudioOutputStatus, a as recoverDaveZeroTransition, c as createDiscordOpusPlaybackStream, d as decodeOpusStreamChunks, g as serializeDiscordAudioError, m as getDiscordAudioOutputStatus, n as analyzeVoiceReceiveError, p as DiscordAudioOutputStatus, r as enableDaveReceivePassthrough, s as DiscordOpusEncodeStream, u as createRealtimePcmToDiscordConverter } from "../../.setup/receive-recovery-lwvwftFZ.mjs";
+import { a as loadDiscordVoiceSdk, i as DiscordRealtimePlayer, n as resolveDiscordOutputAudioDelta, r as DISCORD_REALTIME_PLAYBACK_IDLE_MS, t as hasDiscordOutputIdleSilence } from "../../.setup/output-activity-p8jsYWpk.mjs";
 import { parentPort, workerData } from "node:worker_threads";
 import { PassThrough, pipeline } from "node:stream";
 import { formatErrorMessage } from "openclaw/plugin-sdk/error-runtime";
 import { REALTIME_VOICE_AUDIO_FORMAT_PCM16_24KHZ } from "openclaw/plugin-sdk/realtime-voice-provider";
 import { createSubsystemLogger } from "openclaw/plugin-sdk/runtime-env";
 import { createRealtimeVoiceOutputActivityTracker, isRealtimeVoiceAudioAudible } from "openclaw/plugin-sdk/realtime-voice";
-// extensions/discord/src/voice/sdk-runtime.ts
-let cachedDiscordVoiceSdk = null;
-function loadDiscordVoiceSdk() {
-	return cachedDiscordVoiceSdk ||= createRequire(import.meta.url)("@discordjs/voice");
-}
-// extensions/discord/src/voice/realtime-player.runtime.ts
-const DISCORD_REALTIME_PLAYBACK_IDLE_MS = 2e3;
-/** One physical player serves every speaker lane in the room. */
-var DiscordRealtimePlayer = class {
-	hold(hold) {
-		this.holds = Math.max(0, this.holds + (hold ? 1 : -1));
-		this.drain();
-	}
-	constructor(player) {
-		this.player = player;
-		this.queue = [];
-		this.changing = false;
-		this.closed = false;
-		this.holds = 0;
-		this.onIdle = () => {
-			const request = this.current;
-			this.current = void 0;
-			if (request) this.transition(() => request.onIdle());
-		};
-		const stop = player.stop.bind(player);
-		player.stop = (force) => {
-			const request = this.current;
-			if (request && !force && !request.onRetiring()) return false;
-			return stop(force);
-		};
-		player.on(loadDiscordVoiceSdk().AudioPlayerStatus.Idle, this.onIdle);
-	}
-	enqueue(request) {
-		if (this.closed || this.current === request) return;
-		if (!this.queue.includes(request)) this.queue.push(request);
-		this.drain();
-	}
-	isRetiring(request) {
-		if (this.current !== request) return false;
-		const state = this.player.state;
-		return state.status !== loadDiscordVoiceSdk().AudioPlayerStatus.Idle && state.resource.silenceRemaining >= 0;
-	}
-	cancel(request) {
-		this.queue = this.queue.filter((queued) => queued !== request);
-		if (this.current !== request) {
-			this.drain();
-			return;
-		}
-		this.current = void 0;
-		this.transition(() => this.player.stop(true));
-	}
-	close() {
-		if (this.closed) return;
-		this.closed = true;
-		this.queue = [];
-		this.current = void 0;
-		this.player.off(loadDiscordVoiceSdk().AudioPlayerStatus.Idle, this.onIdle);
-		this.player.stop(true);
-	}
-	/** Prevent retiring one lane from granting playback to a sibling that is also retiring. */
-	transition(action) {
-		const wasChanging = this.changing;
-		this.changing = true;
-		try {
-			action();
-		} finally {
-			this.changing = wasChanging;
-			this.drain();
-		}
-	}
-	drain() {
-		if (this.closed || this.changing || this.current || this.holds > 0) return;
-		const next = this.queue[0];
-		if (!next?.isReady()) return;
-		this.queue.shift();
-		this.current = next;
-		this.transition(() => {
-			try {
-				this.player.play(next.createResource());
-				next.onStart();
-			} catch (error) {
-				this.current = void 0;
-				this.player.stop(true);
-				next.onError(error);
-			}
-		});
-	}
-};
 // extensions/discord/src/voice/realtime-output.runtime.ts
 const logger = createSubsystemLogger("discord/voice");
 const DISCORD_RAW_PCM_FRAME_BYTES = 3840;
@@ -102,7 +13,6 @@ const DISCORD_REALTIME_OUTPUT_PREROLL_FRAMES = 25;
 const DISCORD_CONTINUOUS_PREROLL_FRAMES = 6;
 const DISCORD_CONTINUOUS_START_DEADLINE_MS = 120;
 const DISCORD_REALTIME_OUTPUT_PLAYBACK_WATCHDOG_MARGIN_MS = 3e3;
-/** One output stream retains ownership through queued and audible playback. */
 var DiscordRealtimeOutput = class {
 	constructor(params) {
 		this.params = params;
@@ -127,9 +37,6 @@ var DiscordRealtimeOutput = class {
 	isAcceptingAudio() {
 		return !this.closed && getDiscordAudioOutputStatus(this.params.clock) < DiscordAudioOutputStatus.Retiring && !this.activity.snapshot().streamEnding && (!this.request || !this.params.player.isRetiring(this.request));
 	}
-	hasUnplayedAudibleAudio() {
-		return !this.closed && this.playedPcmBytes < this.lastAudiblePcmEndBytes;
-	}
 	markPlayback(acknowledge) {
 		if (!this.closed) this.playbackMarks.push({
 			endBytes: this.activity.snapshot().sinkAudioBytes,
@@ -139,13 +46,12 @@ var DiscordRealtimeOutput = class {
 	append(sourcePcm, audible) {
 		if (!this.isAcceptingAudio()) return;
 		this.activity.markAudio(resolveDiscordOutputAudioDelta(this.activity.snapshot(), sourcePcm.length));
-		if (audible) {
-			this.clearTimer("silenceTimer");
-			this.silentSince = void 0;
-			this.lastAudiblePcmEndBytes = this.activity.snapshot().sinkAudioBytes;
-		}
+		if (audible) this.lastAudiblePcmEndBytes = this.activity.snapshot().sinkAudioBytes;
 		this.writeConverted(this.converter.process(sourcePcm));
-		this.scheduleSilenceRetirement();
+		if (this.params.continuous && hasDiscordOutputIdleSilence(this.activity.snapshot(), this.lastAudiblePcmEndBytes)) {
+			this.finish("continuous-idle", true);
+			return;
+		}
 		if (this.params.continuous) this.enqueuePlayback();
 		const prerollFrames = this.params.continuous ? DISCORD_CONTINUOUS_PREROLL_FRAMES : DISCORD_REALTIME_OUTPUT_PREROLL_FRAMES;
 		if (this.activity.snapshot().sinkAudioBytes >= DISCORD_RAW_PCM_FRAME_BYTES * prerollFrames) this.startPlayback();
@@ -169,7 +75,6 @@ var DiscordRealtimeOutput = class {
 	finish(reason, playBuffered) {
 		if (this.closed) return;
 		this.publishRetiring();
-		this.clearTimer("silenceTimer");
 		if (playBuffered) this.writeConverted(this.converter.flush());
 		this.activity.markStreamEnding();
 		const activity = this.activity.snapshot();
@@ -191,7 +96,6 @@ var DiscordRealtimeOutput = class {
 		const lostPlaybackMarks = playbackRetirement && this.playbackMarks.some((mark) => mark.endBytes > this.playedPcmBytes);
 		this.closed = true;
 		setDiscordAudioOutputStatus(this.params.clock, DiscordAudioOutputStatus.Closed);
-		this.clearTimer("silenceTimer");
 		this.clearTimer("startupTimer");
 		this.playbackMarks = [];
 		this.clearTimer("watchdog");
@@ -284,7 +188,6 @@ var DiscordRealtimeOutput = class {
 					if (resource.silenceRemaining >= 0) this.publishRetiring();
 					const remaining = this.activity.snapshot().sinkAudioBytes - this.playedPcmBytes;
 					if (remaining > 0 && remaining <= DISCORD_RAW_PCM_FRAME_BYTES) this.writeConverted(this.converter.drain());
-					this.scheduleSilenceRetirement();
 				}
 			} catch (error) {
 				opusStream.destroy(error instanceof Error ? error : new Error(formatErrorMessage(error)));
@@ -306,17 +209,6 @@ var DiscordRealtimeOutput = class {
 		} catch (error) {
 			this.params.onError(error);
 		}
-	}
-	scheduleSilenceRetirement() {
-		const activity = this.activity.snapshot();
-		if (!this.params.continuous || this.closed || activity.streamEnding || !activity.playbackStarted || this.hasUnplayedAudibleAudio()) return;
-		this.silentSince ??= performance.now();
-		if (activity.sinkAudioBytes <= this.lastAudiblePcmEndBytes || this.silenceTimer) return;
-		this.silenceTimer = setTimeout(() => {
-			this.silenceTimer = void 0;
-			if (!this.closed && !this.activity.snapshot().streamEnding && !this.hasUnplayedAudibleAudio()) this.finish("continuous-idle", true);
-		}, Math.max(0, DISCORD_REALTIME_PLAYBACK_IDLE_MS - (performance.now() - this.silentSince)));
-		this.silenceTimer.unref();
 	}
 	clearTimer(timer) {
 		clearTimeout(this[timer]);
@@ -360,8 +252,6 @@ var DiscordRealtimeOutput = class {
 	}
 };
 // extensions/discord/src/voice/continuous-output.runtime.ts
-/** A transferred endpoint is owned by one already-admitted provider generation.
-* No socket, response policy, credential, or speaker admission crosses this port. */
 var DiscordContinuousOutput = class {
 	constructor(params) {
 		this.params = params;
@@ -481,7 +371,6 @@ var DiscordContinuousOutput = class {
 const PLAYBACK_READY_TIMEOUT_MS = 6e4;
 const MAX_CAPTURE_PACKETS = 1e3;
 const MAX_CAPTURE_BYTES = 1048576;
-/** Owns every Discord socket, codec, resource and packet deadline in one isolate. */
 var DiscordAudioWorker = class {
 	constructor(options, post) {
 		this.options = options;
@@ -855,8 +744,9 @@ var DiscordAudioWorker = class {
 			}
 			capture.pendingPackets += 1;
 			capture.pendingBytes += packet.length;
-			const owned = Buffer.from(packet);
+			const owned = Buffer.from(new Uint8Array(packet).buffer);
 			receipts.set(owned, {
+				packet: owned,
 				receivedAt: Date.now(),
 				recordingEpoch: Atomics.load(recordingClock, 0)
 			});
@@ -885,7 +775,6 @@ var DiscordAudioWorker = class {
 						id,
 						frame: {
 							pcm,
-							packet,
 							...receipt
 						}
 					});
@@ -984,7 +873,8 @@ var DiscordAudioWorker = class {
 const port = parentPort;
 if (!port) throw new Error("Discord audio runtime requires a worker MessagePort.");
 const media = new DiscordAudioWorker(workerData, (event) => {
-	port.postMessage(event);
+	const frame = event.type === "capture-frame" && event.frame;
+	port.postMessage(event, frame ? [frame.pcm.buffer, frame.packet.buffer] : []);
 	if (event.type === "stopped") port.close();
 });
 const fail = (error) => {

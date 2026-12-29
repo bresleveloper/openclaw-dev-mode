@@ -12,6 +12,7 @@ var synthetic_default = defineSingleProviderPluginEntry({
 		activation: { "onStartup": false },
 		enabledByDefault: true,
 		providers: ["synthetic"],
+		providerNames: { "synthetic": "Synthetic" },
 		modelCatalog: { "discovery": { "synthetic": "refreshable" } },
 		setup: { "providers": [{
 			"id": "synthetic",

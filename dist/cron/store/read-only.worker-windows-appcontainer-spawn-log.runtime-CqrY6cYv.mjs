@@ -1,1 +1,0 @@
-import{t as e}from"./read-only.worker-subsystem-UGB_-INE.mjs";function logAppContainerTokenProbeFailure(t){e(`process`).debug(`AppContainer token probe failed; allowing spawn`,{error:String(t)})}export{logAppContainerTokenProbeFailure};

@@ -1,0 +1,2 @@
+//!src/config/sessions/session-creation-operation.ts
+var SessionEntryCreationNotCommittedError=class extends Error{constructor(e){super(`session entry creation did not commit`,{cause:e})}};export{SessionEntryCreationNotCommittedError as t};

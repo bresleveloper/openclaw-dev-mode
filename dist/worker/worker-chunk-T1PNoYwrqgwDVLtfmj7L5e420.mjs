@@ -1,0 +1,1 @@
+import"./worker-chunk-lDnbawElF1zlNbEPy9RuzY.mjs";import{n as e,r as t,t as n}from"./worker-chunk-uf3tEDNz22aewORWAPpDBU.mjs";t();export{n as createBundledProviderStaticCatalogContextResolver,e as createBundledStaticCatalogModelResolver};

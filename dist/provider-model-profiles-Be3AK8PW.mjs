@@ -1,0 +1,3 @@
+import{r as resolveDirectBundledProviderPolicySurface}from"./provider-policy-surface-DeX6knL2.mjs";
+//!src/plugins/provider-model-profiles.ts
+function resolveProviderModelProfilePolicy(e){const t=e.runtimeHandle?.plugin;if(t?.resolveModelProfileClasses||t?.prepareModelProfileExtraParams)return t;const n=t?.pluginId??t?.id??e.runtimeHandle?.providerOwner??e.provider;return resolveDirectBundledProviderPolicySurface(n)??void 0}export{resolveProviderModelProfilePolicy as t};

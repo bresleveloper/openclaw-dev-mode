@@ -3,6 +3,7 @@ import { withTrustedEnvProxyGuardedFetchMode } from "openclaw/plugin-sdk/fetch-r
 import { parseStrictFiniteNumber } from "openclaw/plugin-sdk/number-runtime";
 import { fetchWithSsrFGuard } from "openclaw/plugin-sdk/ssrf-runtime";
 import { asOptionalObjectRecord, asPositiveSafeInteger, isRecord } from "openclaw/plugin-sdk/string-coerce-runtime";
+import { resolveVendorModelRow } from "openclaw/plugin-sdk/vendor-model-row-runtime";
 // extensions/vercel-ai-gateway/models.ts
 const VERCEL_AI_GATEWAY_PROVIDER_ID = "vercel-ai-gateway";
 const VERCEL_AI_GATEWAY_BASE_URL = "https://ai-gateway.vercel.sh";
@@ -89,7 +90,6 @@ function getStaticFallbackModel(id) {
 	const fallback = STATIC_VERCEL_AI_GATEWAY_MODEL_CATALOG.find((model) => model.id === id);
 	return fallback ? buildStaticModelDefinition(fallback) : void 0;
 }
-/** Builds runtime metadata for models returned by the live gateway catalog. */
 function resolveVercelAiGatewayDynamicModel(modelId) {
 	return getStaticFallbackModel(modelId) ?? {
 		id: modelId,
@@ -120,11 +120,15 @@ function buildDiscoveredModelDefinition(value) {
 		cacheWrite: toPerMillionCost(pricing?.input_cache_write)
 	};
 	const tags = Array.isArray(model.tags) ? model.tags : void 0;
+	const vendorRow = tags ? void 0 : resolveVendorModelRow({
+		provider: VERCEL_AI_GATEWAY_PROVIDER_ID,
+		modelId: id
+	});
 	return {
 		id,
 		name: (typeof model.name === "string" ? model.name.trim() : "") || fallback?.name || id,
-		reasoning: tags?.includes("reasoning") ? true : fallback?.reasoning ?? false,
-		input: tags ? tags.includes("vision") ? ["text", "image"] : ["text"] : fallback?.input ?? ["text"],
+		reasoning: tags?.includes("reasoning") ? true : fallback?.reasoning ?? vendorRow?.reasoning ?? false,
+		input: tags ? tags.includes("vision") ? ["text", "image"] : ["text"] : fallback?.input ?? (vendorRow?.input.includes("image") ? ["text", "image"] : ["text"]),
 		contextWindow,
 		maxTokens,
 		cost: normalizedCost.input > 0 || normalizedCost.output > 0 || normalizedCost.cacheRead > 0 || normalizedCost.cacheWrite > 0 ? normalizedCost : fallback?.cost ?? VERCEL_AI_GATEWAY_DEFAULT_COST

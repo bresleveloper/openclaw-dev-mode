@@ -1,0 +1,3 @@
+import{o as resolveGlobalSingleton}from"./global-singleton-DolL9xGt.mjs";import{n as notifyListeners,r as registerListener}from"./listeners-awzYn4LE.mjs";
+//!src/infra/gateway-work-metrics-events.ts
+const listeners=resolveGlobalSingleton(Symbol.for(`openclaw.gatewayWorkMetricsListeners`),()=>/* @__PURE__ */ new Set,e=>e.clear());function onGatewayWorkMetricsChanged(e){return registerListener(listeners,e)}function notifyGatewayWorkMetricsChanged(e){notifyListeners(listeners,e)}export{onGatewayWorkMetricsChanged as n,notifyGatewayWorkMetricsChanged as t};

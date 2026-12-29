@@ -1,0 +1,2 @@
+import{n as e}from"./rolldown-runtime-BWaJ3C7D.js";import{Gc as t,Yc as n}from"./_3____________________________.js";import{Hl as r,Vl as i,Wl as a,ik as o}from"./_1_____________________________.js";function s(e,t,i=!1){let s=n({kind:`desktop`,source:t,control:i},e);if(o()){let e=a(s,window.location.href);e&&window.location.assign(e)}else r(s)}function c(){return(c=e((()=>{t(),i()})))()}export{s as n,c as t};
+//# sourceMappingURL=desktop-focus-window-Ccl4OQYA.js.map

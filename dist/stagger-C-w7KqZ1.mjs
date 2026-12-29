@@ -1,0 +1,5 @@
+import{k as parseStrictNonNegativeInteger,m as asSafeIntegerInRange,t as MAX_DATE_TIMESTAMP_MS}from"./number-coercion-CHaFvUXC.mjs";
+//!scripts/lib/cron-stagger.mjs
+const HOUR_LIST_PART=/^(?:\d+|\d+-\d+)(?:\/\d+)?$|^[*?](?:\/\d+)?$/;function hasRecurringWildcardHour(e){const t=e.split(`,`);return t.every(e=>HOUR_LIST_PART.test(e))&&t.some(e=>e.startsWith(`*`)||e.startsWith(`?`))}function resolveDefaultCronStaggerMs(e){const t=e.trim().split(/\s+/);if(t.length===6&&t[0]===`0`)t.shift();return t.length===5&&t[0]===`0`&&hasRecurringWildcardHour(t[1])?3e5:void 0}
+//!src/cron/stagger.ts
+function normalizeCronStaggerMs(e){const t=typeof e===`number`?e:typeof e===`string`&&e.trim()?parseStrictNonNegativeInteger(e)??NaN:NaN;if(!Number.isFinite(t))return;return asSafeIntegerInRange(Math.max(0,Math.floor(t)),{max:MAX_DATE_TIMESTAMP_MS})}function resolveCronStaggerMs(e){const t=normalizeCronStaggerMs(e.staggerMs);if(t!==void 0)return t;const n=e.expr;return resolveDefaultCronStaggerMs(typeof n===`string`?n:``)??0}export{resolveCronStaggerMs as n,resolveDefaultCronStaggerMs as r,normalizeCronStaggerMs as t};

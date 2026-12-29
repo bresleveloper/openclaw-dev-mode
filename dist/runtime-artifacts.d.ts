@@ -1,8 +1,9 @@
-import { Rn as NodeBootstrapArtifactOptions, Ut as PluginRegistry } from "./config-contracts-BcsHtjyP.js";
-import { r as OpenClawConfig } from "./types.openclaw-A0y1x1SF.js";
-import { t as PluginManifestRecord } from "./manifest-registry-DEOm-7AJ.js";
-import { n as WorkerAdmissionHandshake } from "./index-DSy-_0fC.js";
-import { d as WorkerExecutionMode } from "./environments-DuGZujQU.js";
+import "./index-gmRP04kK.js";
+import { r as OpenClawConfig } from "./types.openclaw-aZt8pS9q.js";
+import { Bd as NodeBootstrapArtifactOptions, dt as PluginRegistry } from "./config-contracts-BcohV1Cu.js";
+import { t as PluginManifestRecord } from "./manifest-registry.types-BNm0oa0q.js";
+import { d as WorkerExecutionMode } from "./environments-Cgc4L55m.js";
+import { n as WorkerAdmissionHandshake } from "./worker-admission-o762xxkt.js";
 type TransferArtifact = {
   tarballPath: string;
   tarballSha256: string;
@@ -27,14 +28,11 @@ type NodeBootstrapPluginSelection = {
   };
   executionMode?: WorkerExecutionMode;
 };
-/** Selects node runtime packages from the Gateway's already validated plugin generation. */
 export declare function resolveNodeBootstrapPlugins(params: NodeBootstrapPluginSelection): Array<{
   id: string;
   root: string;
 }>;
-/** Immutable source archive within the running node's owning package, outside its dist inventory. */
 export declare function workerBundleArchiveRelativePath(sha256: string): string;
-/** Qualify only this installed bundled generation, without publishing a Gateway registry. */
 export declare function qualifyWorkerRuntimePlugins(options: {
   packageRoot: string;
   config: OpenClawConfig;
@@ -44,7 +42,6 @@ export type WorkerRuntimeArtifactExportOptions = Omit<NodeBootstrapArtifactOptio
   outputDirectory: string;
   signal?: AbortSignal;
 };
-/** Export the canonical node and worker bytes; installation and enrollment remain provider-owned. */
 export declare function prepareWorkerRuntimeArtifacts(options: WorkerRuntimeArtifactExportOptions): Promise<Readonly<{
   schema: "openclaw.worker-runtime-artifacts.v1";
   platform: NodeJS.Platform;
@@ -57,8 +54,12 @@ export declare function prepareWorkerRuntimeArtifacts(options: WorkerRuntimeArti
     buildId: string;
     manifestSha256?: string;
     install?: "bundle" | "npm";
+    platforms?: readonly {
+      platform: string;
+      arch: string;
+    }[];
     enabledPluginIds: readonly string[];
-    installLock?: TransferArtifact;
+    installLock?: Promise<TransferArtifact | undefined>;
   }>;
   workerBundle: Readonly<{
     bundleHash: WorkerAdmissionHandshake["bundleHash"];

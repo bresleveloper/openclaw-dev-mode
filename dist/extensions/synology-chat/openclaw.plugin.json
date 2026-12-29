@@ -3,7 +3,9 @@
   "categories": [
     "channels"
   ],
-  "doctorContract": {},
+  "doctorContract": {
+    "configRepair": true
+  },
   "name": "Synology Chat",
   "description": "Synology Chat channel plugin for OpenClaw channels and direct messages.",
   "activation": {
@@ -23,6 +25,34 @@
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
         "properties": {
+          "dmPolicy": {
+            "type": "string",
+            "enum": [
+              "allowlist",
+              "open",
+              "disabled"
+            ]
+          },
+          "accounts": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "dmPolicy": {
+                  "type": "string",
+                  "enum": [
+                    "allowlist",
+                    "open",
+                    "disabled"
+                  ]
+                }
+              },
+              "additionalProperties": {}
+            }
+          },
           "webhookUrl": {
             "type": "string"
           },
@@ -38,6 +68,12 @@
       "label": "Synology Chat",
       "description": "Connect your Synology NAS Chat to OpenClaw with full agent capabilities.",
       "uiHints": {
+        "dmPolicy": {
+          "help": "Synology Chat does not support pairing. Use dmPolicy=\"allowlist\" and add numeric Synology user IDs to allowedUserIds."
+        },
+        "accounts.*.dmPolicy": {
+          "help": "Synology Chat does not support pairing. Use dmPolicy=\"allowlist\" and add numeric Synology user IDs to allowedUserIds."
+        },
         "incomingUrl": {
           "sensitive": true
         },

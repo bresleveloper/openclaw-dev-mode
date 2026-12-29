@@ -1,0 +1,3 @@
+import{l as isRecord}from"./record-coerce-BTbqdJ3-.mjs";
+//!src/config/sessions/session-public-share.ts
+function clearSessionPublicShare(e){return{...e,publicShare:void 0}}function resolveSessionPublicShare(e){const t=e?.publicShare;if(!e||e.incognito===true||!isRecord(t)||t.sessionId!==e.sessionId||typeof t.id!==`string`||!/^[a-f0-9]{48}$/.test(t.id)||!Number.isSafeInteger(t.createdAt)||t.createdAt<0)return;return{id:t.id,sessionId:t.sessionId,createdAt:t.createdAt}}export{resolveSessionPublicShare as n,clearSessionPublicShare as t};

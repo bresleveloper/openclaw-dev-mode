@@ -28,7 +28,8 @@
 //
 // Regression checklist after an upstream upgrade:
 // - doctor-config-flow.ts: same stage functions, same arguments, same order (addDoctorLegacyIssues
-//   and normalizeCompatibilityConfigValues are async since 2026.11.10)? Same unknown-key half in
+//   and normalizeCompatibilityConfigValues are async since 2026.11.10; since 2026.12.22
+//   applyLegacyCompatibilityStep takes the contracts from readPluginDoctorContracts)? Same unknown-key half in
 //   applyRetiredConfigStep (config-flow-steps.ts)? Same rosterMigrationNeeded check
 //   (LEGACY_AGENT_ROSTER_RULES + listAgentEntries on sourceConfigBeforeMigrations, ownership
 //   stamp on the loaded config)? At 2026.11.10 doctor also treats an EMPTY roster as a migration
@@ -48,6 +49,7 @@ import { findLegacyConfigRuleIssues } from "../../config/legacy.shared.js";
 import type { ConfigValidationIssue, OpenClawConfig } from "../../config/types.js";
 import { validateConfigObjectRawWithPlugins } from "../../config/validation.js";
 import { formatErrorMessage } from "../../infra/errors.js";
+import { readPluginDoctorContracts } from "../../plugins/doctor-contract-registry.js";
 import { isRecord } from "../../utils.js";
 import { protectActiveAuthProfileConfig } from "../doctor-auth-profile-config.js";
 import { stripUnknownConfigKeys } from "../doctor-config-analysis.js";
@@ -168,7 +170,12 @@ export async function fixConfigContent(
     fixHints: [],
   };
 
+  const contracts = await readPluginDoctorContracts({
+    config: state.candidate,
+    surface: "configRepair",
+  });
   const legacyStep = applyLegacyCompatibilityStep({
+    contracts,
     snapshot,
     state,
     shouldRepair: true,

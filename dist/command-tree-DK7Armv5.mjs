@@ -1,0 +1,2 @@
+//!src/cli/program/command-tree.ts
+function getCommandHierarchy(e){const t=[];for(let n=e;n;n=n.parent??null)t.unshift(n);return t}function getRootCommand(e){let t=e;while(t.parent)t=t.parent;return t}function removeCommandByName(e,t){const n=e.commands;const r=n.findIndex(e=>e.name()===t||e.aliases().includes(t));if(r<0)return false;n.splice(r,1);return true}export{getRootCommand as n,removeCommandByName as r,getCommandHierarchy as t};

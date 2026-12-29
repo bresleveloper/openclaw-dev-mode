@@ -1,0 +1,1 @@
+import{n as wrapOllamaToolNames,t as normalizeOllamaToolCallName}from"./tool-name-aliases-B_KcZ5OK.mjs";export{normalizeOllamaToolCallName,wrapOllamaToolNames};

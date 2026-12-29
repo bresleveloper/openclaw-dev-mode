@@ -1,0 +1,1 @@
+const e=8388608;function takeSqliteBytePage(t,n,r=e){let i=[],a=e;for(let e of t){if(i.length===0&&e.bytes>r)throw n();if(e.bytes>r||e.bytes>a)return{rows:i,deferred:!0};a-=e.bytes,i.push(e)}return{rows:i,deferred:!1}}export{takeSqliteBytePage as n,e as t};

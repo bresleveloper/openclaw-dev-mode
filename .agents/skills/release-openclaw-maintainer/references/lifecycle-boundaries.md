@@ -1,15 +1,5 @@
 # Shared release lifecycle boundaries
 
-Use the [owner lifecycle's authority defaults](../references/release-owner.md#resolve-authority)
-for release-management requests: beta includes validated publication unless
-held; stable and extended-stable require publication approval. An explicit
-prepare-only request never authorizes publication. An explicit instruction to
-publish or complete a named release carries through its validated publication
-and verification; do not ask again unless identity, channel, scope, or material
-risk changes. Resolve and record the version before changing it; unspecified
-versions follow the lifecycle's approval rule. Ship authority for ordinary code
-is not release authority.
-
 An operator's explicit approval to do whatever is needed to prepare a named
 release is standing authority for the necessary preparation decisions and
 repairs. Carry it through candidate and tooling fixes, upgrade/migration design,
@@ -47,10 +37,15 @@ source, package bytes, version, and baselines. Keep independently trusted **P**
 requires a new request, admission, and successful parent, not a new C unless
 product source changes. Missing contracts need a deliberate Q repair or candidate
 backport, never a moving-main fallback. Follow the
-[qualification-tooling recovery procedure](../../../../docs/reference/full-release-validation/dispatch.md#recover-qualification-tooling-without-changing-the-candidate)
+[qualification-tooling recovery procedure](../../../../contributing/reference/full-release-validation/dispatch.md#recover-qualification-tooling-without-changing-the-candidate)
 and the CI skill's [C ≠ Q decision and command guide](../../release-openclaw-ci/SKILL.md#repair-release-tooling-without-changing-the-product-c--q).
-Use new Q for workflow/harness/collector repairs, P for admission/verifier/publisher
-repairs, and new C only for changed product bytes. Reuse the explicitly qualified
+Use new Q for changed qualification workflow/harness behavior, P for admission/aggregate/verifier/publisher
+repairs, and new C only for changed product bytes. For a drained FRV with a sealing/collector
+defect, first assess [receipt-backed aggregate recovery](../../release-openclaw-ci/SKILL.md#receipt-backed-aggregate-recovery):
+a reviewed P-only repair may authenticate the original admission, C/Q, child receipts,
+and unchanged artifact bytes without a fresh test run, even when same-parent continuation
+cannot restore its plan. Require a successful authenticated recovery aggregate; never
+relabel the original failed parent or bypass publication verification. Reuse the explicitly qualified
 parent through the checklist's `--full-release-validation-run-id` and `--skip-dispatch`;
 its `--workflow-sha` still selects P, and its fresh qualification defaults to Q=C.
 
@@ -63,12 +58,12 @@ publish-bytes defect. Name each cherry-pick in the handoff record. Not allowed:
 opportunistic backports, feature reverts, or a new base taken to "pick up" a
 fix that cherry-picks cleanly enough with a small conflict resolution.
 Explicit operator-approved additions follow the
-[owner intake procedure](../references/release-owner.md#prepare-and-admit-hotfixes):
+[owner intake procedure](../references/release-owner.md#prepare-and-admit-backports):
 record the changed scope and requalify the new candidate, never silently reuse
 invalidated proof. A manager's opportunity notification is not that approval.
 
 All release channels, including extended-stable, backport applicable release
-tooling and validation changes regardless of product-hotfix severity. Release
+tooling and validation changes regardless of product-backport severity. Release
 process improvements normally land on both branches, except independent
 qualification-only repairs and Q-only grant data as described below.
 Executable workflow, release-script, release-test, `RELEASING.md`, and release-skill changes
@@ -94,7 +89,7 @@ abandoned local cut branches, and stale `scripts/pr` worktrees. Then write the
 PR with the issue-ledger update; keep a findings notes file from the start of the
 release so it can be written from evidence.
 
-Published versions and final tags are immutable. Reuse successful exact-source
+Published versions and their tags are immutable. Reuse successful exact-source
 artifacts; do not rebuild or republish as an implicit retry. The active release
 is the work queue: no opportunistic moving-main fixes or backports. Classify
 failures, repair their owner, retry the affected surface, then reassess rather
@@ -113,3 +108,5 @@ or main closeout.
 Selected Windows Node, Linux/Windows/macOS Gateway, and native-app CI failures
 block release validation. Platform publishers retain their own artifact
 and updater contracts; report pending platforms and proof gaps accurately.
+
+For public-safe approval evidence, follow [public request packets](../references/fast-track.md#public-request-packets).

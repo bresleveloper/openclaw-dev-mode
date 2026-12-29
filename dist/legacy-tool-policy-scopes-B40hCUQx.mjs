@@ -1,0 +1,2 @@
+//!src/commands/doctor/shared/legacy-tool-policy-scopes.ts
+const TOOL_POLICY_ROOTS=[`tools`,`agents`,`channels`,`gateway`];function isToolPolicyPath(e){if(e.at(-1)===`tools`||e.includes(`toolsBySender`))return true;const t=e.lastIndexOf(`byProvider`);return t>=0&&e.slice(0,t).includes(`tools`)}export{isToolPolicyPath as n,TOOL_POLICY_ROOTS as t};

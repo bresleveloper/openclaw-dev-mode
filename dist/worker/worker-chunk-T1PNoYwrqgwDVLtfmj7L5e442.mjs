@@ -1,0 +1,1 @@
+import{n as e,t}from"./worker-chunk-iF6_DqMxclG1C7_i9UBbFj.mjs";t();export{e as registerBrowserRoutes};

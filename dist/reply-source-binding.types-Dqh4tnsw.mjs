@@ -1,0 +1,2 @@
+//!src/auto-reply/reply/reply-source-binding.types.ts
+const replySource=Symbol.for(`openclaw.replySourceInput`);const inputLane=Symbol.for(`openclaw.replyInputLane`);function bindReplyInputLane(e,t){const n=e&&{release:e,retainDelivery:t};return{[inputLane]:n}}function readReplyInputLane(e){return e?.[inputLane]}export{readReplyInputLane as n,replySource as r,bindReplyInputLane as t};

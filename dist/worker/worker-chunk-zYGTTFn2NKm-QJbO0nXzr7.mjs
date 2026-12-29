@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";import{$x as t,Qx as n}from"./worker-chunk-7CVRljB5lI-x_9PNZzobX9.mjs";function collectGitHubUpgradeWarnings(e){return t({dirName:`github`,artifactCandidates:[`upgrade-api.js`]})?.collectGitHubUpgradeWarnings(e)??[]}var r=e((()=>{n()}));export{r as n,collectGitHubUpgradeWarnings as t};

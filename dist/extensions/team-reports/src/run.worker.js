@@ -1,12 +1,12 @@
-import { n as GITHUB_ITEM_KINDS } from "../.setup/store-contract-Bp3uUP9F.mjs";
-import { i as memberSummary, r as countDescription, s as safeExternalUrl, t as TeamReportsStore } from "../.setup/store-a1nCDaMK.mjs";
 import { a as truncateGraphemes, o as buildRoster, r as boundReportDocument } from "../.setup/aggregate-Bt_HiV_r.mjs";
+import { n as GITHUB_ITEM_KINDS } from "../.setup/store-contract-Bp3uUP9F.mjs";
+import { i as memberSummary, r as countDescription, s as safeExternalUrl, t as TeamReportsStore } from "../.setup/store-Bge61dqc.mjs";
 import { z } from "zod";
 import { readErrorName } from "openclaw/plugin-sdk/error-runtime";
 import { createHash } from "node:crypto";
 import { serveWorkerTasks } from "openclaw/plugin-sdk/worker-task-server";
 import { sleepWithAbort } from "openclaw/plugin-sdk/runtime-env";
-import { fetchWithSsrFGuard } from "openclaw/plugin-sdk/ssrf-runtime";
+import { fetchWithSsrFGuard, ssrfPolicyFromHttpBaseUrlAllowedOrigin } from "openclaw/plugin-sdk/ssrf-runtime";
 import { parseRetryAfterHeaderSeconds } from "openclaw/plugin-sdk/retry-runtime";
 // extensions/team-reports/src/render/markdown.ts
 function text(value) {
@@ -55,7 +55,7 @@ var ApiResponseReadError = class extends Error {
 		this.kind = kind;
 	}
 };
-async function readApiResponse(url, headers, status) {
+async function readApiResponse(url, headers, status, policy) {
 	let release;
 	try {
 		status.stats.apiCalls = Number(status.stats.apiCalls) + 1;
@@ -68,7 +68,8 @@ async function readApiResponse(url, headers, status) {
 			timeoutMs: 3e4,
 			requireHttps: true,
 			maxRedirects: 0,
-			capture: false
+			capture: false,
+			policy
 		});
 		const response = result.response;
 		release = result.release;
@@ -335,6 +336,7 @@ var GithubClient = class {
 		this.status = status;
 		try {
 			this.base = parseApiBase(cfg.apiBaseUrl, "GitHub");
+			this.policy = ssrfPolicyFromHttpBaseUrlAllowedOrigin(this.base.href);
 		} catch {
 			throw new GithubSourceError("GitHub API base URL must be HTTPS without credentials, query, or fragment");
 		}
@@ -367,7 +369,7 @@ var GithubClient = class {
 					Accept: "application/vnd.github+json",
 					"X-GitHub-Api-Version": "2022-11-28",
 					Authorization: `Bearer ${this.cfg.token}`
-				}, this.status);
+				}, this.status, this.policy);
 				data = response.data;
 				if (response.status >= 200 && response.status < 300 && data === void 0) throw new GithubSourceError("Invalid JSON API response");
 			} catch (error) {

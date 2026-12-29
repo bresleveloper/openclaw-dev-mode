@@ -1,1 +1,1 @@
-import{t as loadGoogleLiveCatalog}from"../../provider-catalog-runtime-D4XVcUke.mjs";export{loadGoogleLiveCatalog};
+import{t as loadGoogleLiveCatalog}from"../../provider-catalog-runtime-BDyGWPlb.mjs";export{loadGoogleLiveCatalog};

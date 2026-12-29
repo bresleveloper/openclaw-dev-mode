@@ -1,5 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { redactSensitiveUrlLikeString } from "@openclaw/net-policy/redact-sensitive-url";
 import { normalizeOptionalString } from "@openclaw/normalization-core/string-coerce";
 import { sanitizeForLog } from "../../../packages/terminal-core/src/ansi.js";
@@ -9,17 +10,22 @@ import { formatErrorMessage } from "../../infra/errors.js";
 import { acquireGitSource } from "../../infra/git-source.js";
 import { sanitizeHostExecEnv } from "../../infra/host-env-security.js";
 import { withInstallWorkspace } from "../../infra/install-source-utils.js";
+import { hasNodeErrorCode } from "../../infra/path-guards.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
-import { isImmutableGitCommitRef, parseGitPluginSpec } from "../../plugins/git-install.js";
+import { isImmutableGitCommitRef, parseGitPluginSpec } from "../../plugins/git-source-spec.js";
 import type { InstallSafetyOverrides } from "../../plugins/install-security-scan.types.js";
+import { runCommandWithTimeout } from "../../process/exec.js";
 import { resolveUserPath } from "../../utils.js";
 import {
   loadSingleSkillDirectory,
   type LocalSkillLoadDiagnostic,
 } from "../loading/local-loader.js";
+import { readSkillSourceInstall } from "../loading/skill-entry-metadata.js";
 import { resolveSkillDiscoveryLimits } from "../loading/skill-root-discovery.js";
+import { loadSkillRootRecords } from "../loading/skill-root-loader.js";
+import { tryRealpath } from "../loading/symlink-targets.js";
 import { installExtractedSkillRoot } from "./archive-install.js";
-import { validateRequestedSkillSlug } from "./install-paths.js";
+import { resolveWorkspaceSkillInstallDir, validateRequestedSkillSlug } from "./install-paths.js";
 import { recordSkillSourceInstall, type SkillSourceOrigin } from "./source-install-metadata.js";
 
 const log = createSubsystemLogger("skills");
@@ -47,43 +53,142 @@ type InstalledSkillSource = {
   git?: SkillSourceOrigin["git"];
 };
 
+function resolveChosenSkillName(params: {
+  workspaceDir: string;
+  slug: string;
+  explicit: boolean;
+  originalName: string | undefined;
+  config?: OpenClawConfig;
+}): string | undefined {
+  const targetDir = resolveWorkspaceSkillInstallDir(params.workspaceDir, params.slug);
+  const installed = readSkillSourceInstall(targetDir);
+  if (!params.explicit) {
+    return installed?.name;
+  }
+  if (!params.originalName || installed?.slug !== params.slug || installed.name) {
+    return params.slug;
+  }
+  const targetRealPath = tryRealpath(targetDir);
+  const keepsSlug = loadSkillRootRecords({
+    dir: path.dirname(targetDir),
+    source: "openclaw-workspace",
+    config: params.config,
+    onDiagnostic: () => {},
+  }).some(({ skill }) => {
+    const isTarget = tryRealpath(skill.baseDir) === targetRealPath;
+    return isTarget ? skill.name === params.slug : skill.name === params.originalName;
+  });
+  return keepsSlug ? params.slug : undefined;
+}
+
+const gitCommandEnv = () => ({
+  baseEnv: {},
+  env: sanitizeHostExecEnv({
+    baseEnv: { ...process.env, GIT_CONFIG_NOSYSTEM: "1", GIT_TERMINAL_PROMPT: "0" },
+    blockPathOverrides: false,
+  }),
+});
+
+// A Git export deliberately omits history and local edits. Unlike a directory
+// install, even replacing the source itself with the staged copy loses data.
+async function assertGitReplacementSafe(url: string, target: string, timeoutMs?: number) {
+  const targetStat = await fs.stat(target, { bigint: true }).catch((error: unknown) => {
+    if (!hasNodeErrorCode(error, "ENOENT")) {
+      throw error;
+    }
+  });
+  if (!targetStat) {
+    return;
+  }
+  const refuse = () =>
+    new Error("Cannot safely replace this skill from local Git. Use a different --as name.");
+  // Do not mistake an insteadOf rewrite to a local checkout for a network clone.
+  const resolved = await runCommandWithTimeout(["git", "ls-remote", "--get-url", "--", url], {
+    ...gitCommandEnv(),
+    timeoutMs: timeoutMs ?? 120_000,
+  });
+  if (resolved.code !== 0 || resolved.stdout.replace(/\r?\n$/, "") !== url) {
+    throw refuse();
+  }
+  if (/^(?:https?|ssh|git):\/\//i.test(url) || /^[^/@:\s]+@[^/:\s]+:/.test(url)) {
+    return;
+  }
+  // Only allow a verifiably separate, ordinary checkout. Avoid URL normalization
+  // changing Git's path, and refuse indirection rather than following gitfiles,
+  // shared object stores or links that may themselves be removed with the target.
+  try {
+    const fileUrl = /^file:\/\//i.test(url);
+    const local = fileUrl ? fileURLToPath(url) : url;
+    if (fileUrl && (/[?\\]/.test(url) || decodeURIComponent(url).split("/").includes(".."))) {
+      throw refuse();
+    }
+    if (local.split(path.sep).includes("..")) {
+      throw refuse();
+    }
+    const root = path.resolve(local);
+    for (let dir = root; ; dir = path.dirname(dir)) {
+      const stat = await fs.lstat(dir, { bigint: true });
+      if (!stat.isDirectory() || (stat.dev === targetStat.dev && stat.ino === targetStat.ino)) {
+        throw refuse();
+      }
+      if (path.dirname(dir) === dir) {
+        break;
+      }
+    }
+    const gitDir = path.join(root, ".git");
+    if (!(await fs.lstat(gitDir)).isDirectory()) {
+      throw refuse();
+    }
+    for (const dir of [".", "objects", "objects/info", "refs"]) {
+      const entries = await fs.readdir(path.join(gitDir, dir), { withFileTypes: true });
+      if (
+        entries.some(
+          (entry) => entry.isSymbolicLink() || /^(?:commondir|alternates)$/i.test(entry.name),
+        )
+      ) {
+        throw refuse();
+      }
+    }
+  } catch {
+    throw refuse();
+  }
+}
+
 async function installLocalSkillDir(
   params: Omit<SkillSourceInstallParams, "spec"> & {
     sourceDir: string;
     sourceSpec: string;
+    gitUrl?: string;
     source: "path" | "git";
     fallbackLabel: string;
     git?: SkillSourceOrigin["git"];
   },
 ): Promise<InstalledSkillSource> {
-  const slug = await (async (): Promise<string> => {
-    const { sourceDir, fallbackLabel, slug: slugInput, config } = params;
-    const explicit = normalizeOptionalString(slugInput);
-    const requestedSlug = explicit ? validateRequestedSkillSlug(explicit) : undefined;
-    let rootRealPath: string;
-    try {
-      rootRealPath = await fs.realpath(sourceDir);
-    } catch (error) {
-      throw new Error(`Skill path not found: ${sourceDir}`, { cause: error });
-    }
-    const diagnostics: LocalSkillLoadDiagnostic[] = [];
-    // Discovery owns the content rules. Install copies source bytes into a new
-    // file, so a hardlinked SKILL.md does not remain a hardlink after install.
-    // Rejecting that source link here would fail a skill the staged copy can load.
-    const loaded = loadSingleSkillDirectory({
-      skillDir: rootRealPath,
-      rootRealPath,
-      source: "source-install",
-      maxBytes: resolveSkillDiscoveryLimits(config).maxSkillFileBytes,
-      rejectHardlinks: false,
-      onDiagnostic: (diagnostic) => {
-        diagnostics.push(diagnostic);
-      },
-    });
-    if (!loaded) {
-      const message = diagnostics[0]?.message ?? "SKILL.md is missing";
-      throw new Error(`Skill source is not loadable: ${message}`);
-    }
+  const { sourceDir, fallbackLabel, slug: slugInput, config } = params;
+  const explicit = normalizeOptionalString(slugInput);
+  const requestedSlug = explicit ? validateRequestedSkillSlug(explicit) : undefined;
+  let rootRealPath: string;
+  try {
+    rootRealPath = await fs.realpath(sourceDir);
+  } catch (error) {
+    throw new Error(`Skill path not found: ${sourceDir}`, { cause: error });
+  }
+  const diagnostics: LocalSkillLoadDiagnostic[] = [];
+  const loaded = loadSingleSkillDirectory({
+    skillDir: rootRealPath,
+    rootRealPath,
+    source: "source-install",
+    maxBytes: resolveSkillDiscoveryLimits(config).maxSkillFileBytes,
+    rejectHardlinks: false,
+    onDiagnostic: (diagnostic) => {
+      diagnostics.push(diagnostic);
+    },
+  });
+  if (!loaded) {
+    const message = diagnostics[0]?.message ?? "SKILL.md is missing";
+    throw new Error(`Skill source is not loadable: ${message}`);
+  }
+  const slug = (() => {
     if (requestedSlug) {
       return requestedSlug;
     }
@@ -91,9 +196,7 @@ async function installLocalSkillDir(
     if (frontmatterName) {
       try {
         return validateRequestedSkillSlug(frontmatterName);
-      } catch {
-        // Invalid display names use the source label instead.
-      }
+      } catch {}
     }
     return validateRequestedSkillSlug(fallbackLabel);
   })();
@@ -102,11 +205,26 @@ async function installLocalSkillDir(
   if (access && !access.recordSkillSourceInstall) {
     throw new Error("Remote workspace skill source tracking is unavailable");
   }
+  if (params.force && params.gitUrl && !access) {
+    await assertGitReplacementSafe(
+      params.gitUrl,
+      resolveWorkspaceSkillInstallDir(params.workspaceDir, slug),
+      params.timeoutMs,
+    );
+  }
+  const name = resolveChosenSkillName({
+    workspaceDir: params.workspaceDir,
+    slug,
+    explicit: requestedSlug !== undefined,
+    originalName: normalizeOptionalString(loaded.frontmatter.name),
+    config,
+  });
   const recordInstall = access?.recordSkillSourceInstall ?? recordSkillSourceInstall;
   const install = await installExtractedSkillRoot({
     workspaceDir: params.workspaceDir,
     slug,
-    extractedRoot: params.sourceDir,
+    extractedRoot: rootRealPath,
+    sourceInputPath: sourceDir,
     mode: params.force ? "update" : "install",
     timeoutMs: params.timeoutMs,
     logger: params.logger,
@@ -144,6 +262,7 @@ async function installLocalSkillDir(
       source: params.source,
       spec: params.sourceSpec,
       slug,
+      ...(name ? { name } : {}),
       installedAt: Date.now(),
       ...(params.git ? { git: params.git } : {}),
     },
@@ -180,13 +299,7 @@ async function installGitSkill(params: SkillSourceInstallParams): Promise<Instal
       repoDir,
       refMode: "resolve-remote",
       timeoutMs: params.timeoutMs,
-      commandEnv: () => ({
-        baseEnv: {},
-        env: sanitizeHostExecEnv({
-          baseEnv: { ...process.env, GIT_CONFIG_NOSYSTEM: "1", GIT_TERMINAL_PROMPT: "0" },
-          blockPathOverrides: false,
-        }),
-      }),
+      commandEnv: gitCommandEnv,
     });
     if (!acquired.ok) {
       throw new Error(acquired.error);
@@ -210,6 +323,7 @@ async function installGitSkill(params: SkillSourceInstallParams): Promise<Instal
     return await installLocalSkillDir({
       ...params,
       sourceDir: exportDir,
+      gitUrl: parsed.url,
       sourceSpec: redactSensitiveUrlLikeString(parsed.normalizedSpec),
       source: "git",
       fallbackLabel: path.basename(parsed.label),
@@ -222,9 +336,14 @@ export function isSkillSourceInstallSpec(raw: string): boolean {
   const trimmed = raw.trim();
   return (
     trimmed.toLowerCase().startsWith("git:") ||
+    trimmed === "." ||
+    trimmed === ".." ||
     trimmed.startsWith("./") ||
+    trimmed.startsWith(".\\") ||
     trimmed.startsWith("../") ||
+    trimmed.startsWith("..\\") ||
     trimmed.startsWith("~/") ||
+    trimmed.startsWith("~\\") ||
     path.isAbsolute(trimmed)
   );
 }

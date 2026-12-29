@@ -1,1 +1,1 @@
-export { t as twitchPlugin } from "./.setup/plugin-B2l8TCND.mjs";
+export { t as twitchPlugin } from "./.setup/plugin-BQlFSjMO.mjs";

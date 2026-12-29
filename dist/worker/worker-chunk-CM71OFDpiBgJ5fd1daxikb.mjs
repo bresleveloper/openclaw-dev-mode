@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";function createChatHistoryReset(e){let n={kind:`reset`};return t.set(n,e),n}function getChatHistoryResetReason(e){return t.get(e)??`unknown`}var t,n=e((()=>{t=/* @__PURE__ */ new WeakMap}));export{getChatHistoryResetReason as n,n as r,createChatHistoryReset as t};

@@ -1,0 +1,1 @@
+import{t as e}from"./string-coerce-BmIZx41i.mjs";import t from"node:path";const n=2097152,r=/* @__PURE__ */ new Set([`.png`,`.jpg`,`.jpeg`,`.gif`,`.webp`,`.svg`]);function isSupportedLocalAvatarExtension(n){let i=e(t.extname(n));return r.has(i)}export{n,isSupportedLocalAvatarExtension as t};

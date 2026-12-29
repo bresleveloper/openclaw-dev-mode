@@ -1,1 +1,1 @@
-import{n as ReefChannelConfigSchema}from"../../config-schema-C4_lwVNs.mjs";export{ReefChannelConfigSchema};
+import{n as ReefChannelConfigSchema}from"../../config-schema-D0D_O_f-.mjs";export{ReefChannelConfigSchema};

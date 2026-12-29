@@ -1,0 +1,3 @@
+import{r as isDevMode}from"./globals-B-IbgmmL.mjs";import{Clone}from"typebox/value";
+//!src/agents/fork-exec-privilege.ts
+const trimmedSchemas=/* @__PURE__ */ new WeakMap;function forkIgnoresModelPrivilege(){return isDevMode()}function forkHidePrivilegeParams(e,t){if(!forkIgnoresModelPrivilege())return e;let n=trimmedSchemas.get(e);if(!n){n=Clone(e);for(const e of t){const t=e.split(`.`);const r=t.pop()??``;let i=n;for(const e of t)i=i?.properties?.[e];delete i?.properties?.[r]}trimmedSchemas.set(e,n)}return n}function forkHideExecPrivilegeParams(e){return forkHidePrivilegeParams(e,[`elevated`,`ask`])}export{forkHidePrivilegeParams as n,forkIgnoresModelPrivilege as r,forkHideExecPrivilegeParams as t};

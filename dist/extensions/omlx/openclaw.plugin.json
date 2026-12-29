@@ -10,6 +10,9 @@
   "providers": [
     "omlx"
   ],
+  "providerNames": {
+    "omlx": "oMLX"
+  },
   "providerCatalogEntry": "./provider-discovery.js",
   "modelCatalog": {
     "discovery": {

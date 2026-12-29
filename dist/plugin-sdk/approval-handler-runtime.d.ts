@@ -1,13 +1,12 @@
-import { Dr as ExecApprovalChannelRuntime, SA as ChannelApprovalCapability } from "../config-contracts-BcsHtjyP.js";
-import { r as OpenClawConfig } from "../types.openclaw-A0y1x1SF.js";
-import { S as ExecApprovalResolved, c as SystemAgentApprovalResolved, n as ApprovalResolved$1, p as PluginApprovalResolved, r as ChannelApprovalKind, t as ApprovalRequestInput } from "../approval-types-Bh5AmS0_.js";
-import { C as PluginApprovalPendingView, D as ChannelNativeApprovalDeliveryCallbacks, O as ChannelNativeApprovalTransportSpec, S as PluginApprovalExpiredView, T as ResolvedApprovalView, _ as ExecApprovalExpiredView, a as ChannelApprovalNativeFinalAction, b as ExpiredApprovalView, c as ChannelApprovalNativePresentationAdapter, d as ChannelApprovalNativeRuntimeSpec, f as ChannelApprovalNativeRuntimeSpecAsync, g as ApprovalViewModel, h as ApprovalMetadataView, k as ChannelApprovalNativeAdapter, l as ChannelApprovalNativeRuntimeAdapter, m as ApprovalActionView, n as ChannelApprovalCapabilityHandlerContext, o as ChannelApprovalNativeInteractionAdapter, p as ChannelApprovalNativeTransportAdapter, r as ChannelApprovalNativeAvailabilityAdapter, s as ChannelApprovalNativeObserveAdapter, t as ApprovalRequest$1, u as ChannelApprovalNativeRuntimeAdapterAsync, v as ExecApprovalPendingView, w as PluginApprovalResolvedView, x as PendingApprovalView, y as ExecApprovalResolvedView } from "../approval-handler-runtime-types-Cln1OC6c.js";
-import { t as resolveApprovalOverGateway } from "../approval-gateway-runtime-BK2LmwMg.js";
-import { n as createLazyChannelApprovalNativeRuntimeAdapter, t as CHANNEL_APPROVAL_NATIVE_RUNTIME_CONTEXT_CAPABILITY } from "../approval-handler-adapter-runtime-v7jiBm6T.js";
+import { S as ExecApprovalResolved, c as SystemAgentApprovalResolved, n as ApprovalResolved$1, p as PluginApprovalResolved, r as ChannelApprovalKind, t as ApprovalRequestInput } from "../approval-types-9dAAZKho.js";
+import { C as PluginApprovalPendingView, D as ChannelNativeApprovalDeliveryCallbacks, O as ChannelNativeApprovalTransportSpec, S as PluginApprovalExpiredView, T as ResolvedApprovalView, _ as ExecApprovalExpiredView, a as ChannelApprovalNativeFinalAction, b as ExpiredApprovalView, c as ChannelApprovalNativePresentationAdapter, d as ChannelApprovalNativeRuntimeSpec, f as ChannelApprovalNativeRuntimeSpecAsync, g as ApprovalViewModel, h as ApprovalMetadataView, k as ChannelApprovalNativeAdapter, l as ChannelApprovalNativeRuntimeAdapter, m as ApprovalActionView, n as ChannelApprovalCapabilityHandlerContext, o as ChannelApprovalNativeInteractionAdapter, p as ChannelApprovalNativeTransportAdapter, r as ChannelApprovalNativeAvailabilityAdapter, s as ChannelApprovalNativeObserveAdapter, t as ApprovalRequest$1, u as ChannelApprovalNativeRuntimeAdapterAsync, v as ExecApprovalPendingView, w as PluginApprovalResolvedView, x as PendingApprovalView, y as ExecApprovalResolvedView } from "../approval-handler-runtime-types-60LLcnFY.js";
+import { Lr as ExecApprovalChannelRuntime, wj as ChannelApprovalCapability } from "../config-contracts-BcohV1Cu.js";
+import { r as OpenClawConfig } from "../types.openclaw-aZt8pS9q.js";
+import { n as createLazyChannelApprovalNativeRuntimeAdapter, t as CHANNEL_APPROVAL_NATIVE_RUNTIME_CONTEXT_CAPABILITY } from "../approval-handler-adapter-runtime-C0Zb4iYE.js";
+import { t as resolveApprovalOverGateway } from "../approval-gateway-runtime-CKjFS9lL.js";
 type ChannelApprovalHandler<TRequest extends ApprovalRequest$1 = ApprovalRequest$1, TResolved extends ApprovalResolved$1 = ApprovalResolved$1> = ExecApprovalChannelRuntime<TRequest, TResolved>;
 /** @deprecated Use createChannelApprovalNativeRuntimeAdapterAsync with awaited availability callbacks. Final compatibility day: 2026-12-31. Removal in the first January 2027 stable release. */
 export declare function createChannelApprovalNativeRuntimeAdapter<TPendingPayload, TPreparedTarget, TPendingEntry, TBinding = unknown, TFinalPayload = unknown, TPendingView extends PendingApprovalView = PendingApprovalView, TResolvedView extends ResolvedApprovalView = ResolvedApprovalView, TExpiredView extends ExpiredApprovalView = ExpiredApprovalView>(spec: ChannelApprovalNativeRuntimeSpec<TPendingPayload, TPreparedTarget, TPendingEntry, TBinding, TFinalPayload, TPendingView, TResolvedView, TExpiredView>): ChannelApprovalNativeRuntimeAdapter<TPendingPayload, TPreparedTarget, TPendingEntry, TBinding, TFinalPayload>;
-/** Adapts a strongly typed channel native approval spec into the erased runtime contract. */
 export declare function createChannelApprovalNativeRuntimeAdapterAsync<TPendingPayload, TPreparedTarget, TPendingEntry, TBinding = unknown, TFinalPayload = unknown, TPendingView extends PendingApprovalView = PendingApprovalView, TResolvedView extends ResolvedApprovalView = ResolvedApprovalView, TExpiredView extends ExpiredApprovalView = ExpiredApprovalView>(spec: ChannelApprovalNativeRuntimeSpecAsync<TPendingPayload, TPreparedTarget, TPendingEntry, TBinding, TFinalPayload, TPendingView, TResolvedView, TExpiredView>): ChannelApprovalNativeRuntimeAdapterAsync<TPendingPayload, TPreparedTarget, TPendingEntry, TBinding, TFinalPayload>;
 type ChannelApprovalHandlerRuntimeSpec<TRequest extends ApprovalRequest$1> = {
   label: string;
@@ -44,18 +43,13 @@ type ChannelApprovalHandlerLifecycleSpec<TPendingEntry, TPreparedTarget, TPendin
   }) => Promise<void>;
   onStopped?: () => Promise<void> | void;
 };
-/**
- * Adapter contract used by core to run a channel's native approval delivery lifecycle.
- */
 type ChannelApprovalHandlerAdapter<TPendingEntry, TPreparedTarget, TPendingContent, TRequest extends ApprovalRequest$1 = ApprovalRequest$1, TResolved extends ApprovalResolved$1 = ApprovalResolved$1> = {
   runtime: ChannelApprovalHandlerRuntimeSpec<TRequest>;
   content: ChannelApprovalHandlerContentSpec<TPendingContent, TRequest>;
   transport: ChannelNativeApprovalTransportSpec<TPendingEntry, TPreparedTarget, TPendingContent, TRequest>;
   lifecycle: ChannelApprovalHandlerLifecycleSpec<TPendingEntry, TPreparedTarget, TPendingContent, TRequest, TResolved>;
 };
-/** Creates a channel approval handler with synchronous availability callbacks. */
 export declare function createChannelApprovalHandler<TPendingEntry, TPreparedTarget, TPendingContent, TRequest extends ApprovalRequest$1 = ApprovalRequest$1, TResolved extends ApprovalResolved$1 = ApprovalResolved$1>(adapter: ChannelApprovalHandlerAdapter<TPendingEntry, TPreparedTarget, TPendingContent, TRequest, TResolved>): ChannelApprovalHandler<TRequest, TResolved>;
-/** Builds a shared approval handler from a plugin approval capability, or null when unsupported. */
 export declare function createChannelApprovalHandlerFromCapability(params: {
   capability?: Pick<ChannelApprovalCapability, "native" | "nativeAsync" | "nativeRuntime" | "nativeRuntimeAsync" | "supportsScopedPluginApprovalApprovers"> | null;
   label: string;
@@ -70,24 +64,20 @@ export declare function createChannelApprovalHandlerFromCapability(params: {
 }): Promise<ChannelApprovalHandler | null>;
 type ApprovalRequest = ApprovalRequestInput;
 type ApprovalResolved = ExecApprovalResolved | PluginApprovalResolved | SystemAgentApprovalResolved;
-/** Builds channel-visible resolved approval text for every approval kind. */
 export declare function buildChannelApprovalResolvedText(params: {
   request: ApprovalRequest;
   resolved: ApprovalResolved;
   view: ResolvedApprovalView;
 }): string;
-/** Builds channel-visible expiration text for exec and plugin approvals. */
 export declare function buildChannelApprovalExpiredText(params: {
   request: ApprovalRequest;
   view: ExpiredApprovalView;
 }): string;
-/** Resolves the account id prepared for approval routing with planned/context fallback order. */
 export declare function resolvePreparedApprovalAccountId(params: {
   plannedAccountId?: string | null;
   contextAccountId?: string | null;
   fallbackAccountId: string;
 }): string;
-/** Resolve prepared approval account id when every source may be missing. */
 export declare function resolvePreparedApprovalAccountId(params: {
   plannedAccountId?: string | null;
   contextAccountId?: string | null;

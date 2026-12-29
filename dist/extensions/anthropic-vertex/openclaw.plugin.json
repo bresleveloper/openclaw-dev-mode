@@ -12,6 +12,9 @@
   "providers": [
     "anthropic-vertex"
   ],
+  "providerNames": {
+    "anthropic-vertex": "Claude on Vertex AI"
+  },
   "providerCatalogEntry": "./provider-discovery.js",
   "syntheticAuthRefs": [
     "anthropic-vertex"

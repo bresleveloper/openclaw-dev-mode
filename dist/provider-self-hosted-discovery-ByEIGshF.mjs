@@ -1,0 +1,1 @@
+import{i as resolveSelfHostedModelReasoning,n as discoverOpenAICompatibleSelfHostedProvider,r as recordOpenAICompatibleModelFacts,t as discoverOpenAICompatibleLocalModels}from"./provider-self-hosted-discovery-CXjnUTEt.mjs";export{discoverOpenAICompatibleLocalModels,discoverOpenAICompatibleSelfHostedProvider,recordOpenAICompatibleModelFacts,resolveSelfHostedModelReasoning};

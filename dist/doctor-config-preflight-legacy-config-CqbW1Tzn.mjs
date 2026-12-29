@@ -1,0 +1,1 @@
+import{i as prepareDoctorConfigRecovery,n as hasPendingLegacyDoctorConfigFile,r as migrateLegacyDoctorConfig,t as hasDoctorConfigRecoveryWork}from"./doctor-config-preflight-legacy-config-DLezC4bi.mjs";export{hasDoctorConfigRecoveryWork,hasPendingLegacyDoctorConfigFile};

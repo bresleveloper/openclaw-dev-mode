@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";function createAuthProfileUsageReceipt(e){return{store:e,result:void 0,publication:{credentialsChanged:!1,profileSetChanged:!1,stateChanged:!1,selectionChanged:!1,profileIds:[]}}}var t=e((()=>{}));export{t as n,createAuthProfileUsageReceipt as t};

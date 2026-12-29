@@ -1,0 +1,1 @@
+import{l as e}from"./worker-chunk-4WRWDISD_BUgbPcKi7qiRr.mjs";import{n as t,r as n}from"./worker-chunk-j_IK-4pJ0iImJvA5mj4ZFN.mjs";n();export{t as formatUninstallActionLabels,e as resolveUninstallChannelConfigKeys};

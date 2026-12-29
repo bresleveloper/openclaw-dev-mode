@@ -1,0 +1,1 @@
+function restoreNativeErrorResponse(e){let t=e.cause?Object.assign(Error(e.cause.message),e.cause):void 0;return Object.assign(Error(e.message,t?{cause:t}:void 0),{name:e.name,code:e.code,errcode:e.errcode})}export{restoreNativeErrorResponse as t};

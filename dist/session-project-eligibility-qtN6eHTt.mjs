@@ -1,0 +1,3 @@
+import{t as WORKSPACE_PROJECT_ID_PREFIX}from"./workspace-project-id-CnTGU6y9.mjs";
+//!src/config/sessions/session-project-eligibility.ts
+function isUnboundProjectSession(e,t,n){return!(e.worktree||e.repositoryWorkspaceId||e.projectId&&e.projectId!==`${`workspace:`}${t}`||e.deviceFolder||e.execNode||e.pendingWorktree||e.pendingProjectGitUrl||e.sessionRoot!==void 0&&e.sessionRoot!==n)}export{isUnboundProjectSession as t};

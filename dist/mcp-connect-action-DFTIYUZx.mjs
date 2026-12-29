@@ -1,0 +1,3 @@
+import{a as asOptionalRecord}from"./record-coerce-BTbqdJ3-.mjs";
+//!src/agents/mcp-connect-action.ts
+function readMcpConnectAction(e){const t=asOptionalRecord(asOptionalRecord(asOptionalRecord(e)?.details)?.mcpConnect);const n=typeof t?.serverName===`string`?t.serverName.trim():``;const r=typeof t?.authorizationUrl===`string`?t.authorizationUrl.trim():``;const i=URL.parse(r);if(!n||i?.protocol!==`http:`&&i?.protocol!==`https:`)return;return{serverName:n,authorizationUrl:r}}export{readMcpConnectAction as t};

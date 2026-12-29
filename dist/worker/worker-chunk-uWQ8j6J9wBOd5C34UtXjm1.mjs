@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";function markTranscriptCommand(e,n){e[t]??=n}function isTranscriptCommand(e,n=e.commandText){return e[t]??(e.Transcript!==void 0&&n===e.Transcript.replace(/\\n/g,` `).trim())}var t,n=e((()=>{t=Symbol.for(`openclaw.transcriptCommand`)}));export{isTranscriptCommand as n,markTranscriptCommand as r,n as t};

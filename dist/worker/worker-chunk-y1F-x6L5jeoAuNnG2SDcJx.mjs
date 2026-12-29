@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";var t,n=e((()=>{t=Symbol.for(`openclaw.pluginCommandDispatch`)}));export{n,t};

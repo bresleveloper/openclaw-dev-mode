@@ -1,0 +1,3 @@
+import{s as isOpenClawIdProfileMember}from"./tunnel-principal-BM3TBHrc.mjs";
+//!src/gateway/operator-role-enforcement.ts
+function isNamedOperatorRoleEnforcementEnabled(e){return e?.gateway?.roles?.default!==void 0}function isOperatorRoleEnforcedFor(e,t){return isNamedOperatorRoleEnforcementEnabled(e)||e?.gateway?.roles!==void 0&&t.openclawIdMember}function operatorRoleSubject(e){return{profileId:e?.profileId??e?.id,openclawIdMember:e?.invitePlaceholder===true||isOpenClawIdProfileMember(e?.openclawIdAccountIds)}}export{isOperatorRoleEnforcedFor as n,operatorRoleSubject as r,isNamedOperatorRoleEnforcementEnabled as t};

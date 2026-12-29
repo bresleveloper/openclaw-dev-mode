@@ -1,0 +1,1 @@
+import{n as e}from"./shared-worker-host-rolldown-runtime-DeXwQ7rC.mjs";import{n as t,t as n}from"./shared-worker-host-subsystem-BE1xuHWJ.mjs";function reportSlowWorkerDelivery(e){r.warn(`slow SQLite worker delivery`,e)}var r;e((()=>{t(),r=n(`worker/delivery`)}))();export{reportSlowWorkerDelivery};

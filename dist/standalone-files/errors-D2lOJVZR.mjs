@@ -1,0 +1,1 @@
+import{a as e}from"./error-coercion-AIKMMQJR.mjs";import{c as t}from"./redact-DlGcQa8A.mjs";function readErrorCause(e){if(e&&typeof e==`object`)return e.cause}function formatErrorMessage(n){return e(n,{redact:t})}export{readErrorCause as n,formatErrorMessage as t};

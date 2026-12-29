@@ -1,0 +1,1 @@
+import{s as e,u as t}from"./worker-chunk-gN_NEFzIWG-_Ly2yT1xtcI.mjs";import{a as n,i as r,n as i,r as a,t as o}from"./worker-chunk-PojjS2JiRLJ44kF6rKa5Cu.mjs";n();export{o as STRUCTURED_INPUT_URL_COMPLETED_LABEL,i as compileStructuredInputForm,a as compileStructuredInputQuestions,r as compileStructuredInputUrl,e as isStructuredInputRecord,t as snapshotStructuredInput};

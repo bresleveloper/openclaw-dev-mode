@@ -1,0 +1,1 @@
+import{n as setFutureWorkerSemiSpaceMiB,t as enableGatewayExternalMemoryAccounting}from"./worker-heap-flag-CPNAxkvb.mjs";export{enableGatewayExternalMemoryAccounting};

@@ -1,0 +1,9 @@
+import{n as resolveSkillReadPath}from"./workspace-skill-read-path-CYdhpMuI.mjs";import{n as decodeSkillXml,r as escapeSkillXml}from"./skill-contract-QsI-EqcJ.mjs";
+//!src/skills/loading/skill-prompt-catalog.ts
+const SKILL_NAME_PATTERN=/^[ ]{4}<name>(.*)<\/name>$/mu;const SKILL_LOCATION_PATTERN=/^[ ]{4}<location>(.*)<\/location>$/mu;const SKILL_BLOCK_PATTERN=/\n[ ]{2}<skill>\n[\s\S]*?\n[ ]{2}<\/skill>/g;const[CATALOG_OPEN,CATALOG_CLOSE]=[`
+<available_skills>
+`,`
+</available_skills>
+`];function readSkillField(e,t){const n=t.exec(e)?.[1];return n===void 0?void 0:decodeSkillXml(n)}function parseSkillsPromptCatalog(e){const t=[];mapSkillsPromptCatalog(e,(e,n)=>void(n&&t.push({name:e,location:n})));return t}function mapSkillsPromptCatalog(e,t,n=e=>e){const r=`\n${e}\n`;const i=r.indexOf(CATALOG_OPEN);const a=r.indexOf(CATALOG_CLOSE,i);const o=r.includes(CATALOG_OPEN,i+1)||r.includes(CATALOG_CLOSE,a+1);if(i<0||a<0||o)return i<0&&!r.includes(CATALOG_CLOSE)?n(e):void 0;const[s,c]=[i+CATALOG_OPEN.length-2,a-1];let l=s;let u=n(e.slice(0,s));for(const{0:r,index:i}of e.slice(s,c).matchAll(SKILL_BLOCK_PATTERN)){const a=readSkillField(r,SKILL_NAME_PATTERN);if(e.slice(l,s+i).trim()||!a)return;const o=t(a,readSkillField(r,SKILL_LOCATION_PATTERN)??``);const c=o&&`    <location>${escapeSkillXml(o.location)}</location>`;const d=(c?r.replace(SKILL_LOCATION_PATTERN,()=>c):r).split(`
+`).map(e=>SKILL_LOCATION_PATTERN.test(e)?e:n(e)).join(`
+`);u+=e.slice(l,s+i)+(o===null?``:d);l=s+i+r.length}return e.slice(l,c).trim()?void 0:u+n(e.slice(l))}function projectSkillsPromptCatalog(e,t){const n=mapSkillsPromptCatalog(e,e=>{const n=t.find(t=>t.name===e);return!n?null:n.filePath.startsWith(`node://`)?void 0:{location:resolveSkillReadPath(n)}});if(n===void 0)throw new Error(`This session's skills catalog is unreadable. Start a new session.`);return n}export{parseSkillsPromptCatalog as n,projectSkillsPromptCatalog as r,mapSkillsPromptCatalog as t};

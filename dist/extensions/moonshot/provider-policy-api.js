@@ -1,4 +1,4 @@
-import { t as openclaw_plugin_default } from "./.setup/openclaw.plugin-Bi0KIJRp.mjs";
+import { t as openclaw_plugin_default } from "./.setup/openclaw.plugin-CSuPh5kU.mjs";
 // extensions/moonshot/provider-policy-api.ts
 const MOONSHOT_BASE_URL = "https://api.moonshot.ai/v1";
 const MOONSHOT_CN_BASE_URL = "https://api.moonshot.cn/v1";

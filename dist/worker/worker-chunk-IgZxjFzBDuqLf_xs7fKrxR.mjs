@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";import{r as t,t as n}from"./worker-chunk-UU5DHEVeYTc7YsMDHgthA4.mjs";function getBrowserProfileCapabilities(e){return t(e.engine).capabilities(e)}function init_profile_capabilities(){return(init_profile_capabilities=e((()=>{n()})))()}export{init_profile_capabilities as n,getBrowserProfileCapabilities as t};

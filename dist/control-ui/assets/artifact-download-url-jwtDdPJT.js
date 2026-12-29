@@ -1,0 +1,2 @@
+import{n as e}from"./rolldown-runtime-BWaJ3C7D.js";import{Fc as t,Xs as n}from"./_3____________________________.js";import{JI as r,qI as i}from"./_1_____________________________.js";function a(e,n=``){try{let r=new URL(e,globalThis.location.origin),a=`${t(n)}${i}`;return r.origin===globalThis.location.origin&&r.pathname.startsWith(a)&&/^[^/]+\/[^/]+$/u.test(r.pathname.slice(a.length))}catch{return!1}}function o(){return(o=e((()=>{r(),n()})))()}export{a as n,o as t};
+//# sourceMappingURL=artifact-download-url-jwtDdPJT.js.map

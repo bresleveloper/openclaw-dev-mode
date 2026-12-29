@@ -1,49 +1,51 @@
 import { registerCodexCliMetadata } from "./cli-metadata.js";
-import { p as readCodexPluginConfig } from "./.setup/config-parsing-BugaRTEy.mjs";
-import { h as setManagedCodexPluginRoot } from "./.setup/managed-binary-DwD4d_yp.mjs";
-import { n as createCodexAppServerNativeCompaction, t as createCodexAppServerAgentHarness } from "./.setup/harness-CZMl2iHf.mjs";
-import { A as CODEX_CATALOG_HOST_RESPONSE_TIMEOUT_MS, C as readGatewayParams, E as requireOnlyKeys, I as CODEX_INTERACTIVE_THREAD_SOURCE_KINDS, S as readControlCursor, _ as normalizeLimit, a as CODEX_LOCAL_SESSION_HOST_ID, b as parseTranscriptPage, f as catalogError, g as isInteractiveThreadSource, i as CODEX_CATALOG_TRANSCRIPT_READ_COMMAND, j as CODEX_CATALOG_MAX_ROWS, k as unwrapNodeInvokePayload, n as CODEX_APP_SERVER_THREADS_LIST_COMMAND, o as CatalogParamsError, r as CODEX_APP_SERVER_THREAD_TURNS_LIST_COMMAND, s as MAX_CURSOR_LENGTH, t as CODEX_APP_SERVER_THREADS_CAPABILITY, u as NODE_INVOKE_TIMEOUT_MS, w as readPageParams, x as readBoundedOptionalString, y as parseJsonParams } from "./.setup/session-catalog-parsing-BS06j5dj.mjs";
-import { r as isJsonObject } from "./.setup/protocol-NX-eGZn-.mjs";
-import { f as readCurrentCodexAppServerBinding, g as readCurrentNativePendingAssignments, h as readCurrentCodexNativeSubagentSubmissions, m as readCurrentCodexAppServerBindings, n as assertCodexBindingMayBeReplaced, o as prepareCodexNativeSubagentBindingGuard, p as readCurrentCodexAppServerBindingAsync, s as prepareCurrentCodexAppServerBindingRead, v as sessionBindingIdentity } from "./.setup/session-binding-record-BiLa2g9Y.mjs";
-import { n as defineCodexBuildState } from "./.setup/build-state-DG5yLq6U.mjs";
-import { r as resolveCodexWorkerAppServerCommand } from "./.setup/node-app-server-command-L0wPsY9S.mjs";
+import { n as createCodexAppServerNativeCompaction, r as retireCodexAppServerBuild, t as createCodexAppServerAgentHarness } from "./.setup/harness-CSnvcIvm.mjs";
 import { buildCodexMediaUnderstandingProvider } from "./media-understanding-provider.js";
 import codexProviderDiscovery from "./provider-discovery.js";
-import { n as createCodexAuthProfileSelection } from "./.setup/auth-profile-selection-Z1V3YnNJ.mjs";
-import { C as resolveCodexAppServerLocalHomeDir, S as resolveCodexAppServerHomeDir, c as assertCodexAppServerConnectionSecurity, r as createCodexAppServerConfig, t as codexAppServerStartOptionsKey, w as resolveCodexAppServerUserHomeDir } from "./.setup/config-options-ZyoXdPOW.mjs";
-import { C as hasActiveSharedCodexAppServerWork, F as createCodexDesktopGenerationService, M as retireSharedCodexAppServerClientsBeforeDesktopGeneration, S as getSharedCodexAppServerClientState, g as codexCatalogHomeIdFromCanonicalPath, l as codexCatalogResidentHomeKey, m as readCodexSessionMeta, s as resolveCodexAppServerFallbackApiKeyCacheKey } from "./.setup/auth-cache-key-D-MgcqzK.mjs";
-import { i as CODEX_APP_SERVER_BINDING_NAMESPACE, r as CODEX_APP_SERVER_BINDING_MAX_ENTRIES } from "./.setup/session-binding-meta-BczSY5Qt.mjs";
-import { i as withTimeout$1 } from "./.setup/timeout-5P9AqqoE.mjs";
-import { c as createCodexAppServerProcessReaperService } from "./.setup/transport-stdio-DlhKnopi.mjs";
-import { n as codexNativeProfileRecoveryService } from "./.setup/auth-profile-health-C-RDFJxy.mjs";
-import { n as withCodexConversationThreadActivity } from "./.setup/thread-ownership-queue-DB4PT1q1.mjs";
+import { n as createCodexAuthProfileSelection } from "./.setup/auth-profile-selection-CBpdk62o.mjs";
+import { D as resolveCodexAppServerHomeDir, O as resolveCodexAppServerLocalHomeDir, c as assertCodexAppServerConnectionSecurity, h as fingerprintCodexPolicy, k as resolveCodexAppServerUserHomeDir, r as createCodexAppServerConfig, t as codexAppServerStartOptionsKey } from "./.setup/config-options-CSfl92rG.mjs";
+import { p as readCodexPluginConfig } from "./.setup/config-parsing-B0KqTiom.mjs";
+import { C as getSharedCodexAppServerClientState, I as createCodexDesktopGenerationService, N as retireSharedCodexAppServerClientsBeforeDesktopGeneration, _ as codexCatalogHomeIdFromCanonicalPath, l as codexCatalogResidentHomeKey, m as readCodexSessionMeta, s as resolveCodexAppServerFallbackApiKeyCacheKey, w as hasActiveSharedCodexAppServerWork } from "./.setup/auth-cache-key-DDcRuGmb.mjs";
+import { h as setManagedCodexPluginRoot } from "./.setup/managed-binary-CL4S-PxI.mjs";
+import { i as CODEX_APP_SERVER_BINDING_NAMESPACE, r as CODEX_APP_SERVER_BINDING_MAX_ENTRIES } from "./.setup/session-binding-meta-BDx--jZY.mjs";
+import { f as readCurrentCodexAppServerBinding, g as readCurrentNativePendingAssignments, h as readCurrentCodexNativeSubagentSubmissions, m as readCurrentCodexAppServerBindings, n as assertCodexBindingMayBeReplaced, o as prepareCodexNativeSubagentBindingGuard, p as readCurrentCodexAppServerBindingAsync, s as prepareCurrentCodexAppServerBindingRead, v as sessionBindingIdentity } from "./.setup/session-binding-record-CBMKsvDn.mjs";
+import { c as createCodexAppServerProcessReaperService } from "./.setup/transport-stdio-pvRzkveM.mjs";
+import { n as codexNativeProfileRecoveryService } from "./.setup/auth-profile-health-CLQa5zN2.mjs";
+import { n as withCodexConversationThreadActivity } from "./.setup/thread-ownership-queue-Da1eotGL.mjs";
+import { n as defineCodexBuildState } from "./.setup/build-state-CqQpNSiP.mjs";
 import { a as canMutateCodexHost, r as CODEX_NATIVE_EXECUTION_AUTH_ERROR } from "./.setup/command-authorization-CAriXjNs.mjs";
-import { o as formatCodexDisplayText } from "./.setup/command-formatters-DE3iBB5l.mjs";
-import { a as readCodexConversationBindingDataRecord, i as readCodexConversationBindingData, o as resolveCodexDefaultWorkspaceDir } from "./.setup/conversation-binding-data-DY8euqHX.mjs";
-import { t as buildCodexMigrationProvider } from "./.setup/provider-CXbY-Dc8.mjs";
-import { _ as isCodexThreadReadMissingError, d as CodexAppServerRpcError, p as CodexCatalogResponseTooLargeError } from "./.setup/attempt-timeouts-m7WOwoeF.mjs";
-import { t as CODEX_CONTROL_METHODS } from "./.setup/capabilities-C1G_nNP7.mjs";
-import { n as filterCodexMarketplacePlugins, t as discoverCodexMarketplacePlugins } from "./.setup/plugin-marketplace-discovery-BeDQuz1r.mjs";
-import { t as assertCodexArchiveDescendantsUnowned } from "./.setup/thread-archive-guard-D76dWQQQ.mjs";
-import { a as createCodexCliSessionNodeInvokePolicies, c as resolveCodexCliSessionForBindingOnNode, i as createCodexCliSessionNodeHostCommands, l as resumeCodexCliSessionOnNode, s as listCodexCliSessionsOnNode } from "./.setup/node-cli-sessions-DHX6QJH_.mjs";
-import { a as CodexCatalogLoadingError, n as currentCodexCatalogListRequest, o as CODEX_CATALOG_STATE_NAMESPACE, r as withCodexCatalogListRequest, t as CodexCatalogListRequest } from "./.setup/session-catalog-list-request-DZMPdVf5.mjs";
-import { t as lookupNodeCodexCatalogRecord } from "./.setup/session-catalog-node-lookup-hujFY4S0.mjs";
-import { r as codexUpstreamContinueResult } from "./.setup/session-upstream-marker-B7xSMlQS.mjs";
-import { t as buildCodexAppServerConnectionFingerprint } from "./.setup/plugin-app-cache-key-BgXTuAzt.mjs";
-import { p as remainingCodexRequestTime } from "./.setup/session-catalog-native-projection-ChJZsdD7.mjs";
-import { a as setCodexCatalogConnectionHomeResolver } from "./.setup/binding-connection-CWCO887h.mjs";
-import { n as findCodexAppServerSpawnError } from "./.setup/spawn-error-DnFx1wgz.mjs";
-import { r as requestCodexAppServerJson } from "./.setup/request-C6SRZxd4.mjs";
-import { t as createCodexWebSearchProviderBase } from "./.setup/web-search-provider.shared-CICsH-KY.mjs";
+import { s as formatCodexDisplayText } from "./.setup/command-formatters-Dz40I4P1.mjs";
+import { a as readCodexConversationBindingDataRecord, i as readCodexConversationBindingData, o as resolveCodexDefaultWorkspaceDir } from "./.setup/conversation-binding-data-DimOIqxT.mjs";
+import { t as buildCodexMigrationProvider } from "./.setup/provider-DRg4n6RX.mjs";
+import { t as CODEX_CONTROL_METHODS } from "./.setup/capabilities-DDtzRHUg.mjs";
+import { n as filterCodexMarketplacePlugins, t as discoverCodexMarketplacePlugins } from "./.setup/plugin-marketplace-discovery-CmugfLbV.mjs";
+import { r as isJsonObject } from "./.setup/protocol-CfYg6oj5.mjs";
+import { t as assertCodexArchiveDescendantsUnowned } from "./.setup/thread-archive-guard-DMxLy2kr.mjs";
+import { i as readCodexThreadForTool } from "./.setup/thread-history-C2VKjCpF.mjs";
+import { r as resolveCodexWorkerAppServerCommand } from "./.setup/node-app-server-command-C4-zhEa1.mjs";
+import { a as createCodexCliSessionNodeInvokePolicies, c as resolveCodexCliSessionForBindingOnNode, i as createCodexCliSessionNodeHostCommands, l as resumeCodexCliSessionOnNode, s as listCodexCliSessionsOnNode } from "./.setup/node-cli-sessions-CxUU0IGj.mjs";
+import { a as CodexCatalogLoadingError, n as currentCodexCatalogListRequest, o as CODEX_CATALOG_STATE_NAMESPACE, r as withCodexCatalogListRequest, t as CodexCatalogListRequest } from "./.setup/session-catalog-list-request-Dfi-KA53.mjs";
+import { A as CODEX_CATALOG_HOST_RESPONSE_TIMEOUT_MS, C as readGatewayParams, D as toCatalogSession, E as requireOnlyKeys, I as CODEX_INTERACTIVE_THREAD_SOURCE_KINDS, S as readControlCursor, _ as normalizeLimit, a as CODEX_LOCAL_SESSION_HOST_ID, b as parseTranscriptPage, f as catalogError, g as isInteractiveThreadSource, i as CODEX_CATALOG_TRANSCRIPT_READ_COMMAND, j as CODEX_CATALOG_MAX_ROWS, k as unwrapNodeInvokePayload, n as CODEX_APP_SERVER_THREADS_LIST_COMMAND, o as CatalogParamsError, r as CODEX_APP_SERVER_THREAD_TURNS_LIST_COMMAND, s as MAX_CURSOR_LENGTH, t as CODEX_APP_SERVER_THREADS_CAPABILITY, u as NODE_INVOKE_TIMEOUT_MS, w as readPageParams, x as readBoundedOptionalString, y as parseJsonParams } from "./.setup/session-catalog-parsing-DTPKwV3k.mjs";
+import { n as isCodexAppServerProxyLaunch } from "./.setup/launch-args-1QdIyYoa.mjs";
+import { i as withTimeout$1 } from "./.setup/timeout-Cz21dyeM.mjs";
+import { t as lookupNodeCodexCatalogRecord } from "./.setup/session-catalog-node-lookup-Ckbp_fuD.mjs";
+import { i as projectCodexCatalogNativeThread, n as remainingCodexRequestTime } from "./.setup/request-attempt-CVhMLiLY.mjs";
+import { b as isCodexThreadReadMissingError, f as CodexAppServerRpcError, m as CodexCatalogResponseTooLargeError } from "./.setup/attempt-timeouts-O9-yu0Ej.mjs";
+import { r as codexUpstreamContinueResult } from "./.setup/session-upstream-marker-BOrEPNmW.mjs";
+import { t as buildCodexAppServerConnectionFingerprint } from "./.setup/plugin-app-cache-key-CRGoaL3R.mjs";
+import { a as setCodexCatalogConnectionHomeResolver } from "./.setup/binding-connection-D9zILMjq.mjs";
+import { n as findCodexAppServerSpawnError } from "./.setup/spawn-error-DiXQtuU0.mjs";
+import { o as withCodexAppServerJsonRequest, r as requestCodexAppServerJson } from "./.setup/request-BX-hn3hM.mjs";
+import { t as createCodexWebSearchProviderBase } from "./.setup/web-search-provider.shared-DyiOz__F.mjs";
 import { createLazyRuntimeModule } from "openclaw/plugin-sdk/lazy-runtime";
 import { resolveEffectiveEnableState, resolveLivePluginConfigObject, resolvePluginConfigObject } from "openclaw/plugin-sdk/plugin-config-runtime";
 import { definePluginEntry } from "openclaw/plugin-sdk/plugin-entry";
+import { embeddedAgentLog, resolveDefaultAgentDir } from "openclaw/plugin-sdk/agent-harness-registration";
 import { asBoolean, asOptionalRecord, asSafeIntegerInRange, isRecord } from "openclaw/plugin-sdk/string-coerce-runtime";
 import { z } from "zod";
 import { createHash, randomUUID } from "node:crypto";
-import fs from "node:fs";
 import path from "node:path";
-import { embeddedAgentLog, resolveDefaultAgentDir } from "openclaw/plugin-sdk/agent-harness-registration";
+import fs from "node:fs";
 import { coerceErrorMessage, formatErrorMessage, materializeErrorStack } from "openclaw/plugin-sdk/error-runtime";
 import { decodeNodePtyResumeParams, decodeNodePtyStartParams, resolveNodeHostExecutable, runNodePtyCommand } from "openclaw/plugin-sdk/node-host";
 import { safeStat } from "openclaw/plugin-sdk/path-existence-runtime";
@@ -51,6 +53,7 @@ import { isDeepStrictEqual } from "node:util";
 import { listAgentIds, resolveAgentDir, resolveDefaultAgentId, resolveSessionAgentIdsStrict } from "openclaw/plugin-sdk/agent-scope-runtime";
 import { resolveStateDir } from "openclaw/plugin-sdk/state-paths";
 import { raceWithTimeout } from "openclaw/plugin-sdk/time-runtime";
+import { createDeferred } from "openclaw/plugin-sdk/extension-shared";
 import { KeyedAsyncQueue } from "openclaw/plugin-sdk/keyed-async-queue";
 import { scheduler } from "node:timers/promises";
 import { isIncognitoSessionKey } from "openclaw/plugin-sdk/session-key-runtime";
@@ -58,18 +61,18 @@ import { jsonResult } from "openclaw/plugin-sdk/tool-results";
 import { Type } from "typebox";
 import { readStringParam } from "openclaw/plugin-sdk/param-readers";
 import { expectDefined } from "openclaw/plugin-sdk/expect-runtime";
+import { sanitizeTerminalText } from "openclaw/plugin-sdk/terminal-safe-text";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { isMainThread, threadId } from "node:worker_threads";
 import { areDiagnosticsEnabledForProcess, createSubsystemLogger } from "openclaw/plugin-sdk/diagnostic-runtime";
-import { createDeferred } from "openclaw/plugin-sdk/extension-shared";
 import { publishSessionCatalogHost } from "openclaw/plugin-sdk/session-catalog-paging";
 import { canonicalPathFromExistingAncestor } from "openclaw/plugin-sdk/file-access-runtime";
 // extensions/codex/src/app-server/connection-health.ts
-const loadConfigRuntime$1 = createLazyRuntimeModule(() => import("./.setup/config-runtime-DUl8J_Uu.mjs").then((n) => n.t));
-const loadConfigParsing$1 = createLazyRuntimeModule(() => import("./.setup/config-parsing-BugaRTEy.mjs").then((n) => n.l));
-const loadSharedClient$1 = createLazyRuntimeModule(() => import("./.setup/shared-client-1R8AxP23.mjs").then((n) => n.g));
+const loadConfigRuntime$1 = createLazyRuntimeModule(() => import("./.setup/config-runtime-C0Uzlv_l.mjs").then((n) => n.t));
+const loadConfigParsing$1 = createLazyRuntimeModule(() => import("./.setup/config-parsing-B0KqTiom.mjs").then((n) => n.l));
+const loadSharedClient$1 = createLazyRuntimeModule(() => import("./.setup/shared-client-CNHnt82H.mjs").then((n) => n.g));
 const loadRuntimeEnv = createLazyRuntimeModule(() => import("openclaw/plugin-sdk/runtime-env"));
-const loadClient = createLazyRuntimeModule(() => import("./.setup/client-C6N-Mpma.mjs").then((n) => n.n));
+const loadClient = createLazyRuntimeModule(() => import("./.setup/client-DUX-12q9.mjs").then((n) => n.n));
 const INITIAL_RECONNECT_DELAY_MS = 1e3;
 const MAX_RECONNECT_DELAY_MS = 3e4;
 function createCodexAppServerConnectionHealthService(options) {
@@ -188,7 +191,6 @@ const managedThreadSchema = z.object({
 function managedThreadStoreKey(sourceHomeId, threadId) {
 	return `sha256:${createHash("sha256").update("openclaw:codex-managed-thread:v1\0").update(sourceHomeId).update("\0").update(threadId).digest("hex")}`;
 }
-/** Durable ownership index for Codex threads created by OpenClaw. */
 function createCodexManagedThreadStore(state) {
 	const byHome = /* @__PURE__ */ new Map();
 	const memberships = /* @__PURE__ */ new Map();
@@ -256,11 +258,9 @@ function createCodexManagedThreadStore(state) {
 	};
 }
 // extensions/codex/src/app-server/session-binding-store.ts
-/** Binding reads with lazy mutation, lease, and auth machinery. */
-/** Keeps lifecycle/auth loading behind mutations while sharing the canonical read codec. */
 function createLazyCodexAppServerBindingStore(state, managedThreadState) {
 	let resolved;
-	const store = () => resolved ??= import("./.setup/session-binding-_y0fotvm.mjs").then((n) => n.a).then(({ createCodexAppServerBindingStore }) => createCodexAppServerBindingStore(state));
+	const store = () => resolved ??= import("./.setup/session-binding-I9CFLWyw.mjs").then((n) => n.a).then(({ createCodexAppServerBindingStore }) => createCodexAppServerBindingStore(state));
 	const managedThreads = managedThreadState ? createCodexManagedThreadStore(managedThreadState) : void 0;
 	return {
 		...managedThreads ? { managedThreads } : {},
@@ -269,7 +269,7 @@ function createLazyCodexAppServerBindingStore(state, managedThreadState) {
 		prepareRead: (identity) => prepareCurrentCodexAppServerBindingRead(state, identity),
 		prepareNativeSubagentGuard: (identity, owner) => prepareCodexNativeSubagentBindingGuard(state, identity, owner),
 		readMany: (identities) => readCurrentCodexAppServerBindings(state.asyncReads, identities),
-		readNativeSubagentAssignments: (identity, owner) => readCurrentNativePendingAssignments(state.asyncReads, identity, owner),
+		readNativeSubagentAssignments: (...args) => readCurrentNativePendingAssignments(state.asyncReads, ...args),
 		readNativeSubagentSubmissions: (identity, owner) => readCurrentCodexNativeSubagentSubmissions(state.asyncReads, identity, owner),
 		hasOtherThreadOwner: async (threadId, currentIdentity) => (await store()).hasOtherThreadOwner(threadId, currentIdentity),
 		mutate: async (identity, mutation, assertCurrent, authority) => (await store()).mutate(identity, mutation, assertCurrent, authority),
@@ -283,7 +283,7 @@ function createLazyCodexAppServerBindingStore(state, managedThreadState) {
 	};
 }
 // extensions/codex/src/commands.ts
-const loadCommandDispatch = createLazyRuntimeModule(() => import("./.setup/command-dispatch-CGx0SFQs.mjs"));
+const loadCommandDispatch = createLazyRuntimeModule(() => import("./.setup/command-dispatch-DMUR4WGv.mjs"));
 function createCodexCommand(options) {
 	return {
 		name: "codex",
@@ -305,6 +305,7 @@ function createCodexCommand(options) {
 		],
 		acceptsArgs: true,
 		requireAuth: true,
+		activeRunSafe: (args) => /^permissions(?:\s|$)/iu.test(args.trim()),
 		handler: async (ctx) => {
 			const commandContext = {
 				...ctx,
@@ -316,10 +317,10 @@ function createCodexCommand(options) {
 	};
 }
 // extensions/codex/src/conversation-binding-hooks.ts
-const loadSandboxGuard = createLazyRuntimeModule(() => import("./.setup/sandbox-guard-Wor0ENTv.mjs").then((n) => n.a));
+const loadSandboxGuard = createLazyRuntimeModule(() => import("./.setup/sandbox-guard-CYlYdpM0.mjs").then((n) => n.a));
 const loadBindingInspection = createLazyRuntimeModule(() => import("openclaw/plugin-sdk/conversation-binding-inspection-runtime"));
-const loadConversationBinding = createLazyRuntimeModule(() => import("./.setup/conversation-binding-CtGzo4e0.mjs"));
-const loadThreadOwnership$1 = createLazyRuntimeModule(() => import("./.setup/thread-ownership-DSh52H8D.mjs").then((n) => n.o));
+const loadConversationBinding = createLazyRuntimeModule(() => import("./.setup/conversation-binding-Dk7riPIr.mjs"));
+const loadThreadOwnership$1 = createLazyRuntimeModule(() => import("./.setup/thread-ownership-CWurz0ll.mjs").then((n) => n.o));
 const getNodeConversationState = defineCodexBuildState("openclaw.codex.conversationBinding", () => ({ queue: new KeyedAsyncQueue() }));
 async function prepareCurrentPublicBinding(binding, prepare) {
 	const prepared = await prepare([{
@@ -432,9 +433,8 @@ async function handleCodexConversationBindingResolved(event, options) {
 	});
 }
 // extensions/codex/src/native-plugin-tool.ts
-/** Owner-scoped, read-only discovery of plugins already known to Codex. */
-const loadBindingConnection$1 = createLazyRuntimeModule(() => import("./.setup/binding-connection-CWCO887h.mjs").then((n) => n.n));
-const loadCommandRpc$2 = createLazyRuntimeModule(() => import("./.setup/command-rpc-Dc4T7Q_t.mjs"));
+const loadBindingConnection$1 = createLazyRuntimeModule(() => import("./.setup/binding-connection-D9zILMjq.mjs").then((n) => n.n));
+const loadCommandRpc$2 = createLazyRuntimeModule(() => import("./.setup/command-rpc-BKZyDZ4w.mjs"));
 const CodexPluginsParamsSchema = Type.Object({
 	query: Type.Optional(Type.String({ maxLength: 100 })),
 	marketplace: Type.Optional(Type.String({ pattern: "^[A-Za-z0-9_-]+$" })),
@@ -443,7 +443,6 @@ const CodexPluginsParamsSchema = Type.Object({
 		maximum: 20
 	}))
 }, { additionalProperties: false });
-/** Lists bounded, untrusted plugin metadata without exposing any install or mutation operation. */
 function createCodexPluginsTool(options) {
 	const assertOwnerCurrent = () => {
 		options.context.assertInvocationCurrent?.();
@@ -529,16 +528,14 @@ function projectAvailablePlugin(plugin) {
 	};
 }
 // extensions/codex/src/native-thread-tool.ts
-/**
-* Owner-only access to native Codex threads stored in the user's Codex home.
-*/
 const loadSessionBindingRuntime = createLazyRuntimeModule(() => import("openclaw/plugin-sdk/session-binding-runtime"));
-const loadCommandRpc$1 = createLazyRuntimeModule(() => import("./.setup/command-rpc-Dc4T7Q_t.mjs"));
+const loadCommandRpc$1 = createLazyRuntimeModule(() => import("./.setup/command-rpc-BKZyDZ4w.mjs"));
+const loadAppServerRequest = createLazyRuntimeModule(() => import("./.setup/request-BX-hn3hM.mjs").then((n) => n.i));
 const loadModelSessionRuntime = createLazyRuntimeModule(() => import("openclaw/plugin-sdk/model-session-runtime"));
-const loadBindingConnection = createLazyRuntimeModule(() => import("./.setup/binding-connection-CWCO887h.mjs").then((n) => n.n));
-const loadConfigRuntime = createLazyRuntimeModule(() => import("./.setup/config-runtime-DUl8J_Uu.mjs").then((n) => n.t));
-const loadThreadOwnership = createLazyRuntimeModule(() => import("./.setup/thread-ownership-DSh52H8D.mjs").then((n) => n.o));
-const loadAttemptClientCleanup = createLazyRuntimeModule(() => import("./.setup/attempt-client-cleanup-CovFvUuz.mjs").then((n) => n.a));
+const loadBindingConnection = createLazyRuntimeModule(() => import("./.setup/binding-connection-D9zILMjq.mjs").then((n) => n.n));
+const loadConfigRuntime = createLazyRuntimeModule(() => import("./.setup/config-runtime-C0Uzlv_l.mjs").then((n) => n.t));
+const loadThreadOwnership = createLazyRuntimeModule(() => import("./.setup/thread-ownership-CWurz0ll.mjs").then((n) => n.o));
+const loadAttemptClientCleanup = createLazyRuntimeModule(() => import("./.setup/attempt-client-cleanup-Cp2L168t.mjs").then((n) => n.a));
 function threadActionSchema(action, properties) {
 	return Type.Object({
 		action: Type.Literal(action),
@@ -603,7 +600,6 @@ function redactNativeThreadResponse(value) {
 	if (isJsonObject(redacted.thread)) redacted.thread = redactNativeThreadTranscriptFields(redacted.thread);
 	return redacted;
 }
-/** Declares native-home access consistently; execution requires current owner authority. */
 function createCodexThreadsTool(options) {
 	const configured = readCodexPluginConfig(options.getPluginConfig());
 	if (configured.appServer?.homeScope !== "user" && configured.supervision?.enabled !== true) return null;
@@ -747,10 +743,36 @@ function createCodexThreadsTool(options) {
 				if (action === "read") {
 					const includeTurns = asBoolean(params.include_turns) ?? false;
 					if (includeTurns && !mayReadRawTranscripts) throw new Error("Codex raw transcript reads are disabled for this codex plugin supervision config.");
-					const response = await scopedRequest(CODEX_CONTROL_METHODS.readThread, {
+					if (!includeTurns) return threadResult(await scopedRequest(CODEX_CONTROL_METHODS.readThread, {
 						threadId,
 						includeTurns
-					});
+					}));
+					const pinned = await requestOptions();
+					const read = (scope) => {
+						const send = (method, requestParams) => scope ? scope({
+							method,
+							requestParams
+						}) : request(admissionPlugin, method, requestParams, pinned);
+						return readCodexThreadForTool(threadId, true, {
+							readThread: (withTurns) => send(CODEX_CONTROL_METHODS.readThread, {
+								threadId,
+								includeTurns: withTurns
+							}),
+							listTurnPage: (input) => send(CODEX_CONTROL_METHODS.listThreadTurns, input),
+							listItemPage: (input) => send(CODEX_CONTROL_METHODS.listThreadItems, input)
+						});
+					};
+					const response = options.request ? await read() : await (await loadAppServerRequest()).withCodexAppServerJsonRequest({
+						...pinned,
+						pluginConfig: admissionPlugin,
+						timeoutMs: resolveCodexSupervisionAppServerRuntimeOptions({ pluginConfig: admissionPlugin }).requestTimeoutMs,
+						method: CODEX_CONTROL_METHODS.readThread,
+						requestParams: {
+							threadId,
+							includeTurns: false
+						}
+					}, read);
+					pinned.assertCurrent?.();
 					return threadResult(response);
 				}
 				if (action === "rename") {
@@ -856,6 +878,7 @@ function createCodexThreadsTool(options) {
 										clientId: client.getInstanceId(),
 										cwd: typeof forkThread.cwd === "string" ? forkThread.cwd : options.context.workspaceDir ?? "",
 										model: typeof value.model === "string" ? value.model : void 0,
+										reasoningEffort: typeof value.reasoningEffort === "string" || value.reasoningEffort === null ? value.reasoningEffort : void 0,
 										modelProvider: typeof value.modelProvider === "string" ? value.modelProvider : void 0,
 										historyCoveredThrough: (/* @__PURE__ */ new Date()).toISOString()
 									};
@@ -893,8 +916,7 @@ function createCodexThreadsTool(options) {
 	};
 }
 // extensions/codex/src/node-exec-server.ts
-/** Declares the explicitly approved, lazily loaded node-backed Codex exec-server. */
-const loadNodeExecServerRuntime = createLazyRuntimeModule(() => import("./.setup/node-exec-server.runtime-JcKnJqio.mjs").then((n) => n.t));
+const loadNodeExecServerRuntime = createLazyRuntimeModule(() => import("./.setup/node-exec-server.runtime-Dh91QOXJ.mjs").then((n) => n.t));
 const CODEX_NODE_EXEC_SERVER_COMMAND = "codex.exec-server.stdio.v1";
 const CODEX_NODE_EXEC_SERVER_CAPABILITY = "codex.exec-server";
 function parseCodexNodePlacementWorkspace(value) {
@@ -907,7 +929,6 @@ function parseCodexNodePlacementWorkspace(value) {
 		sessionKey: value.sessionKey
 	};
 }
-/** Registers the exact pinned exec-server as an explicitly approved duplex node command. */
 function createCodexNodeExecServerCommand() {
 	const activeProcesses = /* @__PURE__ */ new Set();
 	return {
@@ -954,7 +975,6 @@ function createCodexNodeExecServerCommand() {
 		}
 	};
 }
-/** Keeps node launch behind command opt-in and a live Full owner or human decision. */
 function createCodexNodeExecServerInvokePolicy() {
 	return {
 		commands: [CODEX_NODE_EXEC_SERVER_COMMAND],
@@ -1033,7 +1053,6 @@ function createCodexNodeExecServerInvokePolicy() {
 	};
 }
 // extensions/codex/src/node-app-server.ts
-/** Manifest-light commands for an explicitly enrolled dedicated worker. */
 function parseRequest(value) {
 	if (!isRecord(value) || Object.keys(value).some((key) => ![
 		"placement",
@@ -1056,8 +1075,8 @@ function createCodexNodeAppServerCommand() {
 		isAvailable: ({ env }) => fs.existsSync(path.join(resolveStateDir(env), "codex-runtime", "version")),
 		prepare: async ({ env }) => {
 			if (!fs.existsSync(path.join(resolveStateDir(env), "codex-runtime", "version"))) return;
-			const { readWorkerCodexRuntime } = await import("./.setup/node-app-server.runtime-BytUVvCe.mjs");
-			await readWorkerCodexRuntime(command);
+			const { readWorkerCodexRuntime } = await import("./.setup/node-app-server.runtime-BRQbgHAn.mjs");
+			await readWorkerCodexRuntime(command, "prepare", env);
 		},
 		hasActiveWork: () => activeProcesses.size > 0,
 		onDisconnect: async () => {
@@ -1066,11 +1085,11 @@ function createCodexNodeAppServerCommand() {
 		handle: async (paramsJSON, io, context) => {
 			if (!io?.frames || !context?.prepareExecAuthorization || !context.acquireManagedWorkspaceAsync) throw new Error("Worker Codex requires duplex workspace authority");
 			const request = parseRequest(JSON.parse(paramsJSON ?? "null"));
-			if (context.sessionKey !== request.workspace.sessionKey) throw new Error("Worker Codex session authority changed");
+			if (context.sessionKey !== request.workspace.sessionKey) throw new Error("Worker Codex request targets a different session. Retry the request.");
 			const signal = context.signal ? AbortSignal.any([io.signal, context.signal]) : io.signal;
 			signal.throwIfAborted();
 			const assertExecAuthorized = context.prepareExecAuthorization("session-full");
-			const { runCodexNodeAppServer } = await import("./.setup/node-app-server.runtime-BytUVvCe.mjs");
+			const { runCodexNodeAppServer } = await import("./.setup/node-app-server.runtime-BRQbgHAn.mjs");
 			signal.throwIfAborted();
 			assertExecAuthorized();
 			const workspace = await context.acquireManagedWorkspaceAsync(request.workspace);
@@ -1142,13 +1161,13 @@ function resolveCodexCatalogCreateSession(modelConfig, config, requestedAgentId)
 		cfg: config,
 		agentId
 	});
-	const modelRef = defaultModel.provider === "openai" ? `${defaultModel.provider}/${defaultModel.model}` : CODEX_CATALOG_DEFAULT_MODEL_REF;
+	const modelRef = defaultModel?.provider === "openai" ? `${defaultModel.provider}/${defaultModel.model}` : CODEX_CATALOG_DEFAULT_MODEL_REF;
 	const allowed = modelConfig.resolveAllowedModelRef({
 		cfg: config,
 		catalog: [],
 		raw: modelRef,
-		defaultProvider: defaultModel.provider,
-		defaultModel: defaultModel.model,
+		defaultProvider: defaultModel?.provider ?? "openai",
+		defaultModel: defaultModel?.model,
 		agentId
 	});
 	return "error" in allowed ? void 0 : {
@@ -1301,7 +1320,6 @@ function startCodexCatalogListTiming(field, counter) {
 		if (observation && !observation.closed) observation.fields[field] = (observation.fields[field] ?? 0) + performance.now() - started;
 	};
 }
-/** One logical list scope survives admission pauses; finishing drops its captured context. */
 function createCodexCatalogListScope() {
 	const observation = start("list phases", {
 		controlPageCalls: 0,
@@ -1384,7 +1402,6 @@ function startCodexCatalogControlRequestDiagnostics(page) {
 	return observation;
 }
 // extensions/codex/src/session-catalog-node-snapshot.ts
-/** One query-compatible native page per node, owned by the registered catalog provider. */
 var CodexCatalogNodeSnapshots = class {
 	constructor() {
 		this.nodes = /* @__PURE__ */ new Map();
@@ -1630,7 +1647,6 @@ async function startCodexCatalogTerminal(params) {
 	};
 }
 // extensions/codex/src/session-catalog-visible-page.ts
-/** Fill exclusions from bounded resident pages. */
 var CodexCatalogVisiblePage = class {
 	constructor(params) {
 		this.params = params;
@@ -1706,7 +1722,6 @@ var CodexCatalogVisiblePage = class {
 		};
 	}
 };
-/** Node and direct callers finish the same bounded outer algorithm inline. */
 async function listVisiblePage(params) {
 	const operation = new CodexCatalogVisiblePage(params);
 	try {
@@ -1719,13 +1734,13 @@ async function listVisiblePage(params) {
 	}
 }
 // extensions/codex/src/session-catalog-list-operation.ts
-const loadCatalogAdoption$1 = createLazyRuntimeModule(() => import("./.setup/session-catalog-adoption-fIfEp5Oi.mjs"));
+const loadCatalogAdoption$1 = createLazyRuntimeModule(() => import("./.setup/session-catalog-adoption-q8Mxtifr.mjs"));
 const loadSessionCatalog = createLazyRuntimeModule(async () => {
 	const { sessionCatalogAdoptedSourceKey } = await import("openclaw/plugin-sdk/session-catalog");
 	return { sessionCatalogAdoptedSourceKey };
 });
-const loadNodeAdoption = createLazyRuntimeModule(() => import("./.setup/session-catalog-node-adoption-C0UitAfk.mjs"));
-const loadNodeContinue$2 = createLazyRuntimeModule(() => import("./.setup/session-catalog-node-continue-pjcmURbF.mjs"));
+const loadNodeAdoption = createLazyRuntimeModule(() => import("./.setup/session-catalog-node-adoption-DT3PYbjt.mjs"));
+const loadNodeContinue$2 = createLazyRuntimeModule(() => import("./.setup/session-catalog-node-continue-7YZwoYyM.mjs"));
 async function boundedHost(pending) {
 	return await raceWithTimeout(pending, 250, () => void 0);
 }
@@ -1834,7 +1849,6 @@ function createNodePublicationTracker(publications, waitUntil) {
 		waitUntil?.(completion);
 	};
 }
-/** Holds only one logical filled list; no native producer is suspended between next calls. */
 var CodexCatalogListDriver = class {
 	constructor(params) {
 		this.locals = [];
@@ -2139,8 +2153,8 @@ async function runCatalogListInline(operation) {
 	}
 }
 // extensions/codex/src/session-catalog-listing.ts
-const loadCatalogTranscript = createLazyRuntimeModule(() => import("./.setup/session-catalog-transcript-DsOk_THN.mjs"));
-const loadNodeContinue$1 = createLazyRuntimeModule(() => import("./.setup/session-catalog-node-continue-pjcmURbF.mjs"));
+const loadCatalogTranscript = createLazyRuntimeModule(() => import("./.setup/session-catalog-transcript-8DMYvd9o.mjs"));
+const loadNodeContinue$1 = createLazyRuntimeModule(() => import("./.setup/session-catalog-node-continue-7YZwoYyM.mjs"));
 function createCodexSessionCatalogNodeHostCommands(controlFactory, bindingStore) {
 	const bindRequest = async (paramsJSON) => {
 		const parsed = parseJsonParams(paramsJSON);
@@ -2435,9 +2449,8 @@ function createChecker(params) {
 	};
 }
 // extensions/codex/src/session-catalog-eligibility.ts
-const loadNativeProjection = createLazyRuntimeModule(() => import("./.setup/session-catalog-native-projection-ChJZsdD7.mjs").then((n) => n.i));
-const loadCatalogLimits = createLazyRuntimeModule(() => import("./.setup/session-catalog-parsing-BS06j5dj.mjs").then((n) => n.F));
-/** Exact identity and native membership are independent of resident retention. */
+const loadNativeProjection = createLazyRuntimeModule(() => import("./.setup/request-attempt-CVhMLiLY.mjs").then((n) => n.o));
+const loadCatalogLimits = createLazyRuntimeModule(() => import("./.setup/session-catalog-parsing-DTPKwV3k.mjs").then((n) => n.F));
 async function requireEligibleCodexThread(params) {
 	const { requests, threadId } = params;
 	const deadline = params.now() + requests.requestTimeoutMs;
@@ -2496,7 +2509,6 @@ async function requireEligibleCodexThread(params) {
 	return await withTimeout$1(verify(), requests.requestTimeoutMs, "Codex session eligibility could not be verified", unverified);
 }
 // extensions/codex/src/session-catalog-homes.ts
-/** Discovers path facts on demand; runtime projections belong only to their requesting owner. */
 function createCodexCatalogHomeResolver(params) {
 	const env = params.env ?? process.env;
 	const generations = /* @__PURE__ */ new WeakMap();
@@ -2688,7 +2700,6 @@ function createCodexCatalogHomeResolver(params) {
 // extensions/codex/src/session-catalog-source-backoff.ts
 const INITIAL_BACKOFF_MS = 5e3;
 const MAX_BACKOFF_MS = 6e4;
-/** Source health is separate from query-keyed page sharing and cached page delivery. */
 var CodexCatalogSourceBackoff = class {
 	constructor(now) {
 		this.now = now;
@@ -2739,11 +2750,11 @@ var CodexCatalogSourceBackoff = class {
 	}
 };
 // extensions/codex/src/session-catalog-control.ts
-const loadCatalogIndex = createLazyRuntimeModule(() => import("./.setup/session-catalog-index-Bdk1ANZS.mjs"));
-const loadCatalogProjection = createLazyRuntimeModule(() => import("./.setup/session-catalog-projection-Cq-i2x0u.mjs"));
-const loadCommandRpc = createLazyRuntimeModule(() => import("./.setup/command-rpc-Dc4T7Q_t.mjs"));
-const loadSharedClient = createLazyRuntimeModule(() => import("./.setup/shared-client-1R8AxP23.mjs").then((n) => n.g));
-const loadRequest = createLazyRuntimeModule(() => import("./.setup/request-C6SRZxd4.mjs").then((n) => n.i));
+const loadCatalogIndex = createLazyRuntimeModule(() => import("./.setup/session-catalog-index-C1SCDzoq.mjs"));
+const loadCatalogProjection = createLazyRuntimeModule(() => import("./.setup/session-catalog-projection-DWpUengO.mjs"));
+const loadCommandRpc = createLazyRuntimeModule(() => import("./.setup/command-rpc-BKZyDZ4w.mjs"));
+const loadSharedClient = createLazyRuntimeModule(() => import("./.setup/shared-client-CNHnt82H.mjs").then((n) => n.g));
+const loadRequest = createLazyRuntimeModule(() => import("./.setup/request-BX-hn3hM.mjs").then((n) => n.i));
 function createCodexCatalogRequestSnapshot(requestTimeoutMs, request, index, beginList, catalogRead = false) {
 	const read = (method, params, timeoutMs, observation) => {
 		const scope = catalogRead ? void 0 : currentCodexCatalogListRequest();
@@ -2798,7 +2809,9 @@ function createCodexSessionCatalogControlFromRequests(params) {
 				const requests = params.createRequestSnapshot();
 				const timeoutMs = Math.min(requests.requestTimeoutMs, 5e3);
 				const deadline = request.constrainDeadline(performance.now() + timeoutMs);
-				return await (await requests.index()).list(query, deadline);
+				const page = await (await requests.index()).list(query, deadline);
+				params.assertSourceCurrent?.();
+				return page;
 			});
 		},
 		async listDescendantPage(listParams) {
@@ -2827,7 +2840,6 @@ function createCodexSessionCatalogControlFromRequests(params) {
 		}
 	};
 }
-/** Builds the passive catalog over the Codex plugin's canonical shared client. */
 function createCodexSessionCatalogControl(params) {
 	const now = params.now ?? Date.now;
 	const sourceBackoff = new CodexCatalogSourceBackoff(now);
@@ -2856,26 +2868,51 @@ function createCodexSessionCatalogControl(params) {
 	let closed = false;
 	let runBackground = (run) => run();
 	let retiring;
-	const retireIndexes = () => {
-		const closing = [];
-		for (const index of indexes.values()) closing.push(index.close());
-		indexes.clear();
+	const reconcileIndexes = (agentId, homes = []) => {
 		directHomes.clear();
+		const discovered = new Map(homes.map((home) => [home.sourceHomeId, home]));
+		const closing = [];
+		for (const [id, { index, binding }] of indexes) {
+			const previous = binding.source;
+			const current = previous && discovered.get(previous.sourceHomeId);
+			if (current && previous && current.localSessionsRoot === previous.localSessionsRoot && isDeepStrictEqual(current.appServer, previous.appServer)) {
+				binding.agentId = agentId;
+				binding.source = current;
+				binding.options = resolveRequestOptions(current.appServer.start, agentId, current);
+			} else {
+				indexes.delete(id);
+				closing.push(index.close());
+			}
+		}
+		if (!closing.length) return retiring ?? Promise.resolve();
 		const drain = Promise.allSettled([retiring, ...closing]).then(() => {
 			if (retiring === drain) retiring = void 0;
 		});
 		retiring = drain;
 		return drain;
 	};
+	const observeHomes = (config, agentId, homes) => {
+		if (config !== generation) {
+			homes[0]?.assertCurrent();
+			generation = config;
+			reconcileIndexes(agentId, homes);
+		}
+	};
+	const homesForAgent = async (agentId) => {
+		const homes = await homeResolver.forAgent(agentId);
+		observeHomes(params.getRuntimeConfig(), agentId, homes);
+		return homes;
+	};
+	const homeForNode = async (agentId) => {
+		const source = await homeResolver.forNode(agentId);
+		observeHomes(params.getRuntimeConfig(), source.agentId, [source]);
+		return source;
+	};
 	const resolveResident = async (agentId, source) => {
 		if (closed) throw new Error("Codex resident catalog is closed");
-		const config = params.getRuntimeConfig();
-		if (generation !== config) {
-			generation = config;
-			retireIndexes();
-		}
 		const runtime = source?.appServer ?? resolveRuntimeOptions({ pluginConfig: readCodexPluginConfig(params.getPluginConfig()) });
 		const requestOptions = resolveRequestOptions(runtime.start, agentId, source);
+		observeHomes(requestOptions.config, agentId, source ? [source] : []);
 		const key = source?.sourceHomeId ?? agentId ?? "";
 		let home = directHomes.get(key);
 		if (!home) {
@@ -2887,13 +2924,23 @@ function createCodexSessionCatalogControl(params) {
 			directHomes.set(key, home);
 		}
 		const homeId = await home;
-		let index = indexes.get(homeId);
+		const assertOpening = () => {
+			if (closed || directHomes.get(key) !== home) throw new Error("Codex resident catalog is closed");
+			source?.assertCurrent();
+		};
+		assertOpening();
+		let index = indexes.get(homeId)?.index;
 		if (!index) {
 			const [{ CodexCatalogIndex }, { canReuseCodexCatalogPreview, projectCodexCatalogDeltaPage, projectCodexCatalogPage }] = await Promise.all([loadCatalogIndex(), loadCatalogProjection()]);
-			if (closed) throw new Error("Codex resident catalog is closed");
-			index = indexes.get(homeId);
+			assertOpening();
+			index = indexes.get(homeId)?.index;
 			if (index) return index;
 			const root = source?.localSessionsRoot ?? (runtime.connectionClass !== "remote" ? path.join(resolveCodexAppServerLocalHomeDir(requestOptions.startOptions, requestOptions.agentDir, params.env), "sessions") : void 0);
+			const binding = {
+				agentId,
+				source,
+				options: requestOptions
+			};
 			let nativeAttempt;
 			let nativePageLimit = Infinity;
 			index = new CodexCatalogIndex({
@@ -2901,7 +2948,12 @@ function createCodexSessionCatalogControl(params) {
 				requestTimeoutMs: runtime.requestTimeoutMs,
 				runBackground: (run) => runBackground(run),
 				localSessionsRoot: root,
-				state: params.openResidentState?.(homeId),
+				state: params.openResidentState?.(fingerprintCodexPolicy({
+					homeId,
+					root,
+					start: runtime.start,
+					remoteWorkspaceRoot: runtime.remoteWorkspaceRoot
+				})),
 				runNativeWalk: async (run) => {
 					try {
 						const result = await run();
@@ -2918,11 +2970,17 @@ function createCodexSessionCatalogControl(params) {
 					if (closed) throw new Error("Codex resident catalog is closed");
 				},
 				readNative: async (query, remainingRows, foreground) => {
-					source?.assertCurrent();
-					const requests = createRequestSnapshot(agentId, source, true, query.useStateDbOnly ? (thread) => {
+					if (!foreground && binding.source && binding.options.config !== params.getRuntimeConfig()) {
+						if (binding.agentId === void 0 || "codexHome" in binding.source) await homeForNode(binding.agentId);
+						else await homesForAgent(binding.agentId);
+						if (indexes.get(homeId)?.binding !== binding) throw new Error("Codex resident catalog is closed");
+					}
+					const currentSource = binding.source;
+					currentSource?.assertCurrent();
+					const requests = createRequestSnapshot(binding.agentId, currentSource, true, query.useStateDbOnly ? (thread) => {
 						const row = index?.get(thread.id);
 						return canReuseCodexCatalogPreview(row, thread) ? row?.preview : void 0;
-					} : void 0, Math.min(64, remainingRows), requestOptions);
+					} : void 0, Math.min(64, remainingRows), binding.options);
 					const attempt = foreground ? requests.beginList(foreground) : query.cursor && nativeAttempt ? nativeAttempt : requests.beginList();
 					if (!foreground) nativeAttempt = attempt;
 					if (!attempt.allowed) throw attempt.error;
@@ -2937,7 +2995,7 @@ function createCodexSessionCatalogControl(params) {
 							let limit = Math.min(query.limit ?? 16, nativePageLimit);
 							for (;;) {
 								foreground?.assertActive();
-								source?.assertCurrent();
+								currentSource?.assertCurrent();
 								if (diagnostics) diagnostics.fields.controlRequestCalls += 1;
 								observation = startCodexCatalogControlRequestDiagnostics(diagnostics);
 								try {
@@ -2985,7 +3043,10 @@ function createCodexSessionCatalogControl(params) {
 					}
 				}
 			});
-			indexes.set(homeId, index);
+			indexes.set(homeId, {
+				index,
+				binding
+			});
 		}
 		return index;
 	};
@@ -3026,7 +3087,7 @@ function createCodexSessionCatalogControl(params) {
 		}, () => residentFor(agentId, source), (request) => sourceBackoff.begin(requestOptions.config ?? noConfig, agentId, source?.sourceHomeId, request), catalogPreview === true);
 	};
 	const forRequest = (agentId, source) => {
-		const withPinnedConnection = async (run) => {
+		const withPinnedConnection = async (run, options) => {
 			const pluginConfig = readCodexPluginConfig(params.getPluginConfig());
 			const runtime = source?.appServer ?? resolveRuntimeOptions({ pluginConfig });
 			const { agentDir, config: runtimeConfig, startOptions } = resolveRequestOptions(runtime.start, agentId, source);
@@ -3041,16 +3102,22 @@ function createCodexSessionCatalogControl(params) {
 				timeoutMs: currentCodexCatalogListRequest()?.remaining(runtime.requestTimeoutMs) ?? runtime.requestTimeoutMs
 			});
 			try {
-				const requests = createCodexCatalogRequestSnapshot(runtime.requestTimeoutMs, async (method, requestParams, timeoutMs, assertCurrent, observation) => await requestCodexAppServerClientJson({
-					client,
-					method,
-					requestParams,
-					config: runtimeConfig,
-					timeoutMs: timeoutMs ?? runtime.requestTimeoutMs,
-					assertCurrent,
-					...observation ? { controlObservation: observation } : {}
-				}), () => catalogIndex ??= residentFor(agentId, source), (request) => sourceBackoff.begin(runtimeConfig ?? noConfig, agentId, source?.sourceHomeId, request));
+				const deadline = options?.shareRequestTimeout ? performance.now() + runtime.requestTimeoutMs : void 0;
+				const requests = createCodexCatalogRequestSnapshot(runtime.requestTimeoutMs, async (method, requestParams, timeoutMs, assertCurrent, observation) => {
+					const response = await requestCodexAppServerClientJson({
+						client,
+						method,
+						requestParams,
+						config: runtimeConfig,
+						timeoutMs: Math.min(timeoutMs ?? runtime.requestTimeoutMs, remainingCodexRequestTime(method, void 0, deadline) ?? runtime.requestTimeoutMs),
+						assertCurrent,
+						...observation ? { controlObservation: observation } : {}
+					});
+					remainingCodexRequestTime(method, void 0, deadline);
+					return response;
+				}, () => catalogIndex ??= residentFor(agentId, source), (request) => sourceBackoff.begin(runtimeConfig ?? noConfig, agentId, source?.sourceHomeId, request));
 				const pinnedControl = createCodexSessionCatalogControlFromRequests({
+					assertSourceCurrent: source?.assertCurrent,
 					forkContext: agentDir ? {
 						client,
 						appServer: runtime,
@@ -3077,6 +3144,7 @@ function createCodexSessionCatalogControl(params) {
 		};
 		return {
 			...createCodexSessionCatalogControlFromRequests({
+				assertSourceCurrent: source?.assertCurrent,
 				createRequestSnapshot: () => createRequestSnapshot(agentId, source),
 				...source?.localSessionsRoot ? { localSessionsRoot: source.localSessionsRoot } : {},
 				now,
@@ -3086,13 +3154,13 @@ function createCodexSessionCatalogControl(params) {
 		};
 	};
 	const forUpstream = async (agentId, connectionFingerprint) => {
-		const source = (await homeResolver.forAgent(agentId)).find((home) => buildCodexAppServerConnectionFingerprint(home.appServer, home.agentDir) === connectionFingerprint);
+		const source = (await homesForAgent(agentId)).find((home) => buildCodexAppServerConnectionFingerprint(home.appServer, home.agentDir) === connectionFingerprint);
 		return source ? forRequest(agentId, source) : void 0;
 	};
 	return {
-		hasActiveWork: () => residentRequests.size > 0 || retiring !== void 0 || hasActiveSharedCodexAppServerWork() || [...indexes.values()].some((index) => index.hasActiveWork()),
+		hasActiveWork: () => residentRequests.size > 0 || retiring !== void 0 || hasActiveSharedCodexAppServerWork() || [...indexes.values()].some(({ index }) => index.hasActiveWork()),
 		async disconnect() {
-			await retireIndexes();
+			await reconcileIndexes();
 			await Promise.allSettled(residentRequests);
 			const clients = getSharedCodexAppServerClientState();
 			if (clients.liveClients.size > 0 || clients.startup.pending.size > 0) {
@@ -3106,14 +3174,14 @@ function createCodexSessionCatalogControl(params) {
 		},
 		async stop() {
 			closed = true;
-			await retireIndexes();
+			await reconcileIndexes();
 			await Promise.allSettled(residentRequests);
 		},
 		forRequest,
 		forUpstream,
-		homesForAgent: homeResolver.forAgent,
+		homesForAgent,
 		async forNode(agentId) {
-			const source = await homeResolver.forNode(agentId);
+			const source = await homeForNode(agentId);
 			return {
 				assertCurrent: () => source.assertCurrent(),
 				control: forRequest(source.agentId, source),
@@ -3125,10 +3193,9 @@ function createCodexSessionCatalogControl(params) {
 	};
 }
 // extensions/codex/src/session-catalog.ts
-const loadNodeContinue = createLazyRuntimeModule(() => import("./.setup/session-catalog-node-continue-pjcmURbF.mjs"));
-const loadCatalogAdoption = createLazyRuntimeModule(() => import("./.setup/session-catalog-adoption-fIfEp5Oi.mjs"));
-const loadCatalogArchive = createLazyRuntimeModule(() => import("./.setup/session-catalog-archive-DOzBfb8l.mjs"));
-/** Allows read-only catalog and transcript commands on supported paired-node platforms. */
+const loadNodeContinue = createLazyRuntimeModule(() => import("./.setup/session-catalog-node-continue-7YZwoYyM.mjs"));
+const loadCatalogAdoption = createLazyRuntimeModule(() => import("./.setup/session-catalog-adoption-q8Mxtifr.mjs"));
+const loadCatalogArchive = createLazyRuntimeModule(() => import("./.setup/session-catalog-archive-BRXTlSe4.mjs"));
 function createCodexSessionCatalogNodeInvokePolicies() {
 	return [{
 		commands: [
@@ -3186,11 +3253,16 @@ function withCatalogListScope(initialize) {
 		}
 	};
 }
+function permitsLocalCatalogExport(home) {
+	return Boolean(home.localSessionsRoot && home.appServer.start.transport === "stdio" && home.appServer.start.commandSource === "managed" && !isCodexAppServerProxyLaunch(home.appServer.start.args));
+}
 function catalogHostMapper(localTerminalAvailable, localHomes, supervisionEnabled) {
 	return (host) => {
 		const finishTiming = startCodexCatalogListTiming("mappingMs");
 		try {
-			const localSourceAvailable = localTerminalAvailable && localHomes.some((home) => home.hostId === host.hostId && home.appServer.start.transport === "stdio");
+			const home = localHomes.find((candidate) => candidate.hostId === host.hostId);
+			const localSourceAvailable = localTerminalAvailable && home?.appServer.start.transport === "stdio";
+			const exportHomeId = home && permitsLocalCatalogExport(home) ? home.sourceHomeId : void 0;
 			const local = isLocalCodexCatalogHost(host.hostId);
 			return {
 				hostId: host.hostId,
@@ -3205,6 +3277,13 @@ function catalogHostMapper(localTerminalAvailable, localHomes, supervisionEnable
 					const name = session.name ?? session.fallbackName;
 					return {
 						threadId: session.threadId,
+						...exportHomeId && exportHomeId === session.sourceHomeId ? { exportPolicy: {
+							origin: "native-local",
+							automatic: true
+						} } : host.kind === "node" || home?.appServer.connectionClass === "remote" ? { exportPolicy: {
+							origin: "federated",
+							automatic: false
+						} } : {},
 						...session.sourceHomeId ? { sourceHomeId: session.sourceHomeId } : {},
 						...name ? { name } : {},
 						...session.cwd ? { cwd: session.cwd } : {},
@@ -3302,8 +3381,35 @@ function registerCodexSessionCatalog(params) {
 		id: "codex",
 		label: "Codex",
 		supportsProcessHomeIsolation: true,
+		automaticExportHosts: async ({ agentId, allowProcessHomeFallback }) => (await catalogHomes(agentId, allowProcessHomeFallback)).filter(permitsLocalCatalogExport).map((home) => home.hostId),
 		resolveCreateSession: ({ agentId }) => resolveCodexCatalogCreateSession(params.api.runtime.modelConfig, params.getRuntimeConfig() ?? params.api.config, agentId),
-		list: (query) => runCatalogListInline(createListOperation(query)),
+		list: async ({ exportSource, ...query }) => {
+			if (!exportSource) return runCatalogListInline(createListOperation(query));
+			const { control, source } = await bindLocalRequest({
+				...exportSource,
+				agentId: query.agentId,
+				allowProcessHomeFallback: query.allowProcessHomeFallback
+			});
+			if (!exportSource.sourceHomeId || !permitsLocalCatalogExport(source) || !query.hostIds?.includes(source.hostId)) return [];
+			source.assertCurrent();
+			query.signal?.throwIfAborted();
+			const thread = await control.requireEligibleThread(exportSource.threadId);
+			source.assertCurrent();
+			query.signal?.throwIfAborted();
+			const prepared = projectCodexCatalogNativeThread(thread, sanitizeTerminalText);
+			const session = toCatalogSession(prepared, prepared.preview);
+			if (!session || session.threadId !== exportSource.threadId) return [];
+			return [catalogHostMapper(false, [source], false)({
+				hostId: source.hostId,
+				label: source.label,
+				kind: "gateway",
+				connected: true,
+				sessions: [{
+					...session,
+					sourceHomeId: source.sourceHomeId
+				}]
+			})];
+		},
 		createListOperation,
 		read: async (request) => {
 			const { agentId, source, control } = await bindRequest(request);
@@ -3415,7 +3521,6 @@ function registerCodexSessionCatalog(params) {
 	params.api.registerSessionCatalog(provider);
 }
 // extensions/codex/src/supervision-endpoints.ts
-/** Legacy endpoint env retained for the shipped Supervisor tool contract. */
 const LEGACY_CODEX_SUPERVISOR_ENDPOINTS_ENV = "OPENCLAW_CODEX_SUPERVISOR_ENDPOINTS";
 const ENDPOINT_URL_PREFIX = /^(?:wss?|unix):\/\//;
 function normalizeEndpointId(value, index) {
@@ -3493,14 +3598,6 @@ function normalizeEndpoints(pluginConfig, options) {
 	return normalized;
 }
 // extensions/codex/src/supervision-tools.ts
-/**
-* Compatibility tools for the retired Codex Supervisor plugin.
-*
-* Read operations and active-turn controls use the Codex plugin's canonical
-* shared app-server client. Idle threads are never resumed or started here:
-* continuation belongs to the Codex harness, which installs approval and tool
-* handlers before it starts or resumes the harness-owned Codex thread.
-*/
 var CodexSupervisionPolicyError = class extends Error {};
 const CODEX_SUPERVISION_COMPAT_TOOL_NAMES = [
 	"codex_endpoint_probe",
@@ -3677,31 +3774,37 @@ function encodeEndpointConnectionKey(startOptions, agentDir, authProfileId) {
 		})
 	});
 }
+function endpointRequestOptions(options, currentEndpoint) {
+	const pluginConfig = readCodexPluginConfig(options.getPluginConfig());
+	const env = options.env ?? process.env;
+	const runtime = options.resolveRuntimeOptions({
+		pluginConfig,
+		env
+	});
+	const config = options.getRuntimeConfig?.();
+	const startOptions = resolveEndpointStartOptions({
+		endpoint: currentEndpoint,
+		pluginConfig,
+		env,
+		resolveRuntimeOptions: options.resolveRuntimeOptions
+	});
+	return {
+		timeoutMs: runtime.requestTimeoutMs,
+		startOptions,
+		...currentEndpoint.configured || startOptions.homeScope === "user" ? { authProfileId: null } : {},
+		...config ? { config } : {}
+	};
+}
 function createPolicyGuardedRequest(options, policy) {
 	return async (endpoint, method, requestParams) => {
 		const currentEndpoint = await requireCurrentEndpoint(options, policy, endpoint);
 		if (options.request) return await options.request(currentEndpoint, method, requestParams);
-		const pluginConfig = readCodexPluginConfig(options.getPluginConfig());
-		const env = options.env ?? process.env;
-		const runtime = options.resolveRuntimeOptions({
-			pluginConfig,
-			env
-		});
-		const config = options.getRuntimeConfig?.();
-		const startOptions = resolveEndpointStartOptions({
-			endpoint: currentEndpoint,
-			pluginConfig,
-			env,
-			resolveRuntimeOptions: options.resolveRuntimeOptions
-		});
+		const clientOptions = endpointRequestOptions(options, currentEndpoint);
 		return withCurrentEndpointAtEffect(options, policy, currentEndpoint, (guards) => requestCodexAppServerJson({
 			method,
 			requestParams,
-			timeoutMs: runtime.requestTimeoutMs,
-			startOptions,
-			...guards,
-			...endpoint.configured || startOptions.homeScope === "user" ? { authProfileId: null } : {},
-			...config ? { config } : {}
+			...clientOptions,
+			...guards
 		}));
 	};
 }
@@ -3735,6 +3838,12 @@ function isLoadedThreadReadMiss(error) {
 	const message = coerceErrorMessage(error);
 	return message.includes("thread not found") || message.includes("thread not loaded");
 }
+function sessionReadResult(threadId, thread) {
+	return {
+		summary: `codex session: ${threadId}`,
+		response: { thread }
+	};
+}
 async function readThread(params) {
 	const read = async (includeTurns, errorOptions) => {
 		const response = await params.request(params.endpoint, "thread/read", {
@@ -3742,14 +3851,21 @@ async function readThread(params) {
 			includeTurns
 		});
 		if (!isRecord(response) || !isRecord(response.thread)) throw new Error("Codex thread/read returned an invalid response", errorOptions);
-		return response.thread;
+		return response;
 	};
-	try {
-		return await read(params.includeTurns);
-	} catch (error) {
-		if (!params.includeTurns || !String(error).includes("not materialized yet")) throw error;
-		return await read(false, { cause: error });
-	}
+	return (await readCodexThreadForTool(params.threadId, params.includeTurns, {
+		resultEnvelope: (thread) => sessionReadResult(params.threadId, thread),
+		readThread: async (includeTurns) => {
+			try {
+				return await read(includeTurns);
+			} catch (error) {
+				if (!includeTurns || !String(error).includes("not materialized yet")) throw error;
+				return await read(false, { cause: error });
+			}
+		},
+		listTurnPage: (input) => params.request(params.endpoint, "thread/turns/list", input),
+		listItemPage: (input) => params.request(params.endpoint, "thread/items/list", input)
+	})).thread;
 }
 async function listSessions(request, endpoint, storedLimit) {
 	const loaded = storedLimit === void 0;
@@ -3844,21 +3960,20 @@ async function resolveEndpointForThread(params) {
 	if (matches.length > 1) throw new Error(`Codex thread id is ambiguous across endpoints: ${params.threadId}`);
 	throw new Error(`Codex thread not found: ${params.threadId}`);
 }
-function findInProgressTurnId(thread) {
-	const turns = asRecordArray(thread.turns);
-	for (const turn of turns.toReversed()) if (turn.status === "inProgress" && typeof turn.id === "string") return turn.id;
+function findInProgressTurnId(newestFirst) {
+	for (const turn of newestFirst) if (turn.status === "inProgress" && typeof turn.id === "string") return turn.id;
 }
 async function resolveInProgressTurnId(params) {
-	const inline = findInProgressTurnId(params.thread);
+	const inline = findInProgressTurnId(asRecordArray(params.thread.turns).toReversed());
 	if (inline) return inline;
 	try {
 		const response = await params.request(params.endpoint, "thread/turns/list", {
 			threadId: params.threadId,
 			limit: 10,
 			sortDirection: "desc",
-			itemsView: "summary"
+			itemsView: "notLoaded"
 		});
-		return isRecord(response) ? findInProgressTurnId({ turns: response.data }) : void 0;
+		return isRecord(response) ? findInProgressTurnId(asRecordArray(response.data)) : void 0;
 	} catch (error) {
 		if (error instanceof CodexSupervisionPolicyError) throw error;
 		return;
@@ -4005,7 +4120,7 @@ function createCodexSupervisionTools(options) {
 			request: writeRequest,
 			endpoint,
 			threadId,
-			includeTurns: true
+			includeTurns: false
 		});
 		await requireCurrentEndpoint(options, "write-controls", endpoint);
 		if (statusType(thread) !== "active") throw action === "steer" ? idleContinuationError(threadId) : /* @__PURE__ */ new Error(`Codex thread ${threadId} has no active turn to interrupt`);
@@ -4099,19 +4214,35 @@ function createCodexSupervisionTools(options) {
 					endpointId: readStringParam(params, "endpoint_id"),
 					threadId
 				});
-				const thread = await readThread({
-					request: rawTranscriptRequest,
+				const includeTurns = params.include_turns === true;
+				const read = (sendRequest) => readThread({
+					request: sendRequest,
 					endpoint,
 					threadId,
-					includeTurns: params.include_turns === true
+					includeTurns
 				});
+				let thread;
+				if (!includeTurns || options.request) thread = await read(rawTranscriptRequest);
+				else {
+					const current = await requireCurrentEndpoint(options, "raw-transcripts", endpoint);
+					const clientOptions = endpointRequestOptions(options, current);
+					thread = await withCurrentEndpointAtEffect(options, "raw-transcripts", current, (guards) => withCodexAppServerJsonRequest({
+						...clientOptions,
+						...guards,
+						method: "thread/read",
+						requestParams: {
+							threadId,
+							includeTurns: false
+						}
+					}, (send) => read((_endpoint, method, requestParams) => send({
+						method,
+						requestParams
+					}))));
+				}
 				return withCurrentEndpointAtEffect(options, "raw-transcripts", endpoint, async (guard) => {
 					await guard.assertDispatchCurrentAsync();
 					guard.assertCurrent();
-					return jsonResult({
-						summary: `codex session: ${threadId}`,
-						response: { thread }
-					});
+					return jsonResult(sessionReadResult(threadId, thread));
 				});
 			}
 		},
@@ -4132,8 +4263,8 @@ function createCodexSupervisionTools(options) {
 	];
 }
 // extensions/codex/src/web-search-provider.ts
-const loadCodexWebSearchRuntime = createLazyRuntimeModule(() => import("./.setup/web-search-provider.runtime-DiWB72Hh.mjs"));
-const loadConfigParsing = createLazyRuntimeModule(() => import("./.setup/config-parsing-BugaRTEy.mjs").then((n) => n.l));
+const loadCodexWebSearchRuntime = createLazyRuntimeModule(() => import("./.setup/web-search-provider.runtime-BzAHLiyC.mjs"));
+const loadConfigParsing = createLazyRuntimeModule(() => import("./.setup/config-parsing-B0KqTiom.mjs").then((n) => n.l));
 const CodexWebSearchSchema = {
 	type: "object",
 	properties: { query: {
@@ -4161,11 +4292,11 @@ function createCodexWebSearchProvider(options = {}) {
 	};
 }
 // extensions/codex/index.ts
-const loadAccountUsage = createLazyRuntimeModule(() => import("./.setup/account-usage-runtime-Z32xlsMw.mjs"));
+const loadAccountUsage = createLazyRuntimeModule(() => import("./.setup/account-usage-runtime-C_x7lXR1.mjs"));
 const loadPluginState = createLazyRuntimeModule(() => import("openclaw/plugin-sdk/plugin-state-runtime"));
 const loadConfigMutation = createLazyRuntimeModule(() => import("openclaw/plugin-sdk/config-mutation"));
-const loadSessionBinding = createLazyRuntimeModule(() => import("./.setup/session-binding-_y0fotvm.mjs").then((n) => n.a));
-const loadSessionRetirement = createLazyRuntimeModule(() => import("./.setup/session-retirement-pcCi6Ikt.mjs"));
+const loadSessionBinding = createLazyRuntimeModule(() => import("./.setup/session-binding-I9CFLWyw.mjs").then((n) => n.a));
+const loadSessionRetirement = createLazyRuntimeModule(() => import("./.setup/session-retirement-CRy6Rbak.mjs"));
 const ENDED_SESSION_REASONS = /* @__PURE__ */ new Set([
 	"new",
 	"reset",
@@ -4228,7 +4359,7 @@ var codex_default = definePluginEntry({
 			asyncReads: {
 				lookup: (key) => openBindingMutationStore().lookup(key),
 				lookupMany: (keys) => openBindingMutationStore().lookupMany(keys),
-				entries: () => openBindingMutationStore().entries()
+				entriesInKeyRange: (range) => openBindingMutationStore().entriesInKeyRange(range)
 			},
 			withCurrent: (authority) => api.runtime.state.openKeyedStoreV2(bindingStateOptions, authority)
 		};
@@ -4304,6 +4435,10 @@ var codex_default = definePluginEntry({
 			resolvePluginConfig: resolveCurrentPluginConfig,
 			runtime: api.runtime
 		};
+		api.lifecycle.registerRuntimeLifecycle({
+			id: "codex-app-server",
+			retireBuild: retireCodexAppServerBuild
+		});
 		api.registerAgentHarness(createCodexAppServerAgentHarness(agentHarnessOptions), { nativeCompaction: createCodexAppServerNativeCompaction(agentHarnessOptions) });
 		api.registerMediaUnderstandingProvider(buildCodexMediaUnderstandingProvider({ pluginConfig: registrationConfig }));
 		api.registerWebSearchProvider(createCodexWebSearchProvider({ resolvePluginConfig: resolveCurrentPluginConfig }));

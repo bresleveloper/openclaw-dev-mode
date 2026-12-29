@@ -15,7 +15,6 @@ import { getAsyncWorkSignal, trackAsyncWork } from "../shared/async-work-scope.j
 
 const MAX_OUTPUT_BYTES = 1024 * 1024;
 
-/** Hosted Doctor keeps its synchronous checks and process-global state outside the Gateway. */
 export async function runDoctorProcess(runtime: RuntimeEnv): Promise<void> {
   const signal = resolveCommandProcessSignal(getAsyncWorkSignal());
   signal?.throwIfAborted();
@@ -48,9 +47,8 @@ export async function runDoctorProcess(runtime: RuntimeEnv): Promise<void> {
       state.pending = state.pending.slice(newline + 1);
     }
   };
-  // Hosted diagnosis is read-only. Bound its lifetime, then join process-tree cleanup.
-  const worker = trackAsyncWork(async () => {
-    const result = await runOutsideCommandProcessScope(() =>
+  const worker = trackAsyncWork(() =>
+    runOutsideCommandProcessScope(() =>
       runUtf8CommandWithTimeout([process.execPath, ...resolveRuntimeWorkerArgv(workerUrl)], {
         input: "",
         timeoutMs: 120_000,
@@ -70,35 +68,36 @@ export async function runDoctorProcess(runtime: RuntimeEnv): Promise<void> {
           append(stream, output[stream].decoder.write(accepted));
         },
       }),
-    );
-    // Output can arrive before process identity preparation finishes. An abort in
-    // that interval returns a provisional outcome with the existing cleanup owner.
-    const pendingCleanup = readCommandProcessCleanup(result);
-    const cleanup = pendingCleanup
-      ? await pendingCleanup.catch((cause: unknown) => {
-          throw new CommandProcessCleanupError({ cause });
-        })
-      : result.cleanup;
-    if (cleanup === "uncertain") {
+    ).then(async (result) => {
+      const pending = readCommandProcessCleanup(result);
+      if (!pending) {
+        return result;
+      }
+      const cleanup = await pending.catch((cause: unknown) => {
+        throw new CommandProcessCleanupError({ cause });
+      });
+      return { ...result, cleanup };
+    }),
+  );
+  const settlement = worker.then((result) => {
+    if (result.cleanup === "uncertain") {
       throw new CommandProcessCleanupError();
     }
-    return result;
   });
-  const settlement = worker.then(() => undefined);
   void settlement.catch(() => {});
   retainCommandProcessCleanup(settlement);
   const releaseExitGate = registerSignalExitGate(settlement, () => cancellation.abort());
   try {
-    const result = await worker.finally(() => {
-      for (const stream of ["stdout", "stderr"] as const) {
-        if (!truncated) {
-          append(stream, output[stream].decoder.end());
-        }
-        if (output[stream].pending) {
-          write(stream, output[stream].pending);
-        }
+    const result = await worker;
+    for (const stream of ["stdout", "stderr"] as const) {
+      if (!truncated) {
+        append(stream, output[stream].decoder.end());
       }
-    });
+      if (output[stream].pending) {
+        write(stream, output[stream].pending);
+      }
+    }
+    await settlement;
     if (outputFailure) {
       throw outputFailure.error;
     }

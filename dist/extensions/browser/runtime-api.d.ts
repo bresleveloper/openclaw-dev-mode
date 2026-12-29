@@ -1,10 +1,10 @@
-import { In as NodeSession, Kt as OpenClawPluginApi, Tn as GatewayRequestHandlers, Zl as DecisionRuntimeV2 } from "../../config-contracts-BcsHtjyP.js";
-import { r as OpenClawConfig } from "../../types.openclaw-A0y1x1SF.js";
-import { i as resolveExistingPathsWithinRoot } from "../../security-runtime-B21vB2Kk.js";
-import "../../web-media-BZaKJeDp.js";
-import { n as AnyAgentTool } from "../../common-CE6E6Gcx.js";
-import "../../decisions-dU2FiNNK.js";
-import "../../gateway-runtime-DDdJDE_Z.js";
+import { Dd as GatewayRequestHandlers, Ey as DecisionRuntimeV2, ht as OpenClawPluginApi, zd as NodeSession } from "../../config-contracts-BcohV1Cu.js";
+import "../../decisions-6D-60Mkr.js";
+import { r as OpenClawConfig } from "../../types.openclaw-aZt8pS9q.js";
+import { n as AnyAgentTool } from "../../common-DiLZsf-b.js";
+import "../../web-media-Cje1wGde.js";
+import { i as resolveExistingPathsWithinRoot } from "../../security-runtime-DUsB8PZw.js";
+import "../../gateway-runtime-Dhe2a5fU.js";
 import { Type } from "typebox";
 import "@openclaw/fs-safe/advanced";
 declare const definitions: {
@@ -47,6 +47,7 @@ declare const definitions: {
   readonly navigate: {
     readonly tabBoundOrder: 10;
   };
+  readonly requestLogin: {};
   readonly console: {
     readonly tabBoundOrder: 2;
     readonly capability: "supportsConsole";
@@ -107,7 +108,6 @@ type BrowserToolCapabilities = {
   tabBound: boolean;
   supportsNativeSnapshots?: boolean;
 };
-/** Lazy registration and execution expose exactly the same configured tool. */
 export declare function createBrowserToolDefinition(opts: {
   runToolBinding?: unknown;
   toolCapabilities?: BrowserToolCapabilities;
@@ -158,7 +158,7 @@ export declare function createBrowserToolDefinition(opts: {
       textGone: import("typebox").TOptional<import("typebox").TString>;
       timeoutMs: import("typebox").TOptional<import("typebox").TInteger>;
       fn?: import("typebox").TOptional<import("typebox").TString> | undefined;
-      action: import("typebox").TEnum<("act" | "close" | "console" | "dialog" | "doctor" | "download" | "emulate" | "errors" | "focus" | "importprofile" | "judge" | "navigate" | "open" | "pdf" | "profiles" | "requests" | "screenshot" | "snapshot" | "start" | "status" | "stop" | "tabs" | "text" | "upload" | "waitfordownload")[]> | import("typebox").TUnsafe<"act" | "close" | "console" | "dialog" | "doctor" | "download" | "emulate" | "errors" | "focus" | "importprofile" | "judge" | "navigate" | "open" | "pdf" | "profiles" | "requests" | "screenshot" | "snapshot" | "start" | "status" | "stop" | "tabs" | "text" | "upload" | "waitfordownload">;
+      action: import("typebox").TEnum<("act" | "close" | "console" | "dialog" | "doctor" | "download" | "emulate" | "errors" | "focus" | "importprofile" | "judge" | "navigate" | "open" | "pdf" | "profiles" | "requestLogin" | "requests" | "screenshot" | "snapshot" | "start" | "status" | "stop" | "tabs" | "text" | "upload" | "waitfordownload")[]> | import("typebox").TUnsafe<"act" | "close" | "console" | "dialog" | "doctor" | "download" | "emulate" | "errors" | "focus" | "importprofile" | "judge" | "navigate" | "open" | "pdf" | "profiles" | "requestLogin" | "requests" | "screenshot" | "snapshot" | "start" | "status" | "stop" | "tabs" | "text" | "upload" | "waitfordownload">;
       target: import("typebox").TOptional<import("typebox").TEnum<("host" | "node" | "sandbox")[]> | import("typebox").TUnsafe<"host" | "node" | "sandbox">>;
       dashboard?: import("typebox").TOptional<import("typebox").TString> | undefined;
       node: import("typebox").TOptional<import("typebox").TString>;
@@ -304,7 +304,6 @@ type CreateAttachedBrowserToolRuntimeParams = {
   agentDir?: string;
   workspaceDir: string;
 };
-/** Create a normal Browser agent tool pinned to one raw, attach-only CDP profile. */
 export declare function createAttachedBrowserToolRuntime(params: CreateAttachedBrowserToolRuntimeParams): Promise<AttachedBrowserToolRuntime>;
 type BrowserGatewayNode = Pick<NodeSession, "nodeId" | "displayName" | "platform" | "deviceFamily" | "caps" | "commands" | "declaredCommands">;
 type BrowserGatewayRequest = Parameters<GatewayRequestHandlers["browser.request"]>[0];

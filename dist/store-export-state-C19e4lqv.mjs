@@ -1,0 +1,3 @@
+import{d as isStringRecord}from"./record-coerce-BTbqdJ3-.mjs";
+//!src/transcripts/store-export-state.ts
+function parseTranscriptExportManifest(e){const t=JSON.parse(e);if(!isStringRecord(t))throw new TypeError(`Invalid transcript export manifest: expected an object of strings.`);return t}function parseTranscriptPendingExports(e){const t=JSON.parse(e);if(!Array.isArray(t)||!t.every(e=>typeof e===`string`))throw new TypeError(`Invalid pending transcript exports: expected an array of strings.`);return new Set(t)}export{parseTranscriptPendingExports as n,parseTranscriptExportManifest as t};

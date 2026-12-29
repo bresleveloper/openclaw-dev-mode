@@ -8,18 +8,18 @@
   "background_color": "#0a0a0a",
   "icons": [
     {
-      "src": "./favicon.svg?v=6e74b355e7b48aef2767488568de44fc7889ac0949ac0d83b3f850a5483753a0",
+      "src": "./favicon.svg?v=e2c75634762c11f0d2ff2e2c2c13f81906a5c86db9459eb740925798388da889",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "./favicon-32.png?v=6e74b355e7b48aef2767488568de44fc7889ac0949ac0d83b3f850a5483753a0",
+      "src": "./favicon-32.png?v=e2c75634762c11f0d2ff2e2c2c13f81906a5c86db9459eb740925798388da889",
       "sizes": "32x32",
       "type": "image/png"
     },
     {
-      "src": "./apple-touch-icon.png?v=6e74b355e7b48aef2767488568de44fc7889ac0949ac0d83b3f850a5483753a0",
+      "src": "./apple-touch-icon.png?v=e2c75634762c11f0d2ff2e2c2c13f81906a5c86db9459eb740925798388da889",
       "sizes": "180x180",
       "type": "image/png"
     }

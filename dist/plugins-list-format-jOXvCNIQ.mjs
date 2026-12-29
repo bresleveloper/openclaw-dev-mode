@@ -1,1 +1,0 @@
-import{i as formatPluginTrustLabel,n as formatPluginLine,r as formatPluginStatus,t as formatPluginBundleFormat}from"./plugins-list-format-C2oeWxHg.mjs";export{formatPluginBundleFormat,formatPluginLine,formatPluginStatus,formatPluginTrustLabel};

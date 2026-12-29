@@ -1,0 +1,3 @@
+import{r as PACKAGE_LIFECYCLE_PENDING_RELATIVE_PATH,t as LEGACY_PACKAGE_INSTALL_GUARD_RELATIVE_PATH}from"./package-lifecycle-marker-CyZ9jU7h.mjs";import{t as hasNodeErrorCode}from"./path-guards-DGttsOJI.mjs";import path from"node:path";import fs from"node:fs/promises";
+//!src/infra/package-lifecycle-pending.ts
+async function isPackageLifecyclePending(e){for(const t of[PACKAGE_LIFECYCLE_PENDING_RELATIVE_PATH,LEGACY_PACKAGE_INSTALL_GUARD_RELATIVE_PATH])try{await fs.access(path.join(e,t));return true}catch(e){if(!hasNodeErrorCode(e,`ENOENT`))throw e}return false}export{isPackageLifecyclePending as t};

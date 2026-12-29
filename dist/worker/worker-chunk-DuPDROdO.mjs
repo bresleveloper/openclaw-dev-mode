@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Du4wjDfF.mjs";import t from"node:fs";function ownFileDescriptorSync(e,n=t.closeSync){let r=!0,i={fd:e,close(){r&&(r=!1,n(e))},[Symbol.dispose](){i.close()}};return Object.freeze(i)}function init_create_owned_file(){return(init_create_owned_file=e((()=>{})))()}export{ownFileDescriptorSync as n,init_create_owned_file as t};

@@ -1,0 +1,3 @@
+import{t as formatCliCommand}from"./command-format-Cq0zBU4C.mjs";import{t as quoteCliArg}from"./quote-cli-arg-BUHoGELl.mjs";
+//!src/plugins/offline-plugin-update-hint.ts
+function formatOfflinePluginUpdateHint(e,{purpose:t,env:n}={}){const r=[`openclaw plugins update`,...e.map(quoteCliArg)].join(` `);return`Stop the Gateway, run \`${formatCliCommand(r,n)}\`${t?` ${t}`:``}, then start the Gateway again, even if the update fails.`}export{formatOfflinePluginUpdateHint as t};

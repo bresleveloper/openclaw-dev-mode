@@ -1,0 +1,1 @@
+import{n as e,t}from"./worker-chunk-0WBegR-7MNHrX9-21sqkHy.mjs";e();export{t as detectPackageManager};

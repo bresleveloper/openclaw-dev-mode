@@ -1,1 +1,1 @@
-import{t as buildMicrosoftFoundryProvider}from"../../provider-D-Yq4cv7.mjs";export{buildMicrosoftFoundryProvider};
+import{t as buildMicrosoftFoundryProvider}from"../../provider-HoKMt691.mjs";export{buildMicrosoftFoundryProvider};

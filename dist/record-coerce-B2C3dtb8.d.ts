@@ -1,0 +1,10 @@
+declare function isRecord(value: unknown): value is Record<string, unknown>;
+declare function asRecord(value: unknown): Record<string, unknown>;
+declare function readStringField(record: Record<string, unknown> | null | undefined, key: string): string | undefined;
+declare function asOptionalRecord(value: unknown): Record<string, unknown> | undefined;
+declare function asNonArrayRecord(value: unknown): Record<string, unknown>;
+declare function asNullableRecord(value: unknown): Record<string, unknown> | null;
+declare function asOptionalObjectRecord(value: unknown): Record<string, unknown> | undefined;
+declare function asNullableObjectRecord(value: unknown): Record<string, unknown> | null;
+declare function filterStringRecord(value: unknown): Record<string, string> | undefined;
+export { asOptionalRecord as a, isRecord as c, asOptionalObjectRecord as i, readStringField as l, asNullableObjectRecord as n, asRecord as o, asNullableRecord as r, filterStringRecord as s, asNonArrayRecord as t };

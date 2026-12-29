@@ -1,0 +1,1 @@
+import{n as e,r as t}from"./worker-chunk-HGi4tE40isgo8HV0Ie8o1I.mjs";e();export{t as prepareTemplateInstallSchemaVersions};

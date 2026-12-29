@@ -1,1 +1,0 @@
-import{a as getMcpAppViewLeaseForSession,c as releaseMcpAppView,i as getMcpAppViewLease,n as buildMcpAppCanvasPayload,o as leaseMcpAppModelContextForSessionTurn,r as fetchMcpAppView,s as readMcpAppChannelView,t as acquireMcpAppViewRequest}from"./mcp-ui-resource-C1InHjbh.mjs";export{buildMcpAppCanvasPayload,fetchMcpAppView};

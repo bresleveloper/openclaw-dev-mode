@@ -1,5 +1,5 @@
-import { Gt as OpenClawPluginConfigSchema, Kt as OpenClawPluginApi, Kw as PluginSessionActionContext, Ri as OpenClawPluginToolContext, Wt as OpenClawPluginDefinition, el as PluginCommandContext, tl as PluginCommandResult } from "../config-contracts-BcsHtjyP.js";
-import { u as AgentToolUpdateCallback } from "../types-D2Evnfmk.js";
+import { $d as OpenClawPluginToolContext, YS as PluginSessionActionContext, ag as PluginCommandResult, ht as OpenClawPluginApi, ig as PluginCommandContext, mt as OpenClawPluginConfigSchema, pt as OpenClawPluginDefinition } from "../config-contracts-BcohV1Cu.js";
+import { w as AgentToolUpdateCallback } from "../common-DiLZsf-b.js";
 import { FeatureContract, FeatureEvent, FeatureEventName, FeatureInput, FeatureOperationName, FeatureOutput } from "./feature-contract.js";
 export type FeatureInvocationContext = {
   api: OpenClawPluginApi;
@@ -30,11 +30,11 @@ export type DefineFeaturePluginOptions<C extends FeatureContract> = {
   contract: C;
   name: string;
   description: string;
-  /** Registration is synchronous; long-lived work belongs to api.registerService. */
   setup: (api: OpenClawPluginApi, events: FeatureEventEmitter<C>) => FeatureHandlers<C>;
+  isToolAvailable?: (operation: FeatureOperationName<C>, context: OpenClawPluginToolContext) => boolean;
+  toolRoutes?: Partial<{ [K in FeatureOperationName<C>]: Partial<Record<FeatureOperationName<C>, (input: FeatureInput<C, K>) => unknown>>; }>;
   commands?: Partial<{ [K in FeatureOperationName<C>]: FeatureCommandAdapter<C, K>; }>;
 };
-/** One implementation serves each declared surface without relaying through privileged RPC. */
 export declare function defineFeaturePlugin<C extends FeatureContract>(definition: DefineFeaturePluginOptions<C>): Omit<{
   id: string;
   name: string;

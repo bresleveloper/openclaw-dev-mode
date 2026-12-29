@@ -1,0 +1,3 @@
+import{a as isStatePostgres}from"./openclaw-state-db-engine-D3gKxHAH.mjs";import{h as withExistingOpenClawStateDatabaseCurrentReadOnly,p as withExistingOpenClawStateDatabaseArtifactPreservingReadOnly}from"./openclaw-state-db-readonly-CmTXFfjp.mjs";import{i as withEngineStoreAdmission}from"./admission-scope-BcqcVW38.mjs";
+//!src/infra/update-run-read-admission.ts
+function withUpdateRunRead(e,t,n){if(isStatePostgres())return withEngineStoreAdmission(()=>withExistingOpenClawStateDatabaseCurrentReadOnly(e,t));return(t.allowNativeRead?withExistingOpenClawStateDatabaseCurrentReadOnly:withExistingOpenClawStateDatabaseArtifactPreservingReadOnly)(e,t,n)}export{withUpdateRunRead as t};

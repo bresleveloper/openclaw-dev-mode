@@ -1,7 +1,7 @@
 import type { ServerResponse } from "node:http";
 import { createDeferred } from "openclaw/plugin-sdk/extension-shared";
 import { resolveQaDebugRequestCursor } from "../shared/debug-request-cursor.js";
-import { writeJson, writeJsonArray } from "../shared/http-json.js";
+import { writeJson } from "../shared/http-json.js";
 import type { QaMockContinuationCheckpoint, QaMockContinuationHold } from "../shared/types.js";
 import {
   MOCK_OPENAI_DEBUG_REQUEST_LIMIT,
@@ -11,6 +11,7 @@ import {
 
 export function createMockOpenAiRequestLog() {
   const requests: MockOpenAiRequestSnapshot[] = [];
+  const plansBySession = new Map<string | undefined, MockOpenAiRequestSnapshot[]>();
   let nextCursor = 1;
   let stopped = false;
   let hold:
@@ -26,61 +27,70 @@ export function createMockOpenAiRequestLog() {
     record(snapshot: MockOpenAiRequestSnapshotInput) {
       const recorded = { ...snapshot, cursor: nextCursor++ };
       requests.push(recorded);
+      if (recorded.plannedToolCallId) {
+        const plans = plansBySession.get(recorded.sessionId);
+        if (plans) {
+          plans.push(recorded);
+        } else {
+          plansBySession.set(recorded.sessionId, [recorded]);
+        }
+      }
       if (requests.length > MOCK_OPENAI_DEBUG_REQUEST_LIMIT) {
-        requests.splice(0, requests.length - MOCK_OPENAI_DEBUG_REQUEST_LIMIT);
+        const expired = requests.shift()!;
+        if (expired.plannedToolCallId) {
+          const plans = plansBySession.get(expired.sessionId)!;
+          plans.shift();
+          if (plans.length === 0) {
+            plansBySession.delete(expired.sessionId);
+          }
+        }
       }
       return recorded;
+    },
+    findToolPlan(sessionId: string | undefined, callId: string) {
+      let pendingCallId = callId;
+      const plans = plansBySession.get(sessionId) ?? [];
+      for (let index = plans.length - 1; index >= 0; index--) {
+        const request = plans[index];
+        if (
+          !request ||
+          (request.plannedToolCallId !== pendingCallId &&
+            (!request.plannedToolItemId ||
+              `${request.plannedToolCallId}|${request.plannedToolItemId}` !== pendingCallId))
+        ) {
+          continue;
+        }
+        if (request.plannedToolName !== "wait" || !request.toolOutputCallId) {
+          return request;
+        }
+        pendingCallId = request.toolOutputCallId;
+      }
+      return undefined;
     },
     handleGet(url: URL, res: ServerResponse) {
       if (url.pathname === "/debug/last-request") {
         writeJson(res, 200, requests.at(-1) ?? { ok: false, error: "no request recorded" });
       } else if (url.pathname === "/debug/request-cursor") {
         writeJson(res, 200, { cursor: nextCursor - 1 });
-      } else if (url.pathname === "/debug/request-metadata") {
-        // Project from the bounded log before serializing; snapshots can contain large prompts.
-        writeJson(
-          res,
-          200,
-          requests.map(({ cursor, outcome, rawByteLength }) => ({
-            cursor,
-            outcome,
-            rawByteLength,
-          })),
-        );
-      } else if (url.pathname === "/debug/requests" || url.pathname === "/debug/request-plans") {
+      } else if (url.pathname === "/debug/requests") {
         const afterText = url.searchParams.get("after");
-        const after =
-          afterText === null
-            ? null
-            : resolveQaDebugRequestCursor(
-                afterText,
-                requests[0]?.cursor ?? nextCursor,
-                nextCursor - 1,
-              );
-        if (after !== null && typeof after !== "number") {
-          writeJson(res, after.status, after.body);
+        if (afterText === null) {
+          writeJson(res, 200, requests);
           return true;
         }
-        // Freeze membership before streaming: rotation or new requests must not change this read.
-        const selected = requests.filter((request) => after === null || request.cursor > after);
-        if (url.pathname === "/debug/request-plans") {
-          const inputContains = url.searchParams.get("inputContains")?.toLowerCase();
-          if (!inputContains) {
-            writeJson(res, 400, { error: "inputContains must be non-empty" });
-            return true;
-          }
+        const after = resolveQaDebugRequestCursor(
+          afterText,
+          requests[0]?.cursor ?? nextCursor,
+          nextCursor - 1,
+        );
+        if (typeof after !== "number") {
+          writeJson(res, after.status, after.body);
+        } else {
           writeJson(
             res,
             200,
-            selected
-              .filter((request) => request.allInputText.toLowerCase().includes(inputContains))
-              .map((request) => ({
-                cursor: request.cursor,
-                plannedToolName: request.plannedToolName ?? null,
-              })),
+            requests.filter((request) => request.cursor > after),
           );
-        } else {
-          writeJsonArray(res, selected);
         }
       } else {
         return false;
@@ -118,7 +128,6 @@ export function createMockOpenAiRequestLog() {
         },
       };
       const onAbort = () => current.finish(new Error("QA continuation hold aborted"));
-      // Cancellation can precede the scenario awaiting either promise.
       void current.reached.promise.catch(() => {});
       void current.resume.promise.catch(() => {});
       hold = current;

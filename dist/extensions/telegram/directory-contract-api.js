@@ -1,1 +1,1 @@
-import{n as listTelegramDirectoryPeersFromConfig,t as listTelegramDirectoryGroupsFromConfig}from"../../directory-config-ykYelFP4.mjs";export{listTelegramDirectoryGroupsFromConfig,listTelegramDirectoryPeersFromConfig};
+import{n as listTelegramDirectoryPeersFromConfig,t as listTelegramDirectoryGroupsFromConfig}from"../../directory-config-B0Ys2a3i.mjs";export{listTelegramDirectoryGroupsFromConfig,listTelegramDirectoryPeersFromConfig};

@@ -1,1 +1,1 @@
-import{t as planHermesMcpServer}from"../../config-mcp-DJGO-GxC.mjs";export{planHermesMcpServer};
+import{t as planHermesMcpServer}from"../../config-mcp-DUlcT1wD.mjs";export{planHermesMcpServer};

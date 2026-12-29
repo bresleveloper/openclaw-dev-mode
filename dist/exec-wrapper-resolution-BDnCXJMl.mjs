@@ -1,0 +1,1 @@
+import"./shell-wrapper-resolution-B6YIuhfr.mjs";export{};

@@ -7,7 +7,7 @@ const deepSeekProviderDiscovery = {
 	auth: [],
 	staticCatalog: {
 		order: "simple",
-		run: async () => ({ provider: buildDeepSeekProvider() })
+		run: async (ctx) => ({ provider: buildDeepSeekProvider(ctx.manifestModelDefaults) })
 	}
 };
 export { deepSeekProviderDiscovery as default };

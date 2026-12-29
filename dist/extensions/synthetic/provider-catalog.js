@@ -1,4 +1,5 @@
 import { SYNTHETIC_BASE_URL, SYNTHETIC_MODEL_CATALOG, buildSyntheticModelDefinition } from "./models.js";
+import { buildOpenAICompatibleLiveModels } from "openclaw/plugin-sdk/provider-catalog-live-runtime";
 import { resolveDefaultModelMaxTokens } from "openclaw/plugin-sdk/provider-model-shared";
 import { asOptionalRecord, asPositiveSafeInteger, filterStringEntries, normalizeOptionalString } from "openclaw/plugin-sdk/string-coerce-runtime";
 // extensions/synthetic/provider-catalog.ts
@@ -22,12 +23,12 @@ function projectSyntheticModels(rows, fallback) {
 		const id = normalizeOptionalString(record?.id);
 		const contextWindow = asPositiveSafeInteger(record?.context_length);
 		const input = filterStringEntries(record?.input_modalities);
-		if (!record || !id || id.length > 512 || /[\s\p{Cc}]/u.test(id) || !contextWindow || !input.includes("text") || !filterStringEntries(record.output_modalities).includes("text") || record.deprecated === true || record.active === false) continue;
+		if (!record || !id || /[\s\p{Cc}]/u.test(id) || !contextWindow || !input.includes("text") || !filterStringEntries(record.output_modalities).includes("text")) continue;
 		const seed = seeds.get(id);
 		const features = filterStringEntries(record.supported_features);
 		const efforts = filterStringEntries(asOptionalRecord(record.reasoning_parameters)?.efforts);
 		const pricing = asOptionalRecord(record.pricing);
-		models.set(id, {
+		const model = {
 			...seed,
 			id,
 			name: normalizeOptionalString(record.name) ?? id,
@@ -45,7 +46,12 @@ function projectSyntheticModels(rows, fallback) {
 				...seed?.compat,
 				supportsTools: features.includes("tools")
 			} } : {}
+		};
+		const [classified] = buildOpenAICompatibleLiveModels([record], {
+			...fallback,
+			models: [model]
 		});
+		if (classified) models.set(id, classified);
 	}
 	return [...models.values()].toSorted((a, b) => a.id.localeCompare(b.id));
 }

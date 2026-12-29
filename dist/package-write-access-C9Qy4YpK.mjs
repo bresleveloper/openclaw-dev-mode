@@ -1,0 +1,3 @@
+import{n as ignoreMissingPath}from"./errno-DUBt6SQQ.mjs";import{u as realpathOrResolve}from"./path-existence-BR9MXlgL.mjs";import{d as resolvePrefix}from"./store-a_PZ-Z3o.mjs";import{constants}from"node:fs";import path from"node:path";import fs$1 from"node:fs/promises";
+//!src/update/package-write-access.ts
+async function canWriteUpdatePackage(e,t,n=process.env){const r=path.join(await realpathOrResolve(resolvePrefix(n)),`releases`);const i=await realpathOrResolve(e);if(t!==`package`||i.startsWith(r+path.sep))return true;try{const t=path.join(e,`.openclaw-launcher`);const n=await fs$1.stat(t).catch(ignoreMissingPath);await fs$1.access(n?t:e,constants.W_OK);return true}catch{return false}}export{canWriteUpdatePackage as t};

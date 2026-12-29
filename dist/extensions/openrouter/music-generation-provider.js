@@ -1,1 +1,1 @@
-import{t as buildOpenRouterMusicGenerationProvider}from"../../music-generation-provider-B8smUMxf.mjs";export{buildOpenRouterMusicGenerationProvider};
+import{t as buildOpenRouterMusicGenerationProvider}from"../../music-generation-provider-cuv2UzJd.mjs";export{buildOpenRouterMusicGenerationProvider};

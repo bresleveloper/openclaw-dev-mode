@@ -1,0 +1,5 @@
+import{n as e}from"./worker-chunk-Du4wjDfF.mjs";import{b as t,o as n,u as r,y as i}from"./worker-chunk-FCSHTV17.mjs";import{n as a,o,r as s,u as c}from"./worker-chunk-BBgD2dNe.mjs";import{i as l,o as u}from"./worker-chunk-BYDcPiz9.mjs";function migrateSqliteTableWithoutRowid(e,t){let r=n(e)??i(e),o=r.tableSql.get(t);if(!o)return!1;let l=a(o,`(`),d=s(o,l),f=o.slice(d+1).replace(/;\s*$/u,``).trim();if(/\bWITHOUT\s+ROWID\b/iu.test(f))return!1;let p=c(t),m=c(`${t}_without_rowid_migration`),h=[...u(e,t)].map(c).join(`, `);e.exec(`CREATE TABLE ${m} ${o.slice(l,d+1)}
+      ${f?`${f}, `:``}WITHOUT ROWID;
+    INSERT INTO ${m} (${h}) SELECT ${h} FROM ${p};
+    DROP TABLE ${p};
+    ALTER TABLE ${m} RENAME TO ${p};`);for(let n of[...r.indexDefinitions.values(),...r.triggers.values()])n.table===t&&typeof n.sql==`string`&&e.exec(n.sql);return!0}function init_sqlite_table_layout_migration(){return(init_sqlite_table_layout_migration=e((()=>{t(),r(),o(),l()})))()}export{migrateSqliteTableWithoutRowid as n,init_sqlite_table_layout_migration as t};

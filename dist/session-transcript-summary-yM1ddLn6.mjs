@@ -1,0 +1,2 @@
+//!src/gateway/session-transcript-summary.ts
+async function prepareSessionTranscriptSummaryReader(e){if(e.kind===`mcp-app`){const{selectMcpAppReconstructionData:t}=await import(`./mcp-app-transcript-DWhMD0Du.mjs`);return n=>({kind:`mcp-app`,data:t(n,e.lookup)})}const{createSessionTranscriptUsageAccumulator:t}=await import(`./session-transcript-derived-readers-DBg5ws4j.mjs`);return e=>{const n=t();e(n.add);return{kind:`usage`,usage:n.finish()}}}export{prepareSessionTranscriptSummaryReader as t};

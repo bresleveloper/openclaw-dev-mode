@@ -1,0 +1,2 @@
+//!src/templates/preferred-model.ts
+async function resolveTemplatePreferredModel(e,t){let n;try{n=await t()}catch{return}const r=n.find(t=>`${t.provider}/${t.id}`===e&&t.available===true&&t.manualSelectionAllowed!==false);return r?`${r.provider}/${r.id}`:void 0}export{resolveTemplatePreferredModel as t};

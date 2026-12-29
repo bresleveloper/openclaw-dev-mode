@@ -1,0 +1,3 @@
+import{n as loadGatewayStartupPluginPlanWithMetadata}from"./gateway-startup-plugin-loader-DSy7c63S.mjs";import{t as normalizeWorkerProviderIds}from"./worker-provider-id-DrBEbAm1.mjs";
+//!src/plugins/plugin-lookup-table.ts
+function loadPluginLookUpTable(e){const t=normalizeWorkerProviderIds(e.workerProviderIds??[]);const{metadataSnapshot:n,plan:r,startupPlanMs:i}=loadGatewayStartupPluginPlanWithMetadata({...e,workerProviderIds:t});return{...n,startup:r,workerProviderIds:t,metrics:{...n.metrics,startupPlanMs:i,totalMs:n.metrics.totalMs+i,startupPluginCount:r.pluginIds.length}}}export{loadPluginLookUpTable as t};

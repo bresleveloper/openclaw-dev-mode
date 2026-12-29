@@ -1,0 +1,3 @@
+import{t as findBundledPluginSource}from"./bundled-sources-DMzzCuOV.mjs";
+//!src/cli/plugins-install-bundled.ts
+function resolveBundledInstallOption(e,t){if(!t.bundled)return null;if(t.marketplace!==void 0)return{ok:false,error:`Choose either --bundled or --marketplace.`};const n=e.trim();const r=findBundledPluginSource({lookup:{kind:`pluginId`,value:n}});if(!r)return{ok:false,error:`Unknown bundled plugin: ${n}`};return{ok:true,request:{source:`bundled`,pluginId:r.pluginId,spec:r.pluginId},localPath:r.localPath}}export{resolveBundledInstallOption as t};

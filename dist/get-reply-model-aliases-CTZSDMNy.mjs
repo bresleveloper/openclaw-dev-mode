@@ -1,0 +1,3 @@
+import{u as listModelAliasCandidates}from"./model-selection-shared-tj5bD08R.mjs";
+//!src/auto-reply/reply/get-reply-model-aliases.ts
+const DEFAULT_MODEL_SHORTCUT_PATTERN=/\/default(?=$|\s|:)/i;function listCommandModelAliases(e,t,n){if(!n.includes(`/`))return[];const r=listModelAliasCandidates(e,t).map(e=>e.alias).filter(Boolean);return DEFAULT_MODEL_SHORTCUT_PATTERN.test(n)?[...r,`default`]:r}export{listCommandModelAliases as t};

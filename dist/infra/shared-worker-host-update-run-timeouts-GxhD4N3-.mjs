@@ -1,0 +1,1 @@
+const e=18e5;export{e as t};

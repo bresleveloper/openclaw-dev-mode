@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";import{i as t,n,t as r}from"./worker-chunk-2t4lJ4eL7iJGQoe5pB4ZhZ.mjs";var i,a=e((()=>{n(),i={"openclaw.approval.list":async({respond:e,client:n,context:i})=>{let a=i.systemAgentApprovalManager;e(!0,a?await t({manager:a,client:n,...r(n,i.getRuntimeConfig)}):[],void 0)}}}));export{i as n,a as t};

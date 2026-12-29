@@ -1,0 +1,1 @@
+import{n as e}from"./shared-worker-host-agent-id-CDKDvRzF.mjs";import{u as t}from"./shared-worker-host-agent-scope-config-5YVNJmn4.mjs";function resolveSessionStoreCompatibilityAgentId(n){let r=n.agents?.defaults?.sessionStore?.agentId?.trim();return r?e(r):t(n)??`main`}export{resolveSessionStoreCompatibilityAgentId as t};

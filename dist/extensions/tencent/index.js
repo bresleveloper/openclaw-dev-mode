@@ -1,4 +1,4 @@
-import { a as TOKENPLAN_BASE_URL, c as buildTokenHubProvider, i as TOKENHUB_PROVIDER_ID, l as buildTokenPlanProvider, n as TOKENHUB_BASE_URL, o as TOKENPLAN_MODEL_CATALOG, r as TOKENHUB_MODEL_CATALOG, s as TOKENPLAN_PROVIDER_ID, t as TENCENT_PROVIDER_CATALOG, u as openclaw_plugin_default } from "./.setup/models-BV0V0cJ5.mjs";
+import { a as TOKENPLAN_BASE_URL, c as buildTokenHubProvider, i as TOKENHUB_PROVIDER_ID, l as buildTokenPlanProvider, n as TOKENHUB_BASE_URL, o as TOKENPLAN_MODEL_CATALOG, r as TOKENHUB_MODEL_CATALOG, s as TOKENPLAN_PROVIDER_ID, t as TENCENT_PROVIDER_CATALOG, u as openclaw_plugin_default } from "./.setup/models-C4phCDE7.mjs";
 import { definePluginEntry } from "openclaw/plugin-sdk/plugin-entry";
 import { createProviderApiKeyAuthMethod } from "openclaw/plugin-sdk/provider-auth-api-key";
 import { buildOpenAICompatibleProviderCatalog } from "openclaw/plugin-sdk/provider-catalog-live-runtime";
@@ -127,13 +127,11 @@ var tencent_default = definePluginEntry({
 						ctx,
 						providerId: provider.providerId,
 						buildProvider: provider.buildProvider,
+						manifestModelDefaults: ctx.manifestModelDefaults,
 						modelDiscovery: { unknownModelChatEvidence: "unlikely" }
 					})
 				},
-				staticCatalog: {
-					order: "simple",
-					run: async () => ({ provider: provider.buildProvider() })
-				},
+				staticCatalog: TENCENT_PROVIDER_CATALOG.staticDiscovery.find((entry) => entry.id === provider.providerId)?.staticCatalog,
 				augmentModelCatalog: () => TENCENT_PROVIDER_CATALOG.augmentModelCatalog().filter((entry) => entry.provider === provider.providerId),
 				wrapStreamFn: (ctx) => createPayloadPatchStreamWrapper(ctx.streamFn, ({ payload, options }) => {
 					const streamOptions = options;

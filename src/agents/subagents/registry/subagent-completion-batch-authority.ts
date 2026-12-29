@@ -16,7 +16,48 @@ export function isSubagentCancellationNotice(entry: SubagentRunRecord): boolean 
   );
 }
 
-/** Separate requester turns before admission; a sibling never supplies another invocation's authority. */
+export function assertRequiredCompletionCustody(
+  entry: SubagentRunRecord,
+  custody: SubagentCompletionCustody["authority"] | undefined,
+): void {
+  if (entry.requiresCompletionAuthority) {
+    if (!custody?.operatorAuthority?.participationCeiling) {
+      throw new Error("Constrained completion requires current original-source custody.");
+    }
+    custody.signal.throwIfAborted();
+    custody.assertCurrent();
+  }
+}
+
+function sameCompletionAuthority(
+  first: SubagentCompletionCustody["authority"] | undefined,
+  source: SubagentCompletionCustody["authority"] | undefined,
+): boolean {
+  return (
+    source?.runtimePolicySessionKey === first?.runtimePolicySessionKey &&
+    source?.requesterCwd === first?.requesterCwd &&
+    source?.operatorAuthority?.source === first?.operatorAuthority?.source &&
+    source?.operatorAuthority?.invocation === first?.operatorAuthority?.invocation &&
+    isDeepStrictEqual(
+      source?.operatorAuthority?.participationCeiling,
+      first?.operatorAuthority?.participationCeiling,
+    ) &&
+    isDeepStrictEqual(source?.operatorAuthority?.scopes, first?.operatorAuthority?.scopes) &&
+    isDeepStrictEqual(source?.scopes, first?.scopes)
+  );
+}
+
+function hasSharedRequester(
+  sources: readonly (SubagentCompletionCustody["authority"] | undefined)[],
+): boolean {
+  const first = sources[0]?.requesterOrigin;
+  return sources.every((source) =>
+    first && source?.requesterOrigin
+      ? hasSameRequesterOrigin(first, source.requesterOrigin)
+      : first === source?.requesterOrigin,
+  );
+}
+
 export function selectCompletionAuthorityBatch(
   observed: readonly SubagentRunRecord[],
   anchor: SubagentRunRecord,
@@ -33,27 +74,11 @@ export function selectCompletionAuthorityBatch(
     return (
       retired.has(getSubagentRunRuntimeKey(entry)) === isRetired &&
       (resolver && getCanonicalGatewayContextResolver(resolver)) === gateway &&
-      source?.operatorAuthority?.source === first?.operatorAuthority?.source &&
-      source?.operatorAuthority?.invocation === first?.operatorAuthority?.invocation &&
-      isDeepStrictEqual(source?.operatorAuthority?.scopes, first?.operatorAuthority?.scopes) &&
-      isDeepStrictEqual(source?.scopes, first?.scopes)
+      sameCompletionAuthority(first, source)
     );
   });
 }
 
-/** A shared operator source does not make different channel requesters interchangeable. */
-function hasSharedRequester(
-  sources: readonly (SubagentCompletionCustody["authority"] | undefined)[],
-): boolean {
-  const first = sources[0]?.requesterOrigin;
-  return sources.every((source) =>
-    first && source?.requesterOrigin
-      ? hasSameRequesterOrigin(first, source.requesterOrigin)
-      : first === source?.requesterOrigin,
-  );
-}
-
-/** The registry remains the custody owner; this policy only admits its current batch. */
 export function runWithSubagentCompletionBatchAuthority<T>(
   params: {
     batch: readonly SubagentRunRecord[];
@@ -64,56 +89,38 @@ export function runWithSubagentCompletionBatchAuthority<T>(
       run: (authority?: SubagentCompletionCustody["authority"]) => T,
     ) => T;
   },
-  run: (authority?: SubagentCompletionCustody["authority"]) => T,
+  run: (authority?: SubagentCompletionCustody["authority"], requesterCwd?: string) => T,
 ): T {
   const { batch, custodies } = params;
-  batch.forEach(params.assertCurrent);
-  const resultEntry = batch.find((entry) => !isSubagentCancellationNotice(entry));
-  if (!resultEntry) {
-    const sources = batch.map((entry) => custodies.get(getSubagentRunRuntimeKey(entry))?.authority);
-    const first = sources[0];
-    const original = first?.operatorAuthority;
-    // A cancellation-only cohort can share its retained requester. Otherwise its
-    // independently admitted cancellation caller still owns the notices.
-    if (
-      !first ||
-      !original ||
-      sources.some(
-        (source) =>
-          source?.signal.aborted !== false ||
-          source.operatorAuthority?.source !== original.source ||
-          source?.operatorAuthority?.invocation !== original.invocation ||
-          !isDeepStrictEqual(source?.operatorAuthority?.scopes, original.scopes),
-      )
-    ) {
-      return run();
-    }
-    sources.forEach((source) => source?.assertCurrent());
-    return first.run(() => run(hasSharedRequester(sources) ? first : undefined));
-  }
-  const firstCustody = custodies.get(getSubagentRunRuntimeKey(resultEntry));
-  const first = firstCustody?.authority.operatorAuthority;
-  // Missing, revoked or mixed custody runs at the System baseline instead of
-  // refusing the result; a sibling never supplies another member's authority.
-  const shared = batch.every((entry) => {
-    const custody = custodies.get(getSubagentRunRuntimeKey(entry));
-    const source = custody?.authority.operatorAuthority;
-    return (
-      custody !== undefined &&
-      !custody.authority.signal.aborted &&
-      source?.source === first?.source &&
-      source?.invocation === first?.invocation &&
-      isDeepStrictEqual(source?.scopes, first?.scopes) &&
-      isDeepStrictEqual(custody.authority.scopes, firstCustody?.authority.scopes)
+  batch.forEach((entry) => {
+    params.assertCurrent(entry);
+    assertRequiredCompletionCustody(
+      entry,
+      custodies.get(getSubagentRunRuntimeKey(entry))?.authority,
     );
   });
+  const resultEntry = batch.find((entry) => !isSubagentCancellationNotice(entry));
+  const anchor = resultEntry ?? batch[0];
+  const first = anchor && custodies.get(getSubagentRunRuntimeKey(anchor))?.authority;
+  const sources = batch.map((entry) => custodies.get(getSubagentRunRuntimeKey(entry))?.authority);
+  const shared =
+    first !== undefined &&
+    (resultEntry !== undefined || first.operatorAuthority !== undefined) &&
+    sources.every(
+      (source) => source?.signal.aborted === false && sameCompletionAuthority(first, source),
+    );
   if (!shared) {
+    if (sources.some((source) => source?.operatorAuthority?.participationCeiling)) {
+      throw new Error("Participant completion custody must stay current and separate.");
+    }
     return run();
   }
-  const sameRequester = hasSharedRequester(
-    batch.map((entry) => custodies.get(getSubagentRunRuntimeKey(entry))?.authority),
-  );
-  return params.runWithAuthority(resultEntry, (authority) =>
-    run(sameRequester ? authority : undefined),
-  );
+  const requester = hasSharedRequester(sources);
+  if (resultEntry) {
+    return params.runWithAuthority(resultEntry, (authority) =>
+      run(requester ? authority : undefined, authority?.requesterCwd),
+    );
+  }
+  sources.forEach((source) => source?.assertCurrent());
+  return first.run(() => run(requester ? first : undefined, first.requesterCwd));
 }

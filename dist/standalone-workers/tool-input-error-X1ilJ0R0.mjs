@@ -1,0 +1,1 @@
+const e=/* @__PURE__ */ new WeakSet;var ToolInputError=class extends Error{constructor(t){super(t),this.status=400,this.name=`ToolInputError`,e.add(this)}};function isTrustedToolInputError(t){return typeof t==`object`&&!!t&&e.has(t)}export{isTrustedToolInputError as n,ToolInputError as t};

@@ -1,0 +1,3 @@
+import{t as createSubsystemLogger}from"./subsystem-BgD8UAsM.mjs";import{n as loadGlobalRuntimeDotEnvFilesCore,t as loadGlobalRuntimeDotEnvFilesAsyncCore}from"./dotenv-global-core-JdPlS1Bi.mjs";
+//!src/infra/dotenv-global.ts
+const logger=createSubsystemLogger(`infra:dotenv`);function loadGlobalRuntimeDotEnvFiles(e={}){return loadGlobalRuntimeDotEnvFilesCore({...e,onWarning:logger.warn})}async function loadGlobalRuntimeDotEnvFilesAsync(e){return await loadGlobalRuntimeDotEnvFilesAsyncCore({...e,onWarning:logger.warn})}export{loadGlobalRuntimeDotEnvFilesAsync as n,loadGlobalRuntimeDotEnvFiles as t};

@@ -1,11 +1,12 @@
-import { $x as ProviderRuntimeModel, Jx as ProviderResolveDynamicModelContext, VD as ImageGenerationProvider } from "../../config-contracts-BcsHtjyP.js";
-import { _ as ModelCompatConfig, l as ModelDefinitionConfig, p as ModelProviderDeclarationConfig, r as OpenClawConfig } from "../../types.openclaw-A0y1x1SF.js";
-import { t as Api, u as Model } from "../../types-BayJeRWe.js";
-import "../../index-DGySdvUe.js";
-import "../../provider-model-shared-DetBoEKq.js";
-import "../../provider-onboard-aDSuvKAk.js";
-import "../../provider-catalog-live-runtime-CPRoPM-F.js";
-import "../../image-generation-Dy0SxvKK.js";
+import { a as ModelProviderDeclarationConfig, l as ModelCompatConfig, t as ModelDefinitionConfig } from "../../types.models-Ddzi36YQ.js";
+import { r as OpenClawConfig } from "../../types.openclaw-aZt8pS9q.js";
+import { f as Model, t as Api } from "../../types-D14YIUEK.js";
+import "../../provider-model-shared-Bzre47oW.js";
+import "../../provider-catalog-live-runtime-BHNoi3z7.js";
+import "../../provider-onboard-CXXIDGWl.js";
+import "../../image-generation-B3SKF3oA.js";
+import "../../index-Cxuh4m5p.js";
+import { qc as ProviderResolveDynamicModelContext, xT as ProviderRuntimeModel, zO as ImageGenerationProvider } from "../../config-contracts-BcohV1Cu.js";
 export declare function normalizeXaiModelId(id: string): string;
 export declare const XAI_TOOL_SCHEMA_PROFILE: string;
 export declare const HTML_ENTITY_TOOL_CALL_ARGUMENTS_ENCODING: "html-entities";
@@ -23,7 +24,6 @@ export declare const XAI_IMAGE_MODELS: readonly ["grok-imagine-image", "grok-ima
 export declare const XAI_DEFAULT_CONTEXT_WINDOW = 1000000;
 export declare const XAI_DEFAULT_MAX_TOKENS = 64000;
 export declare const XAI_DEFAULT_MODEL_ID = "grok-4.7";
-/** Curated pricing and supported-family capabilities share one lookup owner. */
 export declare function resolveXaiCatalogEntry(modelId: string): ModelDefinitionConfig | undefined;
 export declare function buildXaiModelDefinition(): ModelDefinitionConfig;
 export declare function buildXaiCatalogModels(): ModelDefinitionConfig[];

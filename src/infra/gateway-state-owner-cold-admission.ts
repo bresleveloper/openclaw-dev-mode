@@ -1,3 +1,4 @@
+import { setTimeout as delay } from "node:timers/promises";
 import { StateDatabaseAdmissionPendingError } from "./gateway-state-owner-errors.js";
 import { resolveIdentityPathViaExistingAncestorSync } from "./path-existence.js";
 import { normalizeSqliteNonNegativeInteger } from "./sqlite-busy-timeout.js";
@@ -28,4 +29,19 @@ export function createColdAdmissionBudget(params: ColdAdmissionOptions) {
     return Math.min(10, remaining);
   };
   return { remainingBusyTimeoutMs, retryDelay };
+}
+
+export async function withStateDatabaseColdAdmissionAsync<T>(
+  params: ColdAdmissionOptions & { signal: AbortSignal },
+  admit: () => Promise<T>,
+): Promise<T> {
+  const { retryDelay } = createColdAdmissionBudget(params);
+  for (;;) {
+    params.signal.throwIfAborted();
+    try {
+      return await admit();
+    } catch (error) {
+      await delay(retryDelay(error), undefined, { signal: params.signal });
+    }
+  }
 }

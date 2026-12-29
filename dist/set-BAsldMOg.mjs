@@ -1,0 +1,3 @@
+import{r as logConfigUpdated}from"./logging-BIhUdk7J.mjs";import{c as resolveAgentModelPrimaryValue}from"./model-input-DUldv0F-.mjs";import{d as updateDefaultModelPrimaryConfig}from"./shared-DPfWoBjh.mjs";
+//!src/commands/models/set.ts
+async function modelsSetCommand(e,t,n=`model`){const r=n===`model`?(await import(`./runtime-plugin-install-D3ijZFFF.mjs`)).repairModelSelectionRuntimePlugins:void 0;const{updated:i,warning:a}=await updateDefaultModelPrimaryConfig({modelRaw:e,field:n});if(a)t.error?.(a);const o=resolveAgentModelPrimaryValue(i.agents?.defaults?.[n])??e;const s=r?await r({cfg:i,model:o}):[];for(const e of s)t.error?.(e);logConfigUpdated(t);t.log(`${n===`model`?`Default`:`Image`} model: ${o}`)}export{modelsSetCommand};

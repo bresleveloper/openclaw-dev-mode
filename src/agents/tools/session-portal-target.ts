@@ -3,6 +3,7 @@ import { captureSessionPortalTarget } from "../../gateway/worker-environments/se
 import {
   assertGatewayOwnerToolAuthority,
   resolveGatewayOwnerOnlyToolDenylist,
+  resolveOperatorScopedToolDenylist,
 } from "../../security/dangerous-tools.js";
 import type { AdmittedRunOperatorAuthority } from "../admitted-run-context.js";
 import {
@@ -10,6 +11,7 @@ import {
   bindCronManagementGrant,
   bindCronRequesterGrant,
 } from "../cron-creator-authority-context.js";
+import { participationAllowsTool } from "../participation-ceiling.js";
 import { AUTOMATIONS_TOOL_NAME } from "./automations-tool-name.js";
 import { getInProcessGatewayToolContext } from "./in-process-gateway.js";
 
@@ -32,8 +34,6 @@ export function prepareSessionPortalToolAccess(input: {
   cronSelfRemoveOnlyJobId?: string;
 }) {
   const cronCreatorAuthorityResolver = bindActiveCronCreatorAuthorityResolver(input.runId);
-  // A scheduled run gets its self-scoped tool, not sender/administrator authority.
-  // The tool action scope and Gateway admission still validate the current job.
   const hasAutomationGrant = Boolean(
     input.cronSelfRemoveOnlyJobId ||
     cronCreatorAuthorityResolver ||
@@ -44,24 +44,25 @@ export function prepareSessionPortalToolAccess(input: {
     input.senderIsOwner === false && !input.sandboxed
       ? prepareSessionPortalToolTarget(input)
       : undefined;
-  // Sessions owns its assignment/control action gates; portal and automation
-  // remain scoped exceptions. Other control-plane tools require owner authority.
   const operatorAuthority = input.pluginExecutionAuthority;
-  // These tools already own narrower live authorization. The retained-admin
-  // projection must not replace their scoped RPC or captured-target checks.
   const hasIndependentAuthority = (name: string) =>
+    (operatorAuthority?.participationCeiling &&
+      participationAllowsTool(operatorAuthority.participationCeiling, name)) ||
     name === "sessions" ||
     (name === "portal" && sessionPortalTarget !== undefined) ||
     (name === AUTOMATIONS_TOOL_NAME && hasAutomationGrant);
   // SEC-100 disabled 2026-10-11 (Ariel: owner comes from commands.ownerAllowFrom now).
-  // To restore (2026.10.10 shape), pass `isDevMode() ? true : input.senderIsOwner` as the first
-  // argument of resolveGatewayOwnerOnlyToolDenylist (and import isDevMode from
+  // To restore (2026.12.22 shape), pass `isDevMode() ? true : input.senderIsOwner` wherever this
+  // function passes `input.senderIsOwner` to an owner check (and import isDevMode from
   // "../../globals.js"). Moved here from agent-tools.ts at 2026.10.x.
-  const ownerOnlyCoreToolDenylist = resolveGatewayOwnerOnlyToolDenylist(
-    input.senderIsOwner,
-    operatorAuthority,
-    input.isTurnTainted?.(),
-  ).filter((name) => !hasIndependentAuthority(name));
+  const ownerOnlyCoreToolDenylist = [
+    ...resolveGatewayOwnerOnlyToolDenylist(
+      input.senderIsOwner,
+      operatorAuthority,
+      input.isTurnTainted?.(),
+    ),
+    ...resolveOperatorScopedToolDenylist(input.senderIsOwner, operatorAuthority),
+  ].filter((name) => !hasIndependentAuthority(name));
   return {
     sessionPortalTarget,
     ownerOnlyCoreToolDenylist,
@@ -81,7 +82,6 @@ export function prepareSessionPortalToolAccess(input: {
   };
 }
 
-/** Availability uses resident execution facts; the scoped RPC still authorizes every call. */
 export function prepareSessionPortalToolTarget(input: {
   sessionKey?: string;
   agentId?: string;

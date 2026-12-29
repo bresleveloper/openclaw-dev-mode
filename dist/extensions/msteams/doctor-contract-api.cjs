@@ -1,8 +1,8 @@
 Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
 const require_rolldown_runtime = require("./.setup/rolldown-runtime-CiKaZLfC.cjs");
-const require_token_config = require("./.setup/token-config-7K6UbNCo.cjs");
-const require_delegated_state = require("./.setup/delegated-state-DhIHahf1.cjs");
 const require_doctor_backup_resources = require("./doctor-backup-resources.cjs");
+const require_delegated_state = require("./.setup/delegated-state-DhIHahf1.cjs");
+const require_token_config = require("./.setup/token-config-D4oLeHgJ.cjs");
 let openclaw_plugin_sdk_string_coerce_runtime = require("openclaw/plugin-sdk/string-coerce-runtime");
 let openclaw_plugin_sdk_error_runtime = require("openclaw/plugin-sdk/error-runtime");
 let node_path = require("node:path");
@@ -11,16 +11,13 @@ let node_fs_promises = require("node:fs/promises");
 node_fs_promises = require_rolldown_runtime.__toESM(node_fs_promises, 1);
 let openclaw_plugin_sdk_session_store_paths = require("openclaw/plugin-sdk/session-store-paths");
 // packages/normalization-core/src/record-coerce.ts
-/** Type guard for non-array object records at browser-safe boundaries. */
 function isRecord$1(value) {
 	return value !== null && typeof value === "object" && !Array.isArray(value);
 }
-/** Returns a non-array record or null. */
 function asNullableRecord(value) {
 	return isRecord$1(value) ? value : null;
 }
 // src/config/channel-config-normalization.ts
-/** Applies one channel-specific doctor migration to every object-shaped account. */
 function normalizeChannelAccounts(params) {
 	const rawAccounts = asNullableRecord(params.entry.accounts);
 	if (!rawAccounts) return {
@@ -54,7 +51,6 @@ function normalizeChannelAccounts(params) {
 		changed: false
 	};
 }
-/** Applies the same channel-specific doctor migration at root and account scope. */
 function normalizeChannelConfigEntries(params) {
 	const changes = params.changes ?? [];
 	const channels = params.cfg.channels;
@@ -96,7 +92,6 @@ function normalizeChannelConfigEntries(params) {
 	};
 }
 // src/plugin-sdk/legacy-webhook-listener-migration.ts
-/** Preserve explicitly configured webhook listeners while moving ingress onto Gateway routes. */
 function createLegacyWebhookListenerDoctorContract(params) {
 	const portKey = params.portKey ?? "webhookPort";
 	const hostKey = params.hostKey === void 0 ? "webhookHost" : params.hostKey;

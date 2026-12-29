@@ -1,0 +1,3 @@
+import{h as toAgentRequestSessionKey}from"./session-key-DAfp-xN5.mjs";
+//!src/gateway/first-run-welcome-session.ts
+const FIRST_RUN_WELCOME_SESSION=`dashboard:welcome`;function firstRunWelcomeSessionKey(e){return`agent:${e}:${FIRST_RUN_WELCOME_SESSION}`}function isFirstRunWelcomeSessionKey(e){return toAgentRequestSessionKey(e)===FIRST_RUN_WELCOME_SESSION}export{isFirstRunWelcomeSessionKey as n,firstRunWelcomeSessionKey as t};

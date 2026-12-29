@@ -1,0 +1,3 @@
+import{o as resolveGlobalSingleton}from"./global-singleton-DolL9xGt.mjs";import{AsyncLocalStorage}from"node:async_hooks";
+//!src/agents/harness/prompt-tool-narrowing.ts
+const settlementStorage=resolveGlobalSingleton(Symbol.for(`openclaw.harnessPromptToolNarrowingSettlement`),()=>new AsyncLocalStorage);function runWithPromptToolNarrowingSettlement(e,t){return settlementStorage.run(e,t)}function settlePromptToolNarrowing(e){settlementStorage.getStore()?.(e)}export{settlePromptToolNarrowing as n,runWithPromptToolNarrowingSettlement as t};

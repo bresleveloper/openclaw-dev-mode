@@ -1,6 +1,6 @@
 import { DEFAULT_VYDRA_IMAGE_MODEL, DEFAULT_VYDRA_VIDEO_MODEL } from "./defaults.js";
 import { runVydraGeneration } from "./shared.js";
-import { buildVydraSpeechProvider } from "./speech-provider.js";
+import { t as buildVydraSpeechProvider } from "./.setup/speech-provider-Ccp8JbMj.mjs";
 import { definePluginEntry } from "openclaw/plugin-sdk/plugin-entry";
 import { isProviderApiKeyConfiguredAsync } from "openclaw/plugin-sdk/provider-auth";
 import { createProviderApiKeyAuthMethod } from "openclaw/plugin-sdk/provider-auth-api-key";
@@ -116,6 +116,7 @@ var vydra_default = definePluginEntry({
 				...ctx
 			}),
 			capabilities: {
+				supportsDuration: false,
 				generate: { maxVideos: 1 },
 				imageToVideo: { enabled: false },
 				videoToVideo: {
@@ -123,6 +124,7 @@ var vydra_default = definePluginEntry({
 					maxVideos: 1,
 					maxInputImages: 0,
 					maxInputImagesByModel: { [VYDRA_KLING_MODEL]: 1 },
+					supportedImageRoles: ["reference_image"],
 					maxInputVideos: 0,
 					maxInputVideosByModel: { [VYDRA_KLING_MODEL]: 1 }
 				}

@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";function withCommandSenderAuthority(e,n){return{...e,[t]:n}}function getCommandSenderAuthority(e){return e?.[t]}var t,n=e((()=>{t=Symbol(`openclaw.commandSenderAuthority`)}));export{n,withCommandSenderAuthority as r,getCommandSenderAuthority as t};

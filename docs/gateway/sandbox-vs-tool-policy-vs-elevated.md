@@ -35,7 +35,9 @@ Sandboxing is controlled by `agents.defaults.sandbox.mode`:
 
 - `"off"`: sessions run on the host unless their creator's operator role requires sandboxing.
 - `"non-main"`: only non-main sessions are sandboxed (common "surprise" for groups/channels).
-- `"all"`: everything is sandboxed.
+- `"all"`: the tool sandbox applies to every session by default.
+
+When you use [Claude Code locally](/gateway/cli-backends), it runs on the host. The sandbox limits OpenClaw's file and command tools.
 
 `agents.defaults.sandbox.workspaceAccess` controls what the sandbox can see: `"none"`, `"ro"`, or `"rw"`.
 
@@ -94,21 +96,7 @@ Tool policies (global, agent, sandbox) support `group:*` entries that expand to 
 }
 ```
 
-Available groups:
-
-- `group:runtime`: `exec`, `process`, `code_execution` (`bash` is accepted as an alias for `exec`)
-- `group:fs`: `read`, `write`, `edit`, `apply_patch`
-- `group:sessions`: `sessions`, `sessions_list`, `sessions_history`, `sessions_search`, `conversations_list`, `conversations_send`, `conversations_turn`, `sessions_send`, `sessions_spawn`, `sessions_yield`, `subagents`, `session_status`, `suggest_task`, `dismiss_task`
-- `group:memory`: `memory_search`, `memory_get`
-- `group:web`: `web_search`, `x_search`, `web_fetch`
-- `group:ui`: `browser`, `screen`, `terminal`, `canvas`, `progress_card`, `show_widget`
-- `group:automation`: `cron`, `gateway`
-- `group:messaging`: `message`
-- `group:nodes`: `nodes`, `computer`
-- `group:agents`: `agents_list`, `get_goal`, `create_goal`, `update_goal`, `progress_card`, `ask_user`, `skill_workshop`, `skill_library`
-- `group:media`: `view_image`, `image_generate`, `music_generate`, `video_generate`, `tts`, `pdf`
-- `group:openclaw`: most built-in OpenClaw tools (excludes the `read`/`write`/`edit`/`apply_patch`/`exec`/`process` fs and runtime primitives, `canvas`, and provider plugins)
-- `group:plugins`: all loaded plugin-owned tools, including configured MCP servers exposed through `bundle-mcp`
+The [tool groups table](/gateway/config-tools/tool-policy#tool-groups) lists every group and its tools. `group:openclaw` covers most built-in tools, and `group:plugins` covers all loaded plugin-owned tools, including configured MCP servers exposed through `bundle-mcp`.
 
 For read-only agents, deny `group:runtime` as well as mutating filesystem tools unless sandbox filesystem policy or a separate host boundary enforces the read-only constraint.
 

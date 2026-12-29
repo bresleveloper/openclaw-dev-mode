@@ -1,1 +1,1 @@
-import{t as deleteTelegramUpdateOffset}from"../../update-offset-store-BIJYQgn_.mjs";export{deleteTelegramUpdateOffset};
+import{t as deleteTelegramUpdateOffset}from"../../update-offset-store-CD6aTcyT.mjs";export{deleteTelegramUpdateOffset};

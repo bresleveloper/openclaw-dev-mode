@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";import{n as t,t as n}from"./worker-chunk-Sghmc7iqbusSo1zOfD2oCV.mjs";function loadEmbeddedAgentMcpConfig(e){let{config:n,...r}=t(e);return{...n,...r}}var r=e((()=>{n()}));export{loadEmbeddedAgentMcpConfig as n,r as t};

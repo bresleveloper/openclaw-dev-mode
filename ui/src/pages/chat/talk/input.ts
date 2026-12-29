@@ -11,8 +11,11 @@ export type RealtimeTalkInputDevice = {
 
 export type RealtimeTalkCameraDevice = RealtimeTalkInputDevice;
 
-// Discovery owns failure reasons; each surface owns their presentation.
 const deviceIssueMessageKeys = {
+  "insecure-context": [
+    "chat.composer.microphoneInsecureContext",
+    "chat.composer.cameraInsecureContext",
+  ],
   "list-unsupported": [
     "chat.composer.microphoneListUnsupported",
     "chat.composer.cameraListUnsupported",
@@ -45,8 +48,6 @@ function normalizeDevices(
   const seen = new Set<string>();
   for (const device of devices) {
     const deviceId = device.deviceId.trim();
-    // Chromium exposes a synthetic `default` alias. The picker already owns a
-    // provider-neutral System default entry, so listing the alias duplicates it.
     if (device.kind !== kind || !deviceId || deviceId === "default" || seen.has(deviceId)) {
       continue;
     }
@@ -79,7 +80,6 @@ const deviceIssueByMediaErrorName = new Map<string, RealtimeTalkDeviceIssue>([
 ]);
 
 export function mediaDeviceErrorName(error: unknown): string | undefined {
-  // WebKit shipped OverconstrainedError as Error instead of DOMException.
   if (error instanceof DOMException) {
     return error.name;
   }
@@ -98,14 +98,12 @@ export function realtimeTalkDeviceIssueMessage(
   return t(kind === "audioinput" ? microphoneKey : cameraKey);
 }
 
-/** Browser microphone access problems are recoverable in place, so they warn rather than fail. */
 export function isRealtimeTalkMicrophoneIssueMessage(detail: string): boolean {
   return Object.values(deviceIssueMessageKeys).some(
     ([microphoneKey]) => t(microphoneKey) === detail,
   );
 }
 
-// The picker owns the subscription and releases it when its surface closes.
 export function observeRealtimeTalkDevices(onChange: () => void): () => void {
   const devices = globalThis.navigator?.mediaDevices;
   if (!devices?.addEventListener) {
@@ -114,29 +112,30 @@ export function observeRealtimeTalkDevices(onChange: () => void): () => void {
   return listen(devices, "devicechange", onChange);
 }
 
-export async function discoverRealtimeTalkDevices(
+export function describeRealtimeTalkInputError(error: unknown): string {
+  return realtimeTalkDeviceIssueMessage(deviceIssueFromError(error), "audioinput");
+}
+
+async function discoverRealtimeTalkDevices(
   requestPermission: () => boolean,
   kind: RealtimeTalkDeviceKind,
 ): Promise<RealtimeTalkDeviceDiscovery> {
   const devices = globalThis.navigator?.mediaDevices;
   if (!devices?.enumerateDevices) {
-    return { devices: [], permissionRequired: false, issue: "list-unsupported" };
+    const issue = !globalThis.isSecureContext ? "insecure-context" : "list-unsupported";
+    return { devices: [], permissionRequired: false, issue };
   }
   const permissionRequestedAtStart = requestPermission();
   let entries: MediaDeviceInfo[];
   try {
     entries = await devices.enumerateDevices();
   } catch (error) {
-    // Preserve a gesture's queued upgrade if passive enumeration failed. The
-    // permission-bearing pass cannot recursively upgrade itself again.
     if (!permissionRequestedAtStart && requestPermission()) {
       return discoverRealtimeTalkDevices(requestPermission, kind);
     }
     return { devices: [], permissionRequired: false, issue: deviceIssueFromError(error) };
   }
   const permissionRequired = deviceDetailsHidden(entries, kind);
-  // Permission intent belongs to the caller's live surface, not the earlier
-  // enumeration. There is no asynchronous gap between this check and the probe.
   if (!permissionRequired || !devices.getUserMedia || !requestPermission()) {
     return { devices: normalizeDevices(entries, kind), permissionRequired, issue: null };
   }
@@ -159,4 +158,16 @@ export async function discoverRealtimeTalkDevices(
       issue: deviceIssueFromError(error),
     };
   }
+}
+
+export async function discoverRealtimeTalkInputs(
+  requestPermission: () => boolean,
+): Promise<RealtimeTalkDeviceDiscovery> {
+  return discoverRealtimeTalkDevices(requestPermission, "audioinput");
+}
+
+export async function discoverRealtimeTalkCameras(
+  requestPermission: () => boolean,
+): Promise<RealtimeTalkDeviceDiscovery> {
+  return discoverRealtimeTalkDevices(requestPermission, "videoinput");
 }

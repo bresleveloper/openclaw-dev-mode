@@ -1,0 +1,1 @@
+import{n as e,r as t,t as n}from"./worker-chunk-zMkpLNhGfmeZz1kNgAWvFz.mjs";e();export{n as activateImmutableUpdate,t as recoverImmutableUpdate};

@@ -1,1 +1,1 @@
-import{n as withOpenAIOAuthResponse,t as createOpenAIAuthorizationCodeForm}from"../../openai-oauth-http.runtime-C1bLIpX_.mjs";export{createOpenAIAuthorizationCodeForm,withOpenAIOAuthResponse};
+import{n as createOpenAIAuthorizationCodeForm,r as withOpenAIOAuthResponse,t as OPENAI_CODEX_CLIENT_ID}from"../../openai-oauth-http.runtime-CgiIGy9Q.mjs";export{OPENAI_CODEX_CLIENT_ID,createOpenAIAuthorizationCodeForm,withOpenAIOAuthResponse};

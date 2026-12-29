@@ -1,10 +1,9 @@
-import { Bb as redactToolPayloadText, Rb as redactSensitiveFieldValue, YT as ReplyOperation, qE as GatewayScheduler, zb as redactSensitiveText } from "../config-contracts-BcsHtjyP.js";
-import { r as OpenClawConfig } from "../types.openclaw-A0y1x1SF.js";
-import { i as DiagnosticMemoryUsage } from "../diagnostic-process-types-BIzAFG7u.js";
-import { n as RuntimeEnv } from "../runtime-C7vMCRi6.js";
+import { r as OpenClawConfig } from "../types.openclaw-aZt8pS9q.js";
+import { H as DiagnosticMemoryUsage, i as DiagnosticLivenessWarningReason, n as DiagnosticEventPayload, o as DiagnosticSessionActiveWorkKind, s as DiagnosticSessionState } from "../diagnostic-events-BdI2TEta.js";
+import { AS as ReplyOperation, Ec as redactToolPayloadText, Tc as redactSensitiveText, ZM as GatewayScheduler, wc as redactSensitiveFieldValue } from "../config-contracts-BcohV1Cu.js";
 import { n as createSubsystemLogger } from "../subsystem-wnS6DJyq.js";
-import { i as DiagnosticLivenessWarningReason, n as DiagnosticEventPayload, o as DiagnosticSessionActiveWorkKind, s as DiagnosticSessionState } from "../diagnostic-events-DxDWGvfe.js";
-import { a as LoggerResolvedSettings, o as getChildLogger, u as LoggerSettings } from "../runtime-env-B48IbRfp.js";
+import { a as LoggerResolvedSettings, o as getChildLogger, u as LoggerSettings } from "../runtime-env--3-dhIik.js";
+import { n as RuntimeEnv } from "../runtime-Dz_8Ig7-.js";
 type DiagnosticLivenessSample = {
   reasons: DiagnosticLivenessWarningReason[];
   intervalMs: number;
@@ -16,6 +15,10 @@ type DiagnosticLivenessSample = {
   cpuSystemMs?: number;
   cpuTotalMs?: number;
   cpuCoreRatio?: number;
+};
+type ProcessMemory = {
+  limitBytes: number;
+  availableBytes: number | undefined;
 };
 type DiagnosticMemoryThresholds = {
   rssWarningBytes?: number;
@@ -34,7 +37,7 @@ declare function emitDiagnosticMemorySample(options?: {
   uptimeMs?: number;
   thresholds?: DiagnosticMemoryThresholds;
   emitSample?: boolean;
-}, collectDiagnostics?: boolean): DiagnosticMemoryUsage;
+}, collectDiagnostics?: boolean, readMemory?: () => ProcessMemory): DiagnosticMemoryUsage;
 type EmitDiagnosticMemorySample = (options?: NonNullable<Parameters<typeof emitDiagnosticMemorySample>[0]> & {
   thresholds?: DiagnosticMemoryThresholds & {
     rssGrowthWarningBytes?: number;
@@ -63,34 +66,18 @@ type SessionAttentionClassification = {
   activeWorkKind?: undefined;
 };
 type StuckSessionRecoveryRequest = {
-  /** Exact captured controller owner; diagnostic IDs and map absence grant no authority. */
   operation?: ReplyOperation;
   sessionId?: string;
   sessionKey?: string;
   sessionFile?: string;
   ageMs: number;
   queueDepth?: number;
-  /** Recorded controller decision for SDK recovery callbacks, never independent authority. */
   allowActiveAbort?: boolean;
-  /** Legacy diagnostic threshold metadata retained by the logging-core SDK callback contract. */
   repeatedRequestNoProgressAbortMs?: number;
   expectedState?: DiagnosticSessionState;
   stateGeneration?: number;
-  /**
-   * Legacy observation threshold retained for SDK callback compatibility.
-   * The captured controller alone decides whether its work can be recovered.
-   */
   staleActiveProgressAbortMs?: number;
-  /**
-   * Resolved compaction timeout metadata retained for SDK callbacks.
-   * It never grants ownerless recovery or changes the controller deadline.
-   */
   compactionSafetyTimeoutMs?: number;
-  /**
-   * Attention classification that triggered this recovery. Carried through so the
-   * abort branch can report the semantic cause (e.g. `blocked_tool_call`) instead
-   * of a cause-free literal. Never grants recovery authority on its own.
-   */
   classification?: SessionAttentionClassification;
 };
 type DiagnosticSessionRecoveryBaseOutcome = {
@@ -112,11 +99,6 @@ type StuckSessionRecoveryOutcome = (DiagnosticSessionRecoveryBaseOutcome & {
   forceCleared: boolean;
   released: number;
   queuedCount?: number;
-  /**
-   * Semantic cause the recovery acted on when it killed the run (e.g.
-   * `blocked_tool_call`). The other terminal branches each carry a reason;
-   * this one previously dropped it, leaving a cause-free history entry.
-   */
   reason?: string;
 }) | (DiagnosticSessionRecoveryBaseOutcome & {
   status: "released";
@@ -156,7 +138,6 @@ type StartDiagnosticHeartbeatOptions = {
   sampleLiveness?: (now: number, work: DiagnosticWorkSnapshot) => DiagnosticLivenessSample | null;
   recoverStuckSession?: RecoverStuckSession;
   startupGraceMs?: number;
-  /** Bounds diagnostic reporting in tests, never the controller-owned watchdog policy. */
   testTimings?: {
     stuckSessionWarnMs: number;
     stuckSessionAbortMs: number;
@@ -172,11 +153,9 @@ declare function startGatewayDiagnosticHeartbeat(scheduler: GatewayScheduler, in
 export declare function logInfo(message: string, runtime?: RuntimeEnv): void;
 export declare function logError(message: string, runtime?: RuntimeEnv): void;
 export declare function logDebug(message: string): void;
-/** Redacts an identifier to a stable hash label, or "-" for missing values. */
 export declare function redactIdentifier(value: string | undefined, opts?: {
   len?: number;
 }): string;
-/** Standalone SDK callers own this schedule; Gateway plugins use their bound host. */
 export declare function startDiagnosticHeartbeat(config?: Parameters<typeof startGatewayDiagnosticHeartbeat>[1], opts?: Parameters<typeof startGatewayDiagnosticHeartbeat>[2]): void;
 export declare function stopDiagnosticHeartbeat(): void;
 export { type LoggerResolvedSettings, type LoggerSettings, createSubsystemLogger, getChildLogger, redactSensitiveFieldValue, redactSensitiveText, redactToolPayloadText };

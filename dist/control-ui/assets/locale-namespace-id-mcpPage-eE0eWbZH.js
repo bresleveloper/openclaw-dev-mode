@@ -1,0 +1,1 @@
+export default ["Server","Pengaturan","Aplikasi MCP","Belum ada server MCP.","Panduan penyiapan server MCP","Baris perintah","Status, diagnostik, dan pemuatan ulang runtime.","Tentang server MCP","Jika pemuatan ulang otomatis diaktifkan, koneksi akan dibuat ulang saat digunakan berikutnya.","Filter alat","Paralel","Verifikasi TLS nonaktif","mTLS"];

@@ -1,0 +1,1 @@
+import{n as readTemplateScriptsInDatabase,r as saveTemplateScriptsInDatabase,t as deleteTemplateScriptsInDatabase}from"./script-review.kernel-hV77M4TV.mjs";export{readTemplateScriptsInDatabase,saveTemplateScriptsInDatabase};

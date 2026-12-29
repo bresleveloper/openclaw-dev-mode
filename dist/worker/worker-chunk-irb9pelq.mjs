@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Du4wjDfF.mjs";var t;function init_cancellation_policy(){return(init_cancellation_policy=e((()=>{t=5e3})))()}export{init_cancellation_policy as n,t};

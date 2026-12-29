@@ -1,1 +1,0 @@
-import"./config-compat-BjtcTPYp.mjs";export{};

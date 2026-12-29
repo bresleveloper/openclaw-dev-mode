@@ -1,0 +1,1 @@
+async function settleCurrentReadPreparations(e){try{return await Promise.all(e)}catch(t){throw await Promise.allSettled(e),t}}export{settleCurrentReadPreparations as t};

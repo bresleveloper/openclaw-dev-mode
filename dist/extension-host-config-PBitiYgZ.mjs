@@ -1,0 +1,3 @@
+import{O as setRuntimeConfigSnapshot}from"./runtime-snapshot-Bk7G3QwF.mjs";import{s as readConfigFileSnapshot}from"./io.runtime-BwlFV_Ix.mjs";import"./health--lhgmcXa.mjs";import"./runtime-config-snapshot-DGnhYV59.mjs";
+//!extensions/browser/src/browser/extension-host-config.ts
+async function readBrowserHostConfig(){const e=await readConfigFileSnapshot({observe:false,pluginValidation:`core-only`});if(!e.valid)throw new Error(`Browser host configuration is invalid`);const t=e.runtimeConfig??e.config;setRuntimeConfigSnapshot(t,e.sourceConfig);return t}export{readBrowserHostConfig as t};

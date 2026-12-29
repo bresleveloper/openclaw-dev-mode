@@ -1,4 +1,3 @@
-// The manifest producer projects the immutable plan and its current workflow context.
 import {
   publicationIntentInputs,
   validatePublicationAdmissionBinding,
@@ -185,6 +184,9 @@ export function buildReleaseValidationManifest({ plan, drain, context, reusedMan
             ])
           : {
               normalCi: runs.normalCi ?? "",
+              ...(Object.hasOwn(runs, "stableClientCompatibility")
+                ? { stableClientCompatibility: runs.stableClientCompatibility }
+                : {}),
               pluginPrereleaseIndependent: runs.pluginPrereleaseIndependent ?? "",
               pluginPrereleaseCandidate: runs.pluginPrereleaseCandidate ?? "",
               releaseChecksIndependent: runs.releaseChecksIndependent ?? "",
@@ -238,6 +240,9 @@ export function manifestContextFromEnvironment(source, env = process.env) {
     env.QUALIFICATION_BASELINES_JSON ?? coverage.qualification_baselines_json;
   if (qualificationBaselines) {
     inputs.qualificationBaselinesJson = qualificationBaselines;
+  }
+  if (coverage.publication_artifact_source_json) {
+    inputs.publicationArtifactSourceJson = coverage.publication_artifact_source_json;
   }
   inputs.targetContextRef = env.TARGET_CONTEXT_REF ?? source?.targetContextRef ?? "";
   inputs.targetVersion = env.TARGET_VERSION ?? source?.projection?.version ?? "";

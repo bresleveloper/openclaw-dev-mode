@@ -10,6 +10,9 @@
   "providers": [
     "litellm"
   ],
+  "providerNames": {
+    "litellm": "LiteLLM"
+  },
   "modelCatalog": {
     "discovery": {
       "litellm": "runtime"

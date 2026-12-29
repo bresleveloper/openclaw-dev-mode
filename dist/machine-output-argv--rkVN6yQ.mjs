@@ -1,0 +1,3 @@
+import{a as hasCommanderOptionToken}from"./commander-parse-facts-BMqG5gFc.mjs";
+//!src/cli/machine-output-argv.ts
+const MACHINE_OUTPUT_JSON_OPTION_DESCRIPTION=`Explicit machine-output spelling (command results are JSON by default)`;function hasMachineOutputOption(e,t,n){if(n)return hasCommanderOptionToken(n,e,/* @__PURE__ */ new Set([t]),`flag`);for(const n of e.slice(2)){if(n===`--`)return false;if(n===t||n.startsWith(`${t}=`))return true}return false}export{hasMachineOutputOption as n,MACHINE_OUTPUT_JSON_OPTION_DESCRIPTION as t};

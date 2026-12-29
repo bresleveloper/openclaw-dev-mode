@@ -1,10 +1,10 @@
+import { t as provider_http_exports } from "./.setup/provider-http-BDiowO__.mjs";
 import { OPENCODE_ZEN_DEFAULT_MODEL_REF, applyOpencodeZenProviderConfig } from "./onboard.js";
-import { a as prepareOpencodeZenModel, c as openclaw_plugin_default, i as normalizeOpencodeZenBaseUrl, n as buildStaticOpencodeZenProviderConfig, o as resolveOpencodeZenModel, r as listOpencodeZenModelCatalogEntries, s as resolveOpencodeZenStarterModel, t as buildOpencodeZenLiveProviderConfig } from "./.setup/provider-catalog-7CVtc4r7.mjs";
+import { a as prepareOpencodeZenModel, c as openclaw_plugin_default, i as normalizeOpencodeZenBaseUrl, n as buildStaticOpencodeZenProviderConfig, o as resolveOpencodeZenModel, r as listOpencodeZenModelCatalogEntries, s as resolveOpencodeZenStarterModel, t as buildOpencodeZenLiveProviderConfig } from "./.setup/provider-catalog-B80GglhX.mjs";
 import { resolveThinkingProfile } from "./provider-policy-api.js";
 import { registerOpenCodeSessionCatalog } from "./session-catalog-plugin.js";
 import { wrapOpencodeProviderStream } from "./stream.js";
 import { createLazyRuntimeModule } from "openclaw/plugin-sdk/lazy-runtime";
-import { describeImageWithModelPayloadTransform, describeImagesWithModelPayloadTransform } from "openclaw/plugin-sdk/media-understanding";
 import { buildOauthProviderAuthResult, resolveOAuthApiKeyMarker } from "openclaw/plugin-sdk/provider-auth";
 import { runLiveProviderCatalog } from "openclaw/plugin-sdk/provider-catalog-live-runtime";
 import { resolveFirstProviderCatalogAuth } from "openclaw/plugin-sdk/provider-catalog-shared";
@@ -57,8 +57,8 @@ const opencodeMediaUnderstandingProvider = {
 	id: "opencode",
 	capabilities: ["image"],
 	defaultModels: { image: "minimax-m3" },
-	describeImage: (request) => describeImageWithModelPayloadTransform(request, stripDisabledResponsesReasoning),
-	describeImages: (request) => describeImagesWithModelPayloadTransform(request, stripDisabledResponsesReasoning)
+	describeImage: (request) => (0, provider_http_exports.describeImageWithModelPayloadTransform)(request, stripDisabledResponsesReasoning),
+	describeImages: (request) => (0, provider_http_exports.describeImagesWithModelPayloadTransform)(request, stripDisabledResponsesReasoning)
 };
 function isModernOpencodeModel(modelId) {
 	const lower = normalizeLowercaseStringOrEmpty(modelId);
@@ -152,7 +152,7 @@ var opencode_default = defineSingleProviderPluginEntry({
 		...buildProviderReplayFamilyHooks({ family: "passthrough-gemini" }),
 		isModernModelRef: ({ modelId }) => isModernOpencodeModel(modelId),
 		resolveThinkingProfile,
-		classifyFailoverReason: ({ status, errorType, code, errorMessage }) => status === 403 && (errorType === "FreeTierError" || code === "FreeTierError" || /\bFreeTierError\b|OpenCode's free tier can only be used from within OpenCode/.test(errorMessage)) ? "model_not_found" : void 0,
+		classifyFailoverReason: ({ status, errorType, code, errorMessage }) => status === 403 && (errorType === "FreeTierError" || code === "FreeTierError" || /\bFreeTierError\b|OpenCode's free tier can only be used from within OpenCode/.test(errorMessage) || /Upstream request failed: Model access is disabled(?:"|$)/.test(errorMessage)) ? "model_not_found" : void 0,
 		wrapStreamFn: wrapOpencodeProviderStream
 	},
 	register(api) {

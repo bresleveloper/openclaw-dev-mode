@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";import{s as t}from"./worker-chunk-uK6j7GomDz_VmZZoJTM9Zo.mjs";function shouldScheduleBackgroundHealthRefresh(e,t){let r=n.get(e);return r!==void 0&&t-r<6e4?!1:(n.set(e,t),!0)}var n,r=e((()=>{t(),n=/* @__PURE__ */ new WeakMap}));export{shouldScheduleBackgroundHealthRefresh as n,r as t};

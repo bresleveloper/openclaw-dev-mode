@@ -1,0 +1,2 @@
+import{n as e}from"./rolldown-runtime-BWaJ3C7D.js";function t(e,t){let n=new Uint8Array(44),r=new DataView(n.buffer),i=new TextEncoder;return n.set(i.encode(`RIFF`),0),r.setUint32(4,36+e.size,!0),n.set(i.encode(`WAVEfmt `),8),r.setUint32(16,16,!0),r.setUint16(20,1,!0),r.setUint16(22,1,!0),r.setUint32(24,t,!0),r.setUint32(28,t*2,!0),r.setUint16(32,2,!0),r.setUint16(34,16,!0),n.set(i.encode(`data`),36),r.setUint32(40,e.size,!0),new Blob([n,e],{type:`audio/wav`})}function n(){return(n=e((()=>{})))()}export{t as n,n as t};
+//# sourceMappingURL=pcm-wav-DsBMXxHT.js.map

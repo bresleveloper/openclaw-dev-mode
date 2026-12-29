@@ -1,1 +1,1 @@
-import{t as createLazyOllamaWebSearchProvider}from"../../web-search-provider-registration-diLFoyiN.mjs";export{createLazyOllamaWebSearchProvider as createOllamaWebSearchProvider};
+import{t as createLazyOllamaWebSearchProvider}from"../../web-search-provider-registration-m6sB8dAC.mjs";export{createLazyOllamaWebSearchProvider as createOllamaWebSearchProvider};

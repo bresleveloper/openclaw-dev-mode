@@ -1,0 +1,100 @@
+import"./src-D22yMV4I.mjs";import{m as asSafeIntegerInRange,s as asFiniteNumber}from"./number-coercion-CHaFvUXC.mjs";import{r as asNullableRecord}from"./record-coerce-BTbqdJ3-.mjs";import{n as safeParseJsonRecord}from"./json-coercion-DNNwq4_v.mjs";import{n as estimateAcpSessionRowBytes,t as estimateAcpEventRowBytes}from"./event-ledger-bytes-CfGRQ6_Q.mjs";import{t as buildApprovalResolutionRef}from"./approval-resolution-ref-BUSJoRFO.mjs";import{t as createSqliteTableContractReader}from"./sqlite-schema-catalog-C6KMxYeQ.mjs";import{a as executeSqliteQueryTakeFirstSync,c as iterateSqliteQuerySync,i as executeSqliteQuerySync,s as getNodeSqliteKysely}from"./kysely-sync-D1tYowX1.mjs";import{t as coerceRequiredSqliteNumber}from"./sqlite-number-B9pFqi3P.mjs";import"./sqlite-schema-contract-TMkaZnZu.mjs";import{a as runSqliteImmediateTransactionSync}from"./sqlite-transaction-fVk8LpeZ.mjs";import{C as deriveDeliveryQueueRetentionColumns,f as pruneDeliveryQueueTombstones,i as projectDeliveryQueueTerminalEntry,n as inferDeliveryQueueFailureRetention,p as selectExpiredDeliveryQueueTombstones}from"./delivery-queue-sqlite.types-DXvzO-c_.mjs";import{r as isCanonicalOperatorApprovalKind}from"./openclaw-state-db-operator-approval-migration-BAe1QuTA.mjs";import{a as tableExists,n as ensureColumn,o as tableHasColumn}from"./openclaw-state-db-schema-helpers-C9u0ZZnL.mjs";
+//!src/state/openclaw-state-db-delivery-queue-backfill.ts
+function nonNegativeSafeInteger(e){const t=typeof e===`bigint`?Number(e):e;return typeof t===`number`&&Number.isSafeInteger(t)&&t>=0?t:void 0}const COMPACTED_NULL_COLUMNS=[`entry_kind`,`session_key`,`channel`,`target`,`account_id`,`last_attempt_at`,`last_error`,`platform_send_started_at`];function*planLegacyDeliveryQueueFailureCompaction(e,t){const n=e.prepare(`SELECT queue_name, id, status, retry_count, entry_json, updated_at, failed_at, recovery_state,
+            enqueued_at, retention_id_prefix, retention_max_age_ms, retention_max_entries,
+            ${COMPACTED_NULL_COLUMNS.join(`, `)}
+       FROM delivery_queue_entries WHERE status IN ('pending', 'failed')`);n.setReadBigInts(true);const r=n.all();for(const e of r){if(e.recovery_state===`settlement_pending`)continue;const n=safeParseJsonRecord(String(e.entry_json));const r=n??{};const i=String(e.queue_name);const a=String(e.id);if(e.status===`pending`){if(r.retainOnFailure!==true&&inferDeliveryQueueFailureRetention(r,a,i,true)){const t=JSON.stringify({...r,retainOnFailure:true});yield{kind:`retain`,params:{entryJson:t,queueName:i,id:a,previousJson:String(e.entry_json),...deriveDeliveryQueueRetentionColumns(a,t)}}}continue}const o=nonNegativeSafeInteger(e.failed_at)??nonNegativeSafeInteger(e.updated_at)??t;const s=Math.max(nonNegativeSafeInteger(e.retry_count)??0,nonNegativeSafeInteger(r.retryCount)??0);const c=n?inferDeliveryQueueFailureRetention(r,a,i,true):`permanent`;if(!c){yield{kind:`remove`,queueName:i,id:a};continue}const l=projectDeliveryQueueTerminalEntry({id:a,retryCount:s},o,`failed`,c);const u=JSON.stringify(l);const d=deriveDeliveryQueueRetentionColumns(a,u);const f=l.recoveryState??null;const same=(t,n)=>(typeof e[t]===`bigint`?Number(e[t]):e[t])===n;yield{kind:`compact`,params:{retryCount:s,entryJson:u,...d,failedAt:o,recoveryState:f,queueName:i,id:a},unchanged:COMPACTED_NULL_COLUMNS.every(t=>e[t]===null)&&same(`retry_count`,s)&&same(`entry_json`,u)&&same(`retention_id_prefix`,d.retention_id_prefix)&&same(`retention_max_age_ms`,d.retention_max_age_ms)&&same(`retention_max_entries`,d.retention_max_entries)&&same(`enqueued_at`,o)&&same(`failed_at`,o)&&same(`recovery_state`,f)}}}function hasLegacyDeliveryQueueFailureCompactionWork(e,t){for(const n of planLegacyDeliveryQueueFailureCompaction(e,t))if(n.kind!==`compact`||!n.unchanged)return true;return selectExpiredDeliveryQueueTombstones(e,t).some(t=>executeSqliteQuerySync(e,t).rows.length>0)}function compactLegacyDeliveryQueueFailures(e){const t=Date.now();const n=e.prepare(`UPDATE delivery_queue_entries SET entry_json = @entryJson,
+      retention_id_prefix = @retention_id_prefix, retention_max_age_ms = @retention_max_age_ms,
+      retention_max_entries = @retention_max_entries
+      WHERE queue_name = @queueName AND id = @id AND status = 'pending' AND entry_json = @previousJson`);const r=e.prepare(`DELETE FROM delivery_queue_entries WHERE queue_name = ? AND id = ? AND status = 'failed'`);const i=e.prepare(`UPDATE delivery_queue_entries
+        SET entry_kind = NULL, session_key = NULL, channel = NULL, target = NULL,
+            account_id = NULL, retry_count = @retryCount, last_attempt_at = NULL,
+            last_error = NULL, platform_send_started_at = NULL, entry_json = @entryJson,
+            retention_id_prefix = @retention_id_prefix, retention_max_age_ms = @retention_max_age_ms,
+            retention_max_entries = @retention_max_entries,
+            enqueued_at = @failedAt, failed_at = @failedAt, recovery_state = @recoveryState
+      WHERE queue_name = @queueName AND id = @id AND status = 'failed'`);for(const a of planLegacyDeliveryQueueFailureCompaction(e,t))if(a.kind===`retain`)n.run(a.params);else if(a.kind===`remove`)r.run(a.queueName,a.id);else i.run(a.params);pruneDeliveryQueueTombstones(e,t)}
+//!src/state/openclaw-state-db-legacy-backfills.ts
+const OPERATOR_APPROVAL_RESOLUTION_REF_INDEX=`idx_operator_approvals_resolution_ref`;function*operatorApprovalResolutionRefs(e){const t=e.prepare(`SELECT approval_id, kind, resolution_ref FROM operator_approvals`).all();for(const e of t){if(typeof e.approval_id!==`string`||!isCanonicalOperatorApprovalKind(e.kind))throw new Error(`operator approval row cannot be assigned a transport reference`);const t=buildApprovalResolutionRef({approvalId:e.approval_id,approvalKind:e.kind});yield{approvalId:e.approval_id,resolutionRef:t,current:e.resolution_ref}}}function hasOperatorApprovalResolutionRefConflict(e){return e.prepare(`SELECT canonical.approval_id
+         FROM operator_approvals AS canonical
+         JOIN operator_approvals AS referenced
+           ON canonical.approval_id = referenced.resolution_ref
+         WHERE canonical.approval_id <> referenced.approval_id
+         LIMIT 1`).get()!==void 0}function ensureOperatorApprovalResolutionRefs(e){if(!tableExists(e,`operator_approvals`))return;runSqliteImmediateTransactionSync(e,()=>{ensureColumn(e,`operator_approvals`,`resolution_ref TEXT`);const t=e.prepare(`UPDATE operator_approvals SET resolution_ref = ? WHERE approval_id = ?`);for(const n of operatorApprovalResolutionRefs(e))if(n.current!==n.resolutionRef)t.run(n.resolutionRef,n.approvalId);if(hasOperatorApprovalResolutionRefConflict(e))throw new Error(`operator approval ids conflict with durable transport references`);e.exec(`
+      CREATE UNIQUE INDEX IF NOT EXISTS ${OPERATOR_APPROVAL_RESOLUTION_REF_INDEX}
+        ON operator_approvals(resolution_ref);
+    `)})}function hasOperatorApprovalResolutionRefWork(e){if(!tableExists(e,`operator_approvals`))return false;if(!tableHasColumn(e,`operator_approvals`,`resolution_ref`))return true;try{for(const t of operatorApprovalResolutionRefs(e))if(t.current!==t.resolutionRef)return true}catch{return true}return hasOperatorApprovalResolutionRefConflict(e)||!createSqliteTableContractReader(e)(`operator_approvals`)?.indexes.some(e=>e.name===OPERATOR_APPROVAL_RESOLUTION_REF_INDEX)}function nullableTextValue(e,t){if(!e||!Object.hasOwn(e,t))return;const n=e[t];return typeof n===`string`||n===null?n:void 0}function*legacySubagentRetainedResultRewrites(e){const t=tableHasColumn(e,`subagent_runs`,`pending_final_delivery_payload_json`)?`run_id, payload_json, pending_final_delivery_payload_json`:`run_id, payload_json`;const n=e.prepare(`SELECT ${t} FROM subagent_runs ORDER BY run_id LIMIT 1`);const r=e.prepare(`SELECT ${t} FROM subagent_runs WHERE run_id > ? ORDER BY run_id LIMIT 1`);let i=n.get();while(i){const e=i.run_id;const t=safeParseJsonRecord(i.payload_json)??null;const n=t?asNullableRecord(t.parentCompletion):null;const a=n?.completionTarget===`parent`?n:t;const o=a?asNullableRecord(a.completion):null;if(a&&o){const n=asNullableRecord(a.delivery);const r=n?asNullableRecord(n.payload):null;const s=i.pending_final_delivery_payload_json?safeParseJsonRecord(i.pending_final_delivery_payload_json)??null:null;if(Boolean(r&&(Object.hasOwn(r,`frozenResultText`)||Object.hasOwn(r,`fallbackFrozenResultText`))||s&&(Object.hasOwn(s,`frozenResultText`)||Object.hasOwn(s,`fallbackFrozenResultText`)))){const n=nullableTextValue(r,`frozenResultText`)??nullableTextValue(s,`frozenResultText`);const a=nullableTextValue(r,`fallbackFrozenResultText`)??nullableTextValue(s,`fallbackFrozenResultText`);if(nullableTextValue(o,`resultText`)==null&&n!==void 0)o.resultText=n;if(nullableTextValue(o,`fallbackResultText`)==null&&a!==void 0)o.fallbackResultText=a;delete r?.frozenResultText;delete r?.fallbackFrozenResultText;yield{runId:e,payloadJson:JSON.stringify(t),current:i.payload_json}}}i=r.get(e)}}function hasLegacySubagentRetainedResultWork(e){if(!tableExists(e,`subagent_runs`))return false;for(const t of legacySubagentRetainedResultRewrites(e))if(t.payloadJson!==t.current)return true;return false}function repairLegacySubagentRetainedResults(e){if(!tableExists(e,`subagent_runs`))return;const repair=()=>{const t=e.prepare(`UPDATE subagent_runs
+          SET payload_json = ?
+        WHERE run_id = ?`);for(const n of legacySubagentRetainedResultRewrites(e))t.run(n.payloadJson,n.runId)};if(e.isTransaction){repair();return}runSqliteImmediateTransactionSync(e,repair)}const LEGACY_SUBAGENT_EXECUTION_PAYLOAD_WHERE=`
+    WHERE json_valid(payload_json)
+      AND (json_type(payload_json, '$.startedAt') IS NOT NULL
+        OR json_type(payload_json, '$.endedAt') IS NOT NULL
+        OR json_type(payload_json, '$.outcome') IS NOT NULL)`;function hasLegacySubagentExecutionPayloadWork(e){return tableExists(e,`subagent_runs`)&&e.prepare(`SELECT 1 FROM subagent_runs ${LEGACY_SUBAGENT_EXECUTION_PAYLOAD_WHERE} LIMIT 1`).get()!==void 0}function repairLegacySubagentExecutionPayloads(e){if(!tableExists(e,`subagent_runs`))return;e.exec(`
+    UPDATE subagent_runs
+    SET payload_json = json_remove(
+      CASE
+        WHEN json_extract(payload_json, '$.pauseReason') = 'sessions_yield'
+          AND json_extract(payload_json, '$.execution.status') <> 'terminal'
+          AND json_type(payload_json, '$.endedAt') IN ('integer', 'real')
+        THEN json_remove(json_set(
+          payload_json,
+          '$.execution.status', 'terminal',
+          '$.execution.endedAt', json_extract(payload_json, '$.endedAt')
+        ), '$.execution.outcome')
+        WHEN (json_type(payload_json, '$.killReconciliation') = 'object'
+          OR json_extract(payload_json, '$.endedReason') = 'subagent-killed')
+          AND json_extract(payload_json, '$.execution.status') <> 'terminal'
+          AND json_type(payload_json, '$.endedAt') IN ('integer', 'real')
+          AND json_type(payload_json, '$.outcome') = 'object'
+        THEN json_set(
+          payload_json,
+          '$.execution.status', 'terminal',
+          '$.execution.endedAt', json_extract(payload_json, '$.endedAt'),
+          '$.execution.outcome', json_extract(payload_json, '$.outcome')
+        )
+        ELSE payload_json
+      END,
+      '$.startedAt', '$.endedAt', '$.outcome'
+    )
+    ${LEGACY_SUBAGENT_EXECUTION_PAYLOAD_WHERE};
+  `)}const ACP_REPLAY_ACCOUNTING_COMPLETION_KEY=`state.repair.acpReplayUtf8Accounting`;function hasAcpReplayEstimatedBytesWork(e){if(!tableExists(e,`acp_replay_events`)||!tableHasColumn(e,`acp_replay_events`,`estimated_bytes`))return false;return!tableExists(e,`config_machine_state`)||e.prepare(`SELECT 1 FROM config_machine_state WHERE state_key = ?`).get(ACP_REPLAY_ACCOUNTING_COMPLETION_KEY)===void 0}function backfillAcpReplayEstimatedBytes(e,t=false){if(!tableExists(e,`acp_replay_events`)||!tableHasColumn(e,`acp_replay_events`,`estimated_bytes`))return;const n=ACP_REPLAY_ACCOUNTING_COMPLETION_KEY;const r=tableExists(e,`config_machine_state`)?getNodeSqliteKysely(e):void 0;if(!t&&r&&executeSqliteQueryTakeFirstSync(e,r.selectFrom(`config_machine_state`).select(`state_key`).where(`state_key`,`=`,n)))return;const i=getNodeSqliteKysely(e);const a=e.prepare(`UPDATE acp_replay_events SET estimated_bytes = ? WHERE session_id = ? AND seq = ?`);for(const t of iterateSqliteQuerySync(e,i.selectFrom(`acp_replay_events`).select([`session_id`,`seq`,`session_key`,`run_id`,`update_json`,`estimated_bytes`]))){const e=estimateAcpEventRowBytes({sessionId:t.session_id,sessionKey:t.session_key,runId:t.run_id,updateJson:t.update_json});if(coerceRequiredSqliteNumber(t.estimated_bytes)!==e)a.run(e,t.session_id,t.seq)}const o=e.prepare(`UPDATE acp_replay_sessions SET estimated_bytes = ? WHERE session_id = ?`);for(const t of iterateSqliteQuerySync(e,i.selectFrom(`acp_replay_sessions as s`).select([`s.session_id`,`s.session_key`,`s.cwd`,`s.estimated_bytes`]).select(e=>e.fn.coalesce(e.selectFrom(`acp_replay_events as e`).select(e=>e.fn.sum(`e.estimated_bytes`).as(`total`)).whereRef(`e.session_id`,`=`,`s.session_id`),e.val(0)).as(`event_bytes`)))){const e=estimateAcpSessionRowBytes({sessionId:t.session_id,sessionKey:t.session_key,cwd:t.cwd})+coerceRequiredSqliteNumber(t.event_bytes);if(coerceRequiredSqliteNumber(t.estimated_bytes)!==e)o.run(e,t.session_id)}if(r)executeSqliteQuerySync(e,r.insertInto(`config_machine_state`).values({state_key:n,value_json:`true`,updated_at_ms:Date.now()}).onConflict(e=>e.column(`state_key`).doNothing()))}function backfillCronRunLogEntryJson(e){if(!tableExists(e,`cron_run_logs`)||!tableHasColumn(e,`cron_run_logs`,`entry_json`))return;const t=e.prepare(`SELECT store_key, job_id, seq, ts
+         FROM cron_run_logs
+        WHERE entry_json = '{}'`).all();if(t.length===0)return;const n=e.prepare(`UPDATE cron_run_logs
+        SET entry_json = ?
+      WHERE store_key = ? AND job_id = ? AND seq = ?`);for(const e of t)n.run(JSON.stringify({ts:coerceRequiredSqliteNumber(e.ts),jobId:e.job_id,action:`finished`}),e.store_key,e.job_id,e.seq)}function textField(e,t){const n=e?.[t];return typeof n===`string`&&n.trim()?n:null}function*cronJobProjectionRewrites(e){const t=e.prepare(`SELECT store_key, job_id, job_json, updated_at, name, enabled, agent_id, payload_kind,
+              runtime_updated_at_ms
+         FROM cron_jobs
+        WHERE payload_kind = 'message'
+           OR name = ''`).all();for(const e of t){const t=safeParseJsonRecord(e.job_json)??null;if(!t)continue;const n=asNullableRecord(t.schedule);const r=asNullableRecord(t.payload);const i=textField(n,`kind`);const a=textField(r,`kind`);const o=i===`at`&&textField(n,`at`);const s=i===`every`&&asFiniteNumber(n?.everyMs)!=null;const c=i===`cron`&&textField(n,`expr`);const l=a===`systemEvent`&&textField(r,`text`);const u=a===`agentTurn`&&textField(r,`message`);if(!n||!r||!a||!o&&!s&&!c||!l&&!u)continue;const d={name:textField(t,`name`)??e.job_id,enabled:t.enabled===false?0:1,agentId:textField(t,`agentId`),payloadKind:a,runtimeUpdatedAtMs:asFiniteNumber(t.updatedAtMs)??(coerceRequiredSqliteNumber(e.updated_at)||0)};const f=e.name===d.name&&Number(e.enabled)===d.enabled&&e.agent_id===d.agentId&&e.payload_kind===d.payloadKind&&Number(e.runtime_updated_at_ms)===d.runtimeUpdatedAtMs;yield{storeKey:e.store_key,jobId:e.job_id,projection:d,unchanged:f}}}function canBackfillCronJobs(e){return tableExists(e,`cron_jobs`)&&tableHasColumn(e,`cron_jobs`,`job_json`)&&tableHasColumn(e,`cron_jobs`,`payload_kind`)}function hasCronJobProjectionWork(e){if(!canBackfillCronJobs(e))return false;for(const t of cronJobProjectionRewrites(e))if(!t.unchanged)return true;return false}function backfillCronJobsFromJobJson(e){if(!canBackfillCronJobs(e))return;const t=e.prepare(`UPDATE cron_jobs
+        SET name = ?,
+            enabled = ?,
+            agent_id = ?,
+            payload_kind = ?,
+            runtime_updated_at_ms = ?
+      WHERE store_key = ?
+        AND job_id = ?`);for(const{storeKey:n,jobId:r,projection:i}of cronJobProjectionRewrites(e))t.run(i.name,i.enabled,i.agentId,i.payloadKind,i.runtimeUpdatedAtMs,n,r)}const DELIVERY_PROJECTION_COLUMNS=[[`entry_kind`,`entryKind`],[`session_key`,`sessionKey`],[`channel`,`channel`],[`target`,`target`],[`account_id`,`accountId`],[`last_attempt_at`,`lastAttemptAt`],[`last_error`,`lastError`],[`recovery_state`,`recoveryState`],[`platform_send_started_at`,`platformSendStartedAt`]];function*deliveryQueueProjectionRewrites(e){const t=e.prepare(`SELECT queue_name, id, entry_json, retry_count,
+              ${DELIVERY_PROJECTION_COLUMNS.map(([e])=>e).join(`, `)}
+         FROM delivery_queue_entries
+        WHERE status = 'pending'
+          AND (retry_count = 0
+            OR last_attempt_at IS NULL
+            OR last_error IS NULL
+            OR recovery_state IS NULL
+            OR platform_send_started_at IS NULL
+            OR entry_kind IS NULL
+            OR session_key IS NULL
+            OR channel IS NULL
+            OR target IS NULL
+            OR account_id IS NULL)`).all();for(const e of t){const t=safeParseJsonRecord(e.entry_json)??null;if(!t)continue;const n=asNullableRecord(t.session);const r=asNullableRecord(t.route);const i=asNullableRecord(t.deliveryContext);const a={entryKind:textField(t,`kind`),sessionKey:textField(t,`sessionKey`)??textField(n,`key`),channel:textField(t,`channel`)??textField(r,`channel`)??textField(i,`channel`),target:textField(t,`to`)??textField(r,`to`)??textField(i,`to`),accountId:textField(t,`accountId`)??textField(r,`accountId`)??textField(i,`accountId`),retryCount:asSafeIntegerInRange(t.retryCount,{min:0})??0,lastAttemptAt:asSafeIntegerInRange(t.lastAttemptAt,{min:0})??null,lastError:textField(t,`lastError`),recoveryState:textField(t,`recoveryState`),platformSendStartedAt:asSafeIntegerInRange(t.platformSendStartedAt,{min:0})??null};const o=Number(e.retry_count)===a.retryCount&&DELIVERY_PROJECTION_COLUMNS.every(([t,n])=>{const r=a[n];return r===null||(typeof e[t]===`bigint`?Number(e[t]):e[t])===r});yield{queueName:e.queue_name,id:e.id,projection:a,unchanged:o}}}function canBackfillDeliveryQueue(e){return tableExists(e,`delivery_queue_entries`)&&tableHasColumn(e,`delivery_queue_entries`,`entry_json`)&&tableHasColumn(e,`delivery_queue_entries`,`retry_count`)}function hasDeliveryQueueBackfillWork(e,t=Date.now()){if(!canBackfillDeliveryQueue(e))return false;if(hasLegacyDeliveryQueueFailureCompactionWork(e,t))return true;for(const t of deliveryQueueProjectionRewrites(e))if(!t.unchanged)return true;return false}function backfillDeliveryQueueEntriesFromEntryJson(e){if(!canBackfillDeliveryQueue(e))return;compactLegacyDeliveryQueueFailures(e);const t=e.prepare(`UPDATE delivery_queue_entries
+        SET entry_kind = COALESCE(?, entry_kind),
+            session_key = COALESCE(?, session_key),
+            channel = COALESCE(?, channel),
+            target = COALESCE(?, target),
+            account_id = COALESCE(?, account_id),
+            retry_count = ?,
+            last_attempt_at = COALESCE(?, last_attempt_at),
+            last_error = COALESCE(?, last_error),
+            recovery_state = COALESCE(?, recovery_state),
+            platform_send_started_at = COALESCE(?, platform_send_started_at)
+      WHERE queue_name = ?
+        AND id = ?`);for(const{queueName:n,id:r,projection:i}of deliveryQueueProjectionRewrites(e))t.run(i.entryKind,i.sessionKey,i.channel,i.target,i.accountId,i.retryCount,i.lastAttemptAt,i.lastError,i.recoveryState,i.platformSendStartedAt,n,r)}export{ensureOperatorApprovalResolutionRefs as a,hasDeliveryQueueBackfillWork as c,hasOperatorApprovalResolutionRefWork as d,repairLegacySubagentExecutionPayloads as f,backfillDeliveryQueueEntriesFromEntryJson as i,hasLegacySubagentExecutionPayloadWork as l,backfillCronJobsFromJobJson as n,hasAcpReplayEstimatedBytesWork as o,repairLegacySubagentRetainedResults as p,backfillCronRunLogEntryJson as r,hasCronJobProjectionWork as s,backfillAcpReplayEstimatedBytes as t,hasLegacySubagentRetainedResultWork as u};

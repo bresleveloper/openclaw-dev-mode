@@ -1,0 +1,2 @@
+import { n as getResourceProfile, r as onResourceProfileChange, t as ResourceProfile } from "../gateway-resource-profile-DOsg2JwT.js";
+export { type ResourceProfile, getResourceProfile, onResourceProfileChange };

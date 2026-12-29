@@ -674,6 +674,12 @@
       "label": "Buzz",
       "description": "Connect OpenClaw agents to Buzz team rooms.",
       "uiHints": {
+        "authTag": {
+          "sensitive": true
+        },
+        "accounts.*.authTag": {
+          "sensitive": true
+        },
         "groups.*.requireMentionInBotThreads": {
           "label": "Require Mention in Bot Threads",
           "help": "Override mention gating in threads whose root message was signed by this bot in the same room. False allows unmentioned replies; true requires a mention. Omit to preserve the room's mention policy. Sender restrictions still apply."

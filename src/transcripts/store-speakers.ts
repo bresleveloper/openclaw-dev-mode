@@ -1,8 +1,8 @@
 import { iterateSqliteQuerySync } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
-import type { TranscriptSessionDescriptor } from "./provider-types.js";
 import { createTranscriptSpeakerLabels } from "./speaker-labels.js";
 import { meetingTranscriptDb, meetingTranscriptUtteranceQuery } from "./store-sqlite.js";
+import type { TranscriptSessionDescriptor } from "./types.js";
 
 function transcriptSpeakerObservationRows(
   utterances: ReturnType<typeof meetingTranscriptUtteranceQuery>,
@@ -45,13 +45,6 @@ export function transcriptSpeakerRosterRows(
     .orderBy("first_sequence", "asc");
 }
 
-/**
- * Streams first-seen label variants in session order. The resolver keeps the
- * first usable label per source identity, so SQL never reimplements terminal
- * text sanitation.
- * Resolver state is proportional to distinct source identities/display labels,
- * never transcript speech bytes or a materialized roster payload.
- */
 export function iterateTranscriptSpeakerObservations(
   database: EngineConnection,
   session: Pick<TranscriptSessionDescriptor, "sessionId" | "startedAt">,

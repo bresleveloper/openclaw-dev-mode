@@ -1,4 +1,4 @@
-import { t as GOOGLE_MEET_CLI_DESCRIPTOR } from "./.setup/cli-output-mode-DztqqVeZ.mjs";
+import { t as GOOGLE_MEET_CLI_DESCRIPTOR } from "./.setup/cli-output-mode-H_yzR5NT.mjs";
 import { definePluginEntry } from "openclaw/plugin-sdk/plugin-entry";
 // extensions/google-meet/cli-metadata.ts
 var cli_metadata_default = definePluginEntry({

@@ -11,6 +11,9 @@
   "providers": [
     "vydra"
   ],
+  "providerNames": {
+    "vydra": "Vydra"
+  },
   "setup": {
     "providers": [
       {

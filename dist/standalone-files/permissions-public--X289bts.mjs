@@ -1,0 +1,1 @@
+export{t as inspectDarwinAcl}from"./permissions-public-DloOo2fq.mjs";

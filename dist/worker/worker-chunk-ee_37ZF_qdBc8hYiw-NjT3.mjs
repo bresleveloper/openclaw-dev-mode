@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";function isWorkerRetainedWindowOpen(e,t=Date.now()){let n=e?.retention;return!n||n.runtimeReady&&!n.operation&&n.observation?.state===`running`&&n.observation.computeExpiresAtMs>t}var t=e((()=>{}));export{isWorkerRetainedWindowOpen as n,t};

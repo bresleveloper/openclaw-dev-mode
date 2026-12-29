@@ -1,0 +1,3 @@
+import{r as normalizeProviderId}from"./provider-id-A-8WTtLA.mjs";import{o as normalizeLowercaseStringOrEmpty}from"./string-coerce-CpTFcSwY.mjs";import{t as modelKey}from"./model-key-BQf5akPZ.mjs";
+//!src/agents/model-ref-shared.ts
+function legacyModelKey(e,t){const n=e.trim();const r=t.trim();if(!n||!r)return null;const i=`${n}/${r}`;return i===modelKey(n,r)?null:i}function formatLiteralProviderPrefixedModelRef(e,t){const n=normalizeProviderId(e);const r=t.trim();if(!n||!r)return r;const i=normalizeLowercaseStringOrEmpty(r);const a=`${n}/${n}/`;if(i.startsWith(a))return r;return i.startsWith(`${n}/`)?`${n}/${r}`:r}export{legacyModelKey as n,formatLiteralProviderPrefixedModelRef as t};

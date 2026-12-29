@@ -1,0 +1,3 @@
+import{AsyncLocalStorage}from"node:async_hooks";
+//!packages/terminal-core/src/note-output.ts
+const noteOutputStorage=new AsyncLocalStorage;const suppressNotesStorage=new AsyncLocalStorage;function withNoteOutput(e,t){return noteOutputStorage.run(e,t)}function resolveNoteOutput(){return noteOutputStorage.getStore()?.()??process.stdout}function withSuppressedNotes(e){return suppressNotesStorage.run(true,e)}function areNotesSuppressedInScope(){return suppressNotesStorage.getStore()===true}export{withSuppressedNotes as i,resolveNoteOutput as n,withNoteOutput as r,areNotesSuppressedInScope as t};

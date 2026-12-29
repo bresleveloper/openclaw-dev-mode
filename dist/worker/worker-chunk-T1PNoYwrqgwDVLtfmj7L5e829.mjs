@@ -1,0 +1,1 @@
+import{n as e,t}from"./worker-chunk-op0_gR08GL4qy__JDRXiDM.mjs";t();export{e as installManagedPlugin};

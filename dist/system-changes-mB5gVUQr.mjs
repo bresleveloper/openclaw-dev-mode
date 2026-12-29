@@ -1,0 +1,1 @@
+import{a as recordRoleAssignmentChange,i as recordProfileDisplayNameChange,n as SYSTEM_CHANGE_MAX_RAW_SCAN_PER_SCOPE,o as systemChangesHandlers,r as listSystemChanges,t as PROFILE_CHANGE_AUDIT_SCOPE}from"./system-changes-DXAZ_A5Q.mjs";export{systemChangesHandlers};

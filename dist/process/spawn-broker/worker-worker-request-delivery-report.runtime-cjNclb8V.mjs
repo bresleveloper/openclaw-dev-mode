@@ -1,0 +1,1 @@
+import{t as e}from"./worker-windows-appcontainer-spawn-log.runtime-p_ywZT3u.mjs";const t=e(`worker/delivery`);function reportSlowWorkerDelivery(e){t.warn(`slow SQLite worker delivery`,e)}export{reportSlowWorkerDelivery};

@@ -1,5 +1,5 @@
 import { a as withTempWorkspace, i as tempWorkspace, n as CompatibleTempWorkspace } from "../fs-safe-compat-C_1ee0Ua.js";
-import { t as resolvePreferredOpenClawTmpDir } from "../tmp-openclaw-dir-FtKzMdSs.js";
+import { t as resolvePreferredOpenClawTmpDir } from "../tmp-openclaw-dir-7lYp7-R7.js";
 import { sanitizeTempFileName } from "@openclaw/fs-safe/advanced";
 import { TempWorkspaceOptions, TempWorkspaceSync, tempWorkspaceSync, withTempWorkspaceSync } from "@openclaw/fs-safe/temp";
 type TempDownloadTarget = {
@@ -9,7 +9,6 @@ type TempDownloadTarget = {
   cleanup: () => Promise<void>;
   [Symbol.asyncDispose](): Promise<void>;
 };
-/** Build a stable temp path shape while keeping caller-controlled text filename-safe. */
 export declare function buildRandomTempFilePath(params: {
   prefix: string;
   extension?: string;
@@ -22,7 +21,6 @@ export declare function createTempDownloadTarget(params: {
   fileName?: string;
   tmpDir?: string;
 }): Promise<TempDownloadTarget>;
-/** Run with a private temp download path and always attempt workspace cleanup. */
 export declare function withTempDownloadPath<T>(params: {
   prefix: string;
   fileName?: string;

@@ -1,0 +1,3 @@
+import"./src-CU95UMnm.mjs";import{l as isRecord}from"./record-coerce-BTbqdJ3-.mjs";import{d as redactToolPayloadText}from"./redact-CbBU2DoB.mjs";import{c as configureAcpErrorRedactor,t as ACPX_STALE_HANDLE}from"./errors-CVFk0A95.mjs";import"./error-text-CE5d1uuO.mjs";
+//!src/acp/runtime/errors.ts
+configureAcpErrorRedactor(redactToolPayloadText);function hasRuntimeDetailCode(e,t){let n=e;for(let e=0;e<8&&isRecord(n);e++){if(n.detailCode===t)return true;n=n.cause}return false}function isStaleRuntimeHandle(e){return hasRuntimeDetailCode(e,ACPX_STALE_HANDLE)}export{isStaleRuntimeHandle as n,hasRuntimeDetailCode as t};

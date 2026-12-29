@@ -1,5 +1,6 @@
-import { i as openclaw_plugin_default, t as QIANFAN_BASE_URL } from "./.setup/provider-catalog-DUJ3TrjP.mjs";
 import { QIANFAN_DEFAULT_MODEL_REF, applyQianfanConfig } from "./onboard.js";
+import { i as openclaw_plugin_default, t as QIANFAN_BASE_URL } from "./.setup/provider-catalog-DVTPMROu.mjs";
+import { getEmbeddingProvider } from "openclaw/plugin-sdk/embedding-providers";
 import { defineSingleProviderPluginEntry } from "openclaw/plugin-sdk/provider-entry";
 // extensions/qianfan/index.ts
 const PROVIDER_ID = "qianfan";
@@ -25,10 +26,10 @@ var qianfan_default = defineSingleProviderPluginEntry({
 			id: PROVIDER_ID,
 			transport: "remote",
 			authProviderId: PROVIDER_ID,
-			normalizeModel: ({ model }) => model.trim().replace(/^(?:qianfan|openai-compatible)\//u, ""),
+			resolveIndexModel: (model, provider) => getEmbeddingProvider("openai-compatible")?.resolveIndexModel?.(model, provider?.trim() || PROVIDER_ID) ?? model,
 			async create(options) {
-				const { getMemoryEmbeddingProvider, resolveRemoteEmbeddingBearerClient } = await import("openclaw/plugin-sdk/memory-core-host-engine-embeddings");
-				const adapter = getMemoryEmbeddingProvider("openai-compatible", options.config);
+				const { resolveRemoteEmbeddingBearerClient } = await import("openclaw/plugin-sdk/memory-core-host-engine-embeddings");
+				const adapter = getEmbeddingProvider("openai-compatible", options.config);
 				if (!adapter) throw new Error("The OpenAI-compatible embedding provider is unavailable.");
 				const client = await resolveRemoteEmbeddingBearerClient({
 					provider: PROVIDER_ID,
@@ -37,6 +38,7 @@ var qianfan_default = defineSingleProviderPluginEntry({
 				});
 				const result = await adapter.create({
 					...options,
+					provider: options.provider?.trim() || PROVIDER_ID,
 					remote: {
 						baseUrl: client.baseUrl,
 						headers: client.headers

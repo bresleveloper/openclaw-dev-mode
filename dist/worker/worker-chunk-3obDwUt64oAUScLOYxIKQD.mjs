@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";function templateSourceDirectory(e,t=!1){return`${n}/${e}${t?`-public`:``}`}var t,n,r,i=e((()=>{t=`template-scripts`,n=`templates/sources`,r=[`AGENTS.md`,`SOUL.md`,`IDENTITY.md`,`TOOLS.md`,`HEARTBEAT.md`]}));export{templateSourceDirectory as a,i,t as n,n as r,r as t};

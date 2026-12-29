@@ -1,0 +1,1 @@
+import{n as e,r as t,t as n}from"./worker-chunk-ICjPz4HZcVZ8whgcx8xrzu.mjs";e();export{n as hasHistoricalTranscriptDirectiveWork,t as migrateHistoricalTranscriptDirectives};

@@ -1,0 +1,1 @@
+import{t as e}from"./subsystem-CNGlf3tX.mjs";const t=e(`process/supervisor`);function warnProcessSupervisorFailure(e){t.warn(e)}export{warnProcessSupervisorFailure};

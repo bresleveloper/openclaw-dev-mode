@@ -1,0 +1,3 @@
+import{s as hasGatewayClientCap,t as GATEWAY_CLIENT_CAPS}from"./client-info-6OlyfHw0.mjs";
+//!src/gateway/question-client-presentation.ts
+function supportsQuestionRequester(e){return hasGatewayClientCap(e,GATEWAY_CLIENT_CAPS.QUESTION_REQUESTER_SESSION)}function questionForClient(e,t,n){const r=n!==void 0&&supportsQuestionRequester(t)?{...e,requesterSessionKey:n}:e;if(!r.message||hasGatewayClientCap(t,GATEWAY_CLIENT_CAPS.QUESTION_FORM_MESSAGE))return r;const{message:i,questions:a,...o}=r;const s=[];for(const e of a)s.push(e.question===i?e:{...e,question:`${i}\n\n${e.question}`});return{...o,questions:s}}export{supportsQuestionRequester as n,questionForClient as t};

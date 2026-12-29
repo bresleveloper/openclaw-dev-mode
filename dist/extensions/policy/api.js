@@ -1,1 +1,1 @@
-import{t as registerPolicyDoctorChecks}from"../../register-BWZRkQu7.mjs";export{registerPolicyDoctorChecks};
+import{t as registerPolicyDoctorChecks}from"../../register-DI7RXLkV.mjs";export{registerPolicyDoctorChecks};

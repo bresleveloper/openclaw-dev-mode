@@ -1,0 +1,3 @@
+import{t as mergeGatewayServiceEnv}from"./service-env-merge-D1NyJwZ4.mjs";import{t as VERSION}from"./version-DQsJNgtv.mjs";
+//!src/cli/daemon-cli/status.projection.ts
+async function projectDaemonRuntimeStatus(e){const t=process.argv[1]?.trim();const n={version:VERSION,...t?{entrypoint:t}:{}};if(!e.deep)return{cli:n};const{inspectCliRuntime:r,inspectServiceRuntimeIntent:i}=await import(`./status.runtime-intent-R9EAvc8A.mjs`);const a=process.env;const{command:o,loadState:s,inspectionFailed:c,inspectionReason:l}=e.state;const u=await i({kind:`gateway`,service:e.service,command:o,env:a,serviceEnv:mergeGatewayServiceEnv(a,o),inspectionKnown:s.status!==`unknown`&&!c&&!l});return{cli:{...n,runtime:await r()},runtimeIntent:u}}export{projectDaemonRuntimeStatus as t};

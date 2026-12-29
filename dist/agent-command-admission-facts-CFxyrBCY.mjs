@@ -1,0 +1,1 @@
+import{n as getAgentCommandAdmissionFacts,t as attachAgentCommandAdmissionFacts}from"./agent-command-admission-facts-BDFRVMqT.mjs";export{attachAgentCommandAdmissionFacts,getAgentCommandAdmissionFacts};

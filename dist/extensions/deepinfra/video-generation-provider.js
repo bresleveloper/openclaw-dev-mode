@@ -1,3 +1,4 @@
+import { t as provider_http_exports } from "./.setup/provider-http-1G6RJPb4.mjs";
 import { DEEPINFRA_BASE_URL, DEEPINFRA_VIDEO_FALLBACK_MODELS, normalizeDeepInfraBaseUrl, normalizeDeepInfraModelRef } from "./media-models.js";
 import { buildDeepInfraVideoModelCapabilities } from "./surface-model-catalogs.js";
 import { asSafeIntegerInRange, normalizeOptionalString } from "openclaw/plugin-sdk/string-coerce-runtime";
@@ -5,7 +6,6 @@ import { isProviderApiKeyConfiguredAsync } from "openclaw/plugin-sdk/provider-au
 import { resolveGeneratedMediaMaxBytes } from "openclaw/plugin-sdk/media-generation-runtime";
 import { detectMime, extensionForMime, mediaKindFromMime, normalizeMimeType } from "openclaw/plugin-sdk/media-mime";
 import { canonicalizeBase64, estimateBase64DecodedBytes } from "openclaw/plugin-sdk/media-runtime";
-import { createProviderOperationDeadline, pollProviderOperationJson, postJsonResponse, resolveProviderApiKeyHttpRequestConfig, resolveProviderOperationTimeoutMs, sanitizeConfiguredModelProviderRequest } from "openclaw/plugin-sdk/provider-http";
 // extensions/deepinfra/video-generation-provider.ts
 const DEFAULT_HTTP_TIMEOUT_MS = 6e4;
 const POLL_INTERVAL_MS = 5e3;
@@ -61,16 +61,16 @@ function buildDeepInfraVideoGenerationProvider(options) {
 			const providerConfig = req.cfg?.models?.providers?.deepinfra;
 			const configuredBaseUrl = normalizeDeepInfraBaseUrl(providerConfig?.baseUrl, DEEPINFRA_BASE_URL);
 			if (configuredBaseUrl.includes("/v1/inference")) throw new Error("DeepInfra video generation requires an OpenAI-compatible endpoint, but models.providers.deepinfra.baseUrl targets the retired native /v1/inference surface. Run \"openclaw doctor --fix\" (api.deepinfra.com migrates automatically; custom hosts must set baseUrl to an OpenAI-compatible videos endpoint).");
-			const { baseUrl, allowPrivateNetwork, headers, dispatcherPolicy } = await resolveProviderApiKeyHttpRequestConfig({
+			const { baseUrl, allowPrivateNetwork, headers, dispatcherPolicy } = await (0, provider_http_exports.resolveProviderApiKeyHttpRequestConfig)({
 				req,
 				missingApiKeyMessage: "DeepInfra API key missing",
 				baseUrl: configuredBaseUrl,
 				defaultBaseUrl: DEEPINFRA_BASE_URL,
 				provider: "deepinfra",
 				capability: "video",
-				request: sanitizeConfiguredModelProviderRequest(req.cfg?.models?.providers?.deepinfra?.request)
+				request: (0, provider_http_exports.sanitizeConfiguredModelProviderRequest)(req.cfg?.models?.providers?.deepinfra?.request)
 			});
-			const deadline = createProviderOperationDeadline({
+			const deadline = (0, provider_http_exports.createProviderOperationDeadline)({
 				timeoutMs: req.timeoutMs,
 				label: "DeepInfra video generation"
 			});
@@ -92,11 +92,11 @@ function buildDeepInfraVideoGenerationProvider(options) {
 			if (negativePrompt) body.negative_prompt = negativePrompt;
 			const style = normalizeOptionalString(bodyOptions.style);
 			if (style) body.style = style;
-			const submitted = await postJsonResponse({
+			const submitted = await (0, provider_http_exports.postJsonResponse)({
 				url: `${baseUrl}/videos`,
 				headers,
 				body,
-				timeoutMs: resolveProviderOperationTimeoutMs({
+				timeoutMs: (0, provider_http_exports.resolveProviderOperationTimeoutMs)({
 					deadline,
 					defaultTimeoutMs: DEFAULT_HTTP_TIMEOUT_MS
 				}),
@@ -107,7 +107,8 @@ function buildDeepInfraVideoGenerationProvider(options) {
 			});
 			const jobId = normalizeOptionalString(submitted.id);
 			if (!jobId) throw new Error("DeepInfra video generation response missing job id");
-			const completed = isDeepInfraVideoJobComplete(submitted) ? submitted : await pollProviderOperationJson({
+			deadline.label = `DeepInfra video generation job ${jobId}`;
+			const completed = isDeepInfraVideoJobComplete(submitted) ? submitted : await (0, provider_http_exports.pollProviderOperationJson)({
 				url: `${baseUrl}/videos/${encodeURIComponent(jobId)}`,
 				headers,
 				deadline,

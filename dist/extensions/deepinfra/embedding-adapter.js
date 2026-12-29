@@ -8,21 +8,22 @@ const EXCLUDED_EMBEDDING_HEADERS = [
 	"x-api-key",
 	"api-key"
 ];
+const normalizeDeepInfraIndexModel = (model) => normalizeDeepInfraModelRef(model, DEFAULT_DEEPINFRA_EMBEDDING_MODEL);
 const deepinfraEmbeddingProviderAdapter = {
 	id: "deepinfra",
 	defaultModel: DEFAULT_DEEPINFRA_EMBEDDING_MODEL,
 	transport: "remote",
 	authProviderId: "deepinfra",
+	resolveIndexModel: normalizeDeepInfraIndexModel,
 	create: async (createOptions) => {
 		const client = await resolveRemoteEmbeddingClient({
 			provider: "deepinfra",
 			options: {
 				...createOptions,
-				provider: "deepinfra",
-				model: normalizeDeepInfraModelRef(createOptions.model, DEFAULT_DEEPINFRA_EMBEDDING_MODEL)
+				provider: "deepinfra"
 			},
 			defaultBaseUrl: DEEPINFRA_BASE_URL,
-			normalizeModel: (model) => normalizeDeepInfraModelRef(model, DEFAULT_DEEPINFRA_EMBEDDING_MODEL)
+			normalizeModel: normalizeDeepInfraIndexModel
 		});
 		const provider = createRemoteEmbeddingProvider({
 			id: "deepinfra",

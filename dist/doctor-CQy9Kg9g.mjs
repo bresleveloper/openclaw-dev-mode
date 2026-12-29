@@ -1,0 +1,3 @@
+import{r as defaultRuntime}from"./runtime-Bqo3Lsc9.mjs";import"./runtime-env-D4laRfkS.mjs";
+//!extensions/beam/src/doctor.ts
+async function runBeamDoctor(e,t){const n=`${process.platform}-${process.arch}`;const r=await t().then(()=>({ok:true,platform:n,message:`The Beam outbound cleaner is ready on ${n}.`}),e=>({ok:false,platform:n,message:e instanceof Error?e.message:`Unable to verify the Beam outbound cleaner.`}));if(e.json)defaultRuntime.writeJson(r);else defaultRuntime.log(r.message);if(!r.ok)defaultRuntime.exit(1)}export{runBeamDoctor};

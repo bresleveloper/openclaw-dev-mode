@@ -91,21 +91,17 @@ function classifyGatewayProbePath(pathname) {
 	return "outside";
 }
 // packages/normalization-core/src/string-coerce.ts
-/** Trims string input and returns null for non-strings or empty strings. */
 function normalizeNullableString(value) {
 	if (typeof value !== "string") return null;
 	const trimmed = value.trim();
 	return trimmed ? trimmed : null;
 }
-/** Trims string input and returns undefined for non-strings or empty strings. */
 function normalizeOptionalString$1(value) {
 	return normalizeNullableString(value) ?? void 0;
 }
-/** Lowercases a normalized optional string. */
 function normalizeOptionalLowercaseString(value) {
 	return normalizeOptionalString$1(value)?.toLowerCase();
 }
-/** Lowercases a normalized string or returns an empty string when absent. */
 function normalizeLowercaseStringOrEmpty$1(value) {
 	return normalizeOptionalLowercaseString(value) ?? "";
 }
@@ -169,14 +165,12 @@ function normalizeProtectedPrefix(prefix) {
 	return collapsed.replace(/\/+$/, "");
 }
 const NORMALIZED_PROTECTED_PLUGIN_ROUTE_PREFIXES = PROTECTED_PLUGIN_ROUTE_PREFIXES.map(normalizeProtectedPrefix);
-/** Returns true when any decoded path candidate targets a protected route. */
 function isProtectedPluginRoutePathFromContext(context) {
 	if (context.candidates.some((candidate) => NORMALIZED_PROTECTED_PLUGIN_ROUTE_PREFIXES.some((prefix) => prefixMatchPath(candidate, prefix)))) return true;
 	if (context.decodePassLimitReached) return true;
 	if (!context.malformedEncoding) return false;
 	return NORMALIZED_PROTECTED_PLUGIN_ROUTE_PREFIXES.some((prefix) => prefixMatchPath(context.rawNormalizedPath, prefix));
 }
-/** Builds all security-relevant decoded path candidates for a request path. */
 function resolvePluginRoutePathContext(pathname) {
 	const canonical = canonicalizePathForSecurity(pathname);
 	return {

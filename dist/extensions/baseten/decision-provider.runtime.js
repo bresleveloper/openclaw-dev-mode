@@ -1,5 +1,5 @@
-import { n as BASETEN_DECISION_MODEL_IDS, t as BASETEN_BASE_URL } from "./.setup/models-B0xCZcxx.mjs";
 import { decodeBasetenDecisionResult, encodeBasetenDecisionRequest } from "./decision-codec.js";
+import { n as BASETEN_DECISION_MODEL_IDS, t as BASETEN_BASE_URL } from "./.setup/models-DS51kacd.mjs";
 import { evaluateDecisionHttp } from "openclaw/plugin-sdk/decisions-http-runtime";
 // extensions/baseten/decision-provider.runtime.ts
 async function evaluateBasetenDecision(batch, context) {

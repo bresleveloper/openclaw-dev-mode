@@ -1,4 +1,4 @@
-import { t as createDuckDuckGoWebSearchProvider } from "./.setup/ddg-search-provider-dPkRSeDL.mjs";
+import { t as createDuckDuckGoWebSearchProvider } from "./.setup/ddg-search-provider-BCiZq7_J.mjs";
 import { definePluginEntry } from "openclaw/plugin-sdk/plugin-entry";
 // extensions/duckduckgo/index.ts
 var duckduckgo_default = definePluginEntry({

@@ -1,40 +1,35 @@
-import { at as StreamFunction, d as Context, nt as SimpleStreamOptions, rt as StopReason } from "../types-kXBsLTOL.mjs";
-import "../index-CElw8sr0.mjs";
-import "../types-Bmi3fP_U.mjs";
-import { l as ProviderModel, o as ProviderContext } from "../provider-types-C_IAlNNy.mjs";
-import { A as resolveOpenAISupportedReasoningEfforts, C as isOpenAIGpt55Model, D as resolveOpenAIModelReasoningEfforts, E as normalizeOpenAIReasoningEffort, M as supportsOpenAITemperature, O as resolveOpenAIReasoningEffortForModel, S as isOpenAIGpt54MiniModel, T as isOpenAIGpt6Model, _ as reconcileOpenAICompletionsToolChoice, a as BaseOpenAIStreamOptions, b as OpenAIReasoningEffort, c as OpenAICompletionsOptions, d as measuredRequestPressure, g as projectOpenAITools, h as OpenAIToolProjection, j as supportsOpenAIReasoningEffort, k as resolveOpenAIReasoningEffortMapping, m as OpenAICompletionsToolChoice, o as CodeModeToolSurfaceObservation, p as reasoningTagTextPolicy, u as codeModeToolSurfaceObserver, v as reconcileOpenAIResponsesToolChoice, w as isOpenAIGpt56Model, x as applyOpenAICompletionsToolReasoning, y as OpenAIApiReasoningEffort } from "../provider-options-B-_Fynnu.mjs";
-import { t as ResolvedOpenAICompletionsCompat } from "../openai-completions-compat-D9tpEwI8.mjs";
-import { c as responsesPromptObserver, l as responsesServiceTierObserver, m as OpenAIRequestReasoningEffort, o as ResponsesPromptObservation, s as ResponsesServiceTierObservation } from "../openai-responses-contracts-BBWzwyEE.mjs";
-import { n as clampOpenAIPromptCacheKey, r as resolveOpenAIPromptCacheParams, t as OPENAI_PROMPT_CACHE_KEY_MAX_LENGTH } from "../openai-prompt-cache-Dt9Ki7GW.mjs";
-import { a as readResponsesReasoningTokens, i as mapResponsesTerminalUsage, n as applyResponsesCacheWritePricing, o as resolveResponsesTerminalStopReason, r as isResponsesOutputLimitToolCallError, t as ResponsesTerminalUsagePayload } from "../openai-responses-terminal-usage-h0-LEj1Y.mjs";
-import "../openai-responses-compaction-replay-CDvGVdXv.mjs";
+import { f as Context, lt as StreamFunction, ot as SimpleStreamOptions, st as StopReason } from "../types-DBx6YwEE.mjs";
+import { _ as reconcileOpenAIResponsesToolChoice, a as BaseOpenAIStreamOptions, c as codeModeToolSurfaceObserver, f as reasoningTagTextPolicy, g as reconcileOpenAICompletionsToolChoice, h as projectOpenAITools, l as measuredRequestPressure, m as OpenAIToolProjection, o as CodeModeToolSurfaceObservation, p as OpenAICompletionsToolChoice, s as OpenAICompletionsOptions } from "../provider-options-CDCPzmpE.mjs";
+import "../types-BduJ-sZq.mjs";
+import { c as ProviderContext, d as ProviderModel } from "../provider-types-CctjoUDE.mjs";
+import { t as ResolvedOpenAICompletionsCompat } from "../openai-completions-compat-zQ0Ki0Ig.mjs";
+import { i as resolveOpenAIPromptCacheParams, n as clampOpenAIPromptCacheKey, r as resolveOpenAIPromptCacheLifetimeMs, t as OPENAI_PROMPT_CACHE_KEY_MAX_LENGTH } from "../openai-prompt-cache-mSxhW47E.mjs";
+import { a as isOpenAIGpt55Model, c as normalizeOpenAIReasoningEffort, d as resolveOpenAIReasoningEffortMapping, f as resolveOpenAISupportedReasoningEfforts, i as isOpenAIGpt54MiniModel, l as resolveOpenAIModelReasoningEfforts, m as supportsOpenAITemperature, n as OpenAIReasoningEffort, o as isOpenAIGpt56Model, p as supportsOpenAIReasoningEffort, r as applyOpenAICompletionsToolReasoning, s as isOpenAIGpt6Model, t as OpenAIApiReasoningEffort, u as resolveOpenAIReasoningEffortForModel } from "../openai-reasoning-effort-B1F5On3z.mjs";
+import { a as responsesPromptObserver, c as PersistentResponsesTurn, i as ResponsesServiceTierObservation, l as readResponsesInputReplayState, o as responsesServiceTierObserver, r as ResponsesPromptObservation, s as OpenAIRequestReasoningEffort, u as restoreCompactedResponsesDeadline } from "../openai-responses-contracts-Cl7bkxUp.mjs";
+import { a as readResponsesReasoningTokens, i as mapResponsesTerminalUsage, n as applyResponsesCacheWritePricing, o as resolveResponsesTerminalStopReason, r as isResponsesOutputLimitToolCallError, t as ResponsesTerminalUsagePayload } from "../openai-responses-terminal-usage-BTQTZp_l.mjs";
+import "../index-CQ973RhE.mjs";
 import { encodedModelRequestBodyStream, modelRequestBodyState } from "./model-request-body.mjs";
-import { ResponseCreateParamsStreaming, ResponseInputItem } from "openai/resources/responses/responses.js";
+import { ResponseCreateParamsStreaming, ResponseInput } from "openai/resources/responses/responses.js";
 import { ChatCompletionMessageParam } from "openai/resources/chat/completions.js";
-/** Parses AZURE_OPENAI_DEPLOYMENT_MAP-style model=deployment entries. */
 export declare function parseAzureDeploymentNameMap(value: string | undefined): Map<string, string>;
-/**
- * Resolves the Azure deployment name for a model id, falling back to the model id.
- *
- * An exact-case match always wins, so configs that intentionally distinguish keys by
- * case keep their exact mappings; a case-insensitive match is only used as a fallback
- * (e.g. `GPT-4o` against a `gpt-4o=...` map) to avoid 404s from casing differences.
- */
 export declare function resolveAzureDeploymentNameFromMap(params: {
   modelId: string;
   deploymentMap?: string;
 }): string;
 export declare function isTraditionalAzureOpenAIHost(hostname: string): boolean;
 export declare function isOpenAICompatibleAzureResponsesBaseUrl(baseUrl: string): boolean;
-/** Convert a normalized transcript to OpenAI Chat Completions messages. */
 export declare function convertMessages(model: ProviderModel, context: ProviderContext, compat: ResolvedOpenAICompletionsCompat, options?: {
   cacheOptOutIndexes?: Set<number>;
+  replayMistralThinking?: boolean;
+  googleEndpoint?: boolean;
   preserveSystemPromptCacheBoundary?: boolean;
   supportsTools?: boolean;
+  strictMessageKeys?: boolean;
   declaredToolNames?: ReadonlySet<string>;
 }): ChatCompletionMessageParam[];
 export declare const streamOpenAICompletions: StreamFunction<"openai-completions", OpenAICompletionsOptions>;
 export declare const streamSimpleOpenAICompletions: StreamFunction<"openai-completions", SimpleStreamOptions>;
+export declare function resolveOpenAICompletionsResponseFormat(responseFormat: Record<string, unknown> | undefined, supportsJsonSchemaResponseFormat: boolean): Record<string, unknown> | undefined;
 export interface OpenAIResponsesOptions extends BaseOpenAIStreamOptions {
   reasoningEffort?: OpenAIRequestReasoningEffort;
   reasoningSummary?: "auto" | "detailed" | "concise" | null;
@@ -112,20 +107,17 @@ export declare function mapOpenAIStopReason(reason: string | null, options?: {
   allowSingularToolCall?: boolean;
 }): OpenAIStopReasonResult;
 export declare function hasResponsesWebSearchTool(tools: unknown): boolean;
-/** Host-owned authority for a single explicitly acknowledged Responses request. */
 type ResponsesRequestLifecycle = {
   beforeDispatch(signal?: AbortSignal): Promise<void>;
   assertCurrent(): void;
   accepted(responseId: string, signal?: AbortSignal): Promise<void>;
   settle(): Promise<void>;
 };
-/** Private transport carrier: serialized options cannot mint host authority. */
 export declare const responsesRequestLifecycle: {
   set(options: object, lifecycle: ResponsesRequestLifecycle): void;
   get(options: object | undefined): ResponsesRequestLifecycle | undefined;
 };
-/** Source identity survives payload spreads but never enters serialized provider input. */
 export declare function bindResponsesInputMessage(source: Extract<Context["messages"][number], {
   role: "user";
 }>): (input: unknown) => boolean;
-export { type CodeModeToolSurfaceObservation, OPENAI_PROMPT_CACHE_KEY_MAX_LENGTH, OpenAIApiReasoningEffort, type OpenAICompletionsOptions, type OpenAICompletionsToolChoice, OpenAIReasoningEffort, type OpenAIToolProjection, type ResponsesPromptObservation, type ResponsesServiceTierObservation, ResponsesTerminalUsagePayload, applyOpenAICompletionsToolReasoning, applyResponsesCacheWritePricing, clampOpenAIPromptCacheKey, codeModeToolSurfaceObserver, encodedModelRequestBodyStream, isOpenAIGpt54MiniModel, isOpenAIGpt55Model, isOpenAIGpt56Model, isOpenAIGpt6Model, isResponsesOutputLimitToolCallError, mapResponsesTerminalUsage, measuredRequestPressure, modelRequestBodyState, normalizeOpenAIReasoningEffort, projectOpenAITools, readResponsesReasoningTokens, reasoningTagTextPolicy, reconcileOpenAICompletionsToolChoice, reconcileOpenAIResponsesToolChoice, resolveOpenAIModelReasoningEfforts, resolveOpenAIPromptCacheParams, resolveOpenAIReasoningEffortForModel, resolveOpenAIReasoningEffortMapping, resolveOpenAISupportedReasoningEfforts, resolveResponsesTerminalStopReason, responsesPromptObserver, responsesServiceTierObserver, supportsOpenAIReasoningEffort, supportsOpenAITemperature };
+export { type CodeModeToolSurfaceObservation, OPENAI_PROMPT_CACHE_KEY_MAX_LENGTH, OpenAIApiReasoningEffort, type OpenAICompletionsOptions, type OpenAICompletionsToolChoice, OpenAIReasoningEffort, type OpenAIToolProjection, PersistentResponsesTurn, type ResponsesPromptObservation, type ResponsesServiceTierObservation, ResponsesTerminalUsagePayload, applyOpenAICompletionsToolReasoning, applyResponsesCacheWritePricing, clampOpenAIPromptCacheKey, codeModeToolSurfaceObserver, encodedModelRequestBodyStream, isOpenAIGpt54MiniModel, isOpenAIGpt55Model, isOpenAIGpt56Model, isOpenAIGpt6Model, isResponsesOutputLimitToolCallError, mapResponsesTerminalUsage, measuredRequestPressure, modelRequestBodyState, normalizeOpenAIReasoningEffort, projectOpenAITools, readResponsesInputReplayState, readResponsesReasoningTokens, reasoningTagTextPolicy, reconcileOpenAICompletionsToolChoice, reconcileOpenAIResponsesToolChoice, resolveOpenAIModelReasoningEfforts, resolveOpenAIPromptCacheLifetimeMs, resolveOpenAIPromptCacheParams, resolveOpenAIReasoningEffortForModel, resolveOpenAIReasoningEffortMapping, resolveOpenAISupportedReasoningEfforts, resolveResponsesTerminalStopReason, responsesPromptObserver, responsesServiceTierObserver, restoreCompactedResponsesDeadline, supportsOpenAIReasoningEffort, supportsOpenAITemperature };

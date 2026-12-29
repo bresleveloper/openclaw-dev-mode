@@ -1,1 +1,0 @@
-import{n as e,r as t,t as n}from"./worker-chunk-BfBslz1Q.mjs";n();export{e as loadBundledPluginPublicArtifactModuleFromCandidatesSync,t as loadBundledPluginPublicArtifactModuleSync};

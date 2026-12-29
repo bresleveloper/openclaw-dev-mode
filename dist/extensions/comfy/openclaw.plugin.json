@@ -10,6 +10,9 @@
   "providers": [
     "comfy"
   ],
+  "providerNames": {
+    "comfy": "ComfyUI"
+  },
   "configContracts": {
     "secretInputs": {
       "paths": [

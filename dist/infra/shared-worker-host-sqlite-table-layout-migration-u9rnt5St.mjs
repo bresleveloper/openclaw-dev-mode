@@ -1,0 +1,5 @@
+import{E as e,T as t,f as n,g as r}from"./shared-worker-host-artifact-preserving-state-reads-DBP3rzz8.mjs";import{At as i,Dt as a,Et as o,Pt as s}from"./shared-worker-host-node-compile-cache-D35qq0zA.mjs";import{i as c,o as l}from"./shared-worker-host-openclaw-state-db-schema-helpers-Wz6aAF7A.mjs";e(),r(),i(),c();function migrateSqliteTableWithoutRowid(e,r){let i=n(e)??t(e),c=i.tableSql.get(r);if(!c)return!1;let u=o(c,`(`),d=a(c,u),f=c.slice(d+1).replace(/;\s*$/u,``).trim();if(/\bWITHOUT\s+ROWID\b/iu.test(f))return!1;let p=s(r),m=s(`${r}_without_rowid_migration`),h=[...l(e,r)].map(s).join(`, `);e.exec(`CREATE TABLE ${m} ${c.slice(u,d+1)}
+      ${f?`${f}, `:``}WITHOUT ROWID;
+    INSERT INTO ${m} (${h}) SELECT ${h} FROM ${p};
+    DROP TABLE ${p};
+    ALTER TABLE ${m} RENAME TO ${p};`);for(let t of[...i.indexDefinitions.values(),...i.triggers.values()])t.table===r&&typeof t.sql==`string`&&e.exec(t.sql);return!0}export{migrateSqliteTableWithoutRowid as t};

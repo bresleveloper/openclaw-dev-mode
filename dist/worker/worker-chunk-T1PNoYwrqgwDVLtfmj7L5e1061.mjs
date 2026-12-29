@@ -1,0 +1,1 @@
+import{n as e,t}from"./worker-chunk-_qim_xyk9ewt7kGDSW0-9Z.mjs";t();export{e as isStaticallyChannelConfigured};

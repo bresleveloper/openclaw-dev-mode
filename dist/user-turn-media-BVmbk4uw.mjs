@@ -1,0 +1,3 @@
+import{a as asOptionalRecord}from"./record-coerce-BTbqdJ3-.mjs";import{l as normalizeOptionalString}from"./string-coerce-CpTFcSwY.mjs";
+//!src/sessions/user-turn-media.ts
+const MEDIA_ONLY_USER_TEXT=`[User sent media without caption]`;function hasPersistedMedia(e){if(!e||typeof e!==`object`||Array.isArray(e))return false;const t=asOptionalRecord(asOptionalRecord(e)?.[`__openclaw`])?.media;return Array.isArray(t)&&t.some(e=>{const t=asOptionalRecord(e);return Boolean(t&&(normalizeOptionalString(t.path)||normalizeOptionalString(t.url)||normalizeOptionalString(t.contentType)||t.kind&&t.kind!==`unknown`))})}export{hasPersistedMedia as n,MEDIA_ONLY_USER_TEXT as t};

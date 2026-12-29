@@ -1,1 +1,1 @@
-import{r as registerXWorkOriginGuidance}from"../../work-origin-CTquIp19.mjs";export{registerXWorkOriginGuidance};
+import{r as registerXWorkOriginGuidance}from"../../work-origin-C6D6574e.mjs";export{registerXWorkOriginGuidance};

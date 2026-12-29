@@ -1,0 +1,2 @@
+import{n as e}from"./rolldown-runtime-BWaJ3C7D.js";import{GC as t,WC as n,ZF as r,eI as i}from"./_1_____________________________.js";import{N as a,d as o,s,u as c,x as l}from"./_5____________________.js";function u(e){return a(n,{tone:`danger`,get action(){var t=d();return t._$$click=()=>e.onRetry(),o(t,()=>i(`pluginsPage.tryAgain`)),t},get children(){return e.error}})}var d;function f(){return(f=e((()=>{c(),t(),r(),d=l(`<button type=button class="btn btn--sm">`),s([`click`])})))()}export{f as n,u as t};
+//# sourceMappingURL=settings-retry-error-8MGyZSP9.js.map

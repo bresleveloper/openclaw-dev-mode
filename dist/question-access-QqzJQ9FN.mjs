@@ -1,0 +1,3 @@
+import{r as operatorScopeSatisfied}from"./operator-scope-compat-B0q8XWNw.mjs";import{s as QUESTIONS_SCOPE}from"./operator-scopes-Drv3kmcj.mjs";
+//!src/gateway/question-access.ts
+function usesOwnRunQuestionAccess(e){return Boolean(e?.connect&&!operatorScopeSatisfied(`operator.questions`,e.connect.scopes??[]))}function canSelectQuestion(e,t,n){const r=e.observe(t)?.authorizeClient;if(r)return r(n);return!usesOwnRunQuestionAccess(n)||e.observe(t)?.sessionAccess?.canSelect(n)===true}export{usesOwnRunQuestionAccess as n,canSelectQuestion as t};

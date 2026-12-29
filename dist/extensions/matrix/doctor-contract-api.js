@@ -1,11 +1,11 @@
-import { t as runtime_doctor_migrations_exports } from "./.setup/runtime-doctor-migrations-CSvRANPN.mjs";
-import { i as normalizeMatrixStoredCredentials, n as isMatrixCredentialRevocation, r as matrixCredentialsStoreKey, t as MATRIX_CREDENTIALS_NAMESPACE } from "./.setup/credentials-state-jxq29yQw.mjs";
-import { i as resolveMatrixCredentialsDir } from "./.setup/storage-paths-e_Vq6cvw.mjs";
-import { n as normalizeCompatibilityConfig, t as legacyConfigRules } from "./.setup/doctor-contract-GiXgCj7k.mjs";
+import { t as runtime_doctor_migrations_exports } from "./.setup/runtime-doctor-migrations-Cxf3v5Im.mjs";
 import { a as describeRetiredMatrixState, t as RETIRED_MATRIX_STATE_FILENAMES } from "./.setup/retired-state-BsxdpJNk.mjs";
 import { t as resolveMatrixSqliteStateEnv } from "./.setup/sqlite-state-D6Zpz1q1.mjs";
-import { t as walkMatrixStateFiles } from "./.setup/state-layout-walk-BqCZTHpp.mjs";
-import { i as readLegacyMatrixSyncCacheState, n as hasMatrixSyncCacheStateInStore, r as openMatrixSyncCacheStoreOptions, s as writeMatrixSyncCacheStateToStore } from "./.setup/sync-cache-state-BMvqW4Ii.mjs";
+import { t as walkMatrixStateFiles } from "./.setup/state-layout-walk-MuCrKnOA.mjs";
+import { i as readLegacyMatrixSyncCacheState, n as hasMatrixSyncCacheStateInStore, r as openMatrixSyncCacheStoreOptions, s as writeMatrixSyncCacheStateToStore } from "./.setup/sync-cache-state-Dtch-5_v.mjs";
+import { i as normalizeMatrixStoredCredentials, n as isMatrixCredentialRevocation, r as matrixCredentialsStoreKey, t as MATRIX_CREDENTIALS_NAMESPACE } from "./.setup/credentials-state-jxq29yQw.mjs";
+import { i as resolveMatrixCredentialsDir } from "./.setup/storage-paths-e_Vq6cvw.mjs";
+import { n as normalizeCompatibilityConfig, t as legacyConfigRules } from "./.setup/doctor-contract-CnI6kfIL.mjs";
 import { normalizeAccountId } from "openclaw/plugin-sdk/account-id";
 import { isRecord } from "openclaw/plugin-sdk/string-coerce-runtime";
 import { createHash } from "node:crypto";
@@ -140,12 +140,6 @@ function parseLegacySqliteRow(row) {
 		ts
 	};
 }
-/**
-* Reads one storage root's legacy SQLite dedupe rows without opening it through
-* the current state runtime. Historical per-account databases can predate the
-* current core schema, and detection must not upgrade them merely to inspect
-* these retired plugin-state namespaces.
-*/
 async function readLegacyInboundDedupeSqliteSource(storageRootDir) {
 	const { openNodeSqliteDatabase } = await import("openclaw/plugin-sdk/sqlite-worker-runtime");
 	const db = openNodeSqliteDatabase(path.join(storageRootDir, STATE_DATABASE_RELATIVE_PATH), { readOnly: true });
@@ -171,7 +165,6 @@ async function readLegacyInboundDedupeSqliteSource(storageRootDir) {
 		db.close();
 	}
 }
-/** Deletes only the two retired Matrix namespaces after a successful import. */
 async function retireLegacyInboundDedupeSqliteRows(storageRootDir) {
 	const { openNodeSqliteDatabase, runSqliteImmediateTransactionSync } = await import("openclaw/plugin-sdk/sqlite-worker-runtime");
 	const db = openNodeSqliteDatabase(path.join(storageRootDir, STATE_DATABASE_RELATIVE_PATH));
@@ -186,7 +179,6 @@ async function retireLegacyInboundDedupeSqliteRows(storageRootDir) {
 		db.close();
 	}
 }
-/** Import committed replay markers as ingress tombstones without replaying payloads. */
 async function importInboundDedupeMarkersToIngress(params) {
 	const openQueue = resolveMatrixIngressQueueOpener(params.context);
 	const queues = /* @__PURE__ */ new Map();
@@ -290,7 +282,7 @@ const matrixReplayGuardIngressMigration = {
 };
 // extensions/matrix/doctor-contract-api.ts
 const registerRecoveryCli = async (params) => {
-	const { registerMatrixDoctorCommands } = await import("./.setup/cli-doctor-CoRX0erj.mjs");
+	const { registerMatrixDoctorCommands } = await import("./.setup/cli-doctor-C98fGRSF.mjs");
 	registerMatrixDoctorCommands(params);
 };
 const MATRIX_SYNC_CACHE_FILENAME = "bot-storage.json";
@@ -308,7 +300,7 @@ async function collectLegacyMatrixCredentialSources(params) {
 		return left.name.localeCompare(right.name);
 	});
 	if (files.length === 0) return [];
-	const { requiresExplicitMatrixDefaultAccount, resolveMatrixDefaultOrOnlyAccountId } = await import("./.setup/account-selection-Cow3TMFO.mjs").then((n) => n.t);
+	const { requiresExplicitMatrixDefaultAccount, resolveMatrixDefaultOrOnlyAccountId } = await import("./.setup/account-selection-DXK-PAFw.mjs").then((n) => n.t);
 	return files.map((entry) => {
 		const namedAccount = /^credentials(?:-([a-z0-9._-]+))?\.json$/iu.exec(entry.name)?.[1];
 		return {
@@ -358,12 +350,12 @@ const stateMigrations = [
 		id: "matrix-crypto-unsafe-state",
 		label: "Matrix crypto unsafe final state",
 		async detectLegacyState(params) {
-			const { listMatrixCryptoUnsafeState } = await import("./.setup/crypto-unsafe-state-doctor-D3WLE-t4.mjs").then((n) => n.t);
+			const { listMatrixCryptoUnsafeState } = await import("./.setup/crypto-unsafe-state-doctor-D3W3hR-c.mjs").then((n) => n.t);
 			const roots = await listMatrixCryptoUnsafeState(params.stateDir, { openKeyedStoreV2: params.context.openPluginStateKeyedStore });
 			return roots.length > 0 ? { preview: roots.map((root) => `Matrix crypto store is blocked after unsafe final save: ${root}. Run openclaw matrix doctor inspect; recovery is never automatic.`) } : null;
 		},
 		async migrateLegacyState(params) {
-			const { listMatrixCryptoUnsafeState } = await import("./.setup/crypto-unsafe-state-doctor-D3WLE-t4.mjs").then((n) => n.t);
+			const { listMatrixCryptoUnsafeState } = await import("./.setup/crypto-unsafe-state-doctor-D3W3hR-c.mjs").then((n) => n.t);
 			return {
 				changes: [],
 				warnings: (await listMatrixCryptoUnsafeState(params.stateDir, { openKeyedStoreV2: params.context.openPluginStateKeyedStore })).map((root) => `Matrix crypto store remains blocked: ${root}. Inspect with openclaw matrix doctor inspect; explicit recovery may roll back keys.`)

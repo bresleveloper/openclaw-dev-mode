@@ -1,5 +1,5 @@
 import { n as findModel } from "./.setup/catalog-g9or975s.mjs";
-import { r as createPreparedOnnxProvider, t as InferenceWorkerClient } from "./.setup/worker-client-DU0fIUSF.mjs";
+import { r as createPreparedOnnxProvider, t as InferenceWorkerClient } from "./.setup/worker-client-BLUsfFb8.mjs";
 import { pathToFileURL } from "node:url";
 import { definePluginEntry } from "openclaw/plugin-sdk/plugin-entry";
 import { createPluginRuntimeProcessEntrypoint, resolveRuntimeWorkerUrl } from "openclaw/plugin-sdk/process-runtime";
@@ -72,7 +72,7 @@ var onnx_default = definePluginEntry({
 		});
 		api.lifecycle.onDispose?.(() => client.stop());
 		api.registerCli(async (context) => {
-			const { registerOnnxCli } = await import("./.setup/cli-CKW-ZPXS.mjs");
+			const { registerOnnxCli } = await import("./.setup/cli-Bxf0HIPE.mjs");
 			registerOnnxCli(context, config, workerUrl, api.resolvePath);
 		}, { descriptors: [{
 			name: "onnx",

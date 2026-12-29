@@ -1,0 +1,3 @@
+import{t as isRecord}from"./record-shared-BiZn2HTQ.mjs";
+//!scripts/lib/package-bundle-dependencies.mts
+function listBundleDependencies(e){if(!isRecord(e))return[];if(e.bundleDependencies===true||e.bundledDependencies===true)return Object.keys(isRecord(e.dependencies)?e.dependencies:{});const t=Array.isArray(e.bundleDependencies)?e.bundleDependencies:e.bundledDependencies;return Array.isArray(t)?t.filter(e=>typeof e===`string`):[]}export{listBundleDependencies as t};

@@ -1,3 +1,3 @@
-import{t as migrateElevenLabsLegacyTalkConfig}from"./.setup/config-compat-TfvDxpMs.mjs";import{definePluginEntry}from"openclaw/plugin-sdk/plugin-entry";
+import{t as migrateElevenLabsLegacyTalkConfig}from"./.setup/config-compat-_tbFh3iL.mjs";import{definePluginEntry}from"../../plugin-sdk/plugin-entry.js";
 //!extensions/elevenlabs/setup-api.ts
 var setup_api_default=definePluginEntry({id:`elevenlabs`,name:`ElevenLabs Setup`,description:`Lightweight ElevenLabs setup hooks`,register(e){e.registerConfigMigration(e=>migrateElevenLabsLegacyTalkConfig(e))}});export{setup_api_default as default};

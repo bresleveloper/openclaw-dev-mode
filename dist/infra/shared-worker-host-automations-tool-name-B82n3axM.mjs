@@ -1,0 +1,1 @@
+const e=`automations`;function isAutomationsToolName(e){return e===`automations`||e===`cron`}export{isAutomationsToolName as n,e as t};

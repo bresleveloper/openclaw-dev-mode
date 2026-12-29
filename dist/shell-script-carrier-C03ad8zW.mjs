@@ -1,0 +1,3 @@
+import path from"node:path";
+//!src/infra/shell-script-carrier.ts
+const SHELL_SCRIPT_ENV=`OPENCLAW_EXEC_SCRIPT`;const POSIX_EVAL_SHELLS=/* @__PURE__ */ new Set([`sh`,`bash`,`zsh`,`dash`,`ksh`,`mksh`,`ash`]);function carryShellScript(e,t,n){if(!POSIX_EVAL_SHELLS.has(path.basename(e)))return t;n[SHELL_SCRIPT_ENV]=t;return`eval "unset ${SHELL_SCRIPT_ENV}; \${${SHELL_SCRIPT_ENV}}"`}export{carryShellScript as n,SHELL_SCRIPT_ENV as t};

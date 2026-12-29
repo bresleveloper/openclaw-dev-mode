@@ -1,0 +1,2 @@
+//!src/process/bounded-line-framer.ts
+function createBoundedLineFramer(e,t){let n=[];let r=0;const clear=()=>{n=[];r=0};return{get pendingByteLength(){return r},clear,*push(i){let a=0;while(a<i.length){const o=i.subarray(a,a+e-r+1);const s=o.indexOf(10);const c=a+(s===-1?o.length:s);r+=c-a;if(r>e)throw new Error(t);n.push(i.subarray(a,c));if(s===-1)break;const l=Buffer.concat(n,r);clear();a=c+1;yield l}}}}export{createBoundedLineFramer as t};

@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";import{tm as t}from"./worker-chunk-IzF82AFkPp5cprhpDjfNoa.mjs";var n,r=e((()=>{t(),n=`openclaw.templatePackageRef.v1`}));export{r as n,n as t};

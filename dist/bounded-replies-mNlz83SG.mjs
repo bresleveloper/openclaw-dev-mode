@@ -1,0 +1,3 @@
+import{a as asOptionalRecord}from"./record-coerce-BTbqdJ3-.mjs";import"./string-coerce-runtime-DYTadEvd.mjs";
+//!extensions/file-transfer/src/shared/bounded-replies.ts
+const BOUNDED_UNARY_FILE_BYTES=2097152;const BOUNDED_LINUX_PATH_BYTES=4095;function usesBoundedReplies(e,t){const n=asOptionalRecord(asOptionalRecord(e)?.nodes);return n!==void 0&&Object.hasOwn(n,t)&&asOptionalRecord(n[t])?.boundedReplies===true}export{BOUNDED_UNARY_FILE_BYTES as n,usesBoundedReplies as r,BOUNDED_LINUX_PATH_BYTES as t};

@@ -2,7 +2,7 @@ import { captureUpdateCommandExecutorAuthority } from "../cli/update-cli/update-
 import { UPDATE_RUN_ID_ENV } from "../infra/update-control-plane-sentinel.js";
 import { DoctorMaintenanceRefusalError } from "../infra/update-doctor-result.js";
 import { createUpdateFailureFact } from "../infra/update-failure-facts.js";
-import { inspectUpdateRepairDriverAdmission } from "../infra/update-run-activity.js";
+import { inspectUpdateRepairDriverAdmission } from "../infra/update-repair-driver-admission.js";
 import { recordUpdateRunRepairContinuation } from "../infra/update-run-ledger.js";
 import { createUpdateRunAdmissionReader } from "../infra/update-run-reader.js";
 import type { UpdateRunRecord } from "../infra/update-run-record.js";
@@ -26,8 +26,6 @@ export function resolveDoctorUpdateAdmission(
   );
   const readAdmission = () => {
     const runs = readRuns();
-    // The shipped updater did not record a driver. Its already-admitted native
-    // executor proves this exact post-core run; all other runs still use driver admission.
     if (legacyPostCore) {
       if (!inheritedRunId) {
         throw new Error("Legacy post-core Doctor requires its inherited update run.");
@@ -93,8 +91,6 @@ export function resolveDoctorUpdateAdmission(
           current.kind === "continuation"
             ? "finalize:repair-continuation"
             : "finalize:repair-takeover";
-        // Fresh admission still checks authority; an existing receipt needs no
-        // writer admission or full integrity scan inside native service deadlines.
         if (run?.steps.some((entry) => entry.step === step)) {
           return;
         }

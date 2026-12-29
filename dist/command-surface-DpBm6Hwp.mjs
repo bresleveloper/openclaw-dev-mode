@@ -1,0 +1,3 @@
+import{i as resolveTextCommand,r as normalizeCommandBody}from"./commands-registry-normalize-DaLb8gAm.mjs";import{r as resolveUsageCostArgument}from"./commands-registry.data-Cf05dGaV.mjs";import"./command-arg-menu-catalog-C9exbGmH.mjs";import"./commands-text-routing-CeN4TsZm.mjs";
+//!src/plugin-sdk/command-surface.ts
+function isUsageCostCommand(e,t){const n=resolveTextCommand(normalizeCommandBody(e,{botUsername:t}));return n?.command.key===`usage`&&resolveUsageCostArgument(n.args)!==void 0}export{isUsageCostCommand as t};

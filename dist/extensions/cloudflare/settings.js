@@ -1,1 +1,1 @@
-import{i as validateR2Settings,n as parseR2Settings,r as r2Endpoint,t as describeR2Target}from"../../settings-rIOFhCaP.mjs";export{describeR2Target,parseR2Settings,r2Endpoint,validateR2Settings};
+import{i as validateR2Settings,n as parseR2Settings,r as r2Endpoint,t as describeR2Target}from"../../settings-Bte4yRis.mjs";export{describeR2Target,parseR2Settings,r2Endpoint,validateR2Settings};

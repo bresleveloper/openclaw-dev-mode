@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";import{lE as t,wT as n}from"./worker-chunk-GV3TKSpvveh4FI9dIONVKl.mjs";import r from"node:fs";import"node:path";var i=e((()=>{t(),n(),r.promises,process.platform}));export{i as t};

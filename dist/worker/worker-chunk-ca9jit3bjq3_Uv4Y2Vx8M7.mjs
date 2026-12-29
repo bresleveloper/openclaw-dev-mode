@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";function systemOwnedDeclarationKeyNamespace(e){return n.find(t=>e?.startsWith(t))}var t,n,r=e((()=>{t=`skill-collection-review:`,n=[t]}));export{r as n,systemOwnedDeclarationKeyNamespace as r,t};

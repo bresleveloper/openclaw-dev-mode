@@ -1,0 +1,1 @@
+import{n as migrateLegacyConfigMachineState,t as hasLegacyConfigMachineState}from"./state-migrations.config-machine-state-CzL7-InM.mjs";export{hasLegacyConfigMachineState,migrateLegacyConfigMachineState};

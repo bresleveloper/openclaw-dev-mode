@@ -1,10 +1,11 @@
-import { BD as MusicGenerationProvider, VD as ImageGenerationProvider, eD as SpeechProviderPlugin } from "../../config-contracts-BcsHtjyP.js";
-import { p as ModelProviderDeclarationConfig } from "../../types.openclaw-A0y1x1SF.js";
-import "../../provider-model-shared-DetBoEKq.js";
-import "../../provider-http-l3o-oJqf.js";
-import { t as ProviderOnboardPresetAppliers } from "../../provider-onboard-aDSuvKAk.js";
-import "../../ssrf-runtime-CkAIO56u.js";
-import "../../image-generation-Dy0SxvKK.js";
+import { a as ModelProviderDeclarationConfig } from "../../types.models-Ddzi36YQ.js";
+import "../../image-generation-B3SKF3oA.js";
+import { RO as MusicGenerationProvider, nO as SpeechProviderPlugin, zO as ImageGenerationProvider } from "../../config-contracts-BcohV1Cu.js";
+import "../../provider-http-GYItd1U3.js";
+import "../../ssrf-runtime-dvERPHVE.js";
+import "../../provider-model-shared-Bzre47oW.js";
+import "../../directive-number-zYxuVoB8.js";
+import { t as ProviderOnboardPresetAppliers } from "../../provider-onboard-CXXIDGWl.js";
 export declare function buildOpenRouterImageGenerationProvider(): ImageGenerationProvider;
 export declare function buildOpenRouterMusicGenerationProvider(): MusicGenerationProvider;
 export declare function isOpenRouterProxyReasoningUnsupportedModel(modelId: string | undefined): boolean;

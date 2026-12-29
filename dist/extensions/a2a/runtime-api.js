@@ -1,1 +1,1 @@
-import{n as setA2aChannelRuntime,t as getA2aChannelRuntime}from"../../runtime-CPXk4UC8.mjs";export{getA2aChannelRuntime,setA2aChannelRuntime};
+import{n as setA2aChannelRuntime,t as getA2aChannelRuntime}from"../../runtime-CLXUYd_1.mjs";export{getA2aChannelRuntime,setA2aChannelRuntime};

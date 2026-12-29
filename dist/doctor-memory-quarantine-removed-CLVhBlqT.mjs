@@ -1,0 +1,3 @@
+import{t as note}from"./note-DeZDFIfs.mjs";import{t as hasHistoricalMemoryQuarantine}from"./memory-artifact-history-CDxxME-U.mjs";
+//!src/commands/doctor-memory-quarantine-removed.ts
+async function noteRemovedMemoryQuarantine(e){if(await hasHistoricalMemoryQuarantine(e).catch(()=>false))note(`Workspace memory files are no longer automatically quarantined. Retained write history remains available to memory forget.`,`Memory`)}export{noteRemovedMemoryQuarantine};

@@ -1,0 +1,2 @@
+import{n as e}from"./rolldown-runtime-BWaJ3C7D.js";import{Cd as t,Ed as n}from"./_1_____________________________.js";import{Fi as r,Pi as i}from"./control-ui-boot-chat-BJKuzesu.js";function a(e,t,r){return!!(e.windowReset||t&&i(e)!==t||r&&n(e.messages?.[0])!==r)}function o(){return(o=e((()=>{t(),r()})))()}export{a as n,o as t};
+//# sourceMappingURL=chat-older-history-reload-CsFXXnP_.js.map

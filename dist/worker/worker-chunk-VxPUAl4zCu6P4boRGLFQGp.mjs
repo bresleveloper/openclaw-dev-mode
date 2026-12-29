@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";import{Dh as t,Oh as n}from"./worker-chunk-YmDQBUhbpV6TJYyn5t1-B3.mjs";var r,i=e((()=>{t(),r=Object.freeze({portals:!n(process.env.OPENCLAW_DISABLE_PORTALS),nodes:!n(process.env.OPENCLAW_DISABLE_NODES)})}));export{i as n,r as t};

@@ -1,1 +1,0 @@
-import{n as e,t}from"./worker-chunk-DgXWB8SB.mjs";e();export{t as VERSION};

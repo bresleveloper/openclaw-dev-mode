@@ -1,0 +1,1 @@
+import{t as openOwnedGatewayNodeDuplex}from"./node-duplex-invoke-BzgTuNQr.mjs";export{openOwnedGatewayNodeDuplex};

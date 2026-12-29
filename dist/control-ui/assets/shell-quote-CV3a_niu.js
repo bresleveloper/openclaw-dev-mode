@@ -1,0 +1,2 @@
+import{n as e}from"./rolldown-runtime-BWaJ3C7D.js";function t(e){return`'${e.replaceAll(`'`,`'\\''`)}'`}function n(){return(n=e((()=>{})))()}export{t as n,n as t};
+//# sourceMappingURL=shell-quote-CV3a_niu.js.map

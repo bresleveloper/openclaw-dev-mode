@@ -1,20 +1,20 @@
 import { classifyQwenFailoverReason } from "./failover.js";
-import { B as isQwenCodingPlanBaseUrl, D as QWEN_TOKEN_PLAN_LEGACY_PROVIDER_ID, G as isQwenTokenPlanThinkingOnlyModelId, H as isQwenTokenPlanDeepSeekV4ModelId, K as resolveQwenTokenPlanBaseUrl, R as isQwen38ModelId, S as QWEN_STANDARD_GLOBAL_BASE_URL, T as QWEN_TOKEN_PLAN_DEFAULT_MODEL_REF, U as isQwenTokenPlanGlmModelId, V as isQwenStandardOnlyModelId, h as QWEN_CN_BASE_URL, k as QWEN_TOKEN_PLAN_PROVIDER_ID, q as supportsQwenTokenPlanGlmMaxThinking, v as QWEN_DEFAULT_MODEL_REF, x as QWEN_STANDARD_CN_BASE_URL, y as QWEN_GLOBAL_BASE_URL, z as isQwen4MaxModelId } from "./.setup/models-BaAqbScO.mjs";
+import { A as QWEN_TOKEN_PLAN_PROVIDER_ID, B as isQwen4MaxModelId, C as QWEN_STANDARD_GLOBAL_BASE_URL, E as QWEN_TOKEN_PLAN_DEFAULT_MODEL_REF, H as isQwenStandardOnlyModelId, J as resolveQwenTokenPlanBaseUrl, K as isQwenTokenPlanThinkingOnlyModelId, O as QWEN_TOKEN_PLAN_LEGACY_PROVIDER_ID, S as QWEN_STANDARD_CN_BASE_URL, U as isQwenTokenPlanDeepSeekV4ModelId, V as isQwenCodingPlanBaseUrl, W as isQwenTokenPlanGlmModelId, Y as supportsQwenTokenPlanGlmMaxThinking, b as QWEN_GLOBAL_BASE_URL, g as QWEN_CN_BASE_URL, m as QWEN_38_THINKING_LEVEL_IDS, q as resolveQwenDefault, y as QWEN_DEFAULT_MODEL_REF, z as isQwen38ModelId } from "./.setup/models-D1mDs9tj.mjs";
 import { buildQwenProvider, buildQwenTokenPlanProvider } from "./provider-catalog.js";
 import { wrapQwenProviderStream } from "./stream.js";
 import { qwenVideoGenerationProvider } from "./video-generation-provider.js";
 import { describeOpenAiCompatibleVideo } from "openclaw/plugin-sdk/media-understanding";
+import { findNormalizedProviderValue } from "openclaw/plugin-sdk/model-ref-parse";
 import { createProviderApiKeyAuthMethod } from "openclaw/plugin-sdk/provider-auth-api-key";
 import { buildOpenAICompatibleLiveProviderCatalog } from "openclaw/plugin-sdk/provider-catalog-live-runtime";
 import { defineSingleProviderPluginEntry } from "openclaw/plugin-sdk/provider-entry";
 import { createProviderConnectionPresetAppliers } from "openclaw/plugin-sdk/provider-onboard";
-import { normalizeLowercaseStringOrEmpty } from "openclaw/plugin-sdk/string-coerce-runtime";
 // extensions/qwen/index.ts
 const PROVIDER_ID = "qwen";
 const LEGACY_PROVIDER_ID = "modelstudio";
 const DEFAULT_QWEN_MEDIA_MODEL = "qwen3.6-plus";
 const DEFAULT_QWEN_VIDEO_PROMPT = "Describe the video in detail.";
-const QWEN_TOKEN_PLAN_THINKING_LEVEL_IDS = [
+const QWEN_THINKING_LEVEL_IDS = [
 	"off",
 	"minimal",
 	"low",
@@ -23,7 +23,7 @@ const QWEN_TOKEN_PLAN_THINKING_LEVEL_IDS = [
 	"xhigh",
 	"max"
 ];
-const QWEN_TOKEN_PLAN_GLM_NO_MAX_THINKING_LEVEL_IDS = QWEN_TOKEN_PLAN_THINKING_LEVEL_IDS.filter((id) => id !== "max");
+const QWEN_TOKEN_PLAN_GLM_NO_MAX_THINKING_LEVEL_IDS = QWEN_THINKING_LEVEL_IDS.filter((id) => id !== "max");
 const qwenPresetAppliers = createProviderConnectionPresetAppliers({
 	primaryModelRef: QWEN_DEFAULT_MODEL_REF,
 	resolveParams: (_cfg, baseUrl) => {
@@ -56,17 +56,11 @@ const qwenTokenPlanPresetAppliers = createProviderConnectionPresetAppliers({
 		};
 	}
 });
-function resolveConfiguredQwenBaseUrl(config, providerIds) {
-	for (const [providerId, provider] of Object.entries(config?.models?.providers ?? {})) {
-		if (!providerIds.includes(normalizeLowercaseStringOrEmpty(providerId))) continue;
-		const baseUrl = provider?.baseUrl?.trim();
-		if (baseUrl) return baseUrl;
-	}
-}
 async function resolveQwenCatalog(ctx, providerId) {
 	const auth = ctx.resolveProviderApiKey(providerId);
 	if (!auth.apiKey) return null;
-	const baseUrl = resolveConfiguredQwenBaseUrl(ctx.config, providerId === PROVIDER_ID ? [PROVIDER_ID, LEGACY_PROVIDER_ID] : [providerId]);
+	const providers = ctx.config.models?.providers;
+	const baseUrl = findNormalizedProviderValue(providers, providerId)?.baseUrl?.trim() || (providerId === PROVIDER_ID ? findNormalizedProviderValue(providers, LEGACY_PROVIDER_ID)?.baseUrl?.trim() : void 0);
 	return await buildOpenAICompatibleLiveProviderCatalog({
 		discoveryMode: "strict",
 		providerId,
@@ -133,48 +127,46 @@ function createQwenTokenPlanAuthMethod(region) {
 		}
 	});
 }
-function resolveQwenTokenPlanThinkingProfile(modelId) {
-	const qwenProfile = resolveQwenThinkingProfile(modelId);
-	if (qwenProfile) return qwenProfile;
+function resolveQwenTokenPlanThinkingProfile(ctx) {
+	const { modelId, api } = ctx;
+	const requestedDefaultLevel = api && api !== "openai-completions" ? void 0 : ctx.modelProfileDefaultThinkingLevel;
+	const qwenProfile = resolveQwenThinkingProfile(ctx);
+	if (qwenProfile) return (modelId === "qwen3.8-flash" || (modelId === "qwen4-max" || modelId === "qwen3.8-max") && ctx.provider === "qwen-token-plan" && (api == null || api === "openai-completions")) && requestedDefaultLevel !== void 0 ? {
+		...qwenProfile,
+		requestedDefaultLevel
+	} : qwenProfile;
 	if (isQwenTokenPlanThinkingOnlyModelId(modelId)) return {
 		levels: [{
 			id: "low",
 			label: "on"
 		}],
 		defaultLevel: "low",
-		preserveWhenCatalogReasoningFalse: true
+		preserveWhenCatalogReasoningFalse: true,
+		...ctx.provider === "qwen-token-plan" && ctx.agentRuntime === "openclaw" && api === "openai-completions" && requestedDefaultLevel === "low" ? { requestedDefaultLevel } : {}
 	};
 	if (isQwenTokenPlanDeepSeekV4ModelId(modelId)) return {
-		levels: QWEN_TOKEN_PLAN_THINKING_LEVEL_IDS.map((id) => ({ id })),
-		defaultLevel: "high"
+		levels: QWEN_THINKING_LEVEL_IDS.map((id) => ({ id })),
+		defaultLevel: "high",
+		...ctx.provider === "qwen-token-plan" && ctx.agentRuntime === "openclaw" && modelId === "deepseek-v4-pro" && requestedDefaultLevel !== void 0 ? { requestedDefaultLevel } : {}
 	};
 	if (isQwenTokenPlanGlmModelId(modelId)) return {
-		levels: (supportsQwenTokenPlanGlmMaxThinking(modelId) ? QWEN_TOKEN_PLAN_THINKING_LEVEL_IDS : QWEN_TOKEN_PLAN_GLM_NO_MAX_THINKING_LEVEL_IDS).map((id) => ({ id })),
-		defaultLevel: "high"
+		levels: (supportsQwenTokenPlanGlmMaxThinking(modelId) ? QWEN_THINKING_LEVEL_IDS : QWEN_TOKEN_PLAN_GLM_NO_MAX_THINKING_LEVEL_IDS).map((id) => ({ id })),
+		defaultLevel: "high",
+		...requestedDefaultLevel !== void 0 ? { requestedDefaultLevel } : {}
 	};
 }
-function resolveQwenThinkingProfile(modelId) {
+function resolveQwenThinkingProfile(ctx) {
+	const { modelId } = ctx;
+	const embedded = ctx.agentRuntime === "openclaw" && (ctx.api == null || ctx.api === "openai-completions");
 	if (isQwen4MaxModelId(modelId)) return {
-		levels: [
-			"off",
-			"minimal",
-			"low",
-			"medium",
-			"high",
-			"xhigh",
-			"max"
-		].map((id) => ({ id })),
-		defaultLevel: "high"
+		levels: QWEN_THINKING_LEVEL_IDS.map((id) => ({ id })),
+		defaultLevel: (embedded ? resolveQwenDefault(ctx.provider, modelId) : void 0) ?? "high"
 	};
-	return isQwen38ModelId(modelId) ? {
-		levels: [
-			"off",
-			"low",
-			"medium",
-			"xhigh"
-		].map((id) => ({ id })),
-		defaultLevel: "xhigh"
-	} : void 0;
+	if (!isQwen38ModelId(modelId)) return;
+	return {
+		levels: QWEN_38_THINKING_LEVEL_IDS.map((id) => ({ id })),
+		defaultLevel: (embedded ? resolveQwenDefault(ctx.provider, modelId) : void 0) ?? "xhigh"
+	};
 }
 var qwen_default = defineSingleProviderPluginEntry({
 	id: PROVIDER_ID,
@@ -198,7 +190,14 @@ var qwen_default = defineSingleProviderPluginEntry({
 		wrapStreamFn: wrapQwenProviderStream,
 		wrapSimpleCompletionStreamFn: wrapQwenProviderStream,
 		classifyFailoverReason: classifyQwenFailoverReason,
-		resolveThinkingProfile: ({ modelId }) => resolveQwenThinkingProfile(modelId),
+		resolveThinkingProfile: (ctx) => {
+			const profile = resolveQwenThinkingProfile(ctx);
+			const requestedDefaultLevel = ctx.modelProfileDefaultThinkingLevel;
+			return profile && requestedDefaultLevel !== void 0 ? {
+				...profile,
+				requestedDefaultLevel
+			} : profile;
+		},
 		normalizeConfig: ({ providerConfig }) => {
 			if (!isQwenCodingPlanBaseUrl(providerConfig.baseUrl)) return;
 			const models = providerConfig.models?.filter((model) => !isQwenStandardOnlyModelId(model.id));
@@ -223,10 +222,32 @@ var qwen_default = defineSingleProviderPluginEntry({
 				order: "simple",
 				run: async () => ({ provider: buildQwenTokenPlanProvider() })
 			},
+			normalizeResolvedModel: ({ phase, provider, modelId, model }) => {
+				const { compat, params } = model;
+				if (phase !== "configured" || provider !== "qwen-token-plan" || model.provider !== provider || model.id !== modelId || params?.canonicalModelId !== void 0 && params.canonicalModelId !== modelId || model.api !== "openai-completions" || !model.reasoning || model.thinkingLevelMap !== void 0 || compat?.supportsReasoningEffort !== void 0 || compat?.supportedReasoningEfforts !== void 0 || compat?.reasoningEffortMap !== void 0 || compat?.thinkingFormat !== void 0 || compat?.thinkingLevels !== void 0 || compat?.defaultThinkingLevel !== void 0 || ![
+					"deepseek-v4-pro",
+					"glm-5",
+					"glm-5.1",
+					"glm-5.2"
+				].includes(modelId)) return;
+				const deepSeek = isQwenTokenPlanDeepSeekV4ModelId(modelId);
+				return {
+					...model,
+					thinkingLevelMap: {
+						xhigh: deepSeek ? "max" : "xhigh",
+						max: deepSeek || supportsQwenTokenPlanGlmMaxThinking(modelId) ? "max" : null
+					}
+				};
+			},
 			wrapStreamFn: wrapQwenProviderStream,
 			wrapSimpleCompletionStreamFn: wrapQwenProviderStream,
 			classifyFailoverReason: classifyQwenFailoverReason,
-			resolveThinkingProfile: ({ modelId }) => resolveQwenTokenPlanThinkingProfile(modelId)
+			resolveThinkingProfile: resolveQwenTokenPlanThinkingProfile,
+			resolveModelProfileClasses: (ctx) => {
+				if (ctx.provider !== "qwen-token-plan" || ctx.runtime !== "embedded" || ctx.task !== "chat" || ctx.classes.includes("openclaw:gpt-5-prompt") || !isQwenTokenPlanThinkingOnlyModelId(ctx.modelId)) return;
+				const classId = "openclaw:qwen-token-plan-thinking-only";
+				return ctx.classes.includes(classId) ? ctx.classes : [...ctx.classes, classId];
+			}
 		});
 		api.registerProvider({
 			id: QWEN_TOKEN_PLAN_LEGACY_PROVIDER_ID,

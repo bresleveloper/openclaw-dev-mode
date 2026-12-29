@@ -1,0 +1,1 @@
+import{vo as e,xo as t}from"./shared-worker-host-error-graph-internal-Df3yOYim.mjs";e();function normalizeChatType(e){let n=t(e);return n===`dm`?`direct`:n===`direct`||n===`group`||n===`channel`?n:void 0}export{normalizeChatType as t};

@@ -1,0 +1,1 @@
+import{n as e,t}from"./worker-chunk-Tagla4cFKpjFC_qJFYi7fc.mjs";t();export{e as readProcSafeNativeStatus};

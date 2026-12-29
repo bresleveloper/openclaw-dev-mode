@@ -1,1 +1,1 @@
-import{t as OpenAIQuicksilverTranscript}from"../../realtime-quicksilver-transcript-w8Bxa1aL.mjs";export{OpenAIQuicksilverTranscript};
+import{t as OpenAIQuicksilverTranscript}from"../../realtime-quicksilver-transcript-BJFuVyQ5.mjs";export{OpenAIQuicksilverTranscript};

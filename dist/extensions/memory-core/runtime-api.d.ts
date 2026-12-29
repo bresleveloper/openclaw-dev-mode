@@ -1,17 +1,17 @@
-import "../../config-contracts-BcsHtjyP.js";
-import { r as OpenClawConfig$1 } from "../../types.openclaw-A0y1x1SF.js";
-import { a as MemoryExtraPath, n as MemoryCliSearchResult, o as MemoryOriginClass, u as MemorySearchResult } from "../../types-D2yUynI0.js";
-import "../../sqlite-worker-broker.types-nFn1HEVb.js";
-import { A as MemorySearchManager, N as ConversationRecallContext, O as AcquireConfiguredProviderLocalService, T as MemoryEmbeddingProviderRuntime, c as MemoryEmbeddingProviderAdapter, h as MemoryPluginRuntime, k as MemoryCliSearchParams, l as MemoryEmbeddingProviderCreateOptions, u as MemoryEmbeddingProviderCreateResult, w as MemoryEmbeddingProvider } from "../../registry-contribution-types-BwkrfA7P.js";
-import "../../setup-CiV47BS7.js";
-import "../../memory-core-host-engine-foundation-DlqofUsL.js";
-import "../../kysely-sync-Dr57gDTk.js";
-import "../../memory-core-host-runtime-core-Ce8OZfkv.js";
-import { a as repairShortTermPromotionArtifacts, c as RepairShortTermPromotionArtifactsResult, d as DreamingArtifactsAuditSummary, f as RepairDreamingArtifactsResult, i as removeGroundedShortTermCandidates, l as ShortTermAuditSummary, m as ShortTermDreamingStatsEntry, n as configureMemoryCoreDreamingState, o as loadShortTermPromotionDreamingStats, p as ShortTermDreamingStats, r as auditShortTermPromotionArtifacts, t as MemoryCoreOpenKeyedStore } from "../../dreaming-state-BFP-fwUI.js";
-import "../../embedding-providers-MIyuHhAg.js";
-import "../../database-engine-worker-runtime-BNx0Ixbi.js";
-import { DatabaseSync } from "node:sqlite";
+import "../../embedding-providers-CbGZczxk.js";
+import "../../memory-core-host-engine-foundation-BG2-Ds53.js";
+import "../../memory-core-host-engine-storage-B3o9vYTU.js";
+import "../../memory-core-host-runtime-files-CtuKk9qr.js";
+import "../../database-engine-worker-runtime-CQx-ZXhZ.js";
+import { BO as OpenKeyedStoreOptions, KO as PluginStateKeyedStore, _T as MemorySearchManager, aT as MemoryEmbeddingProviderCreateResult, fT as MemoryEmbeddingProvider, gT as MemoryCliSearchParams, hT as AcquireConfiguredProviderLocalService, iT as MemoryEmbeddingProviderCreateOptions, lT as MemoryPluginRuntime, pT as MemoryEmbeddingProviderRuntime, rT as MemoryEmbeddingProviderAdapter, xE as ConversationRecallContext } from "../../config-contracts-BcohV1Cu.js";
+import "../../kysely-sync-oa82lq4V.js";
+import "../../workspace-files-XBGSK079.js";
+import { r as OpenClawConfig$1 } from "../../types.openclaw-aZt8pS9q.js";
+import "../../setup-B6i4YL_C.js";
+import "../../plugin-state-runtime-zYxuVoB8.js";
+import { d as MemorySearchResult, o as MemoryExtraPath, r as MemoryCliSearchResult } from "../../host-hook-json-e79vApQG.js";
 import { Kysely } from "kysely";
+import { DatabaseSync } from "node:sqlite";
 import { Command } from "commander";
 type DmScope = "main" | "per-peer" | "per-channel-peer" | "per-account-channel-peer";
 type MemoryCitationsMode = "auto" | "on" | "off";
@@ -27,7 +27,6 @@ type MemorySearchConfig = {
 type AgentContextLimitsConfig = {
   memoryGetMaxChars?: number;
 };
-/** Secret reference accepted by provider header config. */
 type SecretInput = string | {
   source: string;
   provider: string;
@@ -40,7 +39,6 @@ type AgentConfig = {
   };
   contextLimits?: AgentContextLimitsConfig;
 };
-/** Narrow OpenClaw config shape consumed by memory host utilities. */
 type OpenClawConfig = {
   agents?: {
     ownership?: "explicit";
@@ -63,32 +61,6 @@ type OpenClawConfig = {
     }>;
   };
 };
-/** Display tone used by memory status renderers. */
-type Tone = "ok" | "warn" | "muted";
-/** Resolve vector indexing state from enabled and availability flags. */
-export declare function resolveMemoryVectorState(vector: {
-  enabled: boolean;
-  available?: boolean;
-}): {
-  tone: Tone;
-  state: "ready" | "unavailable" | "disabled" | "unknown";
-};
-/** Resolve full-text search state from enabled and availability flags. */
-export declare function resolveMemoryFtsState(fts: {
-  enabled: boolean;
-  available: boolean;
-}): {
-  tone: Tone;
-  state: "ready" | "unavailable" | "disabled";
-};
-/** Format cache state as concise status text with optional entry count. */
-export declare function resolveMemoryCacheSummary(cache: {
-  enabled: boolean;
-  entries?: number;
-}): {
-  tone: Tone;
-  text: string;
-};
 type ResolvedMemoryBackendConfig = {
   backend: "builtin";
   citations: MemoryCitationsMode;
@@ -104,10 +76,10 @@ type MemoryReloadState = {
   adapters: Set<MemoryEmbeddingProviderAdapter>;
 };
 type MemoryManagerLifecycle = {
+  gatewaySignal?: AbortSignal;
   reload?: MemoryReloadState;
   prepare?: (reload: MemoryReloadState) => ReloadHandle["drain"];
 };
-/** Pause new acquisition while the plugin owner replaces its adapters. */
 declare function prepareMemoryManagerReload(change: ReloadChange, lifecycle?: MemoryManagerLifecycle): ReloadHandle;
 type ProviderFactory = () => Promise<MemoryEmbeddingProviderCreateResult>;
 type MemoryManagerProviderFactory = (adapter: MemoryEmbeddingProviderAdapter, create: ProviderFactory) => Promise<MemoryEmbeddingProviderCreateResult>;
@@ -124,8 +96,11 @@ type CreateEmbeddingProviderOptions = Omit<MemoryEmbeddingProviderCreateOptions,
   fallback: string;
   outputDimensionality?: number;
   createProvider?: MemoryManagerProviderFactory;
+  signal?: AbortSignal;
 };
 export declare function createEmbeddingProvider(options: CreateEmbeddingProviderOptions): Promise<EmbeddingProviderResult>;
+type MemoryCoreOpenKeyedStore = <T>(options: OpenKeyedStoreOptions) => PluginStateKeyedStore<T>;
+export declare const configureMemoryCoreState: (next: MemoryCoreOpenKeyedStore) => void;
 type MemoryCoreRuntimeHost = {
   acquireLocalService?: AcquireConfiguredProviderLocalService;
   openKeyedStore?: MemoryCoreOpenKeyedStore;
@@ -138,6 +113,7 @@ type MemorySearchManagerParams = {
   agentId: string;
   purpose?: MemorySearchManagerPurpose;
   inspectSources?: boolean;
+  signal?: AbortSignal;
   acquireLocalService?: AcquireConfiguredProviderLocalService;
   runInBackgroundContext?: MemoryCoreRuntimeHost["runInBackgroundContext"];
 };
@@ -185,31 +161,30 @@ export declare function createMemoryRuntime(host: MemoryCoreRuntimeHost): {
     trustedAgentScope?: boolean;
     conversationRecall?: ConversationRecallContext;
   }): Promise<MemorySearchResult[]>;
-  supportsWorkspaceMemoryReadSources: true;
-  classifyWorkspaceMemoryPaths: (params: {
-    cfg: OpenClawConfig$1;
-    agentId: string;
-    workspaceDir: string;
-    relativePaths: string[];
-    readSources?: readonly {
-      relativePath: string;
-      canonicalRelativePath?: string;
-    }[];
-  }) => Promise<Array<{
-    relativePath: string;
-    originClass: MemoryOriginClass;
-  }>>;
   closeAllMemorySearchManagers: typeof closeAllMemorySearchManagers;
   closeMemorySearchManager: typeof closeMemorySearchManager;
 };
-/** Return true when a configured memory secret contains a literal value or reference. */
+type Tone = "ok" | "warn" | "muted";
+export declare function resolveMemoryVectorState(vector: {
+  enabled: boolean;
+  available?: boolean;
+}): {
+  tone: Tone;
+  state: "ready" | "unavailable" | "disabled" | "unknown";
+};
+export declare function resolveMemoryFtsState(fts: {
+  enabled: boolean;
+  available: boolean;
+}): {
+  tone: Tone;
+  state: "ready" | "unavailable" | "disabled";
+};
+export declare function resolveMemoryCacheSummary(cache: {
+  enabled: boolean;
+  entries?: number;
+}): {
+  tone: Tone;
+  text: string;
+};
 export declare function hasConfiguredMemorySecretInput(value: unknown): boolean;
-export declare function auditDreamingArtifacts(params: {
-  workspaceDir: string;
-}): Promise<DreamingArtifactsAuditSummary>;
-export declare function repairDreamingArtifacts(params: {
-  workspaceDir: string;
-  archiveDiary?: boolean;
-  now?: Date;
-}): Promise<RepairDreamingArtifactsResult>;
-export { type DreamingArtifactsAuditSummary, type RepairDreamingArtifactsResult, type RepairShortTermPromotionArtifactsResult, type ShortTermAuditSummary, type ShortTermDreamingStats, type ShortTermDreamingStatsEntry, type Tone, auditShortTermPromotionArtifacts, configureMemoryCoreDreamingState, loadShortTermPromotionDreamingStats, removeGroundedShortTermCandidates, repairShortTermPromotionArtifacts };
+export type { Tone };

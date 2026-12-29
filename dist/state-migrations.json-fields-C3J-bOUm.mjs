@@ -1,0 +1,2 @@
+//!src/infra/state-migrations.json-fields.ts
+function assertAllowedJsonFields(e,t,n,r={}){const i=Object.keys(e).find(e=>!t.has(e));if(i!==void 0){const e=i===``?`""`:i;const t=r.reportField===false?`an unexpected field`:`unexpected field ${r.fieldPrefix??``}${e}`;throw new Error(`${n} has ${t}`)}}export{assertAllowedJsonFields as t};

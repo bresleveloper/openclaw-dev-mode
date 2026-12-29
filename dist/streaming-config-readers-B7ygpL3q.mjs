@@ -1,0 +1,3 @@
+import{r as asNullableRecord}from"./record-coerce-BTbqdJ3-.mjs";import{t as asBoolean}from"./boolean-Dt_JCqyW.mjs";
+//!src/channels/streaming-config-readers.ts
+function getChannelStreamingConfigObject(e){const t=asNullableRecord(e?.streaming);return t?t:void 0}function resolveChannelStreamingNativeTransport(e){return asBoolean(getChannelStreamingConfigObject(e)?.nativeTransport)}function resolveChannelStreamingChunkMode(e){const t=getChannelStreamingConfigObject(e)?.chunkMode;return t===`length`||t===`newline`?t:void 0}export{resolveChannelStreamingChunkMode as n,resolveChannelStreamingNativeTransport as r,getChannelStreamingConfigObject as t};

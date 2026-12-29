@@ -1,0 +1,3 @@
+import{S as getActiveRuntimeWebToolsMetadataFromState,a as getActiveSecretsRuntimeConfigSnapshot}from"./runtime-state-ziBsnATt.mjs";
+//!src/agents/tools/web-tool-runtime-context.ts
+function resolveWebToolRuntimeContext(e){const t=(e.lateBindRuntimeConfig===true?getActiveRuntimeWebToolsMetadataFromState():null)?.[e.kind]??e.runtimeMetadata;const n=e.lateBindRuntimeConfig===true?getActiveSecretsRuntimeConfigSnapshot()?.config??e.config:e.config;return{config:n,providerSelectionId:n?.tools?.web?.[e.kind]?.provider?.trim().toLowerCase()||t?.selectedProvider||``,runtimeMetadata:t}}export{resolveWebToolRuntimeContext as t};

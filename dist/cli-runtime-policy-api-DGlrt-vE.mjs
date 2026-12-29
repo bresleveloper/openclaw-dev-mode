@@ -1,0 +1,2 @@
+//!extensions/anthropic/cli-runtime-policy-api.ts
+const CLAUDE_MANAGED_INPUT_ENV={CLAUDE_CODE_DISABLE_FILE_MENTIONS:`1`};const assertClaudeManagedRuntimeSupported=async e=>{await(await import(`./extensions/anthropic/cli-managed-runtime.js`)).assertClaudeManagedRuntimeSupported(e)};export{assertClaudeManagedRuntimeSupported as n,CLAUDE_MANAGED_INPUT_ENV as t};

@@ -1,1 +1,1 @@
-import{n as buildLiveNvidiaProvider,r as buildNvidiaProvider,t as NVIDIA_DEFAULT_MODEL_ID}from"../../provider-catalog-Cz0iKDMN.mjs";export{NVIDIA_DEFAULT_MODEL_ID,buildLiveNvidiaProvider,buildNvidiaProvider};
+import{i as buildNvidiaProvider,n as NVIDIA_ULTRA_DEFAULT_PARAMS,r as buildLiveNvidiaProvider,t as NVIDIA_DEFAULT_MODEL_ID}from"../../provider-catalog-DBKBIvHi.mjs";export{NVIDIA_DEFAULT_MODEL_ID,NVIDIA_ULTRA_DEFAULT_PARAMS,buildLiveNvidiaProvider,buildNvidiaProvider};

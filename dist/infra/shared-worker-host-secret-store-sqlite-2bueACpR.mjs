@@ -1,0 +1,1 @@
+import{vi as e,xi as t}from"./shared-worker-host-error-graph-internal-Df3yOYim.mjs";e();function withMissingSecretStoreFallback(e,n){try{return e()}catch(e){if(e instanceof Error&&t(e,`ERR_SQLITE_ERROR`)&&e.message===`no such table: secret_store_entries`)return n;throw e}}export{withMissingSecretStoreFallback as t};

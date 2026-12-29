@@ -1,0 +1,576 @@
+// extensions/mistral/openclaw.plugin.json
+var openclaw_plugin_default = {
+	id: "mistral",
+	categories: ["models"],
+	capabilityCatalogEntry: "./capability-catalog.ts",
+	activation: { "onStartup": false },
+	enabledByDefault: true,
+	providers: ["mistral"],
+	providerNames: { "mistral": "Mistral" },
+	providerEndpoints: [{
+		"endpointClass": "mistral-public",
+		"hosts": ["api.mistral.ai"]
+	}],
+	providerRequest: { "providers": { "mistral": { "family": "mistral" } } },
+	modelCatalog: {
+		"modelsDev": { "mistral": "mistral" },
+		"providers": { "mistral": {
+			"baseUrl": "https://api.mistral.ai/v1",
+			"api": "openai-completions",
+			"defaultModel": "mistral-large-latest",
+			"family": "mistral",
+			"models": [
+				{
+					"id": "codestral-latest",
+					"name": "Codestral (latest)",
+					"status": "deprecated",
+					"replacedBy": "mistral-large-latest",
+					"input": ["text"],
+					"contextWindow": 128e3,
+					"maxTokens": 4096,
+					"cost": {
+						"input": .3,
+						"output": .9,
+						"cacheRead": .03,
+						"cacheWrite": 0
+					}
+				},
+				{
+					"id": "devstral-medium-latest",
+					"name": "Devstral 2 (latest)",
+					"status": "disabled",
+					"replacedBy": "mistral-large-latest",
+					"input": ["text"],
+					"contextWindow": 262144,
+					"maxTokens": 32768,
+					"cost": {
+						"input": .4,
+						"output": 2,
+						"cacheRead": .04,
+						"cacheWrite": 0
+					}
+				},
+				{
+					"id": "mistral-5-flash",
+					"name": "Mistral 5 Flash",
+					"input": ["text", "image"],
+					"reasoning": true,
+					"contextWindow": 1048576,
+					"maxTokens": 16384,
+					"thinkingLevelMap": {
+						"off": "low",
+						"minimal": "low",
+						"low": "low",
+						"medium": "high",
+						"high": "high",
+						"xhigh": "max",
+						"max": "max"
+					},
+					"compat": {
+						"defaultThinkingLevel": "high",
+						"thinkingRequired": true,
+						"thinkingLevels": [
+							"low",
+							"high",
+							"max"
+						],
+						"supportsTemperature": false
+					}
+				},
+				{
+					"id": "mistral-5-0-flash",
+					"name": "Mistral 5.0 Flash",
+					"input": ["text", "image"],
+					"reasoning": true,
+					"contextWindow": 1048576,
+					"maxTokens": 16384,
+					"thinkingLevelMap": {
+						"off": "low",
+						"minimal": "low",
+						"low": "low",
+						"medium": "high",
+						"high": "high",
+						"xhigh": "max",
+						"max": "max"
+					},
+					"compat": {
+						"defaultThinkingLevel": "high",
+						"thinkingRequired": true,
+						"thinkingLevels": [
+							"low",
+							"high",
+							"max"
+						],
+						"supportsTemperature": false
+					}
+				},
+				{
+					"id": "mistral-5-nano",
+					"name": "Mistral 5 Nano",
+					"input": ["text", "image"],
+					"reasoning": true,
+					"contextWindow": 1048576,
+					"maxTokens": 16384,
+					"thinkingLevelMap": {
+						"off": "low",
+						"minimal": "low",
+						"low": "low",
+						"medium": "high",
+						"high": "high",
+						"xhigh": "max",
+						"max": "max"
+					},
+					"compat": {
+						"defaultThinkingLevel": "high",
+						"thinkingRequired": true,
+						"thinkingLevels": [
+							"low",
+							"high",
+							"max"
+						],
+						"supportsTemperature": false
+					}
+				},
+				{
+					"id": "mistral-5-0-nano",
+					"name": "Mistral 5.0 Nano",
+					"input": ["text", "image"],
+					"reasoning": true,
+					"contextWindow": 1048576,
+					"maxTokens": 16384,
+					"thinkingLevelMap": {
+						"off": "low",
+						"minimal": "low",
+						"low": "low",
+						"medium": "high",
+						"high": "high",
+						"xhigh": "max",
+						"max": "max"
+					},
+					"compat": {
+						"defaultThinkingLevel": "high",
+						"thinkingRequired": true,
+						"thinkingLevels": [
+							"low",
+							"high",
+							"max"
+						],
+						"supportsTemperature": false
+					}
+				},
+				{
+					"id": "mistral-large-latest",
+					"name": "Mistral Large 4 (latest)",
+					"input": ["text", "image"],
+					"reasoning": true,
+					"contextWindow": 1048576,
+					"maxTokens": 16384,
+					"thinkingLevelMap": {
+						"off": "low",
+						"minimal": "low",
+						"low": "low",
+						"medium": "medium",
+						"high": "high",
+						"xhigh": "high",
+						"max": "high"
+					},
+					"compat": {
+						"defaultThinkingLevel": "high",
+						"thinkingRequired": true,
+						"thinkingLevels": [
+							"low",
+							"medium",
+							"high"
+						]
+					},
+					"cost": {
+						"input": .7,
+						"output": 2.1,
+						"cacheRead": .07,
+						"cacheWrite": 0
+					}
+				},
+				{
+					"id": "mistral-large-4",
+					"name": "Mistral Large 4",
+					"input": ["text", "image"],
+					"reasoning": true,
+					"contextWindow": 1048576,
+					"maxTokens": 16384,
+					"thinkingLevelMap": {
+						"off": "low",
+						"minimal": "low",
+						"low": "low",
+						"medium": "medium",
+						"high": "high",
+						"xhigh": "high",
+						"max": "high"
+					},
+					"compat": {
+						"defaultThinkingLevel": "high",
+						"thinkingRequired": true,
+						"thinkingLevels": [
+							"low",
+							"medium",
+							"high"
+						]
+					},
+					"cost": {
+						"input": .7,
+						"output": 2.1,
+						"cacheRead": .07,
+						"cacheWrite": 0
+					}
+				},
+				{
+					"id": "mistral-large-4-0",
+					"name": "Mistral Large 4.0",
+					"input": ["text", "image"],
+					"reasoning": true,
+					"contextWindow": 1048576,
+					"maxTokens": 16384,
+					"thinkingLevelMap": {
+						"off": "low",
+						"minimal": "low",
+						"low": "low",
+						"medium": "medium",
+						"high": "high",
+						"xhigh": "high",
+						"max": "high"
+					},
+					"compat": {
+						"defaultThinkingLevel": "high",
+						"thinkingRequired": true,
+						"thinkingLevels": [
+							"low",
+							"medium",
+							"high"
+						]
+					},
+					"cost": {
+						"input": .7,
+						"output": 2.1,
+						"cacheRead": .07,
+						"cacheWrite": 0
+					}
+				},
+				{
+					"id": "mistral-medium-2508",
+					"name": "Mistral Medium 3.1",
+					"status": "disabled",
+					"replacedBy": "mistral-large-latest",
+					"input": ["text", "image"],
+					"contextWindow": 128e3,
+					"maxTokens": 8192,
+					"cost": {
+						"input": .4,
+						"output": 2,
+						"cacheRead": .04,
+						"cacheWrite": 0
+					}
+				},
+				{
+					"id": "mistral-medium-3-5",
+					"name": "Mistral Medium 3.5",
+					"status": "deprecated",
+					"replacedBy": "mistral-large-latest",
+					"input": ["text", "image"],
+					"reasoning": true,
+					"contextWindow": 262144,
+					"maxTokens": 8192,
+					"thinkingLevelMap": {
+						"off": "none",
+						"minimal": "none",
+						"low": "high",
+						"medium": "high",
+						"high": "high",
+						"xhigh": "high",
+						"max": "high"
+					},
+					"compat": {
+						"defaultThinkingLevel": "off",
+						"adaptiveThinking": true
+					},
+					"cost": {
+						"input": 1.5,
+						"output": 7.5,
+						"cacheRead": .15,
+						"cacheWrite": 0
+					}
+				},
+				{
+					"id": "mistral-small-latest",
+					"name": "Mistral Small 4 (latest)",
+					"input": ["text", "image"],
+					"reasoning": true,
+					"contextWindow": 262144,
+					"maxTokens": 16384,
+					"thinkingLevelMap": {
+						"off": "none",
+						"minimal": "none",
+						"low": "high",
+						"medium": "high",
+						"high": "high",
+						"xhigh": "high",
+						"max": "high"
+					},
+					"compat": {
+						"defaultThinkingLevel": "off",
+						"adaptiveThinking": true
+					},
+					"cost": {
+						"input": .15,
+						"output": .6,
+						"cacheRead": .015,
+						"cacheWrite": 0
+					}
+				},
+				{
+					"id": "mistral-small-2603",
+					"name": "Mistral Small 4 (26.03)",
+					"input": ["text", "image"],
+					"reasoning": true,
+					"contextWindow": 262144,
+					"maxTokens": 16384,
+					"thinkingLevelMap": {
+						"off": "none",
+						"minimal": "none",
+						"low": "high",
+						"medium": "high",
+						"high": "high",
+						"xhigh": "high",
+						"max": "high"
+					},
+					"compat": {
+						"defaultThinkingLevel": "off",
+						"adaptiveThinking": true
+					},
+					"cost": {
+						"input": .15,
+						"output": .6,
+						"cacheRead": .015,
+						"cacheWrite": 0
+					}
+				},
+				{
+					"id": "ministral-3b-latest",
+					"name": "Ministral 3 3B (latest)",
+					"input": ["text", "image"],
+					"contextWindow": 131072,
+					"maxTokens": 16384,
+					"cost": {
+						"input": .1,
+						"output": .1,
+						"cacheRead": .01,
+						"cacheWrite": 0
+					}
+				},
+				{
+					"id": "ministral-3b-2512",
+					"name": "Ministral 3 3B (2512)",
+					"input": ["text", "image"],
+					"contextWindow": 131072,
+					"maxTokens": 16384,
+					"cost": {
+						"input": .1,
+						"output": .1,
+						"cacheRead": .01,
+						"cacheWrite": 0
+					}
+				},
+				{
+					"id": "ministral-8b-latest",
+					"name": "Ministral 3 8B (latest)",
+					"input": ["text", "image"],
+					"contextWindow": 262144,
+					"maxTokens": 16384,
+					"cost": {
+						"input": .15,
+						"output": .15,
+						"cacheRead": .015,
+						"cacheWrite": 0
+					}
+				},
+				{
+					"id": "ministral-8b-2512",
+					"name": "Ministral 3 8B (2512)",
+					"input": ["text", "image"],
+					"contextWindow": 262144,
+					"maxTokens": 16384,
+					"cost": {
+						"input": .15,
+						"output": .15,
+						"cacheRead": .015,
+						"cacheWrite": 0
+					}
+				},
+				{
+					"id": "ministral-14b-latest",
+					"name": "Ministral 3 14B (latest)",
+					"input": ["text", "image"],
+					"contextWindow": 262144,
+					"maxTokens": 16384,
+					"cost": {
+						"input": .2,
+						"output": .2,
+						"cacheRead": .02,
+						"cacheWrite": 0
+					}
+				},
+				{
+					"id": "ministral-14b-2512",
+					"name": "Ministral 3 14B (2512)",
+					"input": ["text", "image"],
+					"contextWindow": 262144,
+					"maxTokens": 16384,
+					"cost": {
+						"input": .2,
+						"output": .2,
+						"cacheRead": .02,
+						"cacheWrite": 0
+					}
+				},
+				{
+					"id": "zai-glm-5-4",
+					"name": "Z.ai GLM 5.4",
+					"input": ["text", "image"],
+					"reasoning": true,
+					"contextWindow": 1048576,
+					"maxTokens": 16384,
+					"thinkingLevelMap": {
+						"low": "low",
+						"high": "high",
+						"max": "max"
+					},
+					"compat": { "thinkingRequired": true },
+					"cost": {
+						"input": 1.4,
+						"output": 4.4,
+						"cacheRead": .14,
+						"cacheWrite": 0
+					}
+				},
+				{
+					"id": "zai-glm-5-3",
+					"name": "Z.ai GLM 5.3",
+					"input": ["text"],
+					"reasoning": true,
+					"contextWindow": 1048576,
+					"maxTokens": 16384,
+					"thinkingLevelMap": {
+						"off": "low",
+						"minimal": "low",
+						"low": "low",
+						"medium": "high",
+						"high": "high",
+						"xhigh": "max",
+						"max": "max"
+					},
+					"compat": {
+						"defaultThinkingLevel": "high",
+						"thinkingRequired": true,
+						"thinkingLevels": [
+							"low",
+							"high",
+							"max"
+						]
+					},
+					"cost": {
+						"input": 1.4,
+						"output": 4.4,
+						"cacheRead": .14,
+						"cacheWrite": 0
+					}
+				},
+				{
+					"id": "zai-glm-5-3-flash",
+					"name": "Z.ai GLM 5.3 Flash",
+					"input": ["text", "image"],
+					"reasoning": true,
+					"contextWindow": 1048576,
+					"maxTokens": 16384,
+					"thinkingLevelMap": {
+						"off": "low",
+						"minimal": "low",
+						"low": "low",
+						"medium": "high",
+						"high": "high",
+						"xhigh": "max",
+						"max": "max"
+					},
+					"compat": {
+						"defaultThinkingLevel": "high",
+						"thinkingRequired": true,
+						"thinkingLevels": [
+							"low",
+							"high",
+							"max"
+						]
+					},
+					"cost": {
+						"input": .15,
+						"output": .5,
+						"cacheRead": .03,
+						"cacheWrite": 0
+					}
+				},
+				{
+					"id": "deepseek-v4-1-flash-1017",
+					"name": "DeepSeek V4.1 Flash 1017",
+					"input": ["text", "image"],
+					"reasoning": true,
+					"contextWindow": 1048576,
+					"maxTokens": 16384,
+					"thinkingLevelMap": {
+						"off": "none",
+						"low": "low",
+						"high": "high",
+						"xhigh": "xhigh",
+						"max": "max"
+					},
+					"cost": {
+						"input": .3,
+						"output": 1.2,
+						"cacheRead": .007,
+						"cacheWrite": 0
+					}
+				}
+			]
+		} },
+		"discovery": { "mistral": "refreshable" }
+	},
+	setup: { "providers": [{
+		"id": "mistral",
+		"envVars": ["MISTRAL_API_KEY"]
+	}] },
+	providerAuthChoices: [{
+		"provider": "mistral",
+		"method": "api-key",
+		"choiceId": "mistral-api-key",
+		"appGuidedSecret": true,
+		"choiceLabel": "Mistral API key",
+		"groupId": "mistral",
+		"groupLabel": "Mistral AI",
+		"groupHint": "API key",
+		"optionKey": "mistralApiKey",
+		"cliFlag": "--mistral-api-key",
+		"cliOption": "--mistral-api-key <key>",
+		"cliDescription": "Mistral API key"
+	}],
+	contracts: {
+		"embeddingProviders": ["mistral"],
+		"mediaUnderstandingProviders": ["mistral"],
+		"realtimeTranscriptionProviders": ["mistral"]
+	},
+	mediaUnderstandingProviderMetadata: { "mistral": {
+		"capabilities": ["audio"],
+		"defaultModels": { "audio": "voxtral-mini-latest" },
+		"autoPriority": { "audio": 50 }
+	} },
+	configSchema: {
+		"type": "object",
+		"additionalProperties": false,
+		"properties": {}
+	}
+};
+export { openclaw_plugin_default as t };

@@ -1,0 +1,4 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";import{kZ as t,yZ as n}from"./worker-chunk-IzF82AFkPp5cprhpDjfNoa.mjs";import{a as r,c as i,i as a,s as o}from"./worker-chunk-DQ_IqpkFVLD-l58FS0tkhm.mjs";function resolveCronStyleNow(e,n){let r=i(e.agents?.defaults?.userTimezone),s=o(void 0),c=t(n),l=new Date(c),u=a(l,r,s)??l.toISOString();return{userTimezone:r,formattedTime:u,timeLine:`Current time: ${u} (${r})\nReference UTC: ${l.toISOString().replace(`T`,` `).slice(0,16)+` UTC`}`}}function appendCronStyleCurrentTimeLine(e,t,n){let r=e.trimEnd();if(!r)return r;let{timeLine:i}=resolveCronStyleNow(t,n);if(!s.test(r))return`${r}\n${i}`;s.lastIndex=0;let a=!1;return r.replace(s,()=>a?``:(a=!0,i)).replace(/\n{3,}/g,`
+
+`).replace(/\n\n+(?=Current time:)/g,`
+`).trimEnd()}var s,c=e((()=>{n(),r(),s=/^Current time: .+? \([^)]+\)\nReference UTC: \d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC$/gm}));export{c as n,resolveCronStyleNow as r,appendCronStyleCurrentTimeLine as t};

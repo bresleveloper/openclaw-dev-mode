@@ -1,0 +1,3 @@
+import{o as resolveGlobalSingleton}from"./global-singleton-DolL9xGt.mjs";
+//!src/sessions/reply-operation-accepted-reply.ts
+const acceptedUserReplyByOperation=resolveGlobalSingleton(Symbol.for(`openclaw.replyOperationAcceptedUserReply`),()=>/* @__PURE__ */ new WeakMap);function markReplyOperationUserReplyAccepted(e,t){if(acceptedUserReplyByOperation.get(e)!==`result-required`)acceptedUserReplyByOperation.set(e,t)}function readReplyOperationAcceptedUserReply(e){return e?acceptedUserReplyByOperation.get(e):void 0}export{readReplyOperationAcceptedUserReply as n,markReplyOperationUserReplyAccepted as t};

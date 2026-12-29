@@ -12,7 +12,7 @@ import {
   PLUGIN_MANIFEST_FILENAME,
   resolvePackageExtensionEntries,
 } from "../plugins/manifest.js";
-import { unwrapDefaultModuleExport } from "../plugins/module-export.js";
+import { resolvePluginModuleExport, unwrapDefaultModuleExport } from "../plugins/module-export.js";
 import { controlUiSource } from "../plugins/package-manifest.js";
 import { createPluginCache, withPluginCache } from "../plugins/plugin-cache.js";
 import { getCachedPluginModuleLoader } from "../plugins/plugin-module-loader-cache.js";
@@ -28,6 +28,7 @@ import {
   buildToolPluginManifest,
   buildToolPluginPackageManifest,
   createConfigSchema,
+  validatePackageEntry,
   validateToolPluginProject,
 } from "./plugins-authoring-metadata.js";
 import { buildPluginControlUi, writePluginBuildManifest } from "./plugins-control-ui-build.js";
@@ -57,6 +58,9 @@ type PluginsInitOptions = {
   name?: string;
   type?: string;
 };
+
+const SCAFFOLD_RELOAD_GUIDANCE =
+  "This starter lets running turns switch to a reloaded plugin at the next model step. Remove `reload.turnHandover` from `openclaw.plugin.json` before keeping in-memory state that later calls in the same turn need.";
 
 const SUPPORTED_PLUGIN_SCAFFOLD_TYPES = ["tool", "provider", "feature"] as const;
 const CLAWHUB_PACKAGE_PUBLISH_WORKFLOW_REF = "9d49df109d4ad3dc8a6ecf05d26b39f46d294721";
@@ -98,8 +102,7 @@ function readPackageManifest(rootDir: string): JsonObject {
   return readJsonFile(packagePath);
 }
 
-export async function loadToolPlugin(params: { rootDir: string; entryPath: string }) {
-  // Tool and feature helpers publish the same static authoring metadata.
+function loadPluginEntryModule(params: { rootDir: string; entryPath: string }): unknown {
   if (!fs.existsSync(params.entryPath)) {
     throwExpectedCliError(
       `plugin entry not found: ${normalizeRelativePath(params.rootDir, params.entryPath)}`,
@@ -111,7 +114,11 @@ export async function loadToolPlugin(params: { rootDir: string; entryPath: strin
     loaderFilename: params.entryPath,
     aliasMap: buildPluginLoaderAliasMap(params.entryPath, process.argv[1], import.meta.url),
   });
-  const loaded = loader(toSafeImportPath(params.entryPath));
+  return loader(toSafeImportPath(params.entryPath));
+}
+
+export async function loadToolPlugin(params: { rootDir: string; entryPath: string }) {
+  const loaded = loadPluginEntryModule(params);
   const mod =
     loaded && typeof loaded === "object"
       ? (loaded as { default?: unknown; createEntry?: unknown; entry?: unknown })
@@ -135,8 +142,10 @@ export async function loadToolPlugin(params: { rootDir: string; entryPath: strin
 }
 
 export async function runPluginsBuildCommand(opts: PluginsBuildOptions): Promise<void> {
-  const rootDir = path.resolve(opts.root ?? process.cwd());
-  const entryPath = resolveEntryPath(rootDir, opts.entry);
+  const rootInput = nonEmptyPluginPathOption(opts.root, "--root");
+  const entry = nonEmptyPluginPathOption(opts.entry, "--entry");
+  const rootDir = path.resolve(rootInput ?? process.cwd());
+  const entryPath = resolveEntryPath(rootDir, entry);
   const entryRelative = normalizeRelativePath(rootDir, entryPath);
   const packagePath = path.join(rootDir, "package.json");
   const packageManifest = readPackageManifest(rootDir);
@@ -167,6 +176,7 @@ export async function runPluginsBuildCommand(opts: PluginsBuildOptions): Promise
         rootDir,
         controlUi: authored?.controlUi,
         channels: authored?.channels,
+        pluginId: authored?.id,
         rejectHardlinks: false,
       }),
     );
@@ -193,8 +203,6 @@ export async function runPluginsBuildCommand(opts: PluginsBuildOptions): Promise
     syncTempFile: true,
     syncParentDir: true,
   });
-  // Retire the derived pointer before publishing the authored declaration;
-  // failed retirement must leave the previous authored pointer and assets usable.
   if (browserSource) {
     await (
       await root(realRootDir, { symlinks: "reject" })
@@ -221,13 +229,19 @@ export async function collectPluginsValidationResult(
     return { valid: false, errors: [manifestResult.error] };
   }
   const manifest = readJsonFile(path.join(rootDir, PLUGIN_MANIFEST_FILENAME), true);
-  const { metadata } = await loadToolPlugin({ rootDir, entryPath });
-  const errors = validateToolPluginProject({
-    metadata,
-    manifest,
-    packageManifest,
-    entry: entryRelative,
-  });
+  const { definition, register } = resolvePluginModuleExport(
+    loadPluginEntryModule({ rootDir, entryPath }),
+  );
+  const metadata =
+    getToolPluginMetadata(definition) ??
+    (register ? undefined : (await loadToolPlugin({ rootDir, entryPath })).metadata);
+  const pluginId = metadata?.id ?? manifestResult.manifest.id;
+  const errors = metadata
+    ? validateToolPluginProject({ metadata, manifest, packageManifest, entry: entryRelative })
+    : validatePackageEntry(packageManifest, entryRelative);
+  if (!metadata && definition?.id && definition.id !== pluginId) {
+    errors.push(`openclaw.plugin.json id (${pluginId}) must match entry id (${definition.id})`);
+  }
   const browserSource = controlUiSource(packageManifest);
   if (browserSource) {
     const declaration = await buildPluginControlUi({ rootDir, source: browserSource, check: true });
@@ -239,10 +253,10 @@ export async function collectPluginsValidationResult(
     }
   }
   if (errors.length > 0) {
-    return { valid: false, pluginId: metadata.id, errors };
+    return { valid: false, pluginId, errors };
   }
 
-  return { valid: true, pluginId: metadata.id, errors: [] };
+  return { valid: true, pluginId, errors: [] };
 }
 
 export async function runPluginsValidateCommand(opts: PluginsValidateOptions): Promise<void> {
@@ -274,6 +288,13 @@ export async function runPluginsValidateCommand(opts: PluginsValidateOptions): P
     return;
   }
   defaultRuntime.log(terminalText`Plugin ${result.pluginId} is valid.`);
+}
+
+function nonEmptyPluginPathOption(input: string | undefined, label: string): string | undefined {
+  if (input === "") {
+    throwExpectedCliError(`${label} must not be empty.`);
+  }
+  return input;
 }
 
 function normalizeRequiredPluginText(input: string, label: string): string {
@@ -323,9 +344,8 @@ export async function runPluginsInitCommand(
   }
 
   if (type === "feature") {
-    writeFeaturePluginScaffold({ rootDir, id, name });
+    writeFeaturePluginScaffold({ rootDir, id, name, reloadGuidance: SCAFFOLD_RELOAD_GUIDANCE });
   } else if (type === "provider") {
-    // Model references reserve `/` as the provider/model separator.
     const providerId = id.startsWith("@") ? id.slice(1).replace("/", "-") : id;
     const envVar = `${providerId
       .replace(/[^a-z0-9]+/giu, "_")
@@ -535,6 +555,8 @@ describe(${idLiteral}, () => {
 
 OpenClaw provider plugin for ${name}.
 
+${SCAFFOLD_RELOAD_GUIDANCE}
+
 ## Commands
 
 \`\`\`bash
@@ -618,6 +640,7 @@ jobs:
         ],
       },
       configSchema: createConfigSchema(),
+      reload: { turnHandover: true },
       activation: { onStartup: true, providers: [providerId], capabilities: ["provider"] },
     });
   } else {
@@ -681,6 +704,8 @@ describe(${idLiteral}, () => {
 
 Simple OpenClaw tool plugin.
 
+${SCAFFOLD_RELOAD_GUIDANCE}
+
 ## Build
 
 \`\`\`bash
@@ -701,6 +726,7 @@ npm test
       description,
       version: packageManifest.version,
       configSchema: createConfigSchema(),
+      reload: { turnHandover: true },
       activation: { onStartup: true },
       contracts: { tools: ["echo"] },
     });

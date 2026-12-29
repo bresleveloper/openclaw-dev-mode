@@ -1,0 +1,1 @@
+import{t as installPluginFromGitSpec}from"./git-install-OvKkNKQg.mjs";export{installPluginFromGitSpec};

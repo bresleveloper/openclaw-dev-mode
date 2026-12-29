@@ -1,12 +1,11 @@
-import { Fl as CliDeps, ID as runExec$2, RD as runCommandWithTimeout$2, TE as resolveSessionStorePathCore, ek as loadConfig$1, fw as deriveSessionKey$1, pw as resolveSessionKey$1, u as applyTemplate$1 } from "./config-contracts-BcsHtjyP.js";
-import { n as RuntimeEnv } from "./runtime-C7vMCRi6.js";
-import { n as normalizeE164$1 } from "./utils-B6YNl4JK.js";
-import { i as handlePortError$1, n as describePortOwner$1, r as ensurePortAvailable$1, t as PortInUseError$1 } from "./ports-Caqor9S7.js";
-import { t as getReplyFromConfig$2 } from "./get-reply-u0B3COhn.js";
-/** Prompts for yes/no input, honoring global `--yes` before opening stdin. */
-declare function promptYesNo$2(question: string, defaultYes?: boolean): Promise<boolean>;
+import { t as getReplyFromConfig$2 } from "./get-reply-CjlfaTkp.js";
+import { _ as runExec$2, y as runCommandWithTimeout$2 } from "./web-media-Cje1wGde.js";
+import { n as RuntimeEnv } from "./runtime-Dz_8Ig7-.js";
+import { ED as resolveSessionStorePathCore, Gg as CliDeps, SM as applyTemplate$1, eA as loadConfig$1, hS as resolveSessionKey$1, mS as deriveSessionKey$1 } from "./config-contracts-BcohV1Cu.js";
+import { i as handlePortError$1, n as describePortOwner$1, r as ensurePortAvailable$1, t as PortInUseError$1 } from "./ports-DxjJ0YBQ.js";
+import { n as normalizeE164$1 } from "./utils-BlKhr86P.js";
+declare function promptYesNo$2(question: string, defaultYes?: boolean, signal?: AbortSignal): Promise<boolean>;
 declare function ensureBinary$2(name: string, exec?: typeof runExec$2, runtime?: RuntimeEnv): Promise<void>;
-/** Package-root embedding API; runtime instances and cold callers share the public-surface loader. */
 declare function monitorWebChannel$2(...args: unknown[]): Promise<unknown>;
 declare function createDefaultDeps$1(): CliDeps;
 declare function waitForever$1(): Promise<void>;

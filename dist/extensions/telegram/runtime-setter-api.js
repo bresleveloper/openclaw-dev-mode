@@ -1,1 +1,1 @@
-import{r as setTelegramRuntime}from"../../runtime-DSg1Eeoq.mjs";export{setTelegramRuntime};
+import{r as setTelegramRuntime}from"../../runtime-f0I8QO6W.mjs";export{setTelegramRuntime};

@@ -1,0 +1,1 @@
+import{a as e,c as t,i as n,l as r,n as i,o as a,r as o,s,t as c}from"./worker-chunk-UO6fIK-Kjy0s9iA9GQgEa4.mjs";i();export{c as InvalidWorktreeBaseRefError,o as logWorktreeBase,n as namesRemoteDefault,e as observeWorktreeBase,a as resolveDefaultBranchBase,s as resolveWorktreeBase,t as resolveWorktreeCreationBase,r as withWorktreeBasePreparation};

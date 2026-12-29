@@ -1,0 +1,1 @@
+import{a as e,i as t}from"./shared-worker-host-utils-KXPrUya7.mjs";import n from"node:path";t();function getMediaDir(t=process.env){return n.join(e(t),`media`)}export{getMediaDir as t};

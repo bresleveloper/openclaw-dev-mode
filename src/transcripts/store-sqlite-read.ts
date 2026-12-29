@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { safeParseJsonRecord } from "@openclaw/normalization-core/json-coercion";
 import { resolveOptionalIntegerOption } from "@openclaw/normalization-core/number-coercion";
 import type { InferResult } from "kysely";
 import {
@@ -10,7 +11,6 @@ import {
   prepareSqliteQueryTakeFirstSync,
 } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
-import type { TranscriptSessionDescriptor, TranscriptUtterance } from "./provider-types.js";
 import { createTranscriptSpeakerLabels, presentTranscriptTurns } from "./speaker-labels.js";
 import { iterateTranscriptSpeakerObservations } from "./store-speakers.js";
 import {
@@ -20,12 +20,15 @@ import {
   type MeetingTranscriptSessionRow,
   readStoredTranscriptSummaryRevision,
   sessionFromRow,
-  summaryFromRow,
   transcriptSummaryInputRevisionFromRow,
   utteranceFromRow,
 } from "./store-sqlite.js";
 import type { TranscriptSummarySnapshot } from "./store-types.js";
-import type { TranscriptsSummary } from "./summary.js";
+import type {
+  TranscriptSessionDescriptor,
+  TranscriptUtterance,
+  TranscriptsSummary,
+} from "./types.js";
 
 type TranscriptSessionIdentity = Pick<TranscriptSessionDescriptor, "sessionId" | "startedAt">;
 
@@ -84,8 +87,9 @@ type SummarySnapshotRow = Pick<
   | "created_at_ms"
   | "updated_at_ms"
 >;
+type SummarySnapshotSelector = TranscriptSessionIdentity & { minimumNextSequence: number };
 const summarySnapshotQuery = createSqliteQueryCache((database: EngineConnection) =>
-  prepareSqliteQueryTakeFirstSync<TranscriptSessionIdentity, SummarySnapshotRow>(
+  prepareSqliteQueryTakeFirstSync<SummarySnapshotSelector, SummarySnapshotRow>(
     database,
     (parameter) =>
       meetingTranscriptDb(database)
@@ -100,7 +104,11 @@ const summarySnapshotQuery = createSqliteQueryCache((database: EngineConnection)
           "=",
           parameter((value) => value.startedAt),
         )
-        // Retain native integer decoding while omitting unrelated export bookkeeping.
+        .where(
+          "next_utterance_seq",
+          ">=",
+          parameter((value) => value.minimumNextSequence),
+        )
         .select([
           "next_utterance_seq",
           "title",
@@ -113,13 +121,13 @@ const summarySnapshotQuery = createSqliteQueryCache((database: EngineConnection)
   ),
 );
 
-/** Runs inside the read worker's transaction so input and replacement basis agree. */
 export function readTranscriptSummarySnapshot(
   database: EngineConnection,
   session: TranscriptSessionIdentity,
   maxUtterances: number,
+  minimumNextSequence = 0,
 ): TranscriptSummarySnapshot | undefined {
-  const row = summarySnapshotQuery(database)(session);
+  const row = summarySnapshotQuery(database)({ ...session, minimumNextSequence });
   if (!row) {
     return undefined;
   }
@@ -144,7 +152,6 @@ export function readTranscriptSummarySnapshot(
     hasSpeakerAliases = true;
   });
   const first = rows[0];
-  // Seed only earlier names. A later name cannot identify an earlier anonymous turn.
   if (first && row.next_utterance_seq > rows.length) {
     for (const speaker of iterateTranscriptSpeakerObservations(database, session, first.sequence)) {
       label(speaker.speaker_id, speaker.speaker_label);
@@ -195,7 +202,6 @@ const sessionMatchQueries = createSqliteQueryCache(createTranscriptSessionMatchQ
 function createTranscriptSessionMatchQueries(database: EngineConnection) {
   const query = meetingTranscriptDb(database)
     .selectFrom("meeting_transcript_sessions")
-    // Keep native integer validation; export ownership is not matching input.
     .select([
       "session_id",
       "started_at",
@@ -292,12 +298,7 @@ export function readTranscriptSessionMatches(database: EngineConnection, value: 
       : [];
   return {
     qualified,
-    unqualified: [
-      ...entries(queries.rawId(value)),
-      // Exclude exact raw IDs so their historical rows cannot fill this bound
-      // and hide a different identity when the tool prefers a current capture.
-      ...entries(queries.slug(value)),
-    ],
+    unqualified: [...entries(queries.rawId(value)), ...entries(queries.slug(value))],
   };
 }
 
@@ -325,21 +326,23 @@ export function readTranscriptUtterances(
 export function readStoredTranscriptSummary(
   database: EngineConnection,
   session: TranscriptSessionIdentity,
-): { summary?: TranscriptsSummary; markdown?: string } {
+): { summary?: TranscriptsSummary; markdown?: string; unreadableSummaryJson?: true } {
   const row = executeSqliteQueryTakeFirstSync(
     database,
     meetingTranscriptDb(database)
       .selectFrom("meeting_transcript_summaries")
-      .selectAll()
+      .select(["summary_json", "markdown"])
       .where("session_id", "=", session.sessionId)
       .where("session_started_at", "=", session.startedAt),
   );
   if (!row) {
     return {};
   }
-  const summary = summaryFromRow(row);
+  // SAFETY: writeSummary serializes TranscriptsSummary and the legacy importer checks its shape.
+  const summary = safeParseJsonRecord(row.summary_json ?? "") as TranscriptsSummary | undefined;
   return {
     ...(summary ? { summary } : {}),
+    ...(row.summary_json !== null && !summary ? { unreadableSummaryJson: true } : {}),
     ...(row.markdown !== null ? { markdown: row.markdown } : {}),
   };
 }

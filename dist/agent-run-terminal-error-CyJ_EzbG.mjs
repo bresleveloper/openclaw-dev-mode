@@ -1,0 +1,3 @@
+import{i as collectNestedErrorCandidates}from"./error-coercion-DlKnt6w-.mjs";
+//!src/agents/agent-run-terminal-error.ts
+var AgentRunTerminalOutcomeError=class extends Error{constructor(e,t){super(e instanceof Error?e.message:String(e),{cause:e});this.name=`AgentRunTerminalOutcomeError`;this.terminalOutcome=t}};function findAgentRunTerminalOutcome(e){for(const t of collectNestedErrorCandidates(e))if(t instanceof AgentRunTerminalOutcomeError)return t.terminalOutcome}export{findAgentRunTerminalOutcome as n,AgentRunTerminalOutcomeError as t};

@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";function formatPluginCompatibilityNotice(e){return`${e.pluginId} ${e.message}`}var t=e((()=>{}));export{t as n,formatPluginCompatibilityNotice as t};

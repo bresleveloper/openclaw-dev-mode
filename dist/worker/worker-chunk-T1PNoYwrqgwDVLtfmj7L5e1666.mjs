@@ -1,0 +1,1 @@
+import{n as e,t}from"./worker-chunk-S99qdfg-65E0fL9d8UsGDm.mjs";t();export{e as loadEmbeddedImage};

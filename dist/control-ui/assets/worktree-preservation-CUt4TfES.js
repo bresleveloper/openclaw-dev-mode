@@ -1,0 +1,3 @@
+import{n as e,r as t}from"./rolldown-runtime-BWaJ3C7D.js";import{Kr as n,Yr as r}from"./_3____________________________.js";import{n as i,t as a}from"./session-management-english-CX4VS1aK.js";var o=t({formatPreservedWorktreesNotice:()=>s});function s(e){let t=e.map(e=>`${e.branch} — ${r(`sessionsView.deletePreservedReasons.${e.reason}`)}`).join(`
+`);return`${r(`worktrees.title`)}:\n${t}`}function c(e){let t=r(`sessionsView.deletePreservedReasons.${e.reason}`);return`${r(`sessionsView.attentionRequired`)}: ${t}.`}function l(){return(l=e((()=>{n(),a(),i()})))()}export{o as i,s as n,l as r,c as t};
+//# sourceMappingURL=worktree-preservation-CUt4TfES.js.map

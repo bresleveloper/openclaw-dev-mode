@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";import{randomUUID as t}from"node:crypto";function getGatewayProcessInstanceId(){return n}var n,r=e((()=>{n=t()}));export{r as n,getGatewayProcessInstanceId as t};

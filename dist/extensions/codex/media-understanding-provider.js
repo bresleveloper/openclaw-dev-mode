@@ -2,14 +2,10 @@ import { createLazyRuntimeModule } from "openclaw/plugin-sdk/lazy-runtime";
 import { isRecord } from "openclaw/plugin-sdk/string-coerce-runtime";
 import { validateJsonSchemaValue } from "openclaw/plugin-sdk/json-schema-runtime";
 // extensions/codex/media-understanding-provider.ts
-const loadBoundedTurn = createLazyRuntimeModule(() => import("./.setup/bounded-turn-CaMBakgI.mjs"));
+const loadBoundedTurn = createLazyRuntimeModule(() => import("./.setup/bounded-turn-Dp1dZi7w.mjs"));
 const CODEX_MEDIA_PROVIDER_ID = "codex";
 const DEFAULT_CODEX_IMAGE_MODEL = "gpt-6-astra";
 const DEFAULT_CODEX_IMAGE_PROMPT = "Describe the image.";
-/**
-* Builds the media-understanding provider that delegates image tasks to an
-* isolated Codex app-server session.
-*/
 function buildCodexMediaUnderstandingProvider(options = {}) {
 	return {
 		id: CODEX_MEDIA_PROVIDER_ID,

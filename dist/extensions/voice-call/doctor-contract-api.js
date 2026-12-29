@@ -1,14 +1,98 @@
-import { n as stateMigrations$1 } from "./.setup/state-retention-api-BDJR8dnG.mjs";
-import { n as resolveVoiceCallStorePath } from "./.setup/store-path-C0yJCDE8.mjs";
+import { n as resolveVoiceCallStorePath } from "./.setup/store-path-DxPX6gF0.mjs";
+import { n as stateMigrations$1 } from "./.setup/state-retention-api-D7KC7GfC.mjs";
 import { normalizeAgentId } from "openclaw/plugin-sdk/routing";
-import { asOptionalRecord } from "openclaw/plugin-sdk/string-coerce-runtime";
+import { asOptionalRecord, readNonBlankString } from "openclaw/plugin-sdk/string-coerce-runtime";
 import { existsSync } from "node:fs";
 import path from "node:path";
 // extensions/voice-call/doctor-contract-api.ts
-/** Return Voice Call agents whose templated core session stores need migration. */
+const VOICE_CALL_IDS = ["voice-call", "@openclaw/voice-call"];
+const SPEAKER_ALIASES = [
+	"voice",
+	"voiceId",
+	"voiceName"
+];
+const SPEAKER_KEYS = [
+	...SPEAKER_ALIASES,
+	"speakerVoice",
+	"speakerVoiceId"
+];
+function speakerRepair(provider, record) {
+	const byId = "voiceId" in record;
+	if ("speakerVoice" in record || "speakerVoiceId" in record || "voiceName" in record || (byId ? "voice" in record || provider === "openai" || provider === "microsoft" : provider === "elevenlabs")) return;
+	const value = readNonBlankString(byId ? record.voiceId : record.voice);
+	return value ? { [byId ? "speakerVoiceId" : "speakerVoice"]: value } : void 0;
+}
+function legacySpeakerSettings(value, root) {
+	const config = asOptionalRecord(value);
+	if (!config) return [];
+	const shared = /* @__PURE__ */ new Set();
+	const layered = /* @__PURE__ */ new Set();
+	const candidates = [];
+	const numbers = asOptionalRecord(config.numbers);
+	for (const scope of [
+		root,
+		config,
+		...Object.values(numbers ?? {})
+	]) {
+		const seen = /* @__PURE__ */ new Set();
+		const collisions = /* @__PURE__ */ new Set();
+		const tts = asOptionalRecord(asOptionalRecord(scope)?.tts);
+		for (const [id, settings] of Object.entries(asOptionalRecord(tts?.providers) ?? {})) {
+			const record = asOptionalRecord(settings);
+			if (!record || !SPEAKER_KEYS.some((key) => key in record)) continue;
+			const name = id.trim().toLowerCase();
+			const provider = name === "edge" ? "microsoft" : name;
+			if (shared.has(provider)) layered.add(provider);
+			if (scope === root || scope === config) shared.add(provider);
+			else if (seen.has(provider)) collisions.add(provider);
+			seen.add(provider);
+			if (scope !== root && SPEAKER_ALIASES.some((key) => typeof record[key] === "string")) candidates.push({
+				provider,
+				record,
+				collisions
+			});
+		}
+	}
+	return candidates.map(({ provider, record, collisions }) => ({
+		record,
+		repair: layered.has(provider) || collisions.has(provider) ? void 0 : speakerRepair(provider, record)
+	}));
+}
+const legacyConfigRules = VOICE_CALL_IDS.flatMap((id) => [false, true].map((reviewOnly) => ({
+	path: [
+		"plugins",
+		"entries",
+		id,
+		"config"
+	],
+	match: (value, root) => legacySpeakerSettings(value, root).some(({ repair }) => repair === void 0 === reviewOnly),
+	reviewOnly: reviewOnly ? true : void 0,
+	message: reviewOnly ? "Check Voice Call TTS defaults, numbers and global TTS together. Choose speakerVoice or speakerVoiceId for each provider after comparing native and streaming playback." : "Voice Call TTS settings use legacy speaker fields. Run \"openclaw doctor --fix\"."
+})));
+function normalizeCompatibilityConfig({ cfg }) {
+	const config = structuredClone(cfg);
+	let repaired = false;
+	for (const id of VOICE_CALL_IDS) {
+		const plugin = config.plugins?.entries?.[id]?.config;
+		for (const { record, repair } of legacySpeakerSettings(plugin, cfg)) {
+			if (!repair) continue;
+			Object.assign(record, repair);
+			delete record.voice;
+			delete record.voiceId;
+			repaired = true;
+		}
+	}
+	return repaired ? {
+		config,
+		changes: ["Normalized Voice Call TTS speaker settings for defaults and number routes."]
+	} : {
+		config: cfg,
+		changes: []
+	};
+}
 function resolveSessionStoreAgentIds(params) {
 	const agentIds = /* @__PURE__ */ new Set();
-	for (const pluginId of ["voice-call", "@openclaw/voice-call"]) {
+	for (const pluginId of VOICE_CALL_IDS) {
 		const entry = params.cfg.plugins?.entries?.[pluginId];
 		if (!entry) continue;
 		const config = entry.config === void 0 ? {} : asOptionalRecord(entry.config);
@@ -61,7 +145,6 @@ const schemaMigrationDescriptions = {
 	"session-watch-cursor-provenance-v4": "session watch cursors -> provenance column",
 	"strict-tables-v3": "tables -> SQLite STRICT typing"
 };
-/** Doctor migrations owned by the voice-call plugin. */
 const stateMigrations = [...stateMigrations$1, {
 	id: "voice-call-sqlite-schema",
 	label: "Voice Call SQLite schema",
@@ -105,4 +188,4 @@ const stateMigrations = [...stateMigrations$1, {
 		};
 	}
 }];
-export { resolveSessionStoreAgentIds, stateMigrations };
+export { legacyConfigRules, normalizeCompatibilityConfig, resolveSessionStoreAgentIds, stateMigrations };

@@ -16,4 +16,5 @@ export type GatewayOwnerLeaseIdentity = StateLeaseProcessOwner & {
   heartbeatAt?: number;
   listeningAt?: number;
   stateDatabaseProvenance?: string;
+  externalRestartReceipt?: string;
 };

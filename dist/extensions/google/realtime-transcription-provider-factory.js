@@ -1,0 +1,1 @@
+import{t as buildGoogleRealtimeTranscriptionProvider}from"../../realtime-transcription-provider-factory-DLcalng4.mjs";export{buildGoogleRealtimeTranscriptionProvider};

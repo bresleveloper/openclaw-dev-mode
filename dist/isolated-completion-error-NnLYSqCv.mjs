@@ -1,0 +1,2 @@
+//!src/agents/isolated-completion-error.ts
+var IsolatedCompletionError=class extends Error{constructor(e,t,n){super(t,n);this.name=`IsolatedCompletionError`;this.code=e}};export{IsolatedCompletionError as t};

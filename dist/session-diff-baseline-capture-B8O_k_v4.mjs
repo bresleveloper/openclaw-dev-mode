@@ -1,0 +1,3 @@
+import{i as buildSessionCreationStamp}from"./session-entry-provenance-C7DtRfP-.mjs";import{randomUUID}from"node:crypto";
+//!src/config/sessions/session-diff-baseline-capture.ts
+function createSessionDiffBaselineCaptureClaim(){return{version:1,captureId:randomUUID(),status:`pending`}}function buildNewSessionCreationFields(e){const t=buildSessionCreationStamp(e);return e.via===`operator`?{...t,sessionDiffBaselineCapture:createSessionDiffBaselineCaptureClaim()}:t}export{createSessionDiffBaselineCaptureClaim as n,buildNewSessionCreationFields as t};

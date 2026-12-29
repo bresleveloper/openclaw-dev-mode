@@ -1,8 +1,8 @@
-import { t as openclaw_plugin_default } from "./.setup/openclaw.plugin-Bi0KIJRp.mjs";
-import { MOONSHOT_BASE_URL, MOONSHOT_CN_BASE_URL, isMoonshotAlwaysThinkingModelId, isMoonshotK3NativeVideoRoute, resolveThinkingProfile } from "./provider-policy-api.js";
 import { wrapMoonshotStream } from "./native-video.js";
+import { t as openclaw_plugin_default } from "./.setup/openclaw.plugin-CSuPh5kU.mjs";
 import { MOONSHOT_DEFAULT_MODEL_ID, MOONSHOT_DEFAULT_MODEL_REF, buildMoonshotProvider } from "./provider-catalog.js";
-import { t as createKimiWebSearchProvider } from "./.setup/kimi-web-search-provider-FmjLef0K.mjs";
+import { MOONSHOT_BASE_URL, MOONSHOT_CN_BASE_URL, isMoonshotAlwaysThinkingModelId, isMoonshotK3NativeVideoRoute, resolveThinkingProfile } from "./provider-policy-api.js";
+import { t as createKimiWebSearchProvider } from "./.setup/kimi-web-search-provider-fBKHMHYj.mjs";
 import { describeOpenAiCompatibleVideo } from "openclaw/plugin-sdk/media-understanding";
 import { createProviderApiKeyAuthMethod } from "openclaw/plugin-sdk/provider-auth-api-key";
 import { defineSingleProviderPluginEntry } from "openclaw/plugin-sdk/provider-entry";
@@ -52,8 +52,6 @@ var moonshot_default = defineSingleProviderPluginEntry({
 		})],
 		catalog: {
 			discoveryMode: "strict",
-			buildProvider: buildMoonshotProvider,
-			buildStaticProvider: buildMoonshotProvider,
 			allowExplicitBaseUrl: true,
 			liveModelDiscovery: true
 		},
@@ -74,6 +72,7 @@ var moonshot_default = defineSingleProviderPluginEntry({
 		wrapStreamFn: wrapMoonshotStream,
 		wrapSimpleCompletionStreamFn: (ctx) => wrapMoonshotStream(ctx, true),
 		resolveThinkingProfile,
+		resolvePromptCacheLifetimeMs: ({ modelApi, baseUrl }) => modelApi === "openai-completions" && (baseUrl === "https://api.moonshot.ai/v1" || baseUrl === "https://api.moonshot.cn/v1") ? 3e5 : void 0,
 		isModernModelRef: ({ modelId }) => isMoonshotAlwaysThinkingModelId(modelId)
 	},
 	register(api) {

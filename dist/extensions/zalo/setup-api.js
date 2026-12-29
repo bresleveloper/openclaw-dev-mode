@@ -1,5 +1,5 @@
 import { n as zaloDmPolicy, r as zaloSetupAdapter, t as createZaloSetupWizardProxy } from "./.setup/setup-core-B9x2V3Eq.mjs";
-import { n as resolveZaloRuntimeGroupPolicy } from "./.setup/group-access-Dwr3Zu3T.mjs";
+import { t as resolveZaloRuntimeGroupPolicy } from "./.setup/group-access-D7uYbM2I.mjs";
 import { loadBundledEntryExportSync } from "openclaw/plugin-sdk/channel-entry-contract";
 // extensions/zalo/setup-api.ts
 function createLazyObjectValue(load) {

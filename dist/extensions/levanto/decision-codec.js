@@ -19,8 +19,8 @@ function content(state) {
 				content: render(item.content)
 			}))
 		};
+		default: return;
 	}
-	throw new Error("Unsupported Sage content");
 }
 function question(id, q) {
 	const instructions = q.instructions == null ? id : render(q.instructions);
@@ -106,6 +106,7 @@ function encodeSageDecisionInput(batch) {
 	if (!validateDecisionBatchV2(batch)) return;
 	if (batch.state.type === "list" && batch.state.items.length < 2) return;
 	const nativeContent = content(batch.state);
+	if (nativeContent === void 0) return;
 	const questions = Object.entries(batch.questions).map(([id, q]) => question(id, q));
 	for (const q of questions) if (q.kind === "scale" && q.levels.length > 26 || q.kind === "choice" && q.options.length > (batch.state.type === "image" ? 20 : 120) || q.kind === "tags" && q.tags.length > 120) return;
 	return {

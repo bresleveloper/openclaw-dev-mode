@@ -1,0 +1,2 @@
+import{n as e}from"./rolldown-runtime-BWaJ3C7D.js";import{Es as t}from"./_3____________________________.js";import{G as n,vt as r}from"./_5____________________.js";function i(e,n){let r={interacted:!1,stop:a},i=()=>{r.interacted=!0,a()};function a(){o(),s(),c?.()}let o=t(e,`pointerdown`,i,!0),s=t(e,`keydown`,i,!0),c=n&&t(n,`abort`,a,{once:!0});return r}function a(){let e=i(document);return r(()=>e.stop),e}function o(){return(o=e((()=>{n()})))()}export{o as n,i as r,a as t};
+//# sourceMappingURL=terminal-restore-input-DV2yNIbM.js.map

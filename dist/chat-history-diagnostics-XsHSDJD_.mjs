@@ -1,0 +1,2 @@
+//!src/gateway/chat-history-diagnostics.ts
+const resetReasons=/* @__PURE__ */ new WeakMap;function createChatHistoryReset(e){const t={kind:`reset`};resetReasons.set(t,e);return t}function getChatHistoryResetReason(e){return resetReasons.get(e)??`unknown`}export{getChatHistoryResetReason as n,createChatHistoryReset as t};

@@ -1,0 +1,3 @@
+import{c as getRootOptionAwareCommandPath}from"./cli-root-options-Bcc6vpaj.mjs";
+//!src/cli/system-output-mode.ts
+const DEFAULT_JSON_PATHS=/* @__PURE__ */ new Set([`heartbeat disable`,`heartbeat enable`,`heartbeat last`,`presence`]);function isSystemMachineOutput(e){return DEFAULT_JSON_PATHS.has(getRootOptionAwareCommandPath(e,3).slice(1).join(` `))}export{isSystemMachineOutput as t};

@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Du4wjDfF.mjs";import{AsyncLocalStorage as t}from"node:async_hooks";function getProcessCleanupBudget(){return n.getStore()}var n;function init_cleanup_budget(){return(init_cleanup_budget=e((()=>{n=new t})))()}export{init_cleanup_budget as n,getProcessCleanupBudget as t};

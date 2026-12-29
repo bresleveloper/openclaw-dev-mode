@@ -1,0 +1,1 @@
+import{t as buildChannelSummary}from"./channel-summary-BNjEgElw.mjs";export{buildChannelSummary};

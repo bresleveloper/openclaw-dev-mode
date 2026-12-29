@@ -1,0 +1,1 @@
+import{a as e,n as t}from"./emoji-shortcodes-qWy2y1_e.js";import{n,t as r}from"./emoji-runtime-Ccy3mN_Q.js";n();export{r as EmojiTargetResolver,t as emojiForShortcode,e as suggestEmoji};

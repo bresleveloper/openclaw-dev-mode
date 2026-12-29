@@ -1,0 +1,1 @@
+export default ["Servrar","Inställningar","MCP-appar","Inga MCP-servrar ännu.","Guide för konfiguration av MCP-server","Kommandorad","Status, diagnostik och omladdning av körmiljön.","Om MCP-servrar","När automatisk omladdning är aktiverad återupprättas anslutningarna vid nästa användning.","Verktygsfilter","Parallell","TLS-verifiering avstängd","mTLS"];

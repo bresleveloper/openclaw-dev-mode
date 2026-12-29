@@ -1,8 +1,9 @@
-import { Qb as ProviderPlugin, Ut as PluginRegistry, Xb as PluginLoadOptions, fk as PluginRegistrySnapshot, hk as DeclaredProviderOwnerIndex, mk as PluginMetadataSnapshot, nx as ProviderAugmentModelCatalogContext, pk as PluginMetadataRegistryView } from "../config-contracts-BcsHtjyP.js";
-import { r as OpenClawConfig } from "../types.openclaw-A0y1x1SF.js";
-import { n as PluginManifestRegistry } from "../manifest-registry-DEOm-7AJ.js";
-import { C as ModelCatalogEntry } from "../provider-context-CpgCkjY9.js";
-import { i as NormalizePluginId } from "../config-activation-shared-C6_T2gC4.js";
+import { AM as DeclaredProviderOwnerIndex, Cb as ProviderAugmentModelCatalogContext, OM as PluginMetadataRegistryView, Vb as PluginLoadOptions, dt as PluginRegistry, fA as PluginRegistrySnapshot, kM as PluginMetadataSnapshot, ub as ProviderPlugin } from "../config-contracts-BcohV1Cu.js";
+import { n as PluginManifestRegistry } from "../manifest-registry.types-BNm0oa0q.js";
+import { r as ProviderCatalogOutcome, t as ModelCatalogEntry } from "../model-catalog.types-DL88v2Hz.js";
+import { r as OpenClawConfig } from "../types.openclaw-aZt8pS9q.js";
+import "../manifest-registry-D7N4-sy3.js";
+import "../config-state-CpOP8yt-.js";
 declare const { isPluginProvidersLoadInFlight, resolvePluginProviderRegistryCore, resolvePluginProvidersCore, withPluginProviders }: Readonly<{
   isPluginProvidersLoadInFlight: (params: Parameters<(params: Parameters<(params: {
     config?: PluginLoadOptions["config"];
@@ -390,10 +391,9 @@ type CatalogHookParams = {
 };
 export declare function augmentModelCatalogWithProviderPlugins(params: CatalogHookParams & {
   context: ProviderAugmentModelCatalogContext;
+  providerOutcomes?: readonly ProviderCatalogOutcome[];
 }): Promise<ModelCatalogEntry[]>;
 type ProviderManifestLoadParams = {
-  /** Prepared resolver for this exact installed index and manifest view. */
-  normalizePluginId?: NormalizePluginId;
   config?: PluginLoadOptions["config"];
   workspaceDir?: string;
   env?: PluginLoadOptions["env"];
@@ -411,6 +411,5 @@ type ProviderOwnershipLookupParams = {
 };
 export declare function resolveOwningPluginIdsForProvider(params: ProviderOwnershipLookupParams): readonly string[] | undefined;
 export declare function resolveCatalogHookProviderPluginIds(params: Pick<ProviderManifestLoadParams, "config" | "workspaceDir" | "env" | "metadataSnapshot">): string[];
-/** Bare provider callbacks retain borrowed resources until their SDK host closes. */
 declare function resolvePluginProvidersForSdk(params: Parameters<typeof resolvePluginProvidersCore>[0]): ProviderPlugin[];
 export { isPluginProvidersLoadInFlight, resolvePluginProvidersForSdk as resolvePluginProviders };

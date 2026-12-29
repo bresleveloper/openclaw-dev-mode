@@ -1,1 +1,1 @@
-export { n as matrixSetupPlugin } from "./.setup/channel.setup-DwMvsFkH.mjs";
+export { n as matrixSetupPlugin } from "./.setup/channel.setup-DD1c9NAu.mjs";

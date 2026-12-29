@@ -1,1 +1,1 @@
-import{n as registerClaudeSessionDiscovery,t as createClaudeSessionNodeInvokePolicies}from"../../session-catalog-registration-_e6QMcAC.mjs";export{createClaudeSessionNodeInvokePolicies,registerClaudeSessionDiscovery};
+import{n as registerClaudeSessionDiscovery,t as createClaudeSessionNodeInvokePolicies}from"../../session-catalog-registration-Dq2PwOfc.mjs";export{createClaudeSessionNodeInvokePolicies,registerClaudeSessionDiscovery};

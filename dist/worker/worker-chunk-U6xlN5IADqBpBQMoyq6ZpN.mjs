@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";import{Dd as t,Od as n}from"./worker-chunk-YmDQBUhbpV6TJYyn5t1-B3.mjs";import r from"node:path";function canonicalEntryPath(e){let t=r.resolve(e);return r.join(n(r.dirname(t)),r.basename(t))}var i=e((()=>{t()}));export{i as n,canonicalEntryPath as t};

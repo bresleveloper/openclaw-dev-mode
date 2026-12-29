@@ -1,0 +1,1 @@
+import e from"node:path";function fitsBrokerSocketPath(t,n){return process.platform===`win32`||Buffer.byteLength(e.join(t,n))<=103}export{fitsBrokerSocketPath as t};

@@ -1,0 +1,2 @@
+//!src/auto-reply/command-sender-authority.ts
+const COMMAND_SENDER_AUTHORITY=Symbol(`openclaw.commandSenderAuthority`);function withCommandSenderAuthority(e,t){return{...e,[COMMAND_SENDER_AUTHORITY]:t}}function getCommandSenderAuthority(e){return e?.[COMMAND_SENDER_AUTHORITY]}export{withCommandSenderAuthority as n,getCommandSenderAuthority as t};

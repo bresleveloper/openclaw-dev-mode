@@ -1,16 +1,1 @@
-import { resolveAnthropicVertexRegion } from "./region.js";
-import { resolveProviderEndpoint } from "openclaw/plugin-sdk/provider-http";
-// extensions/anthropic-vertex/region-endpoint.ts
-function resolveAnthropicVertexBaseUrl(env) {
-	const region = resolveAnthropicVertexRegion(env);
-	return region === "global" ? "https://aiplatform.googleapis.com" : region === "us" || region === "eu" ? `https://aiplatform.${region}.rep.googleapis.com` : `https://${region}-aiplatform.googleapis.com`;
-}
-function resolveAnthropicVertexRegionFromBaseUrl(baseUrl) {
-	const endpoint = resolveProviderEndpoint(baseUrl);
-	return endpoint.endpointClass === "google-vertex" ? endpoint.googleVertexRegion : void 0;
-}
-/** Resolve the client region from model base URL first, then env fallback. */
-function resolveAnthropicVertexClientRegion(params) {
-	return resolveAnthropicVertexRegionFromBaseUrl(params?.baseUrl) || resolveAnthropicVertexRegion(params?.env);
-}
-export { resolveAnthropicVertexBaseUrl, resolveAnthropicVertexClientRegion, resolveAnthropicVertexRegionFromBaseUrl };
+export { t as resolveAnthropicVertexBaseUrl, n as resolveAnthropicVertexClientRegion, r as resolveAnthropicVertexRegionFromBaseUrl } from "./.setup/region-endpoint-H7pB4ZXG.mjs";

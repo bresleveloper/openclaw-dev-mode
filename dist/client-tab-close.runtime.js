@@ -1,1 +1,1 @@
-export * from "./client-tab-close.runtime-m_wfMDQY.mjs";
+export * from "./client-tab-close.runtime-DXzE7rmp.mjs";

@@ -1,0 +1,3 @@
+import{r as buildManifestModelProviderConfig}from"./provider-catalog-B2lE1Tdl.mjs";import"./provider-catalog-shared-CG8-gK32.mjs";import{t as openclaw_plugin_default}from"./openclaw.plugin-CEZw9-hc.mjs";
+//!extensions/together/models.ts
+const TOGETHER_MANIFEST_CATALOG=openclaw_plugin_default.modelCatalog.providers.together;const TOGETHER_BASE_URL=TOGETHER_MANIFEST_CATALOG.baseUrl;const TOGETHER_MODEL_CATALOG=buildManifestModelProviderConfig({providerId:`together`,catalog:TOGETHER_MANIFEST_CATALOG}).models.map(e=>Object.assign(e,{api:`openai-completions`}));export{TOGETHER_MODEL_CATALOG as n,TOGETHER_BASE_URL as t};

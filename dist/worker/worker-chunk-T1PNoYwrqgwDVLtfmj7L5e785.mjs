@@ -1,0 +1,1 @@
+import{n as e,t}from"./worker-chunk-5jriK0KLgOytJjTCHNNXxV.mjs";t();export{e as prepareLocalWorkspaceAttachments};

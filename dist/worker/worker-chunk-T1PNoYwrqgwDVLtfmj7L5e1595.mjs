@@ -1,0 +1,1 @@
+import{n as e,t}from"./worker-chunk-Mba_7zzr5xARG0IE53w0HY.mjs";e();export{t as bindPluginSnapshotPublication};

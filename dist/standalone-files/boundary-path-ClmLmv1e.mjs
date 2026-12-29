@@ -1,0 +1,1 @@
+import{m as e}from"./atomic-io-By6616bW.mjs";import{l as t}from"./path-BBjpP1f3.mjs";import{t as n}from"./detached-async-context-Gbni8XeX.mjs";import r from"node:path";function resolvePathViaExistingAncestorSync(t){return n(()=>e(t))}function resolveRealpathOrAbsolute(e){return t(e)??r.resolve(e)}export{resolveRealpathOrAbsolute as n,resolvePathViaExistingAncestorSync as t};

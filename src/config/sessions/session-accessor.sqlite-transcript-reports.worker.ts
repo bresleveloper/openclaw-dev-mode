@@ -1,5 +1,4 @@
 import { isDeepStrictEqual } from "node:util";
-import { isRecord } from "@openclaw/normalization-core/record-coerce";
 import { err, ok, type Result } from "@openclaw/normalization-core/result";
 import { sqlPublicationAnchor, type EngineConnection } from "../../infra/sql-connection.js";
 import { runSqliteReadSnapshotSync } from "../../infra/sqlite-transaction.js";
@@ -13,8 +12,6 @@ import {
   runOpenClawAgentWriteTransaction,
 } from "../../state/openclaw-agent-db.js";
 import type { AgentDatabaseAdmissionRestriction } from "../../state/openclaw-agent-execution-domain.js";
-import { createCliHistoryOwnerProbe, type CliHistoryWriterFacts } from "./cli-history-boundary.js";
-import { advanceCliHistoryBoundaryRangeInTransaction } from "./session-accessor.sqlite-cli-history-boundary.js";
 import type {
   SessionTranscriptWriteScope,
   SessionTranscriptContextVersion,
@@ -36,7 +33,10 @@ import type {
   TranscriptReportCommit,
   TranscriptReportWorkerOperations,
 } from "./session-accessor.sqlite-transcript-reports.types.js";
-import { readTranscriptContextVersionInTransaction } from "./session-accessor.sqlite-transcript-state.js";
+import {
+  readTranscriptContextStateInTransaction,
+  readTranscriptContextVersionInTransaction,
+} from "./session-accessor.sqlite-transcript-state.js";
 import { resolveTranscriptAppendRefusal } from "./session-accessor.sqlite-transcript-write-guard.js";
 import { requestSessionEntryCurrentAdmission } from "./session-entry-current-admission.worker.js";
 import type { SessionEntryCurrentSource } from "./session-entry-current.types.js";
@@ -46,12 +46,13 @@ import type { InternalSessionEntry } from "./types.js";
 
 export type TranscriptReportWorkerTarget = {
   resolved: Omit<ResolvedTranscriptScope, "env">;
-  cliWriter?: CliHistoryWriterFacts;
   sessionEntryCurrentSource?: SessionEntryCurrentSource;
-  fence: Pick<SessionTranscriptWriteScope, "expectedLifecycleRevision" | "expectedWriterRunId">;
+  fence: Pick<
+    SessionTranscriptWriteScope,
+    "expectedLifecycleRevision" | "expectedWriterRunId" | "expectedOwner"
+  >;
 };
 
-/** Domain binding borrows the existing SQLite broker's canonical writer. */
 export function bindSqliteWorkerBackend(
   target: TranscriptReportWorkerTarget,
   context: {
@@ -80,15 +81,11 @@ export function bindSqliteWorkerBackend(
   if (!database || database.db !== context.database || database.path !== context.databasePath) {
     throw new Error("Transcript report lost its canonical database owner");
   }
-  // Coverage asks the host for its live owner check on the commit admission of the write.
-  const ownerProbe = target.cliWriter?.confirmOwner ? createCliHistoryOwnerProbe() : undefined;
   const admit = (stage: "transaction" | "commit") =>
     context.admit(stage, (request, dispatch) =>
       requestSessionEntryCurrentAdmission(
         target.sessionEntryCurrentSource,
-        ownerProbe && stage === "commit" && isRecord(request.facts)
-          ? { ...request, facts: { ...request.facts, publication: ownerProbe.fact } }
-          : request,
+        request,
         { database },
         dispatch,
       ),
@@ -109,7 +106,7 @@ export function bindSqliteWorkerBackend(
   return bindSqliteWorkerDatabase<TranscriptReportWorkerOperations>(database.db, {
     execute(command) {
       if (command.type === "prepare") {
-        return runSqliteReadSnapshotSync<Result<PreparedTranscriptReport, TranscriptAppendRefusal>>(
+        return runSqliteReadSnapshotSync<TranscriptReportWorkerOperations["prepare"]["output"]>(
           database.db,
           () => {
             prepared = undefined;
@@ -117,12 +114,25 @@ export function bindSqliteWorkerBackend(
             if (refusal) {
               return err(refusal);
             }
+            const { coldArchive, version } = readTranscriptContextStateInTransaction(
+              database,
+              resolved.sessionId,
+            );
+            if (coldArchive) {
+              return ok("cold");
+            }
             prepared = {
-              facts: prepareTranscriptReportSelection(database, resolved, command.input),
-              version: readTranscriptContextVersionInTransaction(database, resolved.sessionId),
+              facts: prepareTranscriptReportSelection(
+                database,
+                resolved,
+                command.input,
+                version.generation,
+              ),
+              version,
             };
             return ok(prepared.facts);
           },
+          { operationLabel: "session.transcript.report.prepare" },
         );
       }
       return runOpenClawAgentWriteTransaction<
@@ -138,10 +148,6 @@ export function bindSqliteWorkerBackend(
             admit("commit");
             return err(refusal);
           }
-          const firstSeq = target.cliWriter
-            ? (readTranscriptContextVersionInTransaction(database, resolved.sessionId).rawSeq ??
-                -1) + 1
-            : undefined;
           let projectionNeedsReconcile = false;
           let fullEntry: InternalSessionEntry | undefined;
           const onEntryUpdated = (entry: InternalSessionEntry) => {
@@ -208,23 +214,6 @@ export function bindSqliteWorkerBackend(
               commitGranted = true;
             }
           };
-          const cliHistoryChanged =
-            target.cliWriter && firstSeq !== undefined
-              ? advanceCliHistoryBoundaryRangeInTransaction(
-                  database,
-                  resolved,
-                  {
-                    first: firstSeq,
-                    last:
-                      readTranscriptContextVersionInTransaction(database, resolved.sessionId)
-                        .rawSeq ?? -1,
-                  },
-                  target.cliWriter,
-                  authorizeCommit,
-                  ownerProbe?.holds,
-                  onEntryUpdated,
-                )
-              : false;
           const { entry, refusal: rebound } = readCurrentEntry();
           if (rebound) {
             throw new SessionTranscriptWriterClaimReboundError(rebound);
@@ -234,12 +223,12 @@ export function bindSqliteWorkerBackend(
             committed: true,
             projectionNeedsReconcile,
             assistantUpdate: assistantReportUpdate(assistantAppend, entry?.lifecycleRevision),
-            cliHistoryChanged,
-            ...((cliHistoryChanged ||
-              (abortedPartial && !abortedPartial.skipped && abortedPartial.append.appended)) && {
-              entry,
-              fullEntry,
-            }),
+            ...(abortedPartial &&
+              !abortedPartial.skipped &&
+              abortedPartial.append.appended && {
+                entry,
+                fullEntry,
+              }),
             ...(abortedPartial
               ? {
                   abortedPartial,

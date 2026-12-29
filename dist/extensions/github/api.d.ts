@@ -1,6 +1,6 @@
-import { c as isRecord } from "../../record-coerce-Df4UCOH5.js";
-import { n as ControlUiLinkReaderDetailParams, r as ControlUiLinkReaderDocument } from "../../control-ui-link-reader-DaJ2Fr9p.js";
-import "../../control-ui-link-reader-CZZT_gMB.js";
+import { c as isRecord } from "../../record-coerce-B2C3dtb8.js";
+import { n as ControlUiLinkReaderDetailParams, r as ControlUiLinkReaderDocument } from "../../control-ui-link-reader-CeKiQIM5.js";
+import "../../control-ui-link-reader-B8rfRy12.js";
 export declare const GITHUB_API_ORIGIN = "https://api.github.com";
 export declare const GITHUB_API_BASE_URL = "https://api.github.com";
 export declare const GITHUB_GRAPHQL_URL: string;
@@ -43,7 +43,6 @@ export declare function fetchGitHubApi(rawUrl: string, fetchImpl: typeof fetch, 
 }, apiBaseUrl?: string, redirect?: "follow" | "manual"): Promise<Response>;
 export declare function discardResponse(response: Response): Promise<void>;
 export declare function readBoundedResponse(response: Response, maxBytes: number): Promise<Buffer>;
-/** GraphQL can report failed queries and exhausted quota in an HTTP 200 response. */
 export declare function readGitHubGraphQLResponse(response: Response, fetchImpl: typeof fetch, token: string, maxBytes?: number): Promise<unknown>;
 export declare function withOptionalGitHubAuth<T>(token: string | undefined, request: (token: string | undefined) => Promise<T>): Promise<T>;
 export declare function readGitHubJsonResponse(response: Response, maxBytes?: number): Promise<unknown>;
@@ -51,15 +50,14 @@ type GitHubJsonPage = {
   value: unknown;
   link: string | null;
 };
-/** Revalidate every GET; only GitHub's 304 permits reuse, never a local TTL. */
 export declare function fetchGitHubJsonPage(rawUrl: string, fetchImpl: typeof fetch, token?: string, options?: {
   maxBytes?: number;
   apiBaseUrl?: string;
   beforeRedirect?: (url: URL) => Promise<void>;
   identity?: Parameters<typeof fetchGitHubApi>[4];
   signal?: AbortSignal;
+  project?: (value: unknown) => unknown;
 }): Promise<GitHubJsonPage>;
-/** Optional host credentials can retry public reads anonymously; never share their validators. */
 export declare function fetchGitHubJson(rawUrl: string, fetchImpl: typeof fetch, token?: string, maxBytes?: number, apiBaseUrl?: string): Promise<unknown>;
 type GitHubItemTarget = {
   kind: "issue" | "pull";
@@ -83,22 +81,15 @@ type GitHubJobTarget = {
 type GitHubReadTarget = GitHubTarget | GitHubJobTarget;
 export declare function parseGitHubReadTarget(value: unknown): GitHubReadTarget | null;
 export declare function parseGitHubTarget(value: unknown): GitHubTarget | null;
-/** Host-prepared read identity; the plugin never discovers or selects managed credentials. */
 type ControlUiGitHubPreviewIdentity = {
   token: string | undefined;
   cacheScope: string;
-  /** Host service/env credentials may retry a stale HTTP 401 anonymously. */
   optionalAuth?: true;
   stale?: true;
   signal?: AbortSignal;
   revalidate: () => Promise<void>;
   assertSelected: () => void;
 };
-/**
- * One co-author resolved from a `Co-authored-by` trailer. Only trailers using
- * GitHub's `<id>+<login>@users.noreply.github.com` form resolve, because the id
- * yields both the login and the avatar without a per-person API lookup.
- */
 type ControlUiGitHubPreviewCoAuthor = {
   login: string;
   avatarDataUrl?: string;
@@ -107,7 +98,6 @@ type ControlUiGitHubPreview = GitHubTarget & {
   stale?: boolean;
   additions?: number;
   avatarDataUrl?: string;
-  /** Bounded to the faces the card renders; `coAuthorCount` carries the true total. */
   coAuthors?: ControlUiGitHubPreviewCoAuthor[];
   coAuthorCount?: number;
   changedFiles?: number;
@@ -123,7 +113,6 @@ type ControlUiGitHubPreview = GitHubTarget & {
   title: string;
   updatedAt: string;
 };
-/** Prepared by the host's current operator/session and selected-App admission owners. */
 type SessionGitHubReadIdentity = ControlUiGitHubPreviewIdentity & {
   host: string;
   apiBaseUrl: string;
@@ -136,7 +125,6 @@ type SessionGitHubReadIdentity = ControlUiGitHubPreviewIdentity & {
 type ControlUiGitHubPreviewTarget = GitHubTarget;
 export declare const parseControlUiGitHubPreviewTarget: typeof parseGitHubTarget;
 export declare function loadControlUiGitHubPreview(target: ControlUiGitHubPreviewTarget, identity?: ControlUiGitHubPreviewIdentity, fetchImpl?: typeof fetch, refresh?: boolean): Promise<ControlUiGitHubPreview>;
-/** Foreground session reads finish inline; no background refresh outlives caller authority. */
 export declare function loadSessionGitHubPreview(target: ControlUiGitHubPreviewTarget, identity: SessionGitHubReadIdentity, fetchImpl?: typeof fetch): Promise<ControlUiGitHubPreview>;
 type GitHubComment = NonNullable<ControlUiLinkReaderDocument["comments"]>[number];
 type GitHubFile = NonNullable<ControlUiLinkReaderDocument["files"]>[number];

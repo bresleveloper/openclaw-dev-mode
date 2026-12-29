@@ -1,0 +1,2 @@
+import{n as e}from"./rolldown-runtime-BWaJ3C7D.js";import{G as t,I as n,_t as r}from"./_5____________________.js";function i(){return(i=e((()=>{})))()}function a(e){let t=document.title,i;r(()=>{i!==void 0&&document.title===i&&(document.title=t)}),n(e,e=>{document.title=e,i=e})}function o(){return(o=e((()=>{t()})))()}export{o as n,i as r,a as t};
+//# sourceMappingURL=document-title-B-k0U6BI.js.map

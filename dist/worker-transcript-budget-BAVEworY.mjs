@@ -1,0 +1,3 @@
+import{a as WORKER_PROTOCOL_MAX_MEDIA_PAYLOAD_BYTES}from"./worker-protocol-primitives-BTWptKeO.mjs";
+//!packages/gateway-protocol/src/worker-transcript-budget.ts
+function isWorkerTranscriptFrameWithinBudget(e){try{return Buffer.byteLength(JSON.stringify(e),`utf8`)<=WORKER_PROTOCOL_MAX_MEDIA_PAYLOAD_BYTES}catch{return false}}function takeFittingWorkerTranscriptBatch(e){const t=[];try{let n=Buffer.byteLength(JSON.stringify({...e,params:{...e.params,messages:[]}}),`utf8`);for(const r of e.params.messages){n+=Buffer.byteLength(JSON.stringify(r),`utf8`)+(t.length>0?1:0);if(n>26214400)break;t.push(r)}}catch{}return t}export{takeFittingWorkerTranscriptBatch as n,isWorkerTranscriptFrameWithinBudget as t};

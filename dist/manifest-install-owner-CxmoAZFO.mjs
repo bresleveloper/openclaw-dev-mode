@@ -1,0 +1,3 @@
+import{i as createPluginInstallOwnerMetadata}from"./plugin-lifecycle-trace-Z_5VJQgk.mjs";
+//!src/plugins/manifest-install-owner.ts
+const{record:recordPluginManifestInstallOwner,resolve:resolvePluginManifestInstallOwner,isAmbiguous:isPluginManifestInstallOwnerAmbiguous}=createPluginInstallOwnerMetadata(`openclaw.pluginManifestInstallOwner`,false);export{recordPluginManifestInstallOwner as n,resolvePluginManifestInstallOwner as r,isPluginManifestInstallOwnerAmbiguous as t};

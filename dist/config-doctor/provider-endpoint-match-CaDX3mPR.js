@@ -1,0 +1,2 @@
+//!src/plugins/provider-endpoint-match.ts
+function hostMatchesSuffix(e,t){if(!t)return false;return t.startsWith(`.`)||t.startsWith(`-`)?e.endsWith(t):e===t||e.endsWith(`.${t}`)}function matchesPluginProviderEndpoint(e,t){return(e.hosts??[]).includes(t.host)||(e.hostSuffixes??[]).some(e=>hostMatchesSuffix(t.host,e))||Boolean(t.normalizedBaseUrl&&e.baseUrls?.includes(t.normalizedBaseUrl))}export{matchesPluginProviderEndpoint as t};

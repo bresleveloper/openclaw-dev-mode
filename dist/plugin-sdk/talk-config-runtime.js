@@ -1,1 +1,1 @@
-import{a as resolveActiveTalkProviderConfig}from"../talk-DioM6xS-.mjs";import"../talk-config-runtime-BtLbW9_2.mjs";export{resolveActiveTalkProviderConfig};
+import{a as resolveActiveTalkProviderConfig}from"../talk-CQcugULu.mjs";import"../talk-config-runtime-BV-a4R_u.mjs";export{resolveActiveTalkProviderConfig};

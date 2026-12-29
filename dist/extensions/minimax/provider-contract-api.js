@@ -1,1 +1,1 @@
-import{n as createMinimaxProvider,r as minimaxAuthMethodMetadata,t as createMinimaxPortalProvider}from"../../provider-contract-api-BZg0qPiL.mjs";export{createMinimaxPortalProvider,createMinimaxProvider,minimaxAuthMethodMetadata};
+import{n as createMinimaxProvider,r as minimaxAuthMethodMetadata,t as createMinimaxPortalProvider}from"../../provider-contract-api-DNjMIO2y.mjs";export{createMinimaxPortalProvider,createMinimaxProvider,minimaxAuthMethodMetadata};

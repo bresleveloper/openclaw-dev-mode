@@ -1,7 +1,6 @@
 Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
 let openclaw_plugin_sdk_secret_input = require("openclaw/plugin-sdk/secret-input");
 // extensions/msteams/configured-state.ts
-/** Mirror Teams auth-mode requirements without loading the Azure SDK or full channel. */
 function hasConfiguredMSTeamsChannelState(params) {
 	const config = params.cfg.channels?.msteams;
 	if (config?.enabled === false) return false;

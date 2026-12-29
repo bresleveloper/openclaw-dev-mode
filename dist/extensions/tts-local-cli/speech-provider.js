@@ -1,1 +1,1 @@
-import{t as buildCliSpeechProvider}from"../../speech-provider-DZUJGxQ3.mjs";export{buildCliSpeechProvider};
+import{t as buildCliSpeechProvider}from"../../speech-provider-B-AOcYJ6.mjs";export{buildCliSpeechProvider};

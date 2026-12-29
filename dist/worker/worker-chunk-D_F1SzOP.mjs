@@ -1,1 +1,0 @@
-import{n as e,r as t,t as n}from"./worker-chunk-C3ksSaX_.mjs";e();export{n as detectBrowserOpenSupport,t as openUrl};

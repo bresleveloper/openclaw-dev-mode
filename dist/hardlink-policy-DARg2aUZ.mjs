@@ -1,0 +1,3 @@
+import{w as resolveIsNixMode}from"./paths-DOTJeWVv.mjs";import{a as pluginCacheRealpathSync}from"./plugin-cache-files-CdhGRK73.mjs";import path from"node:path";
+//!src/plugins/hardlink-policy.ts
+const NIX_STORE_ROOT=`/nix/store`;function isNixStorePluginRoot(e){const t=pluginCacheRealpathSync(e)??path.resolve(e);return t===NIX_STORE_ROOT||t.startsWith(`${NIX_STORE_ROOT}/`)}function isTrustedNixStorePluginRoot(e){return resolveIsNixMode(e.env)&&isNixStorePluginRoot(e.rootDir)}function shouldRejectHardlinkedPluginFiles(e){return e.origin!==`bundled`&&!isTrustedNixStorePluginRoot(e)}export{shouldRejectHardlinkedPluginFiles as n,isTrustedNixStorePluginRoot as t};

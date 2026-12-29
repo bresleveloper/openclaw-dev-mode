@@ -1,0 +1,3 @@
+import{n as resolveConfiguredBindingRecord,r as resolveConfiguredBindingRecordBySessionKey}from"./configured-binding-registry-DpZNomBh.mjs";import{a as resolveConfiguredAcpBindingSpecFromRecord}from"./persistent-bindings.types-DfHxje7d.mjs";
+//!src/acp/persistent-bindings.resolve.ts
+function resolveConfiguredAcpBindingRecord(e){const t=resolveConfiguredBindingRecord(e);if(!t)return null;const n=resolveConfiguredAcpBindingSpecFromRecord(t.record);return n?{spec:n,record:t.record}:null}function resolveConfiguredAcpBindingSpecBySessionKey(e){const t=resolveConfiguredBindingRecordBySessionKey(e);return t?resolveConfiguredAcpBindingSpecFromRecord(t.record):null}export{resolveConfiguredAcpBindingSpecBySessionKey as n,resolveConfiguredAcpBindingRecord as t};

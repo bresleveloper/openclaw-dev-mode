@@ -1,0 +1,3 @@
+import{a as readPackageVersion}from"./package-json-BpIJeFDw.mjs";import{n as readBuiltGatewayBuildId}from"./update-git-runtime-C4xiaifY.mjs";
+//!src/cli/update-cli/update-command-package-identity.ts
+async function readPackageUpdateIdentity(e){const[t,n]=await Promise.all([readPackageVersion(e),readBuiltGatewayBuildId(e)]);return{version:t,...n?{buildId:n}:{}}}export{readPackageUpdateIdentity as t};

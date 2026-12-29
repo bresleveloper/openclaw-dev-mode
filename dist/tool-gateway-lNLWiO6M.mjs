@@ -1,0 +1,2 @@
+//!src/meeting-bot/tool-gateway.ts
+async function callMeetingToolGateway(e){const{method:t,params:n,timeoutMs:r,scopes:i}=e;try{if(e.gateway)return await e.gateway.request(t,n,{timeoutMs:r,scopes:i});const{callGatewayFromCli:a}=await e.loadGatewayCli();return await a(t,{json:true,timeout:String(r)},n,{progress:false,scopes:i})}catch(e){const t=e&&typeof e===`object`&&`details`in e?e.details:void 0;if(t&&typeof t===`object`)return t;throw e}}export{callMeetingToolGateway as t};

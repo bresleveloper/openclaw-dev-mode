@@ -1,0 +1,2 @@
+//!src/gateway/session-companion-errors.ts
+var SessionCompanionAskError=class extends Error{constructor(e,t,n){super(t);this.reason=e;this.retryAfterMs=n;this.name=`SessionCompanionAskError`}};export{SessionCompanionAskError as t};

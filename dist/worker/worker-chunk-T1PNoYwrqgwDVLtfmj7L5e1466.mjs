@@ -1,0 +1,1 @@
+import{n as e,t}from"./worker-chunk-vBV-FxeFxWg0waT6Zg_UB2.mjs";t();export{e as runAutoUpdateCommand};

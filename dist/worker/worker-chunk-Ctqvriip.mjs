@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Du4wjDfF.mjs";var t;function init_runtime_state_key(){return(init_runtime_state_key=e((()=>{t=Symbol.for(`openclaw.pluginRegistryState`)})))()}export{init_runtime_state_key as n,t};

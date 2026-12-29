@@ -1,0 +1,1 @@
+import{n as e,t}from"./worker-chunk-xt61q1Q0V-K0IXx2R2dUEF.mjs";e();export{t as canvasHandlers};

@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";function worktreeSnapshotBase(e,t){return e.startsWith(`refs/openclaw/snapshots/clean-v1/`)?t:`${t}^`}var t=e((()=>{}));export{worktreeSnapshotBase as n,t};

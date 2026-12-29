@@ -1,5 +1,5 @@
-import { a as BYTEPLUS_PROVIDER_CATALOG, o as openclaw_plugin_default } from "./.setup/models-OLdcJ20o.mjs";
-import { buildBytePlusVideoGenerationProvider } from "./video-generation-provider.js";
+import { a as BYTEPLUS_PROVIDER_CATALOG, o as openclaw_plugin_default } from "./.setup/models-W4JBjga2.mjs";
+import { t as buildBytePlusVideoGenerationProvider } from "./.setup/video-generation-provider-siieWuAx.mjs";
 import { buildOpenAICompatibleProviderFamilyCatalog } from "openclaw/plugin-sdk/provider-catalog-live-runtime";
 import { readManifestProviderDefaultModelRef } from "openclaw/plugin-sdk/provider-catalog-shared";
 import { defineSingleProviderPluginEntry } from "openclaw/plugin-sdk/provider-entry";

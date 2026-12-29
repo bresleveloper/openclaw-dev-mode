@@ -1,0 +1,3 @@
+import{t as McpSessionInputRefusalError}from"./mcp-error-B8J_sYdr.mjs";import{n as mcpCallToolResultSchema}from"./mcp-sdk-compatibility-N9MQB7na.mjs";import{Client}from"@modelcontextprotocol/client";
+//!src/agents/mcp-tool-call.ts
+function hasExplicitSchema(e){return e[1]!==void 0&&`~standard`in e[1]}var SessionMcpClient=class extends Client{_getRequestHandler(e){throw new McpSessionInputRefusalError(e)}request(...e){if(hasExplicitSchema(e))return super.request(...e);const[t,n]=e;if(t.method===`tools/call`)return super.request(t,mcpCallToolResultSchema,n);return super.request(t,n)}};export{Client,SessionMcpClient};

@@ -4,6 +4,7 @@
     "memory"
   ],
   "doctorContract": {
+    "configRepair": true,
     "stateMigrations": [
       {
         "id": "memory-wiki-compiled-cache-file-cleanup"
@@ -30,7 +31,8 @@
   ],
   "catalog": {
     "featured": true,
-    "order": 30
+    "order": 30,
+    "sidebar": true
   },
   "contracts": {
     "tools": [
@@ -241,9 +243,6 @@
           },
           "vaultName": {
             "type": "string"
-          },
-          "openAfterWrites": {
-            "type": "boolean"
           }
         }
       },
@@ -262,9 +261,6 @@
             "type": "boolean"
           },
           "readMemoryArtifacts": {
-            "type": "boolean"
-          },
-          "indexDreamReports": {
             "type": "boolean"
           },
           "indexDailyNotes": {
@@ -298,13 +294,6 @@
         "additionalProperties": false,
         "properties": {
           "autoCompile": {
-            "type": "boolean"
-          },
-          "maxConcurrentJobs": {
-            "type": "number",
-            "minimum": 1
-          },
-          "allowUrlIngest": {
             "type": "boolean"
           }
         }
@@ -343,9 +332,6 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "preserveHumanBlocks": {
-            "type": "boolean"
-          },
           "createBacklinks": {
             "type": "boolean"
           },

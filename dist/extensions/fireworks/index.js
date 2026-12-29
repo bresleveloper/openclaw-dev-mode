@@ -1,6 +1,6 @@
 import { isFireworksKimiModelId } from "./model-id.js";
-import { c as isFireworksCatalogModelId, i as FIREWORKS_DEFAULT_MODEL_ID, l as isFireworksNativeModel, n as FIREWORKS_DEFAULT_CONTEXT_WINDOW, r as FIREWORKS_DEFAULT_MAX_TOKENS, t as FIREWORKS_BASE_URL, u as openclaw_plugin_default } from "./.setup/provider-catalog-BVZMHYyD.mjs";
 import { applyFireworksConfig } from "./onboard.js";
+import { c as isFireworksCatalogModelId, i as FIREWORKS_DEFAULT_MODEL_ID, l as isFireworksNativeModel, n as FIREWORKS_DEFAULT_CONTEXT_WINDOW, r as FIREWORKS_DEFAULT_MAX_TOKENS, t as FIREWORKS_BASE_URL, u as openclaw_plugin_default } from "./.setup/provider-catalog-BHTN9nFM.mjs";
 import { resolveFireworksThinkingProfile } from "./thinking-policy.js";
 import { calculateCost, streamSimple } from "openclaw/plugin-sdk/llm";
 import { defineSingleProviderPluginEntry } from "openclaw/plugin-sdk/provider-entry";
@@ -90,13 +90,11 @@ var fireworks_default = defineSingleProviderPluginEntry({
 				});
 				return transformProviderStreamMessages(stream, (message) => {
 					const usage = message.usage;
-					if (!cache || usage.cacheTelemetry?.state !== "unavailable" || usage.input + usage.cacheRead + usage.cacheWrite !== cache.prompt) return;
+					if (!cache || usage.cacheTelemetry?.state !== "unavailable" || usage.input + usage.cacheRead + usage.cacheWrite !== cache.prompt || cache.read > usage.input) return;
 					usage.input -= cache.read;
 					usage.cacheRead = cache.read;
 					usage.cacheTelemetry = { state: "available" };
-					const billedTotal = usage.cost.total;
 					calculateCost(model, usage);
-					if (usage.cost.totalOrigin === "provider-billed") usage.cost.total = billedTotal;
 				});
 			};
 		},

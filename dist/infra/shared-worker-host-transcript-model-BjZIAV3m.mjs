@@ -1,0 +1,1 @@
+const e=`openclaw`;function isTranscriptArtifactProvider(t){return t===e}export{isTranscriptArtifactProvider as n,e as t};

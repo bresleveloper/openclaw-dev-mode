@@ -1,0 +1,3 @@
+import{g as resolveConfiguredAgentId,p as resolveAgentWorkspaceDir,u as resolveAgentOperationAgentId}from"./agent-scope-config-Qar6YT9W.mjs";import"./agent-scope-DO1zAwOL.mjs";
+//!src/commands/channel-setup/owner.ts
+function resolveChannelSetupOwner(e,t){const n=t?.trim();if(t!==void 0&&!n)throw new Error(`--agent must not be blank`);const r=resolveConfiguredAgentId(e,n??resolveAgentOperationAgentId(e,void 0,{surface:`channel plugin discovery`,hint:`Pass --agent <id> to channels commands or set agents.defaults.systemAgent.agentId.`}));return{agentId:r,workspaceDir:resolveAgentWorkspaceDir(e,r)}}export{resolveChannelSetupOwner as t};

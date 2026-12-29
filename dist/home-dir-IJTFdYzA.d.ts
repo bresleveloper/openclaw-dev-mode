@@ -1,0 +1,10 @@
+import { r as OpenClawConfig } from "./types.openclaw-aZt8pS9q.js";
+import "./types-DL8oiY2y.js";
+declare function resolveStateDir(env?: NodeJS.ProcessEnv, homedir?: () => string): string;
+declare let STATE_DIR: string;
+declare function resolveConfigPath(env?: NodeJS.ProcessEnv, stateDir?: string, homedir?: () => string): string;
+declare function resolveOAuthDir(env?: NodeJS.ProcessEnv, stateDir?: string): string;
+declare function resolveGatewayPort(cfg?: OpenClawConfig, env?: NodeJS.ProcessEnv): number;
+declare function resolveRequiredHomeDir(env?: NodeJS.ProcessEnv, homedir?: () => string): string;
+declare function resolveUserPath(input: string, env?: NodeJS.ProcessEnv, homedir?: () => string): string;
+export { resolveGatewayPort as a, resolveConfigPath as i, resolveUserPath as n, resolveOAuthDir as o, STATE_DIR as r, resolveStateDir as s, resolveRequiredHomeDir as t };

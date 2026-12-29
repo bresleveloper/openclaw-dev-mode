@@ -1,7 +1,6 @@
 import { asFiniteNumberInRange, asOptionalRecord } from "openclaw/plugin-sdk/string-coerce-runtime";
 import { normalizeModelPricingCatalog } from "openclaw/plugin-sdk/model-catalog-pricing";
 // extensions/chutes/pricing-api.ts
-/** Chutes publishes numeric USD-per-million rates, not OpenRouter's per-token strings. */
 function normalizeChutesModelPricing(value) {
 	const pricing = asOptionalRecord(value);
 	const input = asFiniteNumberInRange(pricing?.prompt, { min: 0 });

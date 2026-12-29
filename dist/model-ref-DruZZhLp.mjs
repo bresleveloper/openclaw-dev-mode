@@ -1,0 +1,2 @@
+//!extensions/ollama/src/model-ref.ts
+const MAX_MODEL_REF_LENGTH=512;function normalizeModelRef(e){const t=typeof e===`string`?e.trim():``;return t&&t.length<=MAX_MODEL_REF_LENGTH&&!/[\s\p{Cc}]/u.test(t)?t:void 0}export{normalizeModelRef as t};

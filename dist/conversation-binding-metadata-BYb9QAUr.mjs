@@ -1,0 +1,2 @@
+//!src/plugins/conversation-binding-metadata.ts
+function isPluginOwnedBindingMetadata(e){if(!e||typeof e!==`object`)return false;const t=e;return t.pluginBindingOwner===`plugin`&&typeof t.pluginId===`string`&&typeof t.pluginRoot===`string`}function isPluginOwnedSessionBindingRecord(e){return isPluginOwnedBindingMetadata(e?.metadata)}export{isPluginOwnedSessionBindingRecord as n,isPluginOwnedBindingMetadata as t};

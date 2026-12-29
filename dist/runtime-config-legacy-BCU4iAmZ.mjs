@@ -1,0 +1,3 @@
+import{t as warnSessionPersistenceDeprecation}from"./session-persistence-deprecation-B2vTC_ve.mjs";import{r as loadConfig}from"./io.runtime-BwlFV_Ix.mjs";import{o as pluginInstanceInvocation}from"./plugin-instance-invocation-D1kR83Zp.mjs";
+//!src/plugin-sdk/runtime-config-legacy.ts
+function getRuntimeConfig(e){warnSessionPersistenceDeprecation(`getRuntimeConfig`,`readRuntimeConfig after awaiting captureRuntimeConfigAsyncReader()()`,{pluginId:pluginInstanceInvocation.getStore()?.instance.pluginId,family:`runtime-config`});return loadConfig(e)}export{getRuntimeConfig as t};

@@ -15,6 +15,10 @@
     "minimax",
     "minimax-portal"
   ],
+  "providerNames": {
+    "minimax": "MiniMax",
+    "minimax-portal": "MiniMax Coding Plan"
+  },
   "modelCatalog": {
     "discovery": {
       "minimax": "runtime",
@@ -154,6 +158,14 @@
     "usageProviders": [
       "minimax"
     ]
+  },
+  "videoGenerationProviderMetadata": {
+    "minimax": {
+      "referenceAudioInputs": true
+    },
+    "minimax-portal": {
+      "referenceAudioInputs": true
+    }
   },
   "mediaUnderstandingProviderMetadata": {
     "minimax": {

@@ -1,1 +1,1 @@
-import{n as resolveOpenRouterVideoModelCapabilities,t as listOpenRouterVideoModelCatalog}from"../../video-model-catalog-d8rT_Knf.mjs";export{listOpenRouterVideoModelCatalog,resolveOpenRouterVideoModelCapabilities};
+import{n as listOpenRouterVideoModelCatalog,r as resolveOpenRouterVideoModelCapabilities,t as listOpenRouterImageModelCatalog}from"../../video-model-catalog-B4C_l111.mjs";export{listOpenRouterImageModelCatalog,listOpenRouterVideoModelCatalog,resolveOpenRouterVideoModelCapabilities};

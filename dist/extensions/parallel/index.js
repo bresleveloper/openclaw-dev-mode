@@ -1,9 +1,9 @@
-import { n as createParallelWebSearchProvider, t as createParallelFreeWebSearchProvider } from "./.setup/parallel-free-web-search-provider-DoGZWApA.mjs";
+import { n as createParallelWebSearchProvider, t as createParallelFreeWebSearchProvider } from "./.setup/parallel-free-web-search-provider-fTEtpM-W.mjs";
 import { definePluginEntry } from "openclaw/plugin-sdk/plugin-entry";
 import { createProviderApiKeyAuthMethod } from "openclaw/plugin-sdk/provider-auth-api-key";
 import { createLazyRuntimeModule } from "openclaw/plugin-sdk/lazy-runtime";
 // extensions/parallel/src/decision-provider.ts
-const loadRuntime = createLazyRuntimeModule(() => import("./.setup/decision-provider.runtime-2QPWIK1O.mjs"));
+const loadRuntime = createLazyRuntimeModule(() => import("./.setup/decision-provider.runtime-DiDIunDh.mjs"));
 function buildParallelDecisionProvider() {
 	return {
 		id: "parallel",

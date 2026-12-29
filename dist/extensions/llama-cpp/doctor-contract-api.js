@@ -1,0 +1,3 @@
+import{n as preserveLlamaCppEmbeddingModel}from"../../embedding-config-BfotADwZ.mjs";
+//!extensions/llama-cpp/doctor-contract-api.ts
+function normalizeCompatibilityConfig({cfg:e}){const t=preserveLlamaCppEmbeddingModel(e);return{config:t,changes:t===e?[]:[`Preserved existing local embedding spaces by explicitly selecting EmbeddingGemma 300M for implicit models. To opt in, select EmbeddingGemma 2 with a compatible runtime and rebuild affected indexes.`]}}export{normalizeCompatibilityConfig};

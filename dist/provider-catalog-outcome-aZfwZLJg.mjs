@@ -1,0 +1,3 @@
+import{r as normalizeProviderId}from"./provider-id-A-8WTtLA.mjs";
+//!src/plugins/provider-catalog-outcome.ts
+function resolveProviderCatalogFailure(e,t){return t===401||t===403?{...e,status:`auth-rejected`,rejectionScope:`catalog`}:{...e,status:`unavailable`}}function isModelInCredentialListing(e,t){const n=normalizeProviderId(t.provider);return(e??[]).some(e=>e.status===`ready`&&e.profileId===t.profileId&&normalizeProviderId(e.provider)===n&&(e.listedModelIds??e.modelIdCatalog?.modelIds)?.includes(t.modelId))}export{resolveProviderCatalogFailure as n,isModelInCredentialListing as t};

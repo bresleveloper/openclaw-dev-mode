@@ -1,0 +1,1 @@
+import{t as readPackageUpdateIdentity}from"./update-command-package-identity-BVvVD82w.mjs";export{readPackageUpdateIdentity};

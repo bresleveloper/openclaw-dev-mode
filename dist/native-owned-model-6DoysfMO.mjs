@@ -1,0 +1,1 @@
+import{n as resolveNativeOwnedRuntimeModel,t as nativeModelCatalogEntry}from"./native-owned-model-Bf5GDlkZ.mjs";export{nativeModelCatalogEntry,resolveNativeOwnedRuntimeModel};

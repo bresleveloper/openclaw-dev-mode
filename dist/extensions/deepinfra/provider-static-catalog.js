@@ -1,5 +1,5 @@
-import { t as openclaw_plugin_default } from "./.setup/openclaw.plugin-DMCTN2sM.mjs";
 import { DEEPINFRA_BASE_URL } from "./media-models.js";
+import { t as openclaw_plugin_default } from "./.setup/openclaw.plugin-CkQLVT5W.mjs";
 import { buildManifestModelProviderConfig } from "openclaw/plugin-sdk/provider-model-metadata";
 // extensions/deepinfra/provider-static-catalog.ts
 const DEEPINFRA_MANIFEST_PROVIDER = buildManifestModelProviderConfig({

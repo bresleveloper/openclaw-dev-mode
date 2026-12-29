@@ -1,0 +1,1 @@
+const e=`HEARTBEAT_OK`,t=`NO_REPLY`;function isSilentReplyText(e){let t=e?.trim();return t?.length===8&&t.toUpperCase()===`NO_REPLY`}export{t as n,isSilentReplyText as r,e as t};

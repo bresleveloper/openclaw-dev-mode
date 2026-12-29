@@ -1,0 +1,2 @@
+//!src/auto-reply/transcript-command.ts
+const transcriptCommand=Symbol.for(`openclaw.transcriptCommand`);function markTranscriptCommand(e,t){e[transcriptCommand]??=t}function isTranscriptCommand(e,t=e.commandText){return e[transcriptCommand]??(e.Transcript!==void 0&&t===e.Transcript.replace(/\\n/g,` `).trim())}export{markTranscriptCommand as n,isTranscriptCommand as t};

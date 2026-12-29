@@ -1,0 +1,2 @@
+import{n as e,r as t}from"./rolldown-runtime-BWaJ3C7D.js";import"./control-ui-boot-chat-styles-DUEGNH37.js";import{f as n,m as r,p as i}from"./control-ui-boot-chat-BJKuzesu.js";var a=t({renderOwnerKey:()=>o,renderSolid:()=>n,retainOnNavigate:()=>!0}),o;function s(){return(s=e((()=>{i(),o=r})))()}export{a as n,s as t};
+//# sourceMappingURL=chat-route-entry--7pYD1nI.js.map

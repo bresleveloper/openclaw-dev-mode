@@ -1,0 +1,2 @@
+import{n as e}from"./rolldown-runtime-BWaJ3C7D.js";function t(e,t,n){if(n!==void 0)return{...e,[t]:n};let{[t]:r,...i}=e;return i}function n(e,t){return Object.hasOwn(e,t)?e[t]:void 0}var r;function i(){return(i=e((()=>{r=class{constructor(e){this.publish=e,this.edits={},this.bases={}}replace(e,n,r){this.edits=t(this.edits,e,n),this.bases=t(this.bases,e,r),this.publish()}clear(){this.edits={},this.bases={},this.publish()}}})))()}export{i as n,n as r,r as t};
+//# sourceMappingURL=settings-drafts-DWUBEbYB.js.map

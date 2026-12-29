@@ -1,1 +1,0 @@
-import{n as assertAppContainerSpawnSupported,t as AppContainerSpawnUnsupportedError}from"./windows-appcontainer-spawn-CXgMxC4D.mjs";export{AppContainerSpawnUnsupportedError,assertAppContainerSpawnSupported};

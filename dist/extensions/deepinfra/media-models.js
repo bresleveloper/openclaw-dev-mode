@@ -1,9 +1,8 @@
-import { t as openclaw_plugin_default } from "./.setup/openclaw.plugin-DMCTN2sM.mjs";
+import { t as openclaw_plugin_default } from "./.setup/openclaw.plugin-CkQLVT5W.mjs";
 import { normalizeOptionalString } from "openclaw/plugin-sdk/string-coerce-runtime";
 // extensions/deepinfra/media-models.ts
 const DEEPINFRA_BASE_URL = openclaw_plugin_default.modelCatalog.providers.deepinfra.baseUrl;
 const DEFAULT_DEEPINFRA_IMAGE_SIZE = "1024x1024";
-const DEFAULT_DEEPINFRA_TTS_VOICE = "af_bella";
 const DEEPINFRA_VIDEO_ASPECT_RATIOS = [
 	"16:9",
 	"4:3",
@@ -40,4 +39,4 @@ function normalizeDeepInfraModelRef(model, fallback) {
 function normalizeDeepInfraBaseUrl(value, fallback = DEEPINFRA_BASE_URL) {
 	return (normalizeOptionalString(value) ?? fallback).replace(/\/+$/u, "");
 }
-export { DEEPINFRA_BASE_URL, DEEPINFRA_EMBED_FALLBACK_MODELS, DEEPINFRA_IMAGE_FALLBACK_MODELS, DEEPINFRA_STT_FALLBACK_MODELS, DEEPINFRA_TTS_FALLBACK_MODELS, DEEPINFRA_VIDEO_ASPECT_RATIOS, DEEPINFRA_VIDEO_DURATIONS, DEEPINFRA_VIDEO_FALLBACK_MODELS, DEEPINFRA_VLM_FALLBACK_MODELS, DEFAULT_DEEPINFRA_IMAGE_SIZE, DEFAULT_DEEPINFRA_TTS_VOICE, normalizeDeepInfraBaseUrl, normalizeDeepInfraModelRef };
+export { DEEPINFRA_BASE_URL, DEEPINFRA_EMBED_FALLBACK_MODELS, DEEPINFRA_IMAGE_FALLBACK_MODELS, DEEPINFRA_STT_FALLBACK_MODELS, DEEPINFRA_TTS_FALLBACK_MODELS, DEEPINFRA_VIDEO_ASPECT_RATIOS, DEEPINFRA_VIDEO_DURATIONS, DEEPINFRA_VIDEO_FALLBACK_MODELS, DEEPINFRA_VLM_FALLBACK_MODELS, DEFAULT_DEEPINFRA_IMAGE_SIZE, normalizeDeepInfraBaseUrl, normalizeDeepInfraModelRef };

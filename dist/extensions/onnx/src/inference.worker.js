@@ -45,7 +45,7 @@ async function handle(request) {
 		if (!cache) {
 			let implementation;
 			try {
-				implementation = await import("../.setup/model-loader-DDsav9p5.mjs");
+				implementation = await import("../.setup/model-loader-DB-jD-d2.mjs");
 			} catch {
 				throw new OnnxWorkerError("dependency-unavailable");
 			}

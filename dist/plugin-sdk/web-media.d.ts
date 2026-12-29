@@ -1,3 +1,3 @@
-import { a as LocalMediaAccessError, d as optimizeImageToPng, i as optimizeImageToJpeg, n as loadWebMedia, o as LocalMediaAccessErrorCode, r as loadWebMediaRaw, t as WebMediaResult } from "../web-media-BZaKJeDp.js";
-import { r as getDefaultMediaLocalRoots } from "../local-roots-Gho-Thf_.js";
+import { g as LocalMediaAccessErrorCode, h as LocalMediaAccessError, i as optimizeImageToJpeg, l as optimizeImageToPng, n as loadWebMedia, r as loadWebMediaRaw, t as WebMediaResult } from "../web-media-Cje1wGde.js";
+import { r as getDefaultMediaLocalRoots } from "../local-roots-DR0BXCrJ.js";
 export { LocalMediaAccessError, type LocalMediaAccessErrorCode, type WebMediaResult, getDefaultMediaLocalRoots as getDefaultLocalRoots, loadWebMedia, loadWebMediaRaw, optimizeImageToJpeg, optimizeImageToPng };

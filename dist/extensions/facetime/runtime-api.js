@@ -1,7 +1,8 @@
-import { c as installFaceTimeDriver, d as validateFaceTimeConfig, i as ensureHelperArtifacts, n as firstLine, r as ensureCaptureBinary, t as runFaceTimeSetup, u as resolveFaceTimeConfig } from "./.setup/setup-ByISvnBj.mjs";
+import { a as isIncomingRingingCall, c as isVerifiedFaceTimeTransport, d as normalizeFaceTimeHandle, f as resolveAuthorizedFaceTimeCaller, i as isEndedCall, l as isVerifiedFaceTimeTransportEvidence, n as isActiveCall, o as isOutgoingRingingCall, r as isAuthorizedFaceTimeHandle, s as isUnknownCallStatus, u as normalizeFaceTimeCallEvent } from "./.setup/call-events-CDxAGzp-.mjs";
+import { c as installFaceTimeDriver, d as validateFaceTimeConfig, i as ensureHelperArtifacts, n as firstLine, r as ensureCaptureBinary, t as runFaceTimeSetup, u as resolveFaceTimeConfig } from "./.setup/setup-Mvbu3V7U.mjs";
 import { formatErrorMessage } from "openclaw/plugin-sdk/error-runtime";
 import { REALTIME_VOICE_AGENT_CONSULT_TOOL_NAME, REALTIME_VOICE_AUDIO_FORMAT_PCM16_24KHZ, buildRealtimeVoiceAgentCancelProviderResult, buildRealtimeVoiceAgentConsultPolicyInstructions, buildRealtimeVoiceAgentConsultWorkingResponse, consultRealtimeVoiceAgent, createRealtimeVoiceBridgeSession, createTalkSessionController, getRealtimeVoiceProvider, recordRealtimeVoiceTranscript, recordTalkObservabilityEvent, resolveConfiguredRealtimeVoiceProviderAsync, resolveRealtimeVoiceAgentConsultTools, resolveRealtimeVoiceAgentConsultToolsAllow } from "openclaw/plugin-sdk/realtime-voice";
-import { asBoolean, asFiniteNumber, asRecord, normalizeOptionalString } from "openclaw/plugin-sdk/string-coerce-runtime";
+import { asFiniteNumber, asRecord, normalizeOptionalString } from "openclaw/plugin-sdk/string-coerce-runtime";
 import { resolve } from "node:path";
 import { constants, existsSync } from "node:fs";
 import { access } from "node:fs/promises";
@@ -16,148 +17,6 @@ import { parseAgentSessionKey, resolveAgentIdFromSessionKey } from "openclaw/plu
 import { resolveConfiguredSecretInputString } from "openclaw/plugin-sdk/secret-input-runtime";
 import { resolveRealtimeVoiceAgentContextInstructions } from "openclaw/plugin-sdk/realtime-bootstrap-context";
 import { raceWithTimeout } from "openclaw/plugin-sdk/time-runtime";
-// extensions/facetime/src/call-events.ts
-const TU_CALL_STATUS = {
-	outgoingCreated: 0,
-	active: 1,
-	outgoingRinging: 3,
-	incomingRinging: 4,
-	disconnected: 6
-};
-function readFiniteNumber(value) {
-	return asFiniteNumber(typeof value === "string" ? Number(value) : value);
-}
-function readInteger(value) {
-	const number = readFiniteNumber(value);
-	return Number.isInteger(number) ? number : void 0;
-}
-function normalizeCallTransport(value) {
-	const transport = asRecord(value);
-	const base = {
-		classifierVersion: "tu-provider-v1",
-		service: readFiniteNumber(transport.service),
-		faceTimeTransportType: readFiniteNumber(transport.facetime_transport_type ?? transport.faceTimeTransportType),
-		providerClassified: asBoolean(transport.provider_classified ?? transport.providerClassified),
-		providerIsFaceTime: asBoolean(transport.provider_is_facetime ?? transport.providerIsFaceTime),
-		providerIsTelephony: asBoolean(transport.provider_is_telephony ?? transport.providerIsTelephony),
-		isUsingBaseband: asBoolean(transport.is_using_baseband ?? transport.isUsingBaseband),
-		isWifiCall: asBoolean(transport.is_wifi_call ?? transport.isWifiCall),
-		isVoip: asBoolean(transport.is_voip ?? transport.isVoip),
-		isEmergency: asBoolean(transport.is_emergency ?? transport.isEmergency)
-	};
-	return {
-		kind: transport.kind === "facetime" && (transport.classifier_version === "tu-provider-v1" || transport.classifierVersion === "tu-provider-v1") && (base.service === 2 || base.service === 3) && base.providerClassified === true && base.providerIsFaceTime === true && base.providerIsTelephony === false && base.isUsingBaseband === false && base.isWifiCall === false && base.isVoip === true && base.isEmergency === false ? "facetime" : transport.kind === "cellular" ? "cellular" : "unknown",
-		classifierVersion: base.classifierVersion,
-		...base.service !== void 0 ? { service: base.service } : {},
-		...base.faceTimeTransportType !== void 0 ? { faceTimeTransportType: base.faceTimeTransportType } : {},
-		...base.providerClassified !== void 0 ? { providerClassified: base.providerClassified } : {},
-		...base.providerIsFaceTime !== void 0 ? { providerIsFaceTime: base.providerIsFaceTime } : {},
-		...base.providerIsTelephony !== void 0 ? { providerIsTelephony: base.providerIsTelephony } : {},
-		...base.isUsingBaseband !== void 0 ? { isUsingBaseband: base.isUsingBaseband } : {},
-		...base.isWifiCall !== void 0 ? { isWifiCall: base.isWifiCall } : {},
-		...base.isVoip !== void 0 ? { isVoip: base.isVoip } : {},
-		...base.isEmergency !== void 0 ? { isEmergency: base.isEmergency } : {}
-	};
-}
-const handleValueKeys = /* @__PURE__ */ new Set([
-	"address",
-	"email",
-	"emailAddress",
-	"handle",
-	"normalizedValue",
-	"phoneNumber",
-	"unformattedPhoneNumber",
-	"value"
-]);
-function collectHandleCandidates(value, candidates = [], seen = /* @__PURE__ */ new Set()) {
-	const direct = normalizeOptionalString(value);
-	if (direct) {
-		candidates.push(direct);
-		return candidates;
-	}
-	if (!value || typeof value !== "object" || seen.has(value)) return candidates;
-	seen.add(value);
-	const record = asRecord(value);
-	for (const [key, nested] of Object.entries(record)) if (handleValueKeys.has(key) || nested && typeof nested === "object") collectHandleCandidates(nested, candidates, seen);
-	return candidates;
-}
-function normalizeFaceTimeHandle(value) {
-	return collectHandleCandidates(value)[0];
-}
-function canonicalizeFaceTimeHandle(value) {
-	const stripped = value.trim().toLowerCase().replace(/^mailto:/, "").replace(/^tel:/, "").replace(/^facetime-audio:/, "").replace(/^facetime:/, "");
-	return stripped.includes("@") ? stripped : stripped.replace(/[^\d+]/g, "");
-}
-function normalizeFaceTimeCallEvent(value) {
-	const record = asRecord(value);
-	if (record.event !== "ft-call-status-changed") return;
-	const data = asRecord(record.data);
-	const callUUID = normalizeOptionalString(data.call_uuid);
-	const proxyIdentifier = normalizeOptionalString(data.proxy_identifier);
-	const conversationUUID = normalizeOptionalString(data.conversation_uuid);
-	const conversationGroupUUID = normalizeOptionalString(data.conversation_group_uuid);
-	const status = readInteger(data.call_status);
-	if (!callUUID || status === void 0) return;
-	return {
-		event: "ft-call-status-changed",
-		data: {
-			...data,
-			call_uuid: callUUID,
-			proxy_identifier: proxyIdentifier,
-			call_status: status,
-			conversation_uuid: conversationUUID,
-			conversation_group_uuid: conversationGroupUUID,
-			conversation_audio_enabled: data.conversation_audio_enabled === true,
-			conversation_video_enabled: data.conversation_video_enabled === true,
-			conversation_av_mode: readInteger(data.conversation_av_mode),
-			conversation_resolved_audio_video_mode: readInteger(data.conversation_resolved_audio_video_mode),
-			is_outgoing: data.is_outgoing === true,
-			has_ended: data.has_ended === true,
-			is_sending_audio: data.is_sending_audio === true,
-			is_sending_transmission: data.is_sending_transmission === true,
-			is_sending_video: data.is_sending_video === true,
-			is_uplink_muted: data.is_uplink_muted === true,
-			local_meter_level: readFiniteNumber(data.local_meter_level),
-			remote_meter_level: readFiniteNumber(data.remote_meter_level),
-			transport: normalizeCallTransport(data.transport)
-		}
-	};
-}
-function resolveAuthorizedFaceTimeOwner(params) {
-	if (!isVerifiedFaceTimeTransport(params.event)) return;
-	const ownerHandles = new Set(params.ownerHandles.map(canonicalizeFaceTimeHandle).filter(Boolean));
-	const senderId = collectHandleCandidates(params.event.data.handle).map(canonicalizeFaceTimeHandle).find((candidate) => ownerHandles.has(candidate));
-	if (!senderId) return;
-	return {
-		senderId,
-		senderIsOwner: true
-	};
-}
-function isVerifiedFaceTimeTransport(event) {
-	return event.data.transport?.kind === "facetime";
-}
-function isVerifiedFaceTimeTransportEvidence(value) {
-	return normalizeCallTransport(value).kind === "facetime";
-}
-function isAuthorizedFaceTimeHandle(params) {
-	const canonicalHandle = canonicalizeFaceTimeHandle(params.handle);
-	return canonicalHandle.length > 0 && params.ownerHandles.some((entry) => canonicalizeFaceTimeHandle(entry) === canonicalHandle);
-}
-function isIncomingRingingCall(event) {
-	return event.data.call_status === TU_CALL_STATUS.incomingRinging && event.data.is_outgoing !== true;
-}
-function isActiveCall(event) {
-	return event.data.call_status === TU_CALL_STATUS.active;
-}
-function isOutgoingRingingCall(event) {
-	return (event.data.call_status === TU_CALL_STATUS.outgoingCreated || event.data.call_status === TU_CALL_STATUS.outgoingRinging) && event.data.is_outgoing === true;
-}
-function isEndedCall(event) {
-	return event.data.has_ended === true || event.data.call_status === TU_CALL_STATUS.disconnected;
-}
-function isUnknownCallStatus(event) {
-	return !isIncomingRingingCall(event) && !isOutgoingRingingCall(event) && !isActiveCall(event) && !isEndedCall(event);
-}
 // extensions/facetime/helper-endpoint.json
 var host = "127.0.0.1";
 var basePort = 45670;
@@ -827,8 +686,8 @@ function resolveFaceTimeDialRequest(params) {
 	const handle = readHandle(params.handle);
 	if (!isAuthorizedFaceTimeHandle({
 		handle,
-		ownerHandles: params.ownerHandles
-	})) throw new Error("outbound FaceTime handle is not an authorized owner handle");
+		allowedCallers: params.allowedCallers
+	})) throw new Error("outbound FaceTime handle is not an allowed caller");
 	return {
 		handle,
 		mode: readMode(params.mode)
@@ -1291,8 +1150,8 @@ function startFaceTimeAudioPump(params) {
 }
 // extensions/facetime/src/talk-driver-config.ts
 const CONSULT_SYSTEM_PROMPT = [
-	"You are the configured OpenClaw agent receiving a delegated request from an authenticated owner in a private 1:1 FaceTime call.",
-	"The authenticated caller is the configured owner/user described by this agent's workspace context, including USER.md. When asked who is speaking, identify them from that workspace context without asking them to reconfirm.",
+	"You are the configured OpenClaw agent receiving a delegated request from an allowed caller in a private 1:1 FaceTime call.",
+	"Allowed callers are usually the configured owner/user described by this agent's workspace context, including USER.md. When asked who is speaking, identify them from that workspace context without asking them to reconfirm.",
 	"Use the normal workspace, memory, tools, and approval policies for this agent.",
 	"Prefer registered OpenClaw tools over exec.",
 	"When a direct tool returns usable data that answers the caller, answer immediately from that result.",
@@ -1327,7 +1186,7 @@ function buildRealtimeInstructions(params) {
 	const proxyInstructions = params.toolPolicy === "none" ? void 0 : [
 		"Mode: OpenClaw agent proxy.",
 		"You are the realtime voice surface for the same configured OpenClaw agent the owner can message directly.",
-		"The FaceTime caller is the authenticated owner/user described by the loaded workspace profile context. Recognize them from that context without asking them to reconfirm.",
+		"The FaceTime caller is an allowed caller, usually the owner/user described by the loaded workspace profile context. Recognize them from that context without asking them to reconfirm.",
 		"Answer greetings, acknowledgements, and questions about your own identity or persona directly from the loaded realtime profile context.",
 		"Do not mention a backend, supervisor, helper, or separate system. Present the result as your own work.",
 		`Delegate actions, tool work, current facts, memory, workspace context not already loaded above, and user-specific context with ${REALTIME_VOICE_AGENT_CONSULT_TOOL_NAME}.`,
@@ -1902,8 +1761,8 @@ function createFaceTimeConsultController(params) {
 			sessionKey: params.consultSessionKey,
 			spawnedBy: params.requesterSessionKey,
 			senderId: params.senderId,
-			senderIsOwner: true,
 			contextMode: "fork",
+			runner: "agent-turn",
 			messageProvider: AGENT_CONSULT_MESSAGE_PROVIDER,
 			lane: `facetime:${params.normalizedCallUUID}`,
 			runIdPrefix: `facetime:${params.normalizedCallUUID}`,
@@ -2835,12 +2694,12 @@ function createFaceTimeCallEventHandler(params) {
 		retainFaceTimeDialCallUUID(pending, event.data.call_uuid);
 		await params.persistPendingDial();
 		if (params.isStopping() || params.getPendingDial() !== pending) return;
-		const owner = pending.delivery === "cancelling" ? void 0 : resolveAuthorizedFaceTimeOwner({
+		const owner = pending.delivery === "cancelling" ? void 0 : resolveAuthorizedFaceTimeCaller({
 			event,
-			ownerHandles: params.config.ownerHandles
+			allowedCallers: params.config.allowedCallers
 		});
 		if (owner) return owner;
-		if (pending.delivery !== "cancelling") params.logger.warn("[facetime] cancelling correlated outbound call because its handle is no longer authorized; add it to ownerHandles before dialing again");
+		if (pending.delivery !== "cancelling") params.logger.warn("[facetime] cancelling correlated outbound call because its handle is no longer authorized; add it to allowedCallers before dialing again");
 		try {
 			await params.cancelPendingDial(pending);
 		} catch (error) {
@@ -2973,9 +2832,9 @@ function createFaceTimeCallEventHandler(params) {
 			return;
 		}
 		if (isIncomingRingingCall(event)) {
-			const owner = resolveAuthorizedFaceTimeOwner({
+			const owner = resolveAuthorizedFaceTimeCaller({
 				event,
-				ownerHandles: params.config.ownerHandles
+				allowedCallers: params.config.allowedCallers
 			});
 			if (owner) await answerIncoming(event, owner, peer);
 			else params.logger.info("[facetime] ignored unauthorized incoming FaceTime call");
@@ -3023,9 +2882,9 @@ function createFaceTimeCallEventHandler(params) {
 				event,
 				pending
 			}) ? pending : void 0;
-			const owner = authorizedPending ? await authorizePendingDial(event, authorizedPending) : event.data.is_outgoing === true ? void 0 : resolveAuthorizedFaceTimeOwner({
+			const owner = authorizedPending ? await authorizePendingDial(event, authorizedPending) : event.data.is_outgoing === true ? void 0 : resolveAuthorizedFaceTimeCaller({
 				event,
-				ownerHandles: params.config.ownerHandles
+				allowedCallers: params.config.allowedCallers
 			});
 			if (authorizedPending && (!owner || !canPromotePendingDial(authorizedPending))) return;
 			const pendingCall = authorizedPending && params.calls.get(authorizedPending.dialID);
@@ -3372,7 +3231,7 @@ async function createFaceTimeRuntime(params) {
 			const request = resolveFaceTimeDialRequest({
 				handle: dialParams.handle,
 				mode: dialParams.mode,
-				ownerHandles: config.ownerHandles
+				allowedCallers: config.allowedCallers
 			});
 			const dialID = randomUUID();
 			const requestedAt = (/* @__PURE__ */ new Date()).toISOString();

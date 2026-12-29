@@ -1,4 +1,4 @@
-import { c as HealthCheck } from "../../health-CF5Ns7Oi.js";
+import { c as HealthCheck } from "../../health-B1agmbnL.js";
 type PolicyDoctorRegistrationHost = {
   readonly registerHealthCheck: (check: HealthCheck) => void;
 };

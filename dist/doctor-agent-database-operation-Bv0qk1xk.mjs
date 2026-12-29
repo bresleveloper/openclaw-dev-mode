@@ -1,0 +1,3 @@
+import{t as note}from"./note-DeZDFIfs.mjs";import{t as formatErrorMessage}from"./errors-BUhOuVn1.mjs";import{l as shortenHomePath}from"./utils-DKY_9CHs.mjs";
+//!src/commands/doctor-agent-database-operation.ts
+function runDoctorAgentDatabaseOperation(e){try{return{ok:true,value:e.run()}}catch(t){noteDoctorAgentDatabaseFailure(e,t);return{ok:false}}}async function runDoctorAgentDatabaseOperationAsync(e){try{return{ok:true,value:await e.run()}}catch(t){noteDoctorAgentDatabaseFailure(e,t);return{ok:false}}}function noteDoctorAgentDatabaseFailure(e,t){note(`- Agent ${e.agentId} database ${shortenHomePath(e.path)}: ${formatErrorMessage(t)}`,`Doctor warnings`)}export{runDoctorAgentDatabaseOperationAsync as n,runDoctorAgentDatabaseOperation as t};

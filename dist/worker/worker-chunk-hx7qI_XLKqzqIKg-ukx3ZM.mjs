@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";import{n as t,t as n}from"./worker-chunk-Gd44p2V0Olv7PHmDnu-0uZ.mjs";var r,i=e((()=>{n(),r={async readDirectoryAcl(e,n){let r=await t.readAcl(e,n);return r.kind===`unknown`?void 0:r.kind===`none`?`none`:r.inheritsToFiles||r.inheritsToDirectories?`inheritable`:`non-inheritable`}}}));export{i as n,r as t};

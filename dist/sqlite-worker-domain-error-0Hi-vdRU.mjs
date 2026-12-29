@@ -1,0 +1,3 @@
+import{t as encodeOpenClawStateWorkerError}from"./openclaw-state-worker-error-Dnd3mUDp.mjs";import{t as assertTransactionUsable}from"./sqlite-transaction-fVk8LpeZ.mjs";
+//!src/infra/sqlite-worker-domain-error.ts
+function encodeSqliteWorkerDomainError(e,t){assertTransactionUsable(e);if(!e.isOpen||e.isTransaction)throw t;const n=encodeOpenClawStateWorkerError(t,{includeOrdinary:true});if(!n)throw t;return n}export{encodeSqliteWorkerDomainError as t};

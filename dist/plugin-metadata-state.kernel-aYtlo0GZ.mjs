@@ -1,0 +1,3 @@
+import{i as executeSqliteQuerySync,s as getNodeSqliteKysely}from"./kysely-sync-D1tYowX1.mjs";import{a as tableExists}from"./openclaw-state-db-schema-helpers-C9u0ZZnL.mjs";
+//!src/plugins/plugin-metadata-state.kernel.ts
+const INSTALLED_PLUGIN_INDEX_STATE_KEY=`plugins.installedIndex`;function readPluginMetadataStateRowsInDatabase(e,t){if(!tableExists(e,`config_machine_state`))return[];return executeSqliteQuerySync(e,getNodeSqliteKysely(e).selectFrom(`config_machine_state`).select([`state_key`,`value_json`]).where(`state_key`,`in`,t)).rows}export{readPluginMetadataStateRowsInDatabase as n,INSTALLED_PLUGIN_INDEX_STATE_KEY as t};

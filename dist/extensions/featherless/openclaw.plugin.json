@@ -12,6 +12,9 @@
   "providers": [
     "featherless"
   ],
+  "providerNames": {
+    "featherless": "Featherless AI"
+  },
   "providerRequest": {
     "providers": {
       "featherless": {

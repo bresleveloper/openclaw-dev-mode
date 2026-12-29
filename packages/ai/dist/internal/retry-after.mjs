@@ -56,12 +56,10 @@ function maxDefined(...values) {
 	for (const value of values) if (value !== void 0) floor = Math.max(floor ?? 0, value);
 	return floor;
 }
-/** Reads only retry timing metadata, without invoking provider getters or serialization hooks. */
 function parseRetryAfterHeadersSeconds(headers, nowMs = Date.now(), status) {
 	const timing = parseRetryAfterHeadersTiming(headers, nowMs, status);
 	return timing?.explicitSeconds ?? timing?.resetSeconds;
 }
-/** Header timing with explicit retry instructions kept apart from bucket refills. */
 function parseRetryAfterHeadersTiming(headers, nowMs = Date.now(), status) {
 	if (!headers || typeof headers !== "object") return;
 	try {
@@ -105,7 +103,6 @@ function parseRetryAfterHeadersTiming(headers, nowMs = Date.now(), status) {
 		return;
 	}
 }
-/** Anthropic reports bucket resets as RFC 3339 instants. */
 function parseRfc3339ResetSeconds(value, nowMs) {
 	if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value)) return;
 	const resetAtMs = Date.parse(value);
@@ -127,12 +124,10 @@ function parseQuotaResetSeconds(value) {
 	}
 	return Number.isFinite(seconds) && seconds <= Number.MAX_SAFE_INTEGER ? seconds : Infinity;
 }
-/** SDK errors carry native response headers separately from their error body. */
 function parseRetryAfterErrorSeconds(error, nowMs = Date.now()) {
 	const timing = parseRetryAfterErrorTiming(error, nowMs);
 	return timing?.explicitSeconds ?? timing?.resetSeconds;
 }
-/** Header timing from an SDK error and its response, merged per authority. */
 function parseRetryAfterErrorTiming(error, nowMs = Date.now()) {
 	try {
 		const status = ownDataValue(error, "status") ?? ownDataValue(error, "statusCode");
@@ -150,7 +145,6 @@ function parseRetryAfterErrorTiming(error, nowMs = Date.now()) {
 		return;
 	}
 }
-/** Provider prose such as "Please try again in 6s", "retry in 32s" or "Retry-After: 7". */
 const RETRY_AFTER_TEXT_RE = /\b(?:retry[- ]after\b\s*:?\s*(?:in\b\s*)?|(?:please\s+)?(?:try again|retry) in\s+)([^\r\n;]+)/i;
 const RETRY_TEXT_NUMBER_RE = /^(\d+(?:\.\d+)?|Infinity)\s*([a-z]+)?\b/i;
 const MS_PER_SECOND = 1e3;
@@ -161,7 +155,6 @@ const RETRY_TEXT_UNIT_MS = new Map([
 	["hours hour hrs hr h", 3600 * MS_PER_SECOND],
 	["days day d", 86400 * MS_PER_SECOND]
 ].flatMap(([aliases, milliseconds]) => aliases.split(" ").map((alias) => [alias, milliseconds])));
-/** Seconds named by a captured retry-text value: a number with an optional time unit, or an HTTP-date. */
 function parseRetryAfterTextSeconds(valueText, nowMs = Date.now()) {
 	const secondsMatch = RETRY_TEXT_NUMBER_RE.exec(valueText);
 	if (secondsMatch?.[1]) {
@@ -174,11 +167,14 @@ function parseRetryAfterTextSeconds(valueText, nowMs = Date.now()) {
 	const retryAtMs = parseRetryAfterHttpDateMs(valueText, nowMs);
 	return retryAtMs === void 0 ? void 0 : Math.max(0, (retryAtMs - nowMs) / MS_PER_SECOND);
 }
-/** Whether text carries an explicit retry instruction that parseRetryAfterTextSeconds accepts. */
+function parseRetryTextFloorSeconds(text, nowMs) {
+	if (typeof text !== "string" || !text) return;
+	let floor;
+	for (const match of text.matchAll(new RegExp(RETRY_AFTER_TEXT_RE, "gi"))) floor = maxDefined(floor, parseRetryAfterTextSeconds(match[1]?.trim() ?? "", nowMs));
+	return floor;
+}
 function hasExplicitRetryText(text, nowMs = Date.now()) {
-	if (typeof text !== "string" || !text) return false;
-	for (const match of text.matchAll(new RegExp(RETRY_AFTER_TEXT_RE, "gi"))) if (parseRetryAfterTextSeconds(match[1]?.trim() ?? "", nowMs) !== void 0) return true;
-	return false;
+	return parseRetryTextFloorSeconds(text, nowMs) !== void 0;
 }
 const GOOGLE_RETRY_DELAY_TEXT_RE = /"retryDelay"\s*:\s*"(\d+(?:\.\d{1,9})?)s"/g;
 const GOOGLE_RETRY_DELAY_VALUE_RE = /^(\d+(?:\.\d{1,9})?)s$/;
@@ -203,11 +199,6 @@ function googleStatusRetryDelaySeconds(status) {
 	}
 	return floor;
 }
-/**
-* Reads google.rpc.RetryInfo delays from raw error text or a google.rpc.Status-shaped body
-* in any key order, with a fixed number of descriptor reads and no getters. Pass the
-* untruncated body: Gemini puts RetryInfo after its QuotaFailure details.
-*/
 function parseGoogleRetryDelaySeconds(value) {
 	try {
 		if (typeof value === "string") return googleRetryDelayTextSeconds(value);
@@ -225,11 +216,6 @@ function parseGoogleRetryDelaySeconds(value) {
 		return;
 	}
 }
-/**
-* Retry time for one thrown provider error, before any lossy projection.
-* Explicit instructions (Retry-After headers, Google RetryInfo) win; prose timing is left
-* for text consumers; an exhausted-bucket refill applies only when neither is present.
-*/
 function resolveProviderErrorRetrySeconds(error, nowMs = Date.now()) {
 	try {
 		const timing = parseRetryAfterErrorTiming(error, nowMs);
@@ -248,11 +234,25 @@ function resolveProviderErrorRetrySeconds(error, nowMs = Date.now()) {
 		return;
 	}
 }
-/** Round leap seconds forward for Retry-After so an unrepresentable instant cannot retry early. */
+/**
+* Longest wait an HTTP error response asks for, across retry/rate-limit headers,
+* google.rpc.RetryInfo details, and "retry after"/"try again in" prose in the body.
+*/
+function resolveHttpResponseRetryFloorSeconds(params) {
+	const nowMs = params.nowMs ?? Date.now();
+	const headerTiming = parseRetryAfterHeadersTiming(params.headers, nowMs, params.status);
+	let body;
+	try {
+		body = params.bodyText ? JSON.parse(params.bodyText) : void 0;
+	} catch {
+		body = void 0;
+	}
+	const message = ownDataValue(ownDataValue(body, "error"), "message") ?? ownDataValue(body, "message");
+	return maxDefined(headerTiming?.explicitSeconds ?? headerTiming?.resetSeconds, parseGoogleRetryDelaySeconds(body ?? params.bodyText), parseRetryTextFloorSeconds(typeof message === "string" ? message : params.bodyText, nowMs));
+}
 function parseRetryAfterHttpDateMs(value, nowMs = Date.now()) {
 	return parseHttpDateInstant(value, nowMs)?.timestampMs;
 }
-/** Parse all three HTTP-date forms while retaining leap-second ordering. */
 function parseHttpDateInstant(value, nowMs = Date.now()) {
 	let fields = (IMF_FIXDATE_RE.exec(value) ?? OBSOLETE_RFC850_DATE_RE.exec(value))?.slice(1);
 	if (!fields) {
@@ -309,4 +309,4 @@ function parseHttpDateCalendarMs(components) {
 	if (parsedDate.getUTCFullYear() !== year || parsedDate.getUTCMonth() !== month || parsedDate.getUTCDate() !== day || parsedDate.getUTCHours() !== hours || parsedDate.getUTCMinutes() !== minutes || parsedDate.getUTCSeconds() !== calendarSecond) return;
 	return seconds === 60 ? timestamp + 1e3 : timestamp;
 }
-export { RETRY_AFTER_TEXT_RE, hasExplicitRetryText, parseGoogleRetryDelaySeconds, parseHttpDateInstant, parseRetryAfterErrorSeconds, parseRetryAfterErrorTiming, parseRetryAfterHeadersSeconds, parseRetryAfterHeadersTiming, parseRetryAfterHttpDateMs, parseRetryAfterTextSeconds, resolveProviderErrorRetrySeconds };
+export { RETRY_AFTER_TEXT_RE, hasExplicitRetryText, parseGoogleRetryDelaySeconds, parseHttpDateInstant, parseRetryAfterErrorSeconds, parseRetryAfterErrorTiming, parseRetryAfterHeadersSeconds, parseRetryAfterHeadersTiming, parseRetryAfterHttpDateMs, parseRetryAfterTextSeconds, resolveHttpResponseRetryFloorSeconds, resolveProviderErrorRetrySeconds };

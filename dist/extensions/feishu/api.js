@@ -1,11 +1,10 @@
-import { a as setFeishuNamedAccountEnabled, i as feishuSetupAdapter, n as feishuSetupWizard, r as runFeishuLogin, t as feishuPlugin } from "./.setup/channel-C1xRqCu6.mjs";
-import { a as parseFeishuTargetId, i as parseFeishuDirectConversationId, n as buildFeishuModelOverrideParentCandidates, r as parseFeishuConversationId, t as buildFeishuConversationId } from "./.setup/conversation-id-N6q3vKm-.mjs";
-import { $ as resolveFeishuToolAccount, Q as unknownToolActionResult, X as registerFeishuTool, Y as registerFeishuDriveTools, Z as feishuExternalToolResult, _t as visitFeishuMarkdown, et as assertFeishuApiSuccess, ft as chunkFeishuMarkdown, ht as parseFeishuMarkdown } from "./.setup/reply-delivery-result-Bo6YEpxt.mjs";
+import { a as setFeishuNamedAccountEnabled, i as feishuSetupAdapter, n as feishuSetupWizard, r as runFeishuLogin, t as feishuPlugin } from "./.setup/channel-9UBjHy3v.mjs";
+import { Wt as assertFeishuApiSuccess, at as unknownToolActionResult, bt as visitFeishuMarkdown, ht as chunkFeishuMarkdown, it as feishuExternalToolResult, nt as registerFeishuDriveTools, o as registerFeishuChatTools, ot as resolveFeishuToolAccount, rt as registerFeishuTool, vt as parseFeishuMarkdown } from "./.setup/chat-Brsc_y_v.mjs";
+import { r as createFeishuClient, s as resolveConfiguredHttpTimeoutMs } from "./.setup/client-DTgruQ1n.mjs";
 import { t as getFeishuRuntime } from "./.setup/runtime-6V3uDMw5.mjs";
-import { f as resolveConfiguredHttpTimeoutMs, r as createFeishuClient } from "./.setup/client-BAiJnY41.mjs";
+import { n as handleFeishuSubagentEnded, t as handleFeishuSubagentDeliveryTarget } from "./.setup/subagent-hooks-CVJx-f6b.mjs";
+import { a as parseFeishuTargetId, i as parseFeishuDirectConversationId, n as buildFeishuModelOverrideParentCandidates, r as parseFeishuConversationId, t as buildFeishuConversationId } from "./.setup/conversation-id-N6q3vKm-.mjs";
 import { n as getFeishuThreadBindingManager, t as createFeishuThreadBindingManager } from "./.setup/thread-bindings-6eyktxK_.mjs";
-import { o as registerFeishuChatTools } from "./.setup/chat-Gl2Z-0Gc.mjs";
-import { n as handleFeishuSubagentEnded, t as handleFeishuSubagentDeliveryTarget } from "./.setup/subagent-hooks-BRem84Mh.mjs";
 import { optionalPositiveIntegerSchema } from "openclaw/plugin-sdk/channel-actions";
 import { formatErrorMessage } from "openclaw/plugin-sdk/error-runtime";
 import { filterStringEntries, normalizeLowercaseStringOrEmpty, normalizeOptionalString, readStringValue, uniqueStrings } from "openclaw/plugin-sdk/string-coerce-runtime";
@@ -501,6 +500,10 @@ function splitTableAtRow(source, root, target) {
 	if (chunks.every((chunk) => parseFeishuMarkdown(chunk).children?.[0]?.type === "table")) return chunks;
 }
 function createDocxMarkdownChunk(markdown) {
+	if (!markdown.includes("!")) return {
+		markdown,
+		images: []
+	};
 	return {
 		markdown,
 		images: collectMarkdownImages(parseFeishuMarkdown(markdown))
@@ -690,7 +693,6 @@ function normalizeConvertedBlockTree(blocks, firstLevelIds) {
 		rootIds: uniqueRootIds
 	};
 }
-/** Convert markdown in chunks to avoid document.convert content size limits. */
 async function chunkedConvertMarkdown(client, chunks, depth = 0) {
 	const result = {
 		blocks: [],
@@ -923,9 +925,19 @@ async function resolveInsertTarget(client, docToken, afterBlockId) {
 		index: blockIndex + 1
 	};
 }
+function checkNonemptyTableValues(values) {
+	if (!values.length || !values[0]?.length) throw new Error("values must be a non-empty 2D array");
+}
+function checkTableFit(values, rows, cols, id = "requested") {
+	if (values.length > rows || values.some((row) => row.length > cols)) throw new Error(`values exceed ${rows}x${cols} for table ${id}. Supply fewer values.`);
+}
 async function createTable(client, params) {
 	const { doc_token: docToken, row_size: rowSize, column_size: columnSize, parent_block_id: parentBlockId, column_width: columnWidth } = params;
 	if (columnWidth && columnWidth.length !== columnSize) throw new Error("column_width length must equal column_size");
+	if (params.action === "create_table_with_values") {
+		checkNonemptyTableValues(params.values);
+		checkTableFit(params.values, rowSize, columnSize);
+	}
 	const blockId = parentBlockId ?? docToken;
 	const res = await client.docx.documentBlockChildren.create({
 		path: {
@@ -965,46 +977,48 @@ async function createTable(client, params) {
 	};
 }
 async function writeTableCells(client, docToken, tableBlockId, values) {
-	if (!values.length || !values[0]?.length) throw new Error("values must be a non-empty 2D array");
+	checkNonemptyTableValues(values);
 	const { block: tableBlock } = await getBlock(client, docToken, tableBlockId);
 	if (tableBlock?.block_type !== 31) throw new Error("table_block_id is not a table block");
 	const tableData = tableBlock.table;
 	const rows = tableData?.property?.row_size;
 	const cols = tableData?.property?.column_size;
 	const cellIds = tableData?.cells ?? [];
-	if (!rows || !cols || !cellIds.length) throw new Error("Table cell IDs unavailable from table block. Use list_blocks/get_block and pass explicit cell block IDs if needed.");
-	const writeRows = Math.min(values.length, rows);
+	if (!rows || !cols) throw new Error(`Table dimensions unavailable. Use get_block on ${tableBlockId}.`);
+	checkTableFit(values, rows, cols, tableBlockId);
+	const targets = values.map((row, r) => row.map((value, c) => {
+		const cellId = cellIds[r * cols + c];
+		if (!cellId) throw new Error(`Missing cell ID at row ${r + 1}, column ${c + 1}. Use get_block on ${tableBlockId}.`);
+		return {
+			cellId,
+			value
+		};
+	}));
 	let written = 0;
-	for (let r = 0; r < writeRows; r++) {
-		const rowValues = values[r] ?? [];
-		const writeCols = Math.min(rowValues.length, cols);
-		for (let c = 0; c < writeCols; c++) {
-			const cellId = cellIds[r * cols + c];
-			if (!cellId) continue;
-			const converted = await convertMarkdown(client, rowValues[c] ?? "");
-			const { orderedBlocks } = normalizeConvertedBlockTree(converted.blocks, converted.firstLevelBlockIds);
-			const childrenRes = await client.docx.documentBlockChildren.get({ path: {
-				document_id: docToken,
-				block_id: cellId
-			} });
-			assertFeishuApiSuccess(childrenRes);
-			const existingChildren = childrenRes.data?.items ?? [];
-			if (existingChildren.length > 0) await deleteBlockChildren(client, docToken, cellId, 0, existingChildren.length);
-			if (orderedBlocks.length > 0) {
-				const cleaned = orderedBlocks.filter((block) => !UNSUPPORTED_CREATE_TYPES.has(block.block_type));
-				for (const block of cleaned) {
-					const res = await client.docx.documentBlockChildren.create({
-						path: {
-							document_id: docToken,
-							block_id: cellId
-						},
-						data: { children: [block] }
-					});
-					assertFeishuApiSuccess(res);
-				}
+	for (const row of targets) for (const { cellId, value } of row) {
+		const converted = await convertMarkdown(client, value);
+		const { orderedBlocks } = normalizeConvertedBlockTree(converted.blocks, converted.firstLevelBlockIds);
+		const childrenRes = await client.docx.documentBlockChildren.get({ path: {
+			document_id: docToken,
+			block_id: cellId
+		} });
+		assertFeishuApiSuccess(childrenRes);
+		const existingChildren = childrenRes.data?.items ?? [];
+		if (existingChildren.length > 0) await deleteBlockChildren(client, docToken, cellId, 0, existingChildren.length);
+		if (orderedBlocks.length > 0) {
+			const cleaned = orderedBlocks.filter((block) => !UNSUPPORTED_CREATE_TYPES.has(block.block_type));
+			for (const block of cleaned) {
+				const res = await client.docx.documentBlockChildren.create({
+					path: {
+						document_id: docToken,
+						block_id: cellId
+					},
+					data: { children: [block] }
+				});
+				assertFeishuApiSuccess(res);
 			}
-			written++;
 		}
+		written++;
 	}
 	return {
 		success: true,

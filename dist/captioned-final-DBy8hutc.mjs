@@ -1,0 +1,5 @@
+import{o as copyReplyPayloadMetadata}from"./reply-payload-ZGNrJSsP.mjs";import{n as createTtsDirectiveTextStreamCleaner}from"./directive-facts-Bkw1FL8g.mjs";
+//!src/tts/captioned-final.ts
+function mergeDeferredFinalText(e,t){const n=e.trim();const r=t?.trim()??``;if(!n||n.replace(/\n{2,}/g,`
+`)===r.replace(/\n{2,}/g,`
+`))return r;if(!r||n.startsWith(r))return n;if(r.startsWith(n))return r;return`${n}\n${r}`}function cleanDeferredFinalText(e){if(!e)return``;const t=createTtsDirectiveTextStreamCleaner();return`${t.push(e)}${t.flush()}`}function buildCaptionedFinalTextFallback(e){return copyReplyPayloadMetadata(e,{text:e.text,delivery:e.delivery,replyToId:e.replyToId,replyToTag:e.replyToTag,replyToCurrent:e.replyToCurrent})}export{cleanDeferredFinalText as n,mergeDeferredFinalText as r,buildCaptionedFinalTextFallback as t};

@@ -15,6 +15,9 @@
   "providers": [
     "clawrouter"
   ],
+  "providerNames": {
+    "clawrouter": "ClawRouter"
+  },
   "mediaUnderstandingProviderMetadata": {
     "clawrouter": {
       "capabilities": [
@@ -93,9 +96,9 @@
     "navigation"
   ],
   "controlUi": {
-    "entry": "dist/control-ui/351610c517a85c7ab95f3856c998befa8e5c0ba98bd5e3376b68dda363ae610c/index.js",
+    "entry": "dist/control-ui/fae24a102098e2b0cfd1e270e5833771d4d2725fa3de4898e5a423aa4b3e4581/index.js",
     "styles": [
-      "dist/control-ui/351610c517a85c7ab95f3856c998befa8e5c0ba98bd5e3376b68dda363ae610c/index.css"
+      "dist/control-ui/fae24a102098e2b0cfd1e270e5833771d4d2725fa3de4898e5a423aa4b3e4581/index.css"
     ]
   },
   "modelCatalog": {
@@ -117,7 +120,7 @@
         "models": [
           {
             "id": "openai/gpt-6-luna",
-            "name": "GPT-6 Luna via ClawRouter",
+            "name": "GPT-6 Luna",
             "compat": {
               "codeMode": "capable"
             },

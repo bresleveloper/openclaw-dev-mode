@@ -1,0 +1,2 @@
+//!src/plugins/plugin-lifecycle-lease-identity.ts
+const PLUGIN_LIFECYCLE_LEASE_IDENTITY={scope:`core:plugin-lifecycle`,key:`global`};const pluginIndexWriteLeaseOptions={prepareCommand:`plugins.metadata.index.refresh`};export{pluginIndexWriteLeaseOptions as n,PLUGIN_LIFECYCLE_LEASE_IDENTITY as t};

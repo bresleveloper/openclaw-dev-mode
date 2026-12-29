@@ -44,7 +44,6 @@ export function createEmbeddedAttemptDeferredLifecycleOwner(params: {
     describeFlushState: () => string | undefined;
   } | null;
   clearActiveRun: () => void;
-  unsubscribe?: () => void;
 }): EmbeddedAttemptDeferredLifecycleOwner {
   let pending: typeof params | undefined = params;
   let sessionEndData: Record<string, unknown> | undefined;
@@ -55,11 +54,7 @@ export function createEmbeddedAttemptDeferredLifecycleOwner(params: {
   };
   const releaseActiveRun = (owner: typeof params) => {
     try {
-      try {
-        owner.unsubscribe?.();
-      } finally {
-        owner.clearActiveRun();
-      }
+      owner.clearActiveRun();
     } catch (error) {
       log.error(
         `CRITICAL: deferred active run cleanup failed, possible resource leak: ` +
@@ -81,7 +76,6 @@ export function createEmbeddedAttemptDeferredLifecycleOwner(params: {
       if (!pending) {
         return undefined;
       }
-      // Preserve diagnostic progress before a potentially long retry backoff.
       void flushTrajectory(pending);
       releaseRetryWait();
       const close = beginDiagnosticRetryWait({
@@ -132,7 +126,6 @@ export function createEmbeddedAttemptDeferredLifecycleOwner(params: {
         if (owner.trajectoryRecorder && sessionEndData) {
           owner.trajectoryRecorder.recordEvent("session.ended", sessionEndData);
         }
-        // Successful attempts keep their diagnostic prefix for this terminal batch.
         await flushTrajectory(owner);
       } finally {
         sessionEndData = undefined;
@@ -164,7 +157,6 @@ export function createDeferredEmbeddedRunLifecycleManager(params: {
   sessionFile?: string;
   abortSignal?: AbortSignal;
 }): DeferredEmbeddedRunLifecycleManager {
-  // Recovery projections time the whole logical turn, not the current runtime attempt.
   const startedAtMs = Date.now();
   const ambient = getCurrentSessionControllerOwner();
   const operation =
@@ -196,7 +188,7 @@ export function createDeferredEmbeddedRunLifecycleManager(params: {
         ? createAgentRunRestartAbortError()
         : reason === "superseded"
           ? createAgentRunSupersededAbortError()
-          : createAgentRunDirectAbortError(),
+          : createAgentRunDirectAbortError("interrupt"),
     );
   };
   let cliOwner: EmbeddedAgentQueueHandle | undefined;
@@ -235,8 +227,6 @@ export function createDeferredEmbeddedRunLifecycleManager(params: {
             })
           : undefined,
       });
-      // Each handoff gets a fresh owner; retained callbacks from a prior CLI
-      // attempt must not publish progress after replacement or lifecycle rotation.
       cliOwner = {
         kind: "embedded",
         runId: params.runId,
@@ -277,17 +267,4 @@ export function createDeferredEmbeddedRunLifecycleManager(params: {
       }
     },
   };
-}
-
-export function publishEmbeddedAttemptDeferredLifecycleOwner(
-  target: { onDeferredLifecycleOwner?: (owner: EmbeddedAttemptDeferredLifecycleOwner) => void },
-  owner: EmbeddedAttemptDeferredLifecycleOwner,
-): void {
-  try {
-    target.onDeferredLifecycleOwner!(owner);
-  } catch (error) {
-    // Release ownership synchronously; the cleanup scope tracks the diagnostic flush.
-    void owner.discard();
-    throw error;
-  }
 }

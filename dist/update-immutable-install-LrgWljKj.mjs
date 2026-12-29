@@ -1,0 +1,1 @@
+import{a as projectImmutableInstall,i as prepareImmutableUpdate,n as inspectImmutableInstall,r as installationRoot,t as adoptImmutableInstall}from"./update-immutable-install-Dcs8Hts4.mjs";export{inspectImmutableInstall};

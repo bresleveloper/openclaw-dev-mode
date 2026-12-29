@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";import{$Gt as t,eKt as n}from"./worker-chunk-GV3TKSpvveh4FI9dIONVKl.mjs";function isDecisionAssistanceEligible(e,t){return e.agents?.defaults?.experimental?.decisionAssistance===!0&&n(e,t)!==void 0}var r=e((()=>{t()}));export{isDecisionAssistanceEligible as n,r as t};

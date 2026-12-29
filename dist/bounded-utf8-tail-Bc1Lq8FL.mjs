@@ -1,0 +1,3 @@
+import{StringDecoder}from"node:string_decoder";
+//!extensions/browser/src/browser/bounded-utf8-tail.ts
+function decodeUtf8Tail(e){let t=0;while(t<e.length&&(e[t]&192)===128)t+=1;return new StringDecoder(`utf8`).write(e.subarray(t))}function createBoundedUtf8Tail(e){const t=Buffer.allocUnsafe(Math.max(0,e));let n=0;return{append(r){const i=Buffer.isBuffer(r)?r:Buffer.from(r);if(i.length===0||e<=0)return;if(i.length>=e){i.copy(t,0,i.length-e);n=e;return}const a=Math.max(0,n+i.length-e);if(a>0){t.copyWithin(0,a,n);n-=a}i.copy(t,n);n+=i.length},text(){return decodeUtf8Tail(t.subarray(0,n))},clear(){n=0}}}export{createBoundedUtf8Tail as t};

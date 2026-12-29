@@ -1,1 +1,1 @@
-export { t as whatsappPlugin } from "./.setup/channel-DnujjpKh.mjs";
+export { t as whatsappPlugin } from "./.setup/channel-pCvlfpcC.mjs";

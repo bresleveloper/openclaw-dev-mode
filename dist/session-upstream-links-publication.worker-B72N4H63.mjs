@@ -1,0 +1,3 @@
+import{o as deferSqliteWorkerCommitReceipt}from"./sqlite-worker-operation-settlement-038fFxE6.mjs";import"./sqlite-worker-operation-admission-dsWRIF5G.mjs";import{c as sessionUpstreamPresencePublication}from"./session-upstream-links.kernel-gFWdQJNr.mjs";
+//!src/sessions/session-upstream-links-publication.worker.ts
+function captureSessionUpstreamMutation(e,t){const{result:n,receipt:r}=sessionUpstreamPresencePublication.capture(e,t);if(r.facts.size>0)deferSqliteWorkerCommitReceipt(e,{upstreamPresence:sessionUpstreamPresencePublication.bound(r)});return n}export{captureSessionUpstreamMutation as t};

@@ -34,14 +34,13 @@
 //   dispatcher's ctx.params must keep config, agentId and messageChannel.
 // - Test: src/agents/fork-reply-prefix-boundary.test.ts (its final-reply cases fail without
 //   the hook).
-import { stripCompactionReplayCheckpointInPlace } from "@openclaw/ai/transports";
 import {
   resolveModelResponsePrefixContext,
   resolveResponsePrefixTemplate,
 } from "../auto-reply/reply/response-prefix-template.js";
 import type { OpenClawConfig } from "../config/types.openclaw.js";
 import { isDevMode } from "../globals.js";
-import type { AssistantMessage } from "../llm/types.js";
+import type { AssistantHistoryMessage } from "../llm/types.js";
 import { findCodeRegions, isInsideCode } from "../shared/text/code-regions.js";
 import type { SubscribeEmbeddedAgentSessionParams } from "./embedded-agent-subscribe.types.js";
 import {
@@ -54,7 +53,7 @@ type ReplyPrefixParams = Pick<
   SubscribeEmbeddedAgentSessionParams,
   "config" | "agentId" | "messageChannel" | "thinkingLevel"
 >;
-type Content = AssistantMessage["content"];
+type Content = AssistantHistoryMessage["content"];
 
 const TEMPLATE_VAR_RE = /\{[a-zA-Z][a-zA-Z0-9.]*\}/u;
 const SENTENCE_ENDS = new Set([".", "!", "?", ":", ";", ")", "]", "*", "_", "`", "…"]);
@@ -74,7 +73,7 @@ function accountResponsePrefixes(config: OpenClawConfig, channel: string): unkno
 /** The literal prefixes delivery may put before a reply on this channel, as kimi copies them. */
 export function resolveReplyPrefixes(
   params: ReplyPrefixParams,
-  message: Partial<Pick<AssistantMessage, "provider" | "model">>,
+  message: Partial<Pick<AssistantHistoryMessage, "provider" | "model">>,
 ): string[] {
   const { config, agentId, messageChannel: channel } = params;
   if (!config || !agentId) {
@@ -208,7 +207,7 @@ function splitThinking(
 
 /** Dev-mode: splits kimi's reasoning from its answer at its own reply-prefix copy (see header). */
 export function promoteReasoningBeforeReplyPrefix(
-  message: AssistantMessage,
+  message: AssistantHistoryMessage,
   params: ReplyPrefixParams,
 ): void {
   if (!isDevMode() || !Array.isArray(message.content)) {
@@ -236,5 +235,4 @@ export function promoteReasoningBeforeReplyPrefix(
     return;
   }
   message.content = next;
-  stripCompactionReplayCheckpointInPlace(message);
 }

@@ -1,0 +1,1 @@
+import{l as e,n as t,o as n}from"./worker-chunk-JCB6CmHjfrdKu2PrQ6NPsJ.mjs";e();export{t as Language,n as Parser};

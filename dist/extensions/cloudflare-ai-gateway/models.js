@@ -10,10 +10,6 @@ const CLOUDFLARE_AI_GATEWAY_DEFAULT_COST = {
 	cacheRead: .3,
 	cacheWrite: 3.75
 };
-/**
-* Builds a provider model definition, allowing tests/catalog code to override
-* the model id while preserving Cloudflare defaults.
-*/
 function buildCloudflareAiGatewayModelDefinition(params) {
 	return {
 		id: params?.id?.trim() || "claude-sonnet-4-6",
@@ -25,10 +21,6 @@ function buildCloudflareAiGatewayModelDefinition(params) {
 		maxTokens: CLOUDFLARE_AI_GATEWAY_DEFAULT_MAX_TOKENS
 	};
 }
-/**
-* Constructs the Anthropic Messages base URL for a Cloudflare account/gateway
-* pair, returning an empty string for incomplete metadata.
-*/
 function resolveCloudflareAiGatewayBaseUrl(params) {
 	const accountId = params.accountId.trim();
 	const gatewayId = params.gatewayId.trim();

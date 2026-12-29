@@ -1,0 +1,3 @@
+import{mo as isSessionsResolveResult,or as isNativeSubagentsSnapshot,t as createProtocolValidator}from"./protocol-validator-BNPb3uw1.mjs";import{i as NativeSubagentsSnapshotSchema,r as SessionsResolveResultSchema}from"./sessions-resolve-DSqNhyRy.mjs";
+//!packages/gateway-protocol/src/session-result-validators.ts
+const validateNativeSubagentsSnapshot=/* @__PURE__ */ createProtocolValidator(NativeSubagentsSnapshotSchema,isNativeSubagentsSnapshot);const validateSessionsResolveResult=/* @__PURE__ */ createProtocolValidator(SessionsResolveResultSchema,isSessionsResolveResult);export{validateSessionsResolveResult as n,validateNativeSubagentsSnapshot as t};

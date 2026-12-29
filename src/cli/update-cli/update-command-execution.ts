@@ -8,13 +8,14 @@ import type { UpdateRunResult } from "../../infra/update-runner-types.js";
 import type { UpdateStepResult } from "../../infra/update-step-result.js";
 import { hasCommandProcessCleanupError } from "../../process/exec-result.js";
 import type { OpenClawSchemaVersions } from "../../state/openclaw-schema-versions.js";
-import { assertReadableGitMetadata } from "./schema-preflight.js";
 import {
-  normalizeTag,
-  readPackageVersion,
-  resolveGitInstallDir,
-  UpdatePreMutationError,
-} from "./shared.js";
+  admitNodeOnlyTrialRetirement,
+  retireNodeOnlyPendingTrial,
+} from "../../update/installation-identity.js";
+import type { Trial } from "../../update/store.js";
+import { assertReadableGitMetadata } from "./schema-preflight.js";
+import { normalizeTag, readPackageVersion, UpdatePreMutationError } from "./shared.js";
+import { assertWindowsPackageActivationBudget } from "./update-command-activation.js";
 import {
   admitUpdateCandidateDatabaseMetadata,
   assertUpdateCandidateExecutor,
@@ -31,7 +32,6 @@ import {
 } from "./update-command-database-context.js";
 import { settleMutableUpdateResult } from "./update-command-execution-settlement.js";
 import type { MutableUpdateExecutionParams } from "./update-command-execution.types.js";
-import { admitSourceUpdateArtifacts } from "./update-command-git-admission.js";
 import { updateGitInstall } from "./update-command-git.js";
 import {
   formatUpdateAncestryBlockMessage,
@@ -56,8 +56,8 @@ import {
   type MutableUpdateExecutionResult,
 } from "./update-command-result.js";
 import {
-  assertNodeServiceReleasesUpdateState,
   assertPendingMigrationsAdmitted,
+  assertNodeServiceReleasesUpdateState,
   captureUpdateActivationSchemas,
 } from "./update-command-schema.js";
 import {
@@ -139,7 +139,6 @@ export async function executeMutableUpdate(
     admission = await revalidateUpdateDatabaseContexts(
       {
         ...databaseContextOptions,
-        // A stopped systemd unit may need metadata loading under the retained executor.
         assertCurrent: preManagedServiceStop?.stopped ? assertExecutionCurrent : undefined,
       },
       admission,
@@ -157,14 +156,15 @@ export async function executeMutableUpdate(
   let recoveryEnv: NodeJS.ProcessEnv | undefined;
   let packageTransaction: PackageUpdateTransaction | undefined;
   let databaseCapture: Awaited<ReturnType<typeof rollbackCapture.capture>>;
+  let nodeOnlyTrial: Trial | undefined;
   const onTransaction = async (transaction: PackageUpdateTransaction) => {
     packageTransaction = transaction;
-    // Before the cohort, so every cohort a killed checkout update leaves names its build.
-    const gitActivation = await transaction.readGitActivation?.();
-    if (gitActivation) {
-      await recordPhase("activating", { origin: { gitActivation } });
-    }
     databaseCapture = await rollbackCapture.capture(transaction, ownedManagedUpdateContext);
+    const trial = nodeOnlyTrial;
+    if (trial) {
+      const env = ownedManagedUpdateContext?.env ?? opts.run?.env ?? process.env;
+      transaction.afterVerifiedCommit = () => retireNodeOnlyPendingTrial(trial, env);
+    }
   };
   let schemaVersions: UpdateStateSchemaVersion[] | undefined;
   let candidateSchemaVersions: OpenClawSchemaVersions | undefined;
@@ -208,12 +208,6 @@ export async function executeMutableUpdate(
     return { ...context, runId, executorFence, inputHash };
   };
   const originalRecovery = () => readOriginalUpdateRecovery(params, updateStepTimeoutMs);
-  const gitMutationRoots =
-    params.updateInstallKind === "git"
-      ? params.switchToGit
-        ? [params.root, resolveGitInstallDir()]
-        : [params.root]
-      : null;
   const stopManagedServiceBeforeMutableUpdate = async (
     mutationRoots: readonly string[] = [params.root],
     phase: "inspect" | "prepare" = "prepare",
@@ -248,8 +242,6 @@ export async function executeMutableUpdate(
               state,
               root: params.managedServiceRoot ? params.root : mutationRoot,
               opts,
-              // Pin the inspected package. Extended-stable resolves its protected
-              // selector again because its public CLI contract forbids --tag.
               tag:
                 params.updateInstallKind === "package" && params.channel !== "extended-stable"
                   ? (normalizeTag(params.packageInstallSpec) ?? undefined)
@@ -371,10 +363,9 @@ export async function executeMutableUpdate(
       await familyAdmission.validate(root);
       assertExecutionCurrent();
       if (stagedPluginAdmission || deferredFamilyPreparation) {
-        // Explicit artifacts acquire their version before rehearsal or activation.
         await preflightPlugins(await readPackageVersion(root));
         if (deferredFamilyPreparation) {
-          await stopManagedServiceBeforeMutableUpdate(gitMutationRoots ?? undefined, "inspect");
+          await stopManagedServiceBeforeMutableUpdate(undefined, "inspect");
         }
         await prepareMutableUpdate(ownedManagedUpdateContext?.env ?? admission?.managedEnv);
         if (params.updateInstallKind === "git") {
@@ -424,17 +415,15 @@ export async function executeMutableUpdate(
     }
   };
   let servicePrepared = false;
-  // Activation-window timing the install runners cannot observe.
   const activationSteps: UpdateStepResult[] = [];
   const beforeActivate = async (roots: readonly string[] = [params.root]) => {
     await waitForCurrent();
     familyAdmission.assertAdmitted();
-    if (params.switchToGit && !opts.run?.sourceArtifactLock) {
-      await admitSourceUpdateArtifacts(resolveGitInstallDir(), opts.run);
-      assertExecutionCurrent();
-    }
+    const gitServiceVerdict = preManagedServiceStop?.serviceUpdateVerdict;
+    servicePrepared ||=
+      params.updateInstallKind === "git" &&
+      !(gitServiceVerdict?.kind === "owned" && gitServiceVerdict.refreshDefinition);
     const env = ownedManagedUpdateContext?.env ?? opts.run?.env ?? process.env;
-    // Use the validated config for this update; concurrent edits apply on the next run.
     const snapshot = validatedConfigSnapshot ?? (await readCandidateConfig(env));
     const config = snapshot.config;
     await recheckSchemas(admittedTargetSchemaVersions);
@@ -453,10 +442,7 @@ export async function executeMutableUpdate(
       timeoutMs: params.updateStepTimeoutMs,
     });
     ({ previousSchemaVersions, schemaVersions } = activationSchemas);
-    if (!mutationStarted) {
-      // Doctor cannot take the state from a node service the updater leaves running.
-      await assertNodeServiceReleasesUpdateState({ env, timeoutMs: updateStepTimeoutMs });
-    }
+    await assertNodeServiceReleasesUpdateState({ env, timeoutMs: params.updateStepTimeoutMs });
     if (
       preManagedServiceStop?.running &&
       !servicePrepared &&
@@ -475,8 +461,6 @@ export async function executeMutableUpdate(
         },
       });
     }
-    // A separate serving runtime needs complete compensation evidence before
-    // its stop. --no-restart neither needs nor acquires restart authority.
     if (params.shouldRestart && !servicePrepared) {
       originalManagedServiceRuntime = await observeOriginalManagedServiceRuntime(
         params,
@@ -485,7 +469,7 @@ export async function executeMutableUpdate(
     }
     assertExecutionCurrent();
     const publication = {
-      roots,
+      roots: params.updateInstallKind === "git" ? [] : roots,
       env,
       timeoutMs: updateStepTimeoutMs,
       assertCurrent: assertExecutionCurrent,
@@ -497,9 +481,20 @@ export async function executeMutableUpdate(
       selected: preManagedServiceStop,
       phase: "before-stop",
     });
-    // Activation is this run's first state change. Copy the originals after the last
-    // pre-stop refusal, while the Gateway still serves, and before the activation clock
-    // starts: a refused run copies nothing and the copy never spends activation time.
+    if (
+      process.platform === "win32" &&
+      params.updateInstallKind === "package" &&
+      preManagedServiceStop?.running &&
+      !servicePrepared
+    ) {
+      assertWindowsPackageActivationBudget(
+        originalRun?.deadline?.remainingMs() ?? params.timeoutMs,
+        params.retainedRuntimeDurationMs,
+      );
+    }
+    if (params.updateInstallKind === "package") {
+      nodeOnlyTrial = admitNodeOnlyTrialRetirement(opts.run?.nodeOnlyTrial, env);
+    }
     await originalRun?.captureOriginal?.();
     assertExecutionCurrent();
     const activationTimeoutMs = params.opts.run?.deadline?.remainingMs() ?? params.timeoutMs;
@@ -511,10 +506,8 @@ export async function executeMutableUpdate(
     if (!servicePrepared) {
       await waitForCurrent();
       await stopManagedServiceBeforeMutableUpdate(roots);
-      // Preparation can hold Windows recovery custody without stopping a process.
       servicePrepared = true;
     }
-    // A running owned service was stopped above, or its supervisor restarts it on the new package.
     if (
       params.updateInstallKind === "package" &&
       !(
@@ -535,7 +528,6 @@ export async function executeMutableUpdate(
       selected: preManagedServiceStop,
     });
     if (originalRun) {
-      // The run's database capture follows activation; refuse while nothing has changed.
       await assertUpdatePostgresCaptureOwnership({ config, env });
       assertExecutionCurrent();
     }
@@ -551,7 +543,6 @@ export async function executeMutableUpdate(
     };
     activationSteps.push(postStopStep);
     await reportUpdateStepCompletion(params.progress, { ...postStopStep, index: 0, total: 0 });
-    // Both install paths require schema admission and current publication authority before mutation.
     if (!mutationStarted) {
       preManagedServiceStop?.windowsTaskAutoStartRecovery?.beginMutation();
       mutationStarted = true;
@@ -574,7 +565,7 @@ export async function executeMutableUpdate(
   try {
     admission = await inspectUpdateDatabaseContexts({
       ...databaseContextOptions,
-      roots: gitMutationRoots ?? [params.root],
+      roots: [params.root],
       expectedForeground: opts.run?.completionOwner === "gateway-restart" || undefined,
     });
     deferredFamilyPreparation = familyAdmission.selectContexts(
@@ -593,7 +584,6 @@ export async function executeMutableUpdate(
       }
       const packageUpdate: PackageInstallUpdateParams = {
         ...installOptions,
-        // A separate serving root still needs the preparation/activation hooks.
         requirePackageReplacement: params.managedServiceRoot !== undefined,
         reapplyLocalOverrides: opts.reapplyLocalOverrides,
         tag: params.tag,
@@ -611,7 +601,6 @@ export async function executeMutableUpdate(
         }),
         managedServiceEnv: preManagedServiceStop?.serviceEnv,
         onTransaction,
-        // Recorded inside activation, after the service stop and before the link changes.
         onPackageRelease: (r) => recordPhase("activating", { origin: { packageRelease: r } }),
       };
       result = await withMutableUpdateForwardScope(opts, () =>
@@ -620,18 +609,19 @@ export async function executeMutableUpdate(
           : runPackageInstallUpdate(packageUpdate),
       );
     } else {
-      const sourceRoot = params.switchToGit ? resolveGitInstallDir() : params.root;
-      const sourceRuntimePrepared = await admitSourceUpdateArtifacts(sourceRoot, opts.run);
-      assertExecutionCurrent();
       const gitUpdate: Parameters<typeof updateGitInstall>[0] = {
-        ...installOptions,
-        sourceRuntimePrepared,
+        root: params.root,
+        installKind: params.installKind,
+        startedAt: params.startedAt,
+        progress: params.progress,
+        nodeRunner: params.packageUpdateNodeRunner,
+        assertCurrent: assertExecutionCurrent,
         switchToGit: params.switchToGit,
+        deferReleaseActivation: !params.shouldRestart,
         timeoutMs: params.timeoutMs,
         channel: params.channel,
         devTarget: params.devTarget,
         inspectGitTarget: async (target, installTarget) => {
-          rollbackCapture.selectTargetVersion(target.version);
           await waitForCurrent();
           await assertUpdateDatabaseEngineContexts(
             admission!.contexts,
@@ -648,25 +638,11 @@ export async function executeMutableUpdate(
           assertExecutionCurrent();
           admittedTargetSchemaVersions = target.schemaVersions;
           if (!gitContextPrepared && !deferredFamilyPreparation) {
-            await stopManagedServiceBeforeMutableUpdate(gitMutationRoots ?? undefined, "inspect");
+            await stopManagedServiceBeforeMutableUpdate(undefined, "inspect");
             await prepareMutableUpdate(admission?.managedEnv);
-            // Revalidation retains activation's stop and recovery state.
             gitContextPrepared = true;
           }
-          if (mutationStarted) {
-            await beforeActivate(gitMutationRoots ?? [params.root]);
-          }
         },
-        onTransaction,
-        // Foreign inspection metadata cannot authorize backup or Doctor writes.
-        getManagedServiceEnv: () => ownedManagedUpdateContext?.env,
-        getSnapshotSource: async () => {
-          const env =
-            ownedManagedUpdateContext?.env ?? admission?.managedEnv ?? opts.run?.env ?? process.env;
-          const source = await readUpdateCandidateSource(env, params.legacyConfigPlan);
-          return { config: source.config, env };
-        },
-        jsonMode: Boolean(opts.json),
         validateCandidate: async (candidateRoot) => {
           const steps = await validateCandidate(candidateRoot);
           assertUpdateCandidateSteps(steps);
@@ -681,7 +657,7 @@ export async function executeMutableUpdate(
             target.postgresFamilies,
           );
           admittedTargetSchemaVersions = target.schemaVersions;
-          await beforeActivate(gitMutationRoots ?? [params.root]);
+          await beforeActivate([params.root]);
         },
       };
       result = await withMutableUpdateForwardScope(opts, () => updateGitInstall(gitUpdate));
@@ -719,10 +695,8 @@ export async function executeMutableUpdate(
     result,
     failure,
     mutationStarted,
-    // A package candidate may open state via Doctor or the no-restart boot check.
-    // Source updates are conservatively treated as having opened state.
     candidateOpenedState:
-      params.updateInstallKind !== "package" || doctorEntered || !params.shouldRestart,
+      params.updateInstallKind === "package" && (doctorEntered || !params.shouldRestart),
     preManagedServiceStop,
     ownedManagedUpdateContext,
     recoveryEnv,

@@ -1,7 +1,8 @@
 import { buildBasetenDecisionProvider } from "./decision-provider.js";
-import { c as projectBasetenLiveModels, d as openclaw_plugin_default, l as resolveBasetenDynamicModel, t as BASETEN_BASE_URL, u as usesBasetenChatTemplateThinking } from "./.setup/models-B0xCZcxx.mjs";
+import { f as openclaw_plugin_default, l as projectBasetenLiveModels, o as basetenChatTemplateProfile, t as BASETEN_BASE_URL, u as resolveBasetenDynamicModel } from "./.setup/models-DS51kacd.mjs";
 import { applyBasetenSetupConfig } from "./onboard.js";
 import { buildStaticBasetenProvider } from "./provider-catalog.js";
+import { basetenProfileClass, resolveModelProfileClasses } from "./provider-policy-api.js";
 import { streamSimple } from "openclaw/plugin-sdk/llm";
 import { buildOpenAICompatibleLiveProviderCatalog } from "openclaw/plugin-sdk/provider-catalog-live-runtime";
 import { resolveMergedModelProviderConfig } from "openclaw/plugin-sdk/provider-catalog-shared";
@@ -9,6 +10,8 @@ import { defineSingleProviderPluginEntry } from "openclaw/plugin-sdk/provider-en
 import { buildProviderReplayFamilyHooks } from "openclaw/plugin-sdk/provider-model-shared";
 import { normalizeOpenAICompatibleReasoningReplay, streamWithPayloadPatch } from "openclaw/plugin-sdk/provider-stream-shared";
 import { asNonArrayRecord } from "openclaw/plugin-sdk/string-coerce-runtime";
+// extensions/baseten/model-profiles/deepseek-v4-1-flash.generated.ts
+const BASETEN_DEEPSEEK_V41_FLASH_DEFAULT_THINKING_LEVEL = "high";
 // extensions/baseten/index.ts
 const PROVIDER_ID = "baseten";
 function createBasetenThinkingWrapper(ctx) {
@@ -28,8 +31,8 @@ function createBasetenThinkingWrapper(ctx) {
 				"x-session-affinity": affinity
 			}
 		};
-		const optIn = usesBasetenChatTemplateThinking(model.id);
-		const thinkingLevel = options?.reasoning ?? (ctx.thinkingLevel === "adaptive" ? "max" : ctx.thinkingLevel) ?? (optIn ? "off" : void 0);
+		const template = basetenChatTemplateProfile(model.id);
+		const thinkingLevel = options?.reasoning ?? (ctx.thinkingLevel === "adaptive" ? "max" : ctx.thinkingLevel) ?? template?.defaultLevel;
 		return streamWithPayloadPatch(underlying, model, context, thinkingLevel === void 0 ? streamOptions : {
 			...streamOptions,
 			reasoning: thinkingLevel
@@ -43,38 +46,19 @@ function createBasetenThinkingWrapper(ctx) {
 				});
 				if (normalizedModelId === "deepseek-ai/deepseek-v4-pro-0813" && payload.reasoning_effort !== void 0) payload.thinking = { type: payload.reasoning_effort === "none" ? "disabled" : "enabled" };
 			}
-			if (optIn) payload.chat_template_args = {
+			if (template) payload.chat_template_args = {
 				...asNonArrayRecord(payload.chat_template_args),
 				enable_thinking: thinkingLevel !== "off"
 			};
 		});
 	};
 }
-const BASETEN_BINARY_THINKING_PROFILE = {
-	levels: [{ id: "off" }, {
-		id: "low",
-		label: "on"
-	}],
-	defaultLevel: "off"
-};
-const BASETEN_GLM_52_THINKING_PROFILE = {
-	levels: [
-		{ id: "off" },
-		{ id: "high" },
-		{ id: "max" }
-	],
-	defaultLevel: "off"
-};
 const BASETEN_DEEPSEEK_THINKING_PROFILE = { levels: [
 	{ id: "off" },
 	{ id: "low" },
 	{ id: "high" },
 	{ id: "max" }
 ] };
-const BASETEN_DEEPSEEK_V41_THINKING_PROFILE = {
-	...BASETEN_DEEPSEEK_THINKING_PROFILE,
-	defaultLevel: "high"
-};
 var baseten_default = defineSingleProviderPluginEntry({
 	id: PROVIDER_ID,
 	name: "Baseten Provider",
@@ -128,14 +112,22 @@ var baseten_default = defineSingleProviderPluginEntry({
 			family: "openai-compatible",
 			dropReasoningFromHistory: false
 		}),
+		resolveRequestOutputTokens: (_model, _options, transportLimit) => transportLimit,
 		wrapStreamFn: createBasetenThinkingWrapper,
 		wrapSimpleCompletionStreamFn: createBasetenThinkingWrapper,
-		resolveThinkingProfile: ({ modelId }) => {
-			const normalized = modelId.trim().toLowerCase();
-			if (normalized === "deepseek-ai/deepseek-v4.1-flash") return BASETEN_DEEPSEEK_V41_THINKING_PROFILE;
+		resolveModelProfileClasses,
+		resolveThinkingProfile: (ctx) => {
+			const normalized = ctx.modelId.trim().toLowerCase();
 			if (normalized === "deepseek-ai/deepseek-v4-pro-0813") return BASETEN_DEEPSEEK_THINKING_PROFILE;
-			if (normalized === "zai-org/glm-5.2" || normalized === "zai-org/glm-5.2-fast") return BASETEN_GLM_52_THINKING_PROFILE;
-			return usesBasetenChatTemplateThinking(normalized) ? BASETEN_BINARY_THINKING_PROFILE : void 0;
+			const native = normalized === "deepseek-ai/DeepSeek-V4.1-Flash".toLowerCase() ? {
+				...BASETEN_DEEPSEEK_THINKING_PROFILE,
+				defaultLevel: BASETEN_DEEPSEEK_V41_FLASH_DEFAULT_THINKING_LEVEL
+			} : basetenChatTemplateProfile(normalized);
+			if (native && ctx.modelProfileDefaultThinkingLevel !== void 0 && !(native.defaultLevel === "off" && ctx.modelProfileDefaultThinkingLevel === "off" && ctx.thinkingLevelMap?.off === null) && ctx.agentRuntime === "openclaw" && (ctx.api === void 0 || ctx.api === null || ctx.api === "openai-completions") && basetenProfileClass(ctx.provider, ctx.modelId, ctx.params?.canonicalModelId)) return {
+				...native,
+				requestedDefaultLevel: ctx.modelProfileDefaultThinkingLevel
+			};
+			return native;
 		},
 		isModernModelRef: () => true
 	}

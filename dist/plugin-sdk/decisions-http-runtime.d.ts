@@ -1,26 +1,20 @@
-import "../types.openclaw-A0y1x1SF.js";
-import { f as ModelRequestHeaders } from "../types-BayJeRWe.js";
-import { t as ModelProviderRequestTransportOverrides } from "../provider-request-config.types-Bt5P_fT4.js";
-import { h as DecisionExecutionContext, i as ProviderFailureReason, r as ProviderDecisionOutcomeV2, t as DecisionProviderContextV2, x as ResolvedProviderAuth } from "../provider-context-CpgCkjY9.js";
+import { S as ResolvedProviderAuth, h as DecisionExecutionContext, i as ProviderFailureReason, r as ProviderDecisionOutcomeV2, t as DecisionProviderContextV2 } from "../provider-context-D54mEaUR.js";
+import { m as ModelRequestHeaders } from "../types-D14YIUEK.js";
+import { t as ModelProviderRequestTransportOverrides } from "../provider-request-config.types-DvRbrDyG.js";
+import "../types.models-Ddzi36YQ.js";
 export type DecisionHttpUnavailable = Extract<ProviderDecisionOutcomeV2, {
   status: "unavailable";
 }>;
-/** Provider-owned facts for one Decision HTTP request. */
 export type DecisionHttpRoute<T> = {
   readonly provider: string;
-  /** API prefix; `endpointPath` is appended to it. */
   readonly baseUrl: string;
   readonly endpointPath: string;
-  /** Serialized JSON request. Omit for a GET request. */
   readonly body?: string;
-  /** Auth headers for the active credential. Defaults to `Authorization: Bearer <key>`. */
   readonly authHeaders?: (apiKey: string) => ModelRequestHeaders;
-  /** Non-secret headers that describe this body; they win, and `null` removes one. */
   readonly requestHeaders?: ModelRequestHeaders;
-  /** Decodes the bounded JSON response. A throw means an invalid response. */
   readonly decode: (payload: unknown) => T | DecisionHttpUnavailable;
-  /** Documented provider statuses that differ from the shared mapping. */
   readonly statusReason?: (status: number) => ProviderFailureReason | undefined;
+  readonly isBadRequestAuthenticationError?: (payload: unknown) => boolean;
   readonly maxResponseBytes?: number;
 };
 export type DecisionHttpExecution<T> = DecisionExecutionContext & DecisionHttpRoute<T> & {
@@ -28,10 +22,5 @@ export type DecisionHttpExecution<T> = DecisionExecutionContext & DecisionHttpRo
   readonly headers?: ModelRequestHeaders | undefined;
   readonly request?: ModelProviderRequestTransportOverrides | undefined;
 };
-/** Project the host-prepared context without loading a plugin's host-harness facade. */
 export declare function evaluateDecisionHttp<T = ProviderDecisionOutcomeV2>(context: DecisionProviderContextV2, route: DecisionHttpRoute<T>): Promise<T | DecisionHttpUnavailable>;
-/**
- * Execute one provider-owned JSON Decision request with prepared auth.
- * Admission is checked once when the request starts; a request that passed may finish.
- */
 export declare function executeDecisionHttp<T = ProviderDecisionOutcomeV2>(execution: DecisionHttpExecution<T>): Promise<T | DecisionHttpUnavailable>;

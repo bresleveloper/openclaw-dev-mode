@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Du4wjDfF.mjs";function isValidSchemaMinReader(e,t){return Number.isSafeInteger(e)&&Number.isSafeInteger(t)&&t>=(e===0?0:1)&&t<=e}function init_schema_floor(){return(init_schema_floor=e((()=>{})))()}export{isValidSchemaMinReader as n,init_schema_floor as t};

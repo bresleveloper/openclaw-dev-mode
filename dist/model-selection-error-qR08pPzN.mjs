@@ -1,0 +1,2 @@
+//!src/sessions/model-selection-error.ts
+const MODEL_SELECTION_LOCKED_MESSAGE=`Model selection is locked for this session.`;var ModelSelectionLockedError=class extends Error{constructor(e=MODEL_SELECTION_LOCKED_MESSAGE){super(e);this.name=`ModelSelectionLockedError`}};export{ModelSelectionLockedError as n,MODEL_SELECTION_LOCKED_MESSAGE as t};

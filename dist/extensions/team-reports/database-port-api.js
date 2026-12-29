@@ -1,4 +1,4 @@
-import { n as openTeamReportsDatabase, r as TEAM_REPORTS_POSTGRES_SCHEMA_SQL } from "./.setup/store.worker-CBZmY-9j.mjs";
+import { n as openTeamReportsDatabase, r as TEAM_REPORTS_POSTGRES_SCHEMA_SQL } from "./.setup/store.worker-JLYeqKRN.mjs";
 import { admitSqliteSchema, getAdmittedSqliteSchemaFacts } from "openclaw/plugin-sdk/sqlite-worker-runtime";
 // extensions/team-reports/database-port-api.ts
 const teamReportsDatabasePortApi = {

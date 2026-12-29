@@ -1,0 +1,2 @@
+//!src/config/sessions/session-actor-command.ts
+function projectSessionActorAuthority(e,t){const{target:n,entry:r}=e;return n===t.target&&r===t.entry?true:{target:n,entry:r}}function isSessionActorCommand(e){return e.type.startsWith(`session.actor.`)}export{projectSessionActorAuthority as n,isSessionActorCommand as t};

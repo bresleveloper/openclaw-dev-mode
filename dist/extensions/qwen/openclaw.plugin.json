@@ -15,6 +15,14 @@
     "qwen-token-plan",
     "bailian-token-plan"
   ],
+  "providerNames": {
+    "qwen": "Qwen Cloud",
+    "qwencloud": "Qwen Cloud",
+    "modelstudio": "Qwen Cloud",
+    "dashscope": "Qwen Cloud",
+    "qwen-token-plan": "Qwen Token Plan",
+    "bailian-token-plan": "Alibaba Cloud Token Plan"
+  },
   "providerEndpoints": [
     {
       "endpointClass": "modelstudio-native",
@@ -152,6 +160,7 @@
         "models": [
           {
             "id": "qwen3.5-plus",
+            "name": "Qwen3.5 Plus",
             "reasoning": false,
             "input": [
               "text",
@@ -162,6 +171,7 @@
           },
           {
             "id": "qwen3.6-flash",
+            "name": "Qwen3.6 Flash",
             "reasoning": true,
             "input": [
               "text",
@@ -172,6 +182,7 @@
           },
           {
             "id": "qwen3.6-plus",
+            "name": "Qwen3.6 Plus",
             "reasoning": true,
             "input": [
               "text",
@@ -182,6 +193,7 @@
           },
           {
             "id": "qwen3.7-max",
+            "name": "Qwen3.7 Max",
             "reasoning": true,
             "input": [
               "text"
@@ -191,6 +203,7 @@
           },
           {
             "id": "qwen3.7-plus",
+            "name": "Qwen3.7 Plus",
             "reasoning": true,
             "input": [
               "text",
@@ -201,6 +214,7 @@
           },
           {
             "id": "qwen3.8-max",
+            "name": "Qwen3.8 Max",
             "reasoning": true,
             "input": [
               "text",
@@ -230,6 +244,7 @@
           },
           {
             "id": "qwen3.8-flash",
+            "name": "Qwen3.8 Flash",
             "reasoning": true,
             "input": [
               "text",
@@ -258,6 +273,7 @@
           },
           {
             "id": "qwen3-max-2026-01-23",
+            "name": "Qwen3 Max 2026-01-23",
             "reasoning": false,
             "input": [
               "text"
@@ -267,6 +283,7 @@
           },
           {
             "id": "qwen3-coder-next",
+            "name": "Qwen3 Coder Next",
             "reasoning": false,
             "input": [
               "text"
@@ -276,6 +293,7 @@
           },
           {
             "id": "qwen3-coder-plus",
+            "name": "Qwen3 Coder Plus",
             "reasoning": false,
             "input": [
               "text"
@@ -285,6 +303,7 @@
           },
           {
             "id": "MiniMax-M2.5",
+            "name": "MiniMax M2.5",
             "reasoning": true,
             "input": [
               "text"
@@ -294,6 +313,7 @@
           },
           {
             "id": "glm-5",
+            "name": "GLM-5",
             "reasoning": false,
             "input": [
               "text"
@@ -303,6 +323,7 @@
           },
           {
             "id": "glm-4.7",
+            "name": "GLM-4.7",
             "reasoning": false,
             "input": [
               "text"
@@ -312,6 +333,7 @@
           },
           {
             "id": "kimi-k2.5",
+            "name": "Kimi K2.5",
             "reasoning": false,
             "input": [
               "text",
@@ -328,7 +350,7 @@
         "models": [
           {
             "id": "qwen3.7-plus",
-            "name": "qwen3.7-plus",
+            "name": "Qwen3.7 Plus",
             "reasoning": true,
             "input": [
               "text",
@@ -345,7 +367,7 @@
           },
           {
             "id": "qwen3.8-max",
-            "name": "qwen3.8-max",
+            "name": "Qwen3.8 Max",
             "reasoning": true,
             "input": [
               "text",
@@ -381,7 +403,7 @@
           },
           {
             "id": "qwen3.8-flash",
-            "name": "qwen3.8-flash",
+            "name": "Qwen3.8 Flash",
             "reasoning": true,
             "input": [
               "text",
@@ -416,7 +438,7 @@
           },
           {
             "id": "qwen3.6-plus",
-            "name": "qwen3.6-plus",
+            "name": "Qwen3.6 Plus",
             "reasoning": true,
             "input": [
               "text",
@@ -433,7 +455,7 @@
           },
           {
             "id": "kimi-k2.5",
-            "name": "kimi-k2.5",
+            "name": "Kimi K2.5",
             "reasoning": true,
             "input": [
               "text",
@@ -450,7 +472,7 @@
           },
           {
             "id": "glm-5",
-            "name": "glm-5",
+            "name": "GLM-5",
             "reasoning": true,
             "input": [
               "text"
@@ -466,7 +488,7 @@
           },
           {
             "id": "MiniMax-M2.5",
-            "name": "MiniMax-M2.5",
+            "name": "MiniMax M2.5",
             "reasoning": true,
             "input": [
               "text"
@@ -611,6 +633,7 @@
       "provider": "qwen",
       "method": "api-key",
       "choiceId": "qwen-api-key",
+      "assistantPriority": -1,
       "appGuidedSecret": true,
       "deprecatedChoiceIds": [
         "modelstudio-api-key"

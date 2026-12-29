@@ -1,3 +1,3 @@
-import{m as normalizeTrimmedStringList}from"../string-normalization-D_oBUpO3.mjs";
+import{m as normalizeTrimmedStringList}from"../string-normalization-Cv4p8aZD.mjs";
 //!src/gateway/plugin-channel-reload-targets.ts
 function listChannelPluginConfigTargetIds(e){return new Set(normalizeTrimmedStringList([e.channelId,e.pluginId,...e.aliases??[]]))}function pluginConfigTargetsChanged(e,t){const n=Array.from(e,e=>[`plugins.entries.${e}`,`plugins.installs.${e}`]).flat();return t.some(e=>n.some(t=>e===t||e.startsWith(`${t}.`)))}export{listChannelPluginConfigTargetIds,pluginConfigTargetsChanged};

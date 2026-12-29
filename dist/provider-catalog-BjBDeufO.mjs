@@ -1,0 +1,3 @@
+import{r as buildManifestModelProviderConfig}from"./provider-catalog-B2lE1Tdl.mjs";import"./provider-catalog-shared-CG8-gK32.mjs";import{t as openclaw_plugin_default}from"./openclaw.plugin-CEZw9-hc.mjs";
+//!extensions/together/provider-catalog.ts
+function buildTogetherProvider(){return buildManifestModelProviderConfig({providerId:`together`,catalog:openclaw_plugin_default.modelCatalog.providers.together})}export{buildTogetherProvider as t};

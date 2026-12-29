@@ -1,0 +1,2 @@
+import{n as e}from"./rolldown-runtime-BWaJ3C7D.js";import{_l as t}from"./_3____________________________.js";import{Ij as n,jj as r}from"./_1_____________________________.js";function i(e,r){let i=e.agentId?.trim()||n(e.sessionKey)?.agentId||r?.trim();return i?t(i):void 0}function a(){return(a=e((()=>{r()})))()}export{i as n,a as t};
+//# sourceMappingURL=agent-id-BkfjAWjh.js.map

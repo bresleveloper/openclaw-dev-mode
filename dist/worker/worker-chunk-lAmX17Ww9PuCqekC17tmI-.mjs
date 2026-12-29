@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";import{L2 as t}from"./worker-chunk-IzF82AFkPp5cprhpDjfNoa.mjs";import{t as n}from"./worker-chunk-mMAnFiwtpk3h0Xb8owShK_.mjs";var r,i,a,o,s=e((()=>{n(),r=t,i=500,a=Math.ceil(r/500),o=Math.floor(r/4)+(Math.ceil(a/10)-1)*500+3e4}));export{s as a,o as i,i as n,r,a as t};

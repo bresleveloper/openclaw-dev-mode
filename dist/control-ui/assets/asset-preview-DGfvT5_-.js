@@ -1,0 +1,2 @@
+import{n as e}from"./rolldown-runtime-BWaJ3C7D.js";import{$b as t,ix as n}from"./_1_____________________________.js";function r(e,t){if(t===`workspace`)return e.mimeType===`application/pdf`?`pdf`:null;let r=e.mimeType?.split(`;`,1)[0]?.trim().toLowerCase()??``;return r===`application/pdf`||(!r||r===`application/octet-stream`)&&/\.pdf$/i.test(e.title)?`pdf`:t===`attachment`&&n(r,e.title)?`text`:null}function i(){return(i=e((()=>{t()})))()}export{r as n,i as t};
+//# sourceMappingURL=asset-preview-DGfvT5_-.js.map

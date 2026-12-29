@@ -1,0 +1,2 @@
+//!src/cron/notice-refusal.ts
+function readNoticeRefusal(e){return e.unsubmittedNoticeAtMs}function recordNoticeRefusal(e,t){if(t.unsubmittedNoticeAtMs!==void 0)e.unsubmittedNoticeAtMs=t.unsubmittedNoticeAtMs}function clearNoticeRefusal(e){delete e.unsubmittedNoticeAtMs}export{readNoticeRefusal as n,recordNoticeRefusal as r,clearNoticeRefusal as t};

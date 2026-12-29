@@ -1,1 +1,1 @@
-import{t as pruneMapToMaxSize}from"../map-size-DLQqorvK.mjs";import{t as createStaleWhileRevalidateCache}from"../stale-while-revalidate-cache-CaAugAC4.mjs";                                           export{createStaleWhileRevalidateCache,pruneMapToMaxSize};
+import{t as pruneMapToMaxSize}from"../map-size-DLQqorvK.mjs";import{t as createStaleWhileRevalidateCache}from"../stale-while-revalidate-cache-DXy3dOT6.mjs";import"../collection-runtime-B0wbG5sD.mjs";export{createStaleWhileRevalidateCache,pruneMapToMaxSize};

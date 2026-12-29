@@ -1,50 +1,6 @@
-import{b as asNullableRecord,i as resolveGlobalSingleton}from"./global-singleton-CTnqrmaI.js";import{C as hasLegacyAccountStreamingAliases,m as normalizeOptionalAccountId,s as defineChannelAliasMigration,t as collectChannelAccountScopes}from"./runtime-doctor-migrations-D8alsOFs.js";import{b as createAccountListHelpers}from"./account-core-34NfXidI.js";import"./fs-safe-BnA-Wq_f.js";import"./src-DtNToPzY.js";import"./string-coerce-runtime-DtNToPzY.js";import{u as resolveOAuthDir}from"./boundary-file-read-D9ria5A8.js";import"./file-descriptor-C8OEaEgp.js";import fsPromises,{realpath}from"node:fs/promises";import"@openclaw/fs-safe/path";import path from"node:path";import fs from"node:fs";import{root}from"@openclaw/fs-safe/root";import"@openclaw/fs-safe/advanced";import{FsSafeError}from"@openclaw/fs-safe/errors";import{createHash}from"node:crypto";import os from"node:os";import{AsyncLocalStorage}from"node:async_hooks";import"@openclaw/fs-safe/permissions";import"@openclaw/fs-safe/watch";import{compileFunction}from"node:vm";
-//!src/plugins/install-root-context.ts
-const pluginInstallRootContext=resolveGlobalSingleton(Symbol.for(`openclaw.pluginInstallRootContext`),()=>new AsyncLocalStorage);
+import{r as asNullableRecord}from"./record-coerce-BTbqdJ3-.js";import"./account-core-BWNp7mXt.js";import{a as defineChannelAliasMigration,s as hasLegacyAccountStreamingAliases,t as collectChannelAccountScopes}from"./runtime-doctor-migrations-rRKw3aQh.js";import{r as normalizeOptionalAccountId}from"./account-id-Cp4g_cww.js";import{E as resolveOAuthDir}from"./paths-DkOUs53g.js";import{t as createAccountListHelpers}from"./account-helpers-DuvGHDhP.js";import"./install-root-context-DKLWQipl.js";import"./fs-safe-remove-CfWO-Db-.js";import"./fs-safe-BbcD_r62.js";import"./file-descriptor-BmWtBZn0.js";import"./boundary-file-read-bB9An35K.js";import"./directory-durability-DJnVIvVU.js";import"./path-guards-ENHW6CQd.js";import"./tmp-openclaw-dir-DWBkrLFA.js";import"./file-range-DuRgoDtz.js";import"./staged-inputs-DrMrQX6q.js";import"./store.shared-mWZa2CEn.js";import"./path-existence-CWwCspgO.js";import"./string-coerce-runtime-D67HV8NR.js";import fsPromises,{realpath}from"node:fs/promises";import{isNotFoundPathError}from"@openclaw/fs-safe/path";import path from"node:path";import fs from"node:fs";import{root}from"@openclaw/fs-safe/root";import"@openclaw/fs-safe/advanced";import{FsSafeError}from"@openclaw/fs-safe/errors";import"@openclaw/fs-safe/permissions";import"@openclaw/fs-safe/watch";
 //!extensions/whatsapp/src/account-ids.ts
 const{listConfiguredAccountIds,listAccountIds,resolveDefaultAccountId:resolveDefaultWhatsAppAccountId}=createAccountListHelpers(`whatsapp`,{implicitDefaultAccount:{channelKeys:[`authDir`]}});
-//!src/media/staged-inputs.ts
-const STAGED_INPUT_DIRECTORY_PREFIX=`media/inbound/openclaw-staged-`;const STAGED_INPUT_GITIGNORE=`# Raw task inputs remain private; copy outputs into the project to publish.
-*
-`;const STAGED_INPUT_GITIGNORE_SHA256=createHash(`sha256`).update(STAGED_INPUT_GITIGNORE).digest(`hex`);const STAGED_INPUT_PATHS_JS=String.raw`
-const STAGED_INPUT_DIRECTORY_PREFIX = ${JSON.stringify(STAGED_INPUT_DIRECTORY_PREFIX)};
-const STAGED_INPUT_GITIGNORE = ${JSON.stringify(STAGED_INPUT_GITIGNORE)};
-const STAGED_INPUT_GITIGNORE_SHA256 = ${JSON.stringify(STAGED_INPUT_GITIGNORE_SHA256)};
-// A producer-shaped name is only a candidate; the marker establishes ownership.
-function stagedInputPathDirectory(relativePath) {
-  if (!relativePath.startsWith(STAGED_INPUT_DIRECTORY_PREFIX)) {
-    return undefined;
-  }
-  const identity = relativePath.slice(STAGED_INPUT_DIRECTORY_PREFIX.length).split("/")[0];
-  const match =
-    /^(?:[a-f0-9]{64}|[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})$/u.exec(
-      identity,
-    );
-  return match?.[0] === identity ? STAGED_INPUT_DIRECTORY_PREFIX + identity : undefined;
-}
-
-function isStagedInputPath(relativePath, directories) {
-  const directory = stagedInputPathDirectory(relativePath);
-  return directory !== undefined && directories.has(directory);
-}
-
-// Complete manifests bind the regular marker's exact bytes through their file digest.
-function stagedInputDirectoriesFromEntries(entries) {
-  const directories = new Set();
-  for (const entry of entries) {
-    const directory = stagedInputPathDirectory(entry.path);
-    if (
-      directory &&
-      entry.path === directory + "/.gitignore" &&
-      entry.type === "file" &&
-      entry.size === STAGED_INPUT_GITIGNORE.length &&
-      entry.sha256 === STAGED_INPUT_GITIGNORE_SHA256
-    ) {
-      directories.add(directory);
-    }
-  }
-  return directories;
-}`;const{stagedInputPathDirectory,isStagedInputPath,stagedInputDirectoriesFromEntries}=compileFunction(`${STAGED_INPUT_PATHS_JS}\nreturn { stagedInputPathDirectory, isStagedInputPath, stagedInputDirectoriesFromEntries };`)();
 //!src/media/remote-workspace-file.ts
 const REMOTE_FILE_READER=String.raw`
 try {

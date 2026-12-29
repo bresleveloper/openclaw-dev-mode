@@ -1,0 +1,3 @@
+import{h as readRuntimeConfig}from"./runtime-snapshot-Bk7G3QwF.mjs";import"./io-CmmJ90k5.mjs";import{t as sendJson}from"./http-json-g_k96dZ_.mjs";import"./http-common-C7u3NVlM.mjs";import{n as GATEWAY_UPLOADS_DISABLED_MESSAGE,r as areGatewayUploadsEnabled,t as GATEWAY_UPLOADS_DISABLED_CODE}from"./upload-policy-9MLAhbEW.mjs";
+//!src/gateway/http-upload-policy.ts
+function rejectDisabledGatewayUpload(e,t){if(!t||areGatewayUploadsEnabled(readRuntimeConfig()))return false;sendJson(e,403,{error:{message:GATEWAY_UPLOADS_DISABLED_MESSAGE,type:`forbidden`,code:GATEWAY_UPLOADS_DISABLED_CODE}});return true}export{rejectDisabledGatewayUpload as t};

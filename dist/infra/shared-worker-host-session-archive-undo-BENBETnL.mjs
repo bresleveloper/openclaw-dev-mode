@@ -1,0 +1,1 @@
+function isSameSessionOccurrence(e,t){return e.sessionId===t.sessionId&&e.lifecycleRevision===t.lifecycleRevision}export{isSameSessionOccurrence as t};

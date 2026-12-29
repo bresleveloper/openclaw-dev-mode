@@ -1,0 +1,3 @@
+import{n as resolveControlUiLinkLocation}from"./control-ui-link-base-U2Pyzy_D.mjs";import"./exec-approval-reply-vS8gZZMc.mjs";import"./exec-approval-command-display-rR-G85tf.mjs";import"./exec-approvals-P6yEGBCU.mjs";import"./approval-renderers-EwUL8AFG.mjs";
+//!src/plugin-sdk/approval-reply-runtime.ts
+function resolveExecApprovalReviewUrl(e,t){const n=resolveControlUiLinkLocation(e);return n?`${n.origin}${n.basePath}/approve/${encodeURIComponent(t)}`:void 0}export{resolveExecApprovalReviewUrl as t};

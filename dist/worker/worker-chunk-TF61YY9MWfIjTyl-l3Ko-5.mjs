@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";function createCronMutationLogger(e){let record=t=>(n,r)=>{e.push({level:t,fields:n,message:r})};return{debug:record(`debug`),info:record(`info`),warn:record(`warn`),error:record(`error`)}}var t=e((()=>{}));export{t as n,createCronMutationLogger as t};

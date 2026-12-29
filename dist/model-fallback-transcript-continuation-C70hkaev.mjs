@@ -1,0 +1,3 @@
+import{r as TRANSCRIPT_NOT_CONTINUABLE_ERROR_CODE}from"./errors-QhkJDODF.mjs";import{l as getAgentRunContext}from"./agent-run-registry-BzqL4u2s.mjs";
+//!src/agents/model-fallback-transcript-continuation.ts
+var TranscriptContinuationUnsupportedError=class extends Error{constructor(e){super(`The ${e} runtime cannot continue this turn after its completed tool calls, and resending the request could repeat them.`);this.code=TRANSCRIPT_NOT_CONTINUABLE_ERROR_CODE;this.name=`TranscriptContinuationUnsupportedError`}};function assertModelFallbackTranscriptContinuable(e,t){if(getAgentRunContext(e)?.transcriptContinuation)throw new TranscriptContinuationUnsupportedError(t)}export{assertModelFallbackTranscriptContinuable as n,TranscriptContinuationUnsupportedError as t};

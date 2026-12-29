@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";import{Vz as t,qz as n,yZ as r}from"./worker-chunk-IzF82AFkPp5cprhpDjfNoa.mjs";function logLargePayload(e){t({type:`payload.large`,...e})}function logRejectedLargePayload(e){logLargePayload({action:`rejected`,...e})}var i=e((()=>{r(),n()}));export{logLargePayload as n,logRejectedLargePayload as r,i as t};

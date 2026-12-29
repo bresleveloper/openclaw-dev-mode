@@ -1,0 +1,1 @@
+import{n as e}from"./worker-chunk-Dg_qD-QxNq6UGLr0T1ChTz.mjs";import{GX as t}from"./worker-chunk-IzF82AFkPp5cprhpDjfNoa.mjs";import{Fh as n}from"./worker-chunk-YmDQBUhbpV6TJYyn5t1-B3.mjs";import r from"node:path";function resolveManagedWorktreeRoot(e,n){return n??r.join(t(e),`worktrees`)}var i=e((()=>{n()}));export{resolveManagedWorktreeRoot as n,i as t};

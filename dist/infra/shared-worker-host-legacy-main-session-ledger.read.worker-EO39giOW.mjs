@@ -1,0 +1,1 @@
+import{a as e,o as t,s as n}from"./shared-worker-host-kysely-sync-BxPqjoJp.mjs";n();const r={"legacySessionMigration.readLedger":(n,r)=>({type:`legacySessionMigration.readLedger`,row:e(r,t(r).selectFrom(`migration_sources`).select([`report_json`,`status`]).where(`source_key`,`=`,`legacy-main-session-keys`))})};export{r as legacySessionMigrationReadOperations};
