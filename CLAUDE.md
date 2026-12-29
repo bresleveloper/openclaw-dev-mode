@@ -258,7 +258,7 @@ extensions/whatsapp/src/dev-mode/   -- wa-history, reasoning (SEC-WA1), echo-gua
 
 ## Handoff 2026-12-29 (Windows PC)
 
-- **State**: `main` holds V2026.12.22 (clean-room from the tag, one squashed commit), NOT deployed; the VPS stays on `038b7d86d99`. Built here in 10 min, 151/151 fork tests. New: SEC-104. Gone: SEC-103 and FIX-14 (upstream does both). No SSH was made. The branch `upgrade-2026.12.22` and its worktree `C:/Users/Ariel/ocw` stay until the deploy works. The 80 old upstream CI runs on GitHub were deleted (2026-12-29).
+- **State**: `main` holds V2026.12.22 (clean-room from the tag, one squashed commit), NOT deployed; the VPS stays on `038b7d86d99`. Built here in 10 min, 151/151 fork tests. New: SEC-104. Gone: SEC-103 and FIX-14 (upstream does both). No SSH session was opened; one unintended connection attempt at about 07:24 UTC on 2026-12-29 timed out. The branch `upgrade-2026.12.22` and its worktree `C:/Users/Ariel/ocw` stay until the deploy works. The 80 old upstream CI runs on GitHub were deleted (2026-12-29).
 - **Deploy**: waits until the other pending VPS changes have finished (`/root/oc-backup-healthify-20261228/pending.done`). Follow "VPS Update Recipe" including "12.22 config"; the first start changes the databases in place. Temporary deploy, status and revert scripts are in this session's scratchpad (`deploy/`; a reboot or cleanup can remove them).
 - **After the deploy, check**: an inbound WhatsApp message arrives; `openclaw update --dry-run` still refuses; in a turn with tools no `elevated` flag is offered.
 
