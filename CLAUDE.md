@@ -252,7 +252,7 @@ dev-mode/
   list.sec/               -- original per-item security plans (historical, 2026-03)
   claude-learnings.md     -- VPS research + source findings by version (written at V2026.5.12)
   todo.md                 -- temporary task list: untracked, in .git/info/exclude (Ariel: never remove a task, tick it)
-  my-archive/             -- session notes/handoffs (my.2026.12.01.md = 405 outage, 11.13 upgrade, offline-backlog stall + FIX-13; my.2026.11.25.md = 11.10 upgrade + FIX-11 deploy, state-upgrade before/after table, README proposal; my.2026.11.05.md = revive, uploads, ACE, 10.10 port, five investigations; my.2026.10.17.md = FIX-10/SEC-103 deploy; my.2026.10.16.md = 10.4 upgrade; my.2026.09.28.md = 9.6 upgrade)
+  my-archive/             -- session notes/handoffs (my.2026.12.29.md = 12.22 upgrade + SEC-104, code-server doorman; my.2026.12.01.md = 405 outage, 11.13 upgrade, offline-backlog stall + FIX-13; my.2026.11.25.md = 11.10 upgrade + FIX-11 deploy, state-upgrade before/after table, README proposal; my.2026.11.05.md = revive, uploads, ACE, 10.10 port, five investigations; my.2026.10.17.md = FIX-10/SEC-103 deploy; my.2026.10.16.md = 10.4 upgrade; my.2026.09.28.md = 9.6 upgrade)
   trouble-shooting/       -- rescue + WhatsApp troubleshooting notes
   system-prompt/          -- captured system prompt (2026.5.2)
 extensions/whatsapp/src/dev-mode/   -- wa-history, reasoning (SEC-WA1), echo-guard, offline-drain (FIX-13)
@@ -261,7 +261,8 @@ extensions/whatsapp/src/dev-mode/   -- wa-history, reasoning (SEC-WA1), echo-gua
 ## Handoff 2026-12-29 (Windows PC)
 
 - **State**: VPS on `e64408cc1eb` (V2026.12.22) since 2026-12-29 13:51 UTC; ready and WhatsApp listening 61 s after the start (down 13:41–13:52). Built here in 10 min, 151/151 fork tests. New: SEC-104. Gone: SEC-103 and FIX-14 (upstream does both). Databases went to agent 48 / state 42. Removed: `agents.defaults.compaction.mode`, memory-core `dreaming`, and 2855 retired Dreaming state rows. The 80 old upstream CI runs on GitHub and all upstream tests are deleted; the upgrade branch and worktree are gone.
-- **Checked live**: `openclaw update --dry-run` refuses; a gemma4 turn was offered no `elevated` or `ask` on `exec` (read from its request on loopback), thought, and ran `exec`; a Jarvis minion ran `claude-opus-5-6` at effort max; a hub alert turn sent its WhatsApp. **Not yet seen**: a live inbound WhatsApp message (the offline backlog caught up).
+- **Checked live**: `openclaw update --dry-run` refuses; a gemma4 turn was offered no `elevated` or `ask` on `exec` (read from its request on loopback), thought, and ran `exec`; a Jarvis minion ran `claude-opus-5-6` at effort max; a hub alert turn sent its WhatsApp. A live inbound WhatsApp message arrived at 14:21 UTC.
+- **After the deploy**: code-server got a secret-link doorman (`code-server-doorman` on the VPS). Session notes: `dev-mode/my-archive/my.2026.12.29.md`.
 - **Backup + revert**: `/root/oc-backup-pre-12.22-20261229-134151` (full `~/.openclaw` copy, `changes.md`, `old-head.txt`, `acl-before.txt`); revert with `bash <backup>/scripts/remote-revert.sh <backup>`, or by hand per "VPS Update Recipe" → Revert (old head `038b7d86d99`).
 - **Models since 2026-12-28** (replaces the kimi and Haiku facts above): everything on `gemma4:cloud` except the minions: GLM on `glm-5.3-flash`, DS on `deepseek-v4.1-flash`, Jarvis on `claude-opus-5-6` with no fallback; no Haiku anywhere. Main and minions think at max with reasoning on; cron jobs run with thinking off.
 
